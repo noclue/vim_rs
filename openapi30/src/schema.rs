@@ -178,7 +178,7 @@ pub struct Schema {
     ///
     /// Inline or referenced schema MUST be of a Schema Object and not a standard JSON Schema.
     #[serde(rename = "additionalProperties", skip_serializing_if = "Option::is_none")]
-    pub additional_properties: Option<RefOr<Schema>>,
+    pub additional_properties: Option<AdditionalProperties>,
     /// The value of "description" MUST be a string. a description will provide explanation about
     /// the purpose of the instance described by this schema.
     ///
@@ -630,6 +630,19 @@ impl Schema {
 
         Ok(())
     }
+}
+
+/// The value of "additionalProperties" MUST be a boolean or a schema. If `true` is provided,
+/// then the object can have any property. If `false` is provided, then the object cannot have
+/// any additional properties. If a schema is provided, then the object properties MUST match
+/// the schema.
+///
+/// Inline or referenced schema MUST be of a Schema Object and not a standard JSON Schema.
+#[derive(Debug, Serialize, Deserialize, PartialEq)]
+#[serde(untagged)]
+pub enum AdditionalProperties {
+    Boolean(bool),
+    Schema(RefOr<Schema>),
 }
 
 // From https://spec.openapis.org/oas/v3.0.3#data-types TODO: I am unsure where all schema types are

@@ -1,0 +1,36 @@
+[package]
+name = "vc_core"
+version = "0.2.4"
+edition = "2021"
+authors = ["Kiril Karaatanasov <karaatanasov@gmail.com>"]
+license = "Apache-2.0"
+description = "Core HTTP transport and session management for VMware vCenter APIs"
+readme = "README.md"
+repository = "https://github.com/noclue/vim_rs"
+keywords = ["vmware", "vcenter", "vi-json", "vim", "bindings"]
+categories = ["api-bindings", "network-programming"]
+
+[dependencies]
+reqwest = { version = "0.12", features = ["json", "stream"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tokio = { version = "1.0", features = ["sync", "rt", "rt-multi-thread", "macros"] }
+dashmap = "5.5"
+futures-core = "0.3"
+futures-util = "0.3"
+thiserror = "1.0"
+bytes = "1.0"
+url = "2.4"
+tracing = "0.1.41"
+
+[build-dependencies]
+rustc_version = "0.4"
+
+[dev-dependencies]
+tokio-test = "0.4"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(loom)'] }
+
+[target.'cfg(loom)'.dependencies]
+loom = "0.7"
