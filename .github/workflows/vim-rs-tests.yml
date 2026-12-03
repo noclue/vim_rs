@@ -16,11 +16,18 @@ on:
 
 env:
   CARGO_TERM_COLOR: always
+  # Less debug info in dev builds lowers peak RSS when compiling vim_rs.
+  CARGO_PROFILE_DEV_DEBUG: 0
+  # Same for the test profile (cargo test compiles with profile test).
+  CARGO_PROFILE_TEST_DEBUG: 0
+  # Disable incremental compilation to avoid extra memory during huge crate builds.
+  CARGO_INCREMENTAL: 0
 
 jobs:
   test:
     name: cargo test (vim_rs, ${{ matrix.label }})
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
