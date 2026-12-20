@@ -6,8 +6,10 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fs;
 use std::path::Path;
 
-/// Field names of every structure, by normalized structure ID.
-type Structures = HashMap<String, Vec<String>>;
+/// Field names of every structure, by normalized structure ID. Two different structures can have
+/// the same ID: vCenter 9 has a `deployment` package and a `deployment` service, and both define
+/// `info`.
+type Structures = HashMap<String, Vec<Vec<String>>>;
 
 #[derive(Debug, Default, PartialEq)]
 struct Report {
@@ -88,10 +90,9 @@ fn add(parent: &Value, structures: &mut Structures) -> Result<()> {
             .map(|field| field["name"].as_str().map(str::to_string))
             .collect::<Option<Vec<_>>>()
             .with_context(|| format!("A field of '{id}' has no name"))?;
-        if let Some(other) = structures.insert(normalize(id), fields.clone())
-            && other != fields
-        {
-            bail!("Two structures match '{id}' and have different fields");
+        let same_id = structures.entry(normalize(id)).or_default();
+        if !same_id.contains(&fields) {
+            same_id.push(fields);
         }
     }
     Ok(())
@@ -112,7 +113,11 @@ fn patch(spec: &mut Value, structures: &Structures) -> Result<Report> {
         }
     };
     words(spec, &mut add_spelling);
-    structures.values().flatten().for_each(|f| add_spelling(f));
+    structures
+        .values()
+        .flatten()
+        .flatten()
+        .for_each(|f| add_spelling(f));
 
     let mut report = Report::default();
     let schemas = spec
@@ -123,7 +128,11 @@ fn patch(spec: &mut Value, structures: &Structures) -> Result<Report> {
         let Some(properties) = schema.get("properties").and_then(Value::as_object) else {
             continue;
         };
-        let fields = structures.get(&normalize(schema_name));
+        let fields = choose(
+            schema_name,
+            properties,
+            structures.get(&normalize(schema_name)),
+        )?;
         let mut renamed: BTreeMap<String, String> = BTreeMap::new();
         for name in properties.keys() {
             let matches: BTreeSet<&String> = fields
@@ -155,6 +164,33 @@ fn patch(spec: &mut Value, structures: &Structures) -> Result<Report> {
         );
     }
     Ok(report)
+}
+
+/// The structure with the most fields of the schema, ignoring case.
+fn choose<'a>(
+    schema_name: &str,
+    properties: &Map<String, Value>,
+    candidates: Option<&'a Vec<Vec<String>>>,
+) -> Result<Option<&'a Vec<String>>> {
+    let overlap = |fields: &Vec<String>| {
+        properties
+            .keys()
+            .filter(|name| fields.iter().any(|field| field.eq_ignore_ascii_case(name)))
+            .count()
+    };
+    let mut ranked: Vec<_> = candidates
+        .into_iter()
+        .flatten()
+        .map(|fields| (overlap(fields), fields))
+        .collect();
+    ranked.sort_by_key(|(overlap, _)| std::cmp::Reverse(*overlap));
+    match ranked.as_slice() {
+        [(first, _), (second, _), ..] if first == second => {
+            bail!("{schema_name} matches several structures in the metamodel equally well")
+        }
+        [(_, fields), ..] => Ok(Some(fields)),
+        [] => Ok(None),
+    }
 }
 
 /// Renames properties everywhere a schema mentions them, and keeps their order.
@@ -268,11 +304,43 @@ mod tests {
     }
 
     #[test]
-    fn rejects_structures_that_cannot_be_told_apart() {
-        let component = json!({"info": {"packages": {"p": {"services": {}, "structures": {
-            "com.vmware.a_b": {"fields": [{"name": "x"}]},
-            "com.vmware.ab": {"fields": [{"name": "y"}]},
-        }}}}});
-        assert!(collect(&component, &mut Structures::new()).is_err());
+    fn structures_with_the_same_id_are_told_apart_by_their_fields() {
+        let component = |a: &[&str], b: &[&str]| {
+            let fields = |names: &[&str]| json!({"fields": names.iter().map(|n| json!({"name": n})).collect::<Vec<_>>()});
+            json!({"info": {"packages": {"com.vmware.vcenter.deployment": {
+                "structures": {"com.vmware.vcenter.deployment.info": fields(a)},
+                "services": {"com.vmware.vcenter.deployment": {"structures": {
+                    "com.vmware.vcenter.deployment.info": fields(b),
+                }}},
+            }}}})
+        };
+        let spec = || {
+            json!({"components": {"schemas": {
+                "Vcenter.Deployment.Info": {"properties": {"state": {}, "status": {}, "start_url": {}}},
+            }}})
+        };
+
+        let mut structures = Structures::new();
+        collect(
+            &component(&["size", "cpu_count"], &["state", "status", "start_URL"]),
+            &mut structures,
+        )
+        .unwrap();
+        let mut patched = spec();
+        let report = patch(&mut patched, &structures).unwrap();
+        assert_eq!(report.corrected.len(), 1);
+        assert!(
+            patched
+                .pointer("/components/schemas/Vcenter.Deployment.Info/properties/start_URL")
+                .is_some()
+        );
+
+        let mut structures = Structures::new();
+        collect(
+            &component(&["state", "size"], &["status", "cpu"]),
+            &mut structures,
+        )
+        .unwrap();
+        assert!(patch(&mut spec(), &structures).is_err());
     }
 }
