@@ -1,16 +1,20 @@
 // Loader module for converting OpenAPI specifications to ApiModel
 // This module will be gradually populated as we refactor the main loader.rs
 
-pub mod enum_docs;
 pub mod circular_references;
-pub mod validation;
-pub mod type_conversion;
+pub mod compatibility;
 pub mod data_structures;
+pub mod enum_docs;
+pub mod enum_recovery;
+pub mod inheritance;
+pub mod module_tree;
+pub mod nullable;
 pub mod operations;
 pub mod parameters;
 pub mod request_body;
 pub mod response;
-pub mod module_tree;
+pub mod type_conversion;
+pub mod validation;
 
 use anyhow;
 use indexmap::IndexMap;
@@ -18,28 +22,36 @@ use openapi30::OpenAPI;
 
 use crate::auto_model::{loader::module_tree::ModuleTreeBuilder, model::Module};
 
-use super::model::ApiModel;
 use self::{
-    validation::validate_advanced_constructs,
-    type_conversion::{resolve_schema_ref, get_schemas},
+    circular_references::{apply_circular_reference_fixes, has_by_value_cycle},
     data_structures::{to_enum, to_structure},
     operations::{load_interfaces_from_openapi, load_operations_from_openapi},
-    circular_references::apply_circular_reference_fixes,
+    type_conversion::{get_schemas, resolve_schema_ref},
+    validation::validate_advanced_constructs,
 };
+use super::model::ApiModel;
 
 /// Main function to load an OpenAPI specification into an ApiModel
 pub fn load_api_model_from_openapi(value: OpenAPI) -> (ApiModel, Vec<anyhow::Error>) {
-    let schemas_map = match get_schemas(&value) {
+    load_api_model_from_openapi_ref(&value)
+}
+
+pub fn load_api_model_from_openapi_ref(value: &OpenAPI) -> (ApiModel, Vec<anyhow::Error>) {
+    let schemas_map = match get_schemas(value) {
         Some(schemas) => schemas,
         None => {
-            return (ApiModel {
-                enums: IndexMap::new(),
-                structs: IndexMap::new(),
-                interfaces: IndexMap::new(),
-                module_tree: Module::empty(),
-            }, vec![anyhow::anyhow!("No schemas found in OpenAPI specification")]);
-        },
-
+            return (
+                ApiModel {
+                    enums: IndexMap::new(),
+                    structs: IndexMap::new(),
+                    interfaces: IndexMap::new(),
+                    module_tree: Module::empty(),
+                    decisions: Vec::new(),
+                    enum_recoveries: Vec::new(),
+                },
+                vec![anyhow::anyhow!("No schemas found in OpenAPI specification")],
+            );
+        }
     };
 
     let mut enums = IndexMap::new();
@@ -64,14 +76,15 @@ pub fn load_api_model_from_openapi(value: OpenAPI) -> (ApiModel, Vec<anyhow::Err
             Err(e) => {
                 // Only report as error if it was actually trying to be an enum but failed
                 // (e.g., has enum values but couldn't be processed)
-                if let Ok(schema) = resolve_schema_ref(ref_or_schema_item, schemas_map, schema_key) {
+                if let Ok(schema) = resolve_schema_ref(ref_or_schema_item, schemas_map, schema_key)
+                {
                     if schema.enumeration.is_some() {
                         errors.push(e);
                     }
                 }
             }
         }
-        
+
         // Try to convert to structure
         match to_structure(schema_key, ref_or_schema_item, schemas_map) {
             (Some(struct_model), field_errors) => {
@@ -87,8 +100,8 @@ pub fn load_api_model_from_openapi(value: OpenAPI) -> (ApiModel, Vec<anyhow::Err
     }
 
     // Load interfaces and operations
-    let mut interfaces = load_interfaces_from_openapi(&value);
-    let operation_errors = load_operations_from_openapi(&value, &mut interfaces);
+    let mut interfaces = load_interfaces_from_openapi(value);
+    let operation_errors = load_operations_from_openapi(value, &mut interfaces);
     errors.extend(operation_errors);
 
     // Create the module tree
@@ -118,32 +131,119 @@ pub fn load_api_model_from_openapi(value: OpenAPI) -> (ApiModel, Vec<anyhow::Err
         structs,
         interfaces,
         module_tree: module_tree_builder.build(),
+        decisions: Vec::new(),
+        enum_recoveries: Vec::new(),
     };
 
+    match enum_recovery::recover_documented_enums(&mut api_model, value) {
+        Ok(recoveries) => api_model.enum_recoveries = recoveries,
+        Err(e) => errors.push(e),
+    }
 
-    // Detect and fix circular references
-    // Apply automatic fixes to resolve circular references
-    let applied_suggestions = apply_circular_reference_fixes(&mut api_model);
-    if !applied_suggestions.is_empty() {
-        for suggestion in applied_suggestions {
-            errors.push(anyhow::anyhow!(
-                "Applied circular reference fix: boxed field '{}' in struct '{}' ({} -> {})",
-                suggestion.field_name,
-                suggestion.struct_name,
-                suggestion.original_type,
-                suggestion.boxed_type
-            ));
-        }
+    if let Some(decision) = compatibility::relax_base_error_type(&mut api_model) {
+        api_model.decisions.push(decision);
+    }
+
+    if let Err(e) = inheritance::expand_inheritance(&mut api_model) {
+        errors.push(e);
+    }
+
+    if let Some(decision) = compatibility::relax_create_spec_capability(&mut api_model) {
+        api_model.decisions.push(decision);
+    }
+
+    validate_discriminator_mappings(&api_model, &mut errors);
+    validate_named_references(&api_model, &mut errors);
+
+    // Detect and fix circular references. Boxing is a decision, not an error.
+    let boxed_fields = apply_circular_reference_fixes(&mut api_model);
+    for boxed in boxed_fields {
+        api_model.decisions.push(format!(
+            "Boxed field '{}' in struct '{}' ({} -> {})",
+            boxed.field_name, boxed.struct_name, boxed.original_type, boxed.boxed_type
+        ));
+    }
+    if has_by_value_cycle(&api_model) {
+        errors.push(anyhow::anyhow!("By-value size cycle remains after boxing"));
     }
 
     (api_model, errors)
 }
 
+/// Production loader: any remaining diagnostic is fatal.
+pub fn load_validated_api_model(value: &OpenAPI) -> Result<ApiModel, anyhow::Error> {
+    let (model, errors) = load_api_model_from_openapi_ref(value);
+    if errors.is_empty() {
+        Ok(model)
+    } else {
+        let messages: Vec<String> = errors.iter().map(|e| e.to_string()).collect();
+        Err(anyhow::anyhow!(
+            "Failed to load API model. Errors:\n{}",
+            messages.join("\n")
+        ))
+    }
+}
+
+fn validate_discriminator_mappings(api_model: &ApiModel, errors: &mut Vec<anyhow::Error>) {
+    for structure in api_model.structs.values() {
+        let Some(discriminator) = &structure.discriminator else {
+            continue;
+        };
+        if !structure.fields.contains_key(&discriminator.property_name) {
+            errors.push(anyhow::anyhow!(
+                "Discriminator property '{}' missing on schema '{}'",
+                discriminator.property_name,
+                structure.full_name
+            ));
+        }
+        for (wire, target) in &discriminator.mapping {
+            if !api_model.structs.contains_key(target) {
+                errors.push(anyhow::anyhow!(
+                    "Discriminator mapping '{}' on '{}' targets missing local schema '{}'",
+                    wire,
+                    structure.full_name,
+                    target
+                ));
+            }
+        }
+    }
+}
+
+fn validate_named_references(api_model: &ApiModel, errors: &mut Vec<anyhow::Error>) {
+    for structure in api_model.structs.values() {
+        for field in structure.fields.values() {
+            for name in named_refs(&field.data_type) {
+                if !api_model.structs.contains_key(&name) && !api_model.enums.contains_key(&name) {
+                    errors.push(anyhow::anyhow!(
+                        "Schema '{}' field '{}' references missing type '{}'",
+                        structure.full_name,
+                        field.name,
+                        name
+                    ));
+                }
+            }
+        }
+    }
+}
+
+fn named_refs(data_type: &crate::auto_model::model::DataType) -> Vec<String> {
+    use crate::auto_model::model::DataType;
+    match data_type {
+        DataType::Enum(name) | DataType::Object(name) => vec![name.clone()],
+        DataType::Array(inner)
+        | DataType::Set(inner)
+        | DataType::Map(inner)
+        | DataType::Optional(inner)
+        | DataType::Boxed(inner) => named_refs(inner),
+        DataType::Primitive(_) => Vec::new(),
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use super::*; 
-    use openapi30::OpenAPI;
     use super::super::model::{DataType, PrimitiveType};
+    use super::*;
+    use openapi30::OpenAPI;
 
     const OPENAPI_ENUM_STRUCT_TEST_JSON: &str = r###"
     {
@@ -241,78 +341,146 @@ mod tests {
     "###;
 
     fn create_test_openapi_spec() -> OpenAPI {
-        serde_json::from_str(OPENAPI_ENUM_STRUCT_TEST_JSON).expect("Failed to parse test OpenAPI JSON")
+        serde_json::from_str(OPENAPI_ENUM_STRUCT_TEST_JSON)
+            .expect("Failed to parse test OpenAPI JSON")
     }
 
     #[test]
     fn test_enum_conversion_from_openapi() {
         let openapi_spec = create_test_openapi_spec();
         let (api_model, errors) = load_api_model_from_openapi(openapi_spec);
-        
+
         // Expect one error for Test.MapLikeObject being a map type
-        assert_eq!(errors.len(), 1, "Expected 1 error for Test.MapLikeObject, got: {:?}", errors);
-        assert!(errors[0].to_string().contains("Test.MapLikeObject"), "Expected error about Test.MapLikeObject");
-        assert!(errors[0].to_string().contains("map type"), "Expected error about map type");
+        assert_eq!(
+            errors.len(),
+            1,
+            "Expected 1 error for Test.MapLikeObject, got: {:?}",
+            errors
+        );
+        assert!(
+            errors[0].to_string().contains("Test.MapLikeObject"),
+            "Expected error about Test.MapLikeObject"
+        );
+        assert!(
+            errors[0].to_string().contains("map type"),
+            "Expected error about map type"
+        );
 
-        assert_eq!(api_model.enums.len(), 4, "Expected 4 enums: SimpleEnum, RefToSimpleEnum, RefToRefToSimpleEnum, EnumWithNulls. Found: {:?}", api_model.enums.keys());
+        assert_eq!(
+            api_model.enums.len(),
+            4,
+            "Expected 4 enums: SimpleEnum, RefToSimpleEnum, RefToRefToSimpleEnum, EnumWithNulls. Found: {:?}",
+            api_model.enums.keys()
+        );
 
-        let simple_enum = api_model.enums.get("Test.SimpleEnum").expect("Test.SimpleEnum not found");
+        let simple_enum = api_model
+            .enums
+            .get("Test.SimpleEnum")
+            .expect("Test.SimpleEnum not found");
         assert_eq!(simple_enum.full_name, "Test.SimpleEnum");
-        let names: Vec<_> = simple_enum.values.iter().map(|ev| ev.name.as_str()).collect();
+        let names: Vec<_> = simple_enum
+            .values
+            .iter()
+            .map(|ev| ev.name.as_str())
+            .collect();
         assert_eq!(names, vec!["VALUE_1", "VALUE_2"]);
         assert_eq!(simple_enum.description, "A simple test enum description.");
 
-        let ref_enum = api_model.enums.get("Test.RefToSimpleEnum").expect("Test.RefToSimpleEnum not found");
-        assert_eq!(ref_enum.full_name, "Test.RefToSimpleEnum"); 
-        assert_eq!(ref_enum.description, "A simple test enum description.", "Description for RefToSimpleEnum should be its own");
+        let ref_enum = api_model
+            .enums
+            .get("Test.RefToSimpleEnum")
+            .expect("Test.RefToSimpleEnum not found");
+        assert_eq!(ref_enum.full_name, "Test.RefToSimpleEnum");
+        assert_eq!(
+            ref_enum.description, "A simple test enum description.",
+            "Description for RefToSimpleEnum should be its own"
+        );
         let names: Vec<_> = ref_enum.values.iter().map(|ev| ev.name.as_str()).collect();
-        assert_eq!(names, vec!["VALUE_1", "VALUE_2"], "Values for referenced enum do not match target");
+        assert_eq!(
+            names,
+            vec!["VALUE_1", "VALUE_2"],
+            "Values for referenced enum do not match target"
+        );
 
-        let ref_ref_enum = api_model.enums.get("Test.RefToRefToSimpleEnum").expect("Test.RefToRefToSimpleEnum not found");
+        let ref_ref_enum = api_model
+            .enums
+            .get("Test.RefToRefToSimpleEnum")
+            .expect("Test.RefToRefToSimpleEnum not found");
         assert_eq!(ref_ref_enum.full_name, "Test.RefToRefToSimpleEnum");
         assert_eq!(ref_ref_enum.description, "A simple test enum description.");
-        let names: Vec<_> = ref_ref_enum.values.iter().map(|ev| ev.name.as_str()).collect();
+        let names: Vec<_> = ref_ref_enum
+            .values
+            .iter()
+            .map(|ev| ev.name.as_str())
+            .collect();
         assert_eq!(names, vec!["VALUE_1", "VALUE_2"]);
 
-        let enum_with_nulls = api_model.enums.get("Test.EnumWithNulls").expect("Test.EnumWithNulls not found");
+        let enum_with_nulls = api_model
+            .enums
+            .get("Test.EnumWithNulls")
+            .expect("Test.EnumWithNulls not found");
         assert_eq!(enum_with_nulls.full_name, "Test.EnumWithNulls");
-        assert_eq!(enum_with_nulls.description, "An enum with null and actual values, and its own description.");
-        let names: Vec<_> = enum_with_nulls.values.iter().map(|ev| ev.name.as_str()).collect();
+        assert_eq!(
+            enum_with_nulls.description,
+            "An enum with null and actual values, and its own description."
+        );
+        let names: Vec<_> = enum_with_nulls
+            .values
+            .iter()
+            .map(|ev| ev.name.as_str())
+            .collect();
         assert_eq!(names, vec!["VALID", "ANOTHER_VALID"]);
 
-        assert!(api_model.enums.get("Test.StringNotEnumOrStruct").is_none(), "Test.StringNotEnumOrStruct should not be in enums");
+        assert!(
+            api_model.enums.get("Test.StringNotEnumOrStruct").is_none(),
+            "Test.StringNotEnumOrStruct should not be in enums"
+        );
     }
 
     #[test]
     fn test_enum_conversion_with_descriptions() {
         let mut openapi_spec = create_test_openapi_spec();
-        
+
         // Add a schema with enum descriptions
-        if let Some(schemas) = openapi_spec.components.as_mut().and_then(|c| c.schemas.as_mut()) {
+        if let Some(schemas) = openapi_spec
+            .components
+            .as_mut()
+            .and_then(|c| c.schemas.as_mut())
+        {
             let enum_with_descriptions = serde_json::json!({
                 "type": "string",
                 "description": "Test enum with descriptions.\n\nPossible values:\n  - `VALUE1`: First value description.\n  - `VALUE2`: Second value description.",
                 "enum": ["VALUE1", "VALUE2"]
             });
-            schemas.insert("Test.EnumWithDescriptions".to_string(), 
-                          openapi30::RefOr::Val(serde_json::from_value(enum_with_descriptions).unwrap()));
+            schemas.insert(
+                "Test.EnumWithDescriptions".to_string(),
+                openapi30::RefOr::Val(serde_json::from_value(enum_with_descriptions).unwrap()),
+            );
         }
-        
+
         let (api_model, errors) = load_api_model_from_openapi(openapi_spec);
-        
+
         // Expect one error for Test.MapLikeObject being a map type
-        assert_eq!(errors.len(), 1, "Expected 1 error for Test.MapLikeObject, got: {:?}", errors);
-        
+        assert_eq!(
+            errors.len(),
+            1,
+            "Expected 1 error for Test.MapLikeObject, got: {:?}",
+            errors
+        );
+
         // Check that the enum was created
-        let enum_data = api_model.enums.get("Test.EnumWithDescriptions").expect("Test.EnumWithDescriptions should be present");
+        let enum_data = api_model
+            .enums
+            .get("Test.EnumWithDescriptions")
+            .expect("Test.EnumWithDescriptions should be present");
         assert_eq!(enum_data.full_name, "Test.EnumWithDescriptions");
         assert_eq!(enum_data.values.len(), 2);
-        
+
         // Check enum values with descriptions
         let value1 = &enum_data.values[0];
         assert_eq!(value1.name, "VALUE1");
         assert_eq!(value1.description, "First value description.");
-        
+
         let value2 = &enum_data.values[1];
         assert_eq!(value2.name, "VALUE2");
         assert_eq!(value2.description, "Second value description.");
@@ -322,130 +490,422 @@ mod tests {
     fn test_structure_conversion_from_openapi() {
         let openapi_spec = create_test_openapi_spec();
         let (api_model, errors) = load_api_model_from_openapi(openapi_spec);
-        
+
         // Expect one error for Test.MapLikeObject being a map type
-        assert_eq!(errors.len(), 1, "Expected 1 error for Test.MapLikeObject, got: {:?}", errors);
-        assert!(errors[0].to_string().contains("Test.MapLikeObject"), "Expected error about Test.MapLikeObject");
+        assert_eq!(
+            errors.len(),
+            1,
+            "Expected 1 error for Test.MapLikeObject, got: {:?}",
+            errors
+        );
+        assert!(
+            errors[0].to_string().contains("Test.MapLikeObject"),
+            "Expected error about Test.MapLikeObject"
+        );
 
-        assert_eq!(api_model.structs.len(), 4, "Expected 4 structs. Found: {:?}", api_model.structs.keys());
-        assert!(api_model.structs.get("Test.MapLikeObject").is_none(), "Test.MapLikeObject should have been skipped");
+        assert_eq!(
+            api_model.structs.len(),
+            4,
+            "Expected 4 structs. Found: {:?}",
+            api_model.structs.keys()
+        );
+        assert!(
+            api_model.structs.get("Test.MapLikeObject").is_none(),
+            "Test.MapLikeObject should have been skipped"
+        );
 
-        let simple_struct = api_model.structs.get("Test.SimpleStruct").expect("Test.SimpleStruct not found");
+        let simple_struct = api_model
+            .structs
+            .get("Test.SimpleStruct")
+            .expect("Test.SimpleStruct not found");
         assert_eq!(simple_struct.description, "A simple test structure.");
-        assert_eq!(simple_struct.fields.len(), 1, "Test.SimpleStruct fields count");
-        assert!(simple_struct.fields.get("id").is_some(), "Test.SimpleStruct missing id field");
-        assert_eq!(simple_struct.fields.get("id").unwrap().description, "The ID of the simple struct.");
+        assert_eq!(
+            simple_struct.fields.len(),
+            1,
+            "Test.SimpleStruct fields count"
+        );
+        assert!(
+            simple_struct.fields.get("id").is_some(),
+            "Test.SimpleStruct missing id field"
+        );
+        assert_eq!(
+            simple_struct.fields.get("id").unwrap().description,
+            "The ID of the simple struct."
+        );
 
-        let ref_struct = api_model.structs.get("Test.RefToSimpleStruct").expect("Test.RefToSimpleStruct not found");
-        assert_eq!(ref_struct.description, "A simple test structure.", "Description for RefToSimpleStruct should be its own");
-        assert_eq!(ref_struct.fields.len(), 1, "Test.RefToSimpleStruct should inherit fields");
-        assert!(ref_struct.fields.get("id").is_some(), "Test.RefToSimpleStruct missing inherited id field");
-        assert_eq!(ref_struct.fields.get("id").unwrap().description, "The ID of the simple struct.", "Inherited field description mismatch");
-
+        let ref_struct = api_model
+            .structs
+            .get("Test.RefToSimpleStruct")
+            .expect("Test.RefToSimpleStruct not found");
+        assert_eq!(
+            ref_struct.description, "A simple test structure.",
+            "Description for RefToSimpleStruct should be its own"
+        );
+        assert_eq!(
+            ref_struct.fields.len(),
+            1,
+            "Test.RefToSimpleStruct should inherit fields"
+        );
+        assert!(
+            ref_struct.fields.get("id").is_some(),
+            "Test.RefToSimpleStruct missing inherited id field"
+        );
+        assert_eq!(
+            ref_struct.fields.get("id").unwrap().description,
+            "The ID of the simple struct.",
+            "Inherited field description mismatch"
+        );
     }
 
     #[test]
-    fn test_field_parsing_for_allfieldtypesstruct() { 
+    fn test_field_parsing_for_allfieldtypesstruct() {
         let openapi_spec = create_test_openapi_spec();
         let (api_model, errors) = load_api_model_from_openapi(openapi_spec);
-        
-        // Expect one error for Test.MapLikeObject being a map type
-        assert_eq!(errors.len(), 1, "Expected 1 error for Test.MapLikeObject, got: {:?}", errors);
-        assert!(errors[0].to_string().contains("Test.MapLikeObject"), "Expected error about Test.MapLikeObject");
 
-        let all_fields_struct = api_model.structs.get("Test.AllFieldTypesStruct")
+        // Expect one error for Test.MapLikeObject being a map type
+        assert_eq!(
+            errors.len(),
+            1,
+            "Expected 1 error for Test.MapLikeObject, got: {:?}",
+            errors
+        );
+        assert!(
+            errors[0].to_string().contains("Test.MapLikeObject"),
+            "Expected error about Test.MapLikeObject"
+        );
+
+        let all_fields_struct = api_model
+            .structs
+            .get("Test.AllFieldTypesStruct")
             .expect("Test.AllFieldTypesStruct not found in parsed model");
 
-        assert_eq!(all_fields_struct.fields.len(), 29, "Incorrect number of fields for Test.AllFieldTypesStruct. Expected 29, got {}. Fields: {:?}", all_fields_struct.fields.len(), all_fields_struct.fields.keys());
+        assert_eq!(
+            all_fields_struct.fields.len(),
+            29,
+            "Incorrect number of fields for Test.AllFieldTypesStruct. Expected 29, got {}. Fields: {:?}",
+            all_fields_struct.fields.len(),
+            all_fields_struct.fields.keys()
+        );
 
-        let check_field = |field_name: &str, expected_description: &str, _expected_required: bool, expected_data_type: DataType| {
-            let field = all_fields_struct.fields.get(field_name)
-                .unwrap_or_else(|| panic!("Field '{}' not found in Test.AllFieldTypesStruct", field_name));
-            assert_eq!(field.name, field_name, "Field name mismatch for {}", field_name);
-            assert_eq!(field.description, expected_description, "Description mismatch for field '{}'", field_name);
-            assert_eq!(field.data_type, expected_data_type, "DataType mismatch for {}", field_name);
+        let check_field = |field_name: &str,
+                           expected_description: &str,
+                           _expected_required: bool,
+                           expected_data_type: DataType| {
+            let field = all_fields_struct.fields.get(field_name).unwrap_or_else(|| {
+                panic!(
+                    "Field '{}' not found in Test.AllFieldTypesStruct",
+                    field_name
+                )
+            });
+            assert_eq!(
+                field.name, field_name,
+                "Field name mismatch for {}",
+                field_name
+            );
+            assert_eq!(
+                field.description, expected_description,
+                "Description mismatch for field '{}'",
+                field_name
+            );
+            assert_eq!(
+                field.data_type, expected_data_type,
+                "DataType mismatch for {}",
+                field_name
+            );
         };
-        
-        check_field("simple_string_field", "A basic string.", false, DataType::Optional(Box::new(DataType::Primitive(PrimitiveType::String))));
-        check_field("required_string_field", "A required string.", true, DataType::Primitive(PrimitiveType::String));
-        check_field("integer_field", "An integer, maps to Long.", false, DataType::Optional(Box::new(DataType::Primitive(PrimitiveType::Long))));
-        check_field("int32_field", "An int32.", false, DataType::Optional(Box::new(DataType::Primitive(PrimitiveType::Long)))); 
-        check_field("number_field", "A number, maps to Double.", false, DataType::Optional(Box::new(DataType::Primitive(PrimitiveType::Double))));
-        check_field("float_field", "A float number.", false, DataType::Optional(Box::new(DataType::Primitive(PrimitiveType::Double)))); 
-        check_field("long_field_from_number", "Number with int64 format.", false, DataType::Optional(Box::new(DataType::Primitive(PrimitiveType::Long))));
-        check_field("double_field_from_number", "Number with double format.", false, DataType::Optional(Box::new(DataType::Primitive(PrimitiveType::Double))));
-        check_field("boolean_field", "A boolean.", false, DataType::Optional(Box::new(DataType::Primitive(PrimitiveType::Boolean))));
-        check_field("binary_field", "A binary string.", false, DataType::Optional(Box::new(DataType::Primitive(PrimitiveType::Binary))));
-        check_field("password_field", "A secret string.", false, DataType::Optional(Box::new(DataType::Primitive(PrimitiveType::Secret)))); 
-        check_field("datetime_field", "A date-time string.", false, DataType::Optional(Box::new(DataType::Primitive(PrimitiveType::DateTime))));
-        check_field("uri_field", "A URI string.", false, DataType::Optional(Box::new(DataType::Primitive(PrimitiveType::Uri))));
-        check_field("uuid_field", "A UUID string.", false, DataType::Optional(Box::new(DataType::Primitive(PrimitiveType::String)))); 
-        check_field("opaque_field", "An opaque field with no type.", false, DataType::Optional(Box::new(DataType::Primitive(PrimitiveType::Opaque))));
-        check_field("schemaless_object_field", "A schemaless object.", false, DataType::Optional(Box::new(DataType::Primitive(PrimitiveType::Object))));
 
-        check_field("array_of_strings", "Array of strings.", false, DataType::Optional(Box::new(DataType::Array(Box::new(DataType::Primitive(PrimitiveType::String))))));
-        check_field("required_array_of_strings", "Required array of strings.", true, DataType::Array(Box::new(DataType::Primitive(PrimitiveType::String))));
-        check_field("set_of_integers", "Set of integers.", false, DataType::Optional(Box::new(DataType::Set(Box::new(DataType::Primitive(PrimitiveType::Long))))));
-        check_field("array_of_ref_enums", "Array of referenced enums.", false, DataType::Optional(Box::new(DataType::Array(Box::new(DataType::Enum("Test.SimpleEnum".to_string()))))));
-        
-        check_field("map_to_string_field", "Map to string.", false, DataType::Optional(Box::new(DataType::Map(Box::new(DataType::Primitive(PrimitiveType::String))))));
-        check_field("map_to_ref_struct_field", "Map to SimpleStruct.", false, DataType::Optional(Box::new(DataType::Map(Box::new(DataType::Object("Test.SimpleStruct".to_string()))))));
-        check_field("map_any_value_field", "Map to any value (opaque).", false, DataType::Optional(Box::new(DataType::Map(Box::new(DataType::Primitive(PrimitiveType::Opaque))))));
+        check_field(
+            "simple_string_field",
+            "A basic string.",
+            false,
+            DataType::Optional(Box::new(DataType::Primitive(PrimitiveType::String))),
+        );
+        check_field(
+            "required_string_field",
+            "A required string.",
+            true,
+            DataType::Primitive(PrimitiveType::String),
+        );
+        check_field(
+            "integer_field",
+            "An integer, maps to Long.",
+            false,
+            DataType::Optional(Box::new(DataType::Primitive(PrimitiveType::Long))),
+        );
+        check_field(
+            "int32_field",
+            "An int32.",
+            false,
+            DataType::Optional(Box::new(DataType::Primitive(PrimitiveType::Long))),
+        );
+        check_field(
+            "number_field",
+            "A number, maps to Double.",
+            false,
+            DataType::Optional(Box::new(DataType::Primitive(PrimitiveType::Double))),
+        );
+        check_field(
+            "float_field",
+            "A float number.",
+            false,
+            DataType::Optional(Box::new(DataType::Primitive(PrimitiveType::Double))),
+        );
+        check_field(
+            "long_field_from_number",
+            "Number with int64 format.",
+            false,
+            DataType::Optional(Box::new(DataType::Primitive(PrimitiveType::Long))),
+        );
+        check_field(
+            "double_field_from_number",
+            "Number with double format.",
+            false,
+            DataType::Optional(Box::new(DataType::Primitive(PrimitiveType::Double))),
+        );
+        check_field(
+            "boolean_field",
+            "A boolean.",
+            false,
+            DataType::Optional(Box::new(DataType::Primitive(PrimitiveType::Boolean))),
+        );
+        check_field(
+            "binary_field",
+            "A binary string.",
+            false,
+            DataType::Optional(Box::new(DataType::Primitive(PrimitiveType::Binary))),
+        );
+        check_field(
+            "password_field",
+            "A secret string.",
+            false,
+            DataType::Optional(Box::new(DataType::Primitive(PrimitiveType::Secret))),
+        );
+        check_field(
+            "datetime_field",
+            "A date-time string.",
+            false,
+            DataType::Optional(Box::new(DataType::Primitive(PrimitiveType::DateTime))),
+        );
+        check_field(
+            "uri_field",
+            "A URI string.",
+            false,
+            DataType::Optional(Box::new(DataType::Primitive(PrimitiveType::Uri))),
+        );
+        check_field(
+            "uuid_field",
+            "A UUID string.",
+            false,
+            DataType::Optional(Box::new(DataType::Primitive(PrimitiveType::String))),
+        );
+        check_field(
+            "opaque_field",
+            "An opaque field with no type.",
+            false,
+            DataType::Optional(Box::new(DataType::Primitive(PrimitiveType::Opaque))),
+        );
+        check_field(
+            "schemaless_object_field",
+            "A schemaless object.",
+            false,
+            DataType::Optional(Box::new(DataType::Primitive(PrimitiveType::Object))),
+        );
 
-        check_field("ref_enum_field", "A simple test enum description.", false, DataType::Optional(Box::new(DataType::Enum("Test.SimpleEnum".to_string()))));
-        check_field("required_ref_enum_field", "A simple test enum description.", true, DataType::Enum("Test.SimpleEnum".to_string()));
-        check_field("ref_struct_field", "A simple test structure.", false, DataType::Optional(Box::new(DataType::Object("Test.SimpleStruct".to_string()))));
-        check_field("allof_ref_struct_field", "Field AllOf ref to SimpleStruct.", false, DataType::Optional(Box::new(DataType::Object("Test.SimpleStruct".to_string()))));
-    
-        check_field("inferred_array_no_type", "Array inferred from items, no top type.", false, DataType::Optional(Box::new(DataType::Array(Box::new(DataType::Primitive(PrimitiveType::String))))));
-        check_field("inferred_object_no_type", "Object inferred from props, no top type.", false, DataType::Optional(Box::new(DataType::Primitive(PrimitiveType::Object))));
+        check_field(
+            "array_of_strings",
+            "Array of strings.",
+            false,
+            DataType::Optional(Box::new(DataType::Array(Box::new(DataType::Primitive(
+                PrimitiveType::String,
+            ))))),
+        );
+        check_field(
+            "required_array_of_strings",
+            "Required array of strings.",
+            true,
+            DataType::Array(Box::new(DataType::Primitive(PrimitiveType::String))),
+        );
+        check_field(
+            "set_of_integers",
+            "Set of integers.",
+            false,
+            DataType::Optional(Box::new(DataType::Set(Box::new(DataType::Primitive(
+                PrimitiveType::Long,
+            ))))),
+        );
+        check_field(
+            "array_of_ref_enums",
+            "Array of referenced enums.",
+            false,
+            DataType::Optional(Box::new(DataType::Array(Box::new(DataType::Enum(
+                "Test.SimpleEnum".to_string(),
+            ))))),
+        );
+
+        check_field(
+            "map_to_string_field",
+            "Map to string.",
+            false,
+            DataType::Optional(Box::new(DataType::Map(Box::new(DataType::Primitive(
+                PrimitiveType::String,
+            ))))),
+        );
+        check_field(
+            "map_to_ref_struct_field",
+            "Map to SimpleStruct.",
+            false,
+            DataType::Optional(Box::new(DataType::Map(Box::new(DataType::Object(
+                "Test.SimpleStruct".to_string(),
+            ))))),
+        );
+        check_field(
+            "map_any_value_field",
+            "Map to any value (opaque).",
+            false,
+            DataType::Optional(Box::new(DataType::Map(Box::new(DataType::Primitive(
+                PrimitiveType::Opaque,
+            ))))),
+        );
+
+        check_field(
+            "ref_enum_field",
+            "A simple test enum description.",
+            false,
+            DataType::Optional(Box::new(DataType::Enum("Test.SimpleEnum".to_string()))),
+        );
+        check_field(
+            "required_ref_enum_field",
+            "A simple test enum description.",
+            true,
+            DataType::Enum("Test.SimpleEnum".to_string()),
+        );
+        check_field(
+            "ref_struct_field",
+            "A simple test structure.",
+            false,
+            DataType::Optional(Box::new(DataType::Object("Test.SimpleStruct".to_string()))),
+        );
+        check_field(
+            "allof_ref_struct_field",
+            "Field AllOf ref to SimpleStruct.",
+            false,
+            DataType::Optional(Box::new(DataType::Object("Test.SimpleStruct".to_string()))),
+        );
+
+        check_field(
+            "inferred_array_no_type",
+            "Array inferred from items, no top type.",
+            false,
+            DataType::Optional(Box::new(DataType::Array(Box::new(DataType::Primitive(
+                PrimitiveType::String,
+            ))))),
+        );
+        check_field(
+            "inferred_object_no_type",
+            "Object inferred from props, no top type.",
+            false,
+            DataType::Optional(Box::new(DataType::Primitive(PrimitiveType::Object))),
+        );
     }
 
     #[test]
     fn test_optional_field_wrapping() {
         let openapi_spec = create_test_openapi_spec();
         let (api_model, errors) = load_api_model_from_openapi(openapi_spec);
-        
-        // Expect one error for Test.MapLikeObject being a map type
-        assert_eq!(errors.len(), 1, "Expected 1 error for Test.MapLikeObject, got: {:?}", errors);
-        assert!(errors[0].to_string().contains("Test.MapLikeObject"), "Expected error about Test.MapLikeObject");
 
-        let simple_struct = api_model.structs.get("Test.SimpleStruct")
+        // Expect one error for Test.MapLikeObject being a map type
+        assert_eq!(
+            errors.len(),
+            1,
+            "Expected 1 error for Test.MapLikeObject, got: {:?}",
+            errors
+        );
+        assert!(
+            errors[0].to_string().contains("Test.MapLikeObject"),
+            "Expected error about Test.MapLikeObject"
+        );
+
+        let simple_struct = api_model
+            .structs
+            .get("Test.SimpleStruct")
             .expect("Test.SimpleStruct not found in parsed model");
 
         // The 'id' field is required in the OpenAPI spec, so it should NOT be wrapped in Optional
         let id_field = simple_struct.fields.get("id").expect("id field not found");
-        assert_eq!(id_field.data_type, DataType::Primitive(PrimitiveType::String), 
-                   "Required field 'id' should not be wrapped in Optional");
+        assert_eq!(
+            id_field.data_type,
+            DataType::Primitive(PrimitiveType::String),
+            "Required field 'id' should not be wrapped in Optional"
+        );
 
-        let all_fields_struct = api_model.structs.get("Test.AllFieldTypesStruct")
+        let all_fields_struct = api_model
+            .structs
+            .get("Test.AllFieldTypesStruct")
             .expect("Test.AllFieldTypesStruct not found in parsed model");
 
         // Check that required fields are NOT wrapped in Optional
-        let required_string_field = all_fields_struct.fields.get("required_string_field").expect("required_string_field not found");
-        assert_eq!(required_string_field.data_type, DataType::Primitive(PrimitiveType::String), 
-                   "Required field 'required_string_field' should not be wrapped in Optional");
+        let required_string_field = all_fields_struct
+            .fields
+            .get("required_string_field")
+            .expect("required_string_field not found");
+        assert_eq!(
+            required_string_field.data_type,
+            DataType::Primitive(PrimitiveType::String),
+            "Required field 'required_string_field' should not be wrapped in Optional"
+        );
 
-        let required_ref_enum_field = all_fields_struct.fields.get("required_ref_enum_field").expect("required_ref_enum_field not found");
-        assert_eq!(required_ref_enum_field.data_type, DataType::Enum("Test.SimpleEnum".to_string()), 
-                   "Required field 'required_ref_enum_field' should not be wrapped in Optional");
+        let required_ref_enum_field = all_fields_struct
+            .fields
+            .get("required_ref_enum_field")
+            .expect("required_ref_enum_field not found");
+        assert_eq!(
+            required_ref_enum_field.data_type,
+            DataType::Enum("Test.SimpleEnum".to_string()),
+            "Required field 'required_ref_enum_field' should not be wrapped in Optional"
+        );
 
-        let required_array_field = all_fields_struct.fields.get("required_array_of_strings").expect("required_array_of_strings not found");
-        assert_eq!(required_array_field.data_type, DataType::Array(Box::new(DataType::Primitive(PrimitiveType::String))), 
-                   "Required field 'required_array_of_strings' should not be wrapped in Optional");
+        let required_array_field = all_fields_struct
+            .fields
+            .get("required_array_of_strings")
+            .expect("required_array_of_strings not found");
+        assert_eq!(
+            required_array_field.data_type,
+            DataType::Array(Box::new(DataType::Primitive(PrimitiveType::String))),
+            "Required field 'required_array_of_strings' should not be wrapped in Optional"
+        );
 
         // Check that optional fields ARE wrapped in Optional
-        let simple_string_field = all_fields_struct.fields.get("simple_string_field").expect("simple_string_field not found");
-        assert_eq!(simple_string_field.data_type, DataType::Optional(Box::new(DataType::Primitive(PrimitiveType::String))), 
-                   "Optional field 'simple_string_field' should be wrapped in Optional");
+        let simple_string_field = all_fields_struct
+            .fields
+            .get("simple_string_field")
+            .expect("simple_string_field not found");
+        assert_eq!(
+            simple_string_field.data_type,
+            DataType::Optional(Box::new(DataType::Primitive(PrimitiveType::String))),
+            "Optional field 'simple_string_field' should be wrapped in Optional"
+        );
 
-        let ref_enum_field = all_fields_struct.fields.get("ref_enum_field").expect("ref_enum_field not found");
-        assert_eq!(ref_enum_field.data_type, DataType::Optional(Box::new(DataType::Enum("Test.SimpleEnum".to_string()))), 
-                   "Optional field 'ref_enum_field' should be wrapped in Optional");
+        let ref_enum_field = all_fields_struct
+            .fields
+            .get("ref_enum_field")
+            .expect("ref_enum_field not found");
+        assert_eq!(
+            ref_enum_field.data_type,
+            DataType::Optional(Box::new(DataType::Enum("Test.SimpleEnum".to_string()))),
+            "Optional field 'ref_enum_field' should be wrapped in Optional"
+        );
 
-        let array_field = all_fields_struct.fields.get("array_of_strings").expect("array_of_strings not found");
-        assert_eq!(array_field.data_type, DataType::Optional(Box::new(DataType::Array(Box::new(DataType::Primitive(PrimitiveType::String))))), 
-                   "Optional field 'array_of_strings' should be wrapped in Optional");
+        let array_field = all_fields_struct
+            .fields
+            .get("array_of_strings")
+            .expect("array_of_strings not found");
+        assert_eq!(
+            array_field.data_type,
+            DataType::Optional(Box::new(DataType::Array(Box::new(DataType::Primitive(
+                PrimitiveType::String
+            ))))),
+            "Optional field 'array_of_strings' should be wrapped in Optional"
+        );
     }
 
     #[test]
@@ -543,29 +1003,63 @@ mod tests {
         // Some errors are expected, so we do not assert errors.is_empty() here
 
         // Verify the main struct was created
-        let workloads_config = api_model.structs.get("Vcenter.NamespaceManagement.WorkloadsStorageConfig")
+        let workloads_config = api_model
+            .structs
+            .get("Vcenter.NamespaceManagement.WorkloadsStorageConfig")
             .expect("Vcenter.NamespaceManagement.WorkloadsStorageConfig not found");
 
         // Test the specific pattern from requirements.md
-        let cloud_native_file_volume_field = workloads_config.fields.get("cloud_native_file_volume")
+        let cloud_native_file_volume_field = workloads_config
+            .fields
+            .get("cloud_native_file_volume")
             .expect("cloud_native_file_volume field not found");
 
-        assert_eq!(cloud_native_file_volume_field.name, "cloud_native_file_volume");
-        assert_eq!(cloud_native_file_volume_field.data_type, DataType::Optional(Box::new(DataType::Object("Vcenter.NamespaceManagement.CNSFileConfig".to_string()))));
-        assert!(cloud_native_file_volume_field.description.contains("Cloud Native Storage file volume support"));
-        assert!(cloud_native_file_volume_field.description.contains("ReadWriteMany"));
-        assert!(cloud_native_file_volume_field.description.contains("vSphere API 8.0.0.1"));
+        assert_eq!(
+            cloud_native_file_volume_field.name,
+            "cloud_native_file_volume"
+        );
+        assert_eq!(
+            cloud_native_file_volume_field.data_type,
+            DataType::Optional(Box::new(DataType::Object(
+                "Vcenter.NamespaceManagement.CNSFileConfig".to_string()
+            )))
+        );
+        assert!(
+            cloud_native_file_volume_field
+                .description
+                .contains("Cloud Native Storage file volume support")
+        );
+        assert!(
+            cloud_native_file_volume_field
+                .description
+                .contains("ReadWriteMany")
+        );
+        assert!(
+            cloud_native_file_volume_field
+                .description
+                .contains("vSphere API 8.0.0.1")
+        );
 
         // Test allOf with enum reference
-        let allof_ref_enum_field = workloads_config.fields.get("allof_ref_enum_field")
+        let allof_ref_enum_field = workloads_config
+            .fields
+            .get("allof_ref_enum_field")
             .expect("allof_ref_enum_field not found");
 
         assert_eq!(allof_ref_enum_field.name, "allof_ref_enum_field");
-        assert_eq!(allof_ref_enum_field.data_type, DataType::Optional(Box::new(DataType::Enum("Test.SimpleEnum".to_string()))));
-        assert_eq!(allof_ref_enum_field.description, "A field that references an enum via allOf pattern.");
+        assert_eq!(
+            allof_ref_enum_field.data_type,
+            DataType::Optional(Box::new(DataType::Enum("Test.SimpleEnum".to_string())))
+        );
+        assert_eq!(
+            allof_ref_enum_field.description,
+            "A field that references an enum via allOf pattern."
+        );
 
         // Test error conditions
-        let (_api_model, _errors) = load_api_model_from_openapi(serde_json::from_str(REFERENCES_TYPE_FIELDS_TEST_JSON).unwrap());
+        let (_api_model, _errors) = load_api_model_from_openapi(
+            serde_json::from_str(REFERENCES_TYPE_FIELDS_TEST_JSON).unwrap(),
+        );
         // The current implementation continues processing even with errors, so we check that the valid fields are still processed
         // Some errors are expected, so we do not assert errors.is_empty() here
     }
@@ -627,32 +1121,74 @@ mod tests {
         // The current implementation continues processing and skips problematic fields
         let (api_model, errors) = load_api_model_from_openapi(openapi_spec);
         // Some errors are expected, so we do not assert errors.is_empty() here
-        
+
         // Verify that specific error conditions are detected
         let error_messages: Vec<String> = errors.iter().map(|e| e.to_string()).collect();
-        
 
-        
         // Check for specific error patterns
-        assert!(error_messages.iter().any(|msg| msg.contains("allof_multiple_items") && msg.contains("allOf must have exactly one item")), 
-                "Should have error for allOf with multiple items");
-        assert!(error_messages.iter().any(|msg| msg.contains("allof_non_reference_items") && msg.contains("allOf item must be a reference")), 
-                "Should have error for allOf with non-reference items");
-        assert!(error_messages.iter().any(|msg| msg.contains("allof_invalid_ref") && msg.contains("Invalid reference format")), 
-                "Should have error for allOf with invalid reference format");
-        assert!(error_messages.iter().any(|msg| msg.contains("allof_empty_array") && msg.contains("allOf must have at least one item")), 
-                "Should have error for allOf with empty array");
-        
-        let error_struct = api_model.structs.get("Test.ErrorStruct")
+        assert!(
+            error_messages
+                .iter()
+                .any(|msg| msg.contains("allof_multiple_items")
+                    && msg.contains("allOf must have exactly one item")),
+            "Should have error for allOf with multiple items"
+        );
+        assert!(
+            error_messages
+                .iter()
+                .any(|msg| msg.contains("allof_non_reference_items")
+                    && msg.contains("allOf item must be a reference")),
+            "Should have error for allOf with non-reference items"
+        );
+        assert!(
+            error_messages
+                .iter()
+                .any(|msg| msg.contains("allof_invalid_ref")
+                    && msg.contains("Invalid reference format")),
+            "Should have error for allOf with invalid reference format"
+        );
+        assert!(
+            error_messages
+                .iter()
+                .any(|msg| msg.contains("allof_empty_array")
+                    && msg.contains("allOf must have at least one item")),
+            "Should have error for allOf with empty array"
+        );
+
+        let error_struct = api_model
+            .structs
+            .get("Test.ErrorStruct")
             .expect("Test.ErrorStruct should be created despite allOf errors");
-        
+
         // The struct should be created but the problematic fields should be skipped
-        assert_eq!(error_struct.fields.len(), 1, "Should have only the valid field");
-        assert!(error_struct.fields.get("valid_field").is_some(), "Valid field should be present");
-        assert!(error_struct.fields.get("allof_multiple_items").is_none(), "Problematic field should be skipped");
-        assert!(error_struct.fields.get("allof_non_reference_items").is_none(), "Problematic field should be skipped");
-        assert!(error_struct.fields.get("allof_invalid_ref").is_none(), "Problematic field should be skipped");
-        assert!(error_struct.fields.get("allof_empty_array").is_none(), "Problematic field should be skipped");
+        assert_eq!(
+            error_struct.fields.len(),
+            1,
+            "Should have only the valid field"
+        );
+        assert!(
+            error_struct.fields.get("valid_field").is_some(),
+            "Valid field should be present"
+        );
+        assert!(
+            error_struct.fields.get("allof_multiple_items").is_none(),
+            "Problematic field should be skipped"
+        );
+        assert!(
+            error_struct
+                .fields
+                .get("allof_non_reference_items")
+                .is_none(),
+            "Problematic field should be skipped"
+        );
+        assert!(
+            error_struct.fields.get("allof_invalid_ref").is_none(),
+            "Problematic field should be skipped"
+        );
+        assert!(
+            error_struct.fields.get("allof_empty_array").is_none(),
+            "Problematic field should be skipped"
+        );
     }
 
     #[test]
@@ -726,32 +1262,58 @@ mod tests {
             .expect("Failed to parse discriminator test OpenAPI JSON");
 
         let (api_model, errors) = load_api_model_from_openapi(openapi_spec);
-        
+
         // Should have no errors
         assert!(errors.is_empty(), "Unexpected errors: {:?}", errors);
-        
+
         // Should have 3 structs
         assert_eq!(api_model.structs.len(), 3);
-        
+
         // Check base type has discriminator
-        let base_error = api_model.structs.get("Oauth2.Errors.Error")
+        let base_error = api_model
+            .structs
+            .get("Oauth2.Errors.Error")
             .expect("Base error type not found");
         assert!(base_error.discriminator.is_some());
-        
+
         let discriminator = base_error.discriminator.as_ref().unwrap();
         assert_eq!(discriminator.property_name, "error");
         assert_eq!(discriminator.mapping.len(), 2);
-        assert_eq!(discriminator.mapping.get("invalid_client"), Some(&"Oauth2.Errors.InvalidClient".to_string()));
-        assert_eq!(discriminator.mapping.get("invalid_grant"), Some(&"Oauth2.Errors.InvalidGrant".to_string()));
-        
+        assert_eq!(
+            discriminator.mapping.get("invalid_client"),
+            Some(&"Oauth2.Errors.InvalidClient".to_string())
+        );
+        assert_eq!(
+            discriminator.mapping.get("invalid_grant"),
+            Some(&"Oauth2.Errors.InvalidGrant".to_string())
+        );
+
         // Check derived types have base_type set
-        let invalid_client = api_model.structs.get("Oauth2.Errors.InvalidClient")
+        let invalid_client = api_model
+            .structs
+            .get("Oauth2.Errors.InvalidClient")
             .expect("InvalidClient type not found");
-        assert_eq!(invalid_client.base_type, Some("Oauth2.Errors.Error".to_string()));
-        
-        let invalid_grant = api_model.structs.get("Oauth2.Errors.InvalidGrant")
+        assert_eq!(
+            invalid_client.base_type,
+            Some("Oauth2.Errors.Error".to_string())
+        );
+
+        let invalid_grant = api_model
+            .structs
+            .get("Oauth2.Errors.InvalidGrant")
             .expect("InvalidGrant type not found");
-        assert_eq!(invalid_grant.base_type, Some("Oauth2.Errors.Error".to_string()));
+        assert_eq!(
+            invalid_grant.base_type,
+            Some("Oauth2.Errors.Error".to_string())
+        );
+
+        assert!(base_error.fields.contains_key("error"));
+        assert!(invalid_client.fields.contains_key("error"));
+        assert!(invalid_client.fields.contains_key("challenge"));
+        assert_eq!(
+            invalid_client.fields["error"].origin_schema,
+            "Oauth2.Errors.Error"
+        );
     }
 
     #[test]
@@ -798,14 +1360,20 @@ mod tests {
             .expect("Failed to parse unsupported constructs test OpenAPI JSON");
 
         let (api_model, errors) = load_api_model_from_openapi(openapi_spec);
-        
+
         // Should have errors for unsupported constructs
         assert!(!errors.is_empty());
-        
+
         let error_messages: Vec<String> = errors.iter().map(|e| e.to_string()).collect();
-        assert!(error_messages.iter().any(|msg| msg.contains("oneOf")), "No oneOf error found");
-        assert!(error_messages.iter().any(|msg| msg.contains("anyOf")), "No anyOf error found");
-        
+        assert!(
+            error_messages.iter().any(|msg| msg.contains("oneOf")),
+            "No oneOf error found"
+        );
+        assert!(
+            error_messages.iter().any(|msg| msg.contains("anyOf")),
+            "No anyOf error found"
+        );
+
         // Should still process valid schemas
         assert!(api_model.structs.contains_key("Test.SimpleStruct"));
         assert!(api_model.enums.contains_key("Test.SimpleEnum"));
@@ -876,43 +1444,64 @@ mod tests {
             .expect("Failed to parse module tree test OpenAPI JSON");
 
         let (api_model, errors) = load_api_model_from_openapi(openapi_spec);
-        
+
         // Should have no errors
         assert!(errors.is_empty(), "Unexpected errors: {:?}", errors);
-        
+
         // Check that the module tree was built correctly
         let module_tree = &api_model.module_tree;
-        
+
         // Check appliance module
         assert!(module_tree.submodules.contains_key("appliance"));
         let appliance_module = &module_tree.submodules["appliance"];
-        
+
         // Check appliance enum
-        assert!(appliance_module.enums.contains_key("Appliance.AutoRollbackState"));
-        assert_eq!(appliance_module.enums["Appliance.AutoRollbackState"], "AutoRollbackState");
-        
+        assert!(
+            appliance_module
+                .enums
+                .contains_key("Appliance.AutoRollbackState")
+        );
+        assert_eq!(
+            appliance_module.enums["Appliance.AutoRollbackState"],
+            "AutoRollbackState"
+        );
+
         // Check appliance.local_accounts module
         assert!(appliance_module.submodules.contains_key("local_accounts"));
         let local_accounts_module = &appliance_module.submodules["local_accounts"];
-        
+
         // Check local_accounts interface
-        assert!(local_accounts_module.interfaces.contains_key("Appliance.LocalAccounts.Policy"));
-        assert_eq!(local_accounts_module.interfaces["Appliance.LocalAccounts.Policy"], "Policy");
-        
+        assert!(
+            local_accounts_module
+                .interfaces
+                .contains_key("Appliance.LocalAccounts.Policy")
+        );
+        assert_eq!(
+            local_accounts_module.interfaces["Appliance.LocalAccounts.Policy"],
+            "Policy"
+        );
+
         // Check local_accounts.policy data structure
         assert!(local_accounts_module.submodules.contains_key("policy"));
         let policy_module = &local_accounts_module.submodules["policy"];
-        assert!(policy_module.data_structures.contains_key("Appliance.LocalAccounts.Policy.Info"));
-        assert_eq!(policy_module.data_structures["Appliance.LocalAccounts.Policy.Info"], "Info");
-        
+        assert!(
+            policy_module
+                .data_structures
+                .contains_key("Appliance.LocalAccounts.Policy.Info")
+        );
+        assert_eq!(
+            policy_module.data_structures["Appliance.LocalAccounts.Policy.Info"],
+            "Info"
+        );
+
         // Check vcenter module
         assert!(module_tree.submodules.contains_key("vcenter"));
         let vcenter_module = &module_tree.submodules["vcenter"];
-        
+
         // Check vcenter.vm module
         assert!(vcenter_module.submodules.contains_key("vm"));
         let vm_module = &vcenter_module.submodules["vm"];
-        
+
         // Check vm data structure
         assert!(vm_module.data_structures.contains_key("Vcenter.VM.Info"));
         assert_eq!(vm_module.data_structures["Vcenter.VM.Info"], "Info");
@@ -946,78 +1535,103 @@ mod tests {
                 }
             }
         }"#;
-        
+
         let openapi_spec: OpenAPI = serde_json::from_str(collision_test_json).unwrap();
         let (api_model, errors) = load_api_model_from_openapi(openapi_spec);
-        
-        // Should have collision errors (both "Vcenter.VM.Info" and "Vcenter.Vm.Info" 
+
+        // Should have collision errors (both "Vcenter.VM.Info" and "Vcenter.Vm.Info"
         // would result in "Info" as the Rust name in the "vcenter::vm" module)
         assert!(!errors.is_empty(), "Should detect naming collisions");
-        
+
         // Check that the error message contains collision information
         let error_messages: Vec<String> = errors.iter().map(|e| e.to_string()).collect();
-        let has_collision_error = error_messages.iter().any(|msg| msg.contains("Naming collision"));
-        assert!(has_collision_error, "Should have collision error message: {:?}", error_messages);
+        let has_collision_error = error_messages
+            .iter()
+            .any(|msg| msg.contains("Naming collision"));
+        assert!(
+            has_collision_error,
+            "Should have collision error message: {:?}",
+            error_messages
+        );
     }
 
     #[test]
     fn test_vcenter_json_integration() {
         // Load the actual vcenter.json file to test our approach with real data
         let vcenter_json_path = "data/vcenter.json";
-        
+
         // Read the JSON file
-        let json_content = std::fs::read_to_string(vcenter_json_path)
-            .expect("Failed to read vcenter.json file");
-        
+        let json_content =
+            std::fs::read_to_string(vcenter_json_path).expect("Failed to read vcenter.json file");
+
         // Parse the OpenAPI specification
         let openapi_spec: OpenAPI = serde_json::from_str(&json_content)
             .expect("Failed to parse vcenter.json as OpenAPI specification");
-        
+
         // Load the API model
         let (api_model, errors) = load_api_model_from_openapi(openapi_spec);
-        
+
         // Print some statistics for debugging
         println!("Loaded vCenter API model:");
         println!("  - Enums: {}", api_model.enums.len());
         println!("  - Structs: {}", api_model.structs.len());
         println!("  - Interfaces: {}", api_model.interfaces.len());
         println!("  - Errors: {}", errors.len());
-        
+
         // Check that we successfully loaded some data
-        assert!(!api_model.enums.is_empty() || !api_model.structs.is_empty() || !api_model.interfaces.is_empty(), 
-                "Should have loaded at least some enums, structs, or interfaces from vcenter.json");
-        
+        assert!(
+            !api_model.enums.is_empty()
+                || !api_model.structs.is_empty()
+                || !api_model.interfaces.is_empty(),
+            "Should have loaded at least some enums, structs, or interfaces from vcenter.json"
+        );
+
         // Check that the module tree was built
         let module_tree = &api_model.module_tree;
-        println!("  - Root module submodules: {}", module_tree.submodules.len());
-        
+        println!(
+            "  - Root module submodules: {}",
+            module_tree.submodules.len()
+        );
+
         // Print some module tree statistics
         let mut total_submodules = 0;
         let mut total_enums = 0;
         let mut total_structs = 0;
         let mut total_interfaces = 0;
-        
-        fn count_module_items(module: &Module, submodules: &mut usize, enums: &mut usize, structs: &mut usize, interfaces: &mut usize) {
+
+        fn count_module_items(
+            module: &Module,
+            submodules: &mut usize,
+            enums: &mut usize,
+            structs: &mut usize,
+            interfaces: &mut usize,
+        ) {
             *submodules += module.submodules.len();
             *enums += module.enums.len();
             *structs += module.data_structures.len();
             *interfaces += module.interfaces.len();
-            
+
             for submodule in module.submodules.values() {
                 count_module_items(submodule, submodules, enums, structs, interfaces);
             }
         }
-        
-        count_module_items(module_tree, &mut total_submodules, &mut total_enums, &mut total_structs, &mut total_interfaces);
-        
+
+        count_module_items(
+            module_tree,
+            &mut total_submodules,
+            &mut total_enums,
+            &mut total_structs,
+            &mut total_interfaces,
+        );
+
         println!("  - Total submodules: {}", total_submodules);
         println!("  - Total enums in modules: {}", total_enums);
         println!("  - Total structs in modules: {}", total_structs);
         println!("  - Total interfaces in modules: {}", total_interfaces);
-        
+
         // Check for any naming collisions by rebuilding the module tree
         let mut collision_builder = ModuleTreeBuilder::new();
-        
+
         // Add all enums, structs, and interfaces to the collision detection builder
         for enum_name in api_model.enums.keys() {
             collision_builder.add_enum(enum_name);
@@ -1028,17 +1642,17 @@ mod tests {
         for interface_name in api_model.interfaces.keys() {
             collision_builder.add_interface(interface_name);
         }
-        
+
         let collisions = collision_builder.detect_collisions();
         println!("  - Naming collisions detected: {}", collisions.len());
-        
+
         if !collisions.is_empty() {
             println!("Collision details:");
             for collision in &collisions {
                 println!("  {}", collision.format_error());
             }
         }
-        
+
         // Print some example module paths to verify structure
         let mut example_paths = Vec::new();
         fn collect_example_paths(module: &Module, path: &[String], examples: &mut Vec<String>) {
@@ -1048,19 +1662,22 @@ mod tests {
                 collect_example_paths(submodule, &new_path, examples);
             }
         }
-        
+
         collect_example_paths(module_tree, &[], &mut example_paths);
         example_paths.sort();
         example_paths.dedup();
-        
+
         println!("Example module paths (first 10):");
         for path in example_paths.iter().take(10) {
             println!("  {}", path);
         }
-        
+
         // Verify that we have some reasonable module structure
-        assert!(!module_tree.submodules.is_empty(), "Should have at least some root-level modules");
-        
+        assert!(
+            !module_tree.submodules.is_empty(),
+            "Should have at least some root-level modules"
+        );
+
         // If there are errors, print them for debugging but don't fail the test
         // (some errors might be expected with real data)
         if !errors.is_empty() {
@@ -1070,4 +1687,4 @@ mod tests {
             }
         }
     }
-} 
+}

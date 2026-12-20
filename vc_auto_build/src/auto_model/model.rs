@@ -1,15 +1,14 @@
-use std::collections::HashSet;
 use convert_case::{Case, Casing};
+use std::collections::HashSet;
 
 use indexmap::IndexMap;
 use openapi30::OpenAPI; // Ensure OpenAPI is imported for TryFrom signature
 // Other openapi30 types like DataFormat, RefOr, SchemaType are not directly used here anymore
 // serde_json::Value is no longer used here
-// use serde_json::Value; 
+// use serde_json::Value;
 
 ///! This file is part of the `auto_build` crate, which converts vSphere Automation OpenAPI spec
 ///! into Rust bindings.
-
 
 pub struct ApiModel {
     /// The structs that are part of this API
@@ -20,29 +19,28 @@ pub struct ApiModel {
     pub interfaces: IndexMap<String, Interface>,
     /// Module tree starting wiht the root module
     pub module_tree: Module,
+    /// Boxing and compatibility decisions recorded during load/transform.
+    pub decisions: Vec<String>,
+    /// Documented enum recoveries applied to original declaration sites.
+    pub enum_recoveries: Vec<EnumRecovery>,
 }
 
+/// One documented enum-link recovery at an original source site.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EnumRecovery {
+    pub site: String,
+    pub target: String,
+    pub kind: String,
+}
 
-impl TryFrom<OpenAPI> for ApiModel { // Changed to use the imported OpenAPI directly
+impl TryFrom<OpenAPI> for ApiModel {
+    // Changed to use the imported OpenAPI directly
     type Error = anyhow::Error;
 
-    fn try_from(value: OpenAPI) -> Result<Self, Self::Error> { // Changed to use the imported OpenAPI directly
+    fn try_from(value: OpenAPI) -> Result<Self, Self::Error> {
+        // Changed to use the imported OpenAPI directly
         // Delegate to the loader module
-        let (api_model, errors) = crate::auto_model::loader::load_api_model_from_openapi(value);
-        
-        // Filter out circular reference fix messages (these are not errors)
-        let actual_errors: Vec<&anyhow::Error> = errors.iter()
-            .filter(|e| !e.to_string().contains("Applied circular reference fix"))
-            .collect();
-        
-        // If there are any actual errors, return an aggregate error
-        if !actual_errors.is_empty() {
-            let error_messages: Vec<String> = actual_errors.iter().map(|e| e.to_string()).collect();
-            let aggregate_message = format!("Failed to load API model. Errors:\n{}", error_messages.join("\n"));
-            return Err(anyhow::anyhow!(aggregate_message));
-        }
-        
-        Ok(api_model)
+        crate::auto_model::loader::load_validated_api_model(&value)
     }
 }
 
@@ -80,6 +78,7 @@ impl Module {
 /// "Appliance.Access.Consolecli" tag will be translated to the "Consolecli" struct in Rust. The
 /// "Appliance.Access.Consolecli" tag will host the "Appliance.Access.Consolecli_get" and
 /// "Appliance.Access.Consolecli_set" operations.
+#[derive(Clone)]
 pub struct Interface {
     /// The name of the interface, e.g. "Appliance.Access.Consolecli"
     pub name: String,
@@ -156,17 +155,19 @@ pub struct RequestBody {
 /// is passed to the function. For example, a "path" parameter is passed as a path argument, a
 /// "query" parameter is passed as a query argument, and a "header" parameter is passed as a header
 /// argument.
-#[derive(Debug, PartialEq, Clone)] 
-pub enum ParameterLocation { // Made public
+#[derive(Debug, PartialEq, Clone)]
+pub enum ParameterLocation {
+    // Made public
     Path,
     Query,
     Header,
 }
 
 /// Represents a single parameter from the OpenAPI spec that translates to a Rust function argument.
-/// For example the "name" parameter will be translated to the "name" argument in Rust. 
+/// For example the "name" parameter will be translated to the "name" argument in Rust.
 #[derive(Debug, PartialEq, Clone)] // Added Clone for testing
-pub struct Parameter { // Made public
+pub struct Parameter {
+    // Made public
     /// The name of the parameter, e.g. "name"
     pub name: String,
     /// The location of the parameter, e.g. "path", "query", "header"
@@ -178,7 +179,7 @@ pub struct Parameter { // Made public
 }
 
 #[derive(Debug, PartialEq, Clone, Hash, Eq)]
-pub enum PrimitiveType { 
+pub enum PrimitiveType {
     /// Represent a boolean value in the OpenAPI spec.
     /// Example OpenAPI schema:
     /// ```json
@@ -276,9 +277,8 @@ pub enum PrimitiveType {
     Object,
 }
 
-
 /// Represents a single enum value from the OpenAPI spec that translates to a Rust enum variant.
-/// For example: 
+/// For example:
 /// ```json
 /// "Esx.Settings.Clusters.Configuration.ComplianceStatus": {
 ///     "type": "string",
@@ -294,7 +294,7 @@ pub enum PrimitiveType {
 /// The "ESXi host is in compliance with Desired configuration." will be translated to the "description" field of the "COMPLIANT" enum value.
 /// The "ESXi host is not in compliance with Desired configuration." will be translated to the "description" field of the "NON_COMPLIANT" enum value.
 /// The documentation of the enum values is terminated by 3 newlines. Each enum value documentation starts with "\n  - `{value}`: " token.
-#[derive(Debug, PartialEq)] 
+#[derive(Debug, PartialEq, Clone)]
 pub struct EnumValue {
     /// The name of the enum value, e.g. "SSD"
     pub name: String,
@@ -305,8 +305,9 @@ pub struct EnumValue {
 /// Represents a single enum from the OpenAPI spec that translates to a Rust enum. For example the
 /// "DiskType" enum will be translated to the "DiskType" enum in Rust. The "DiskType" enum will
 /// contain the "SSD" and "HDD" variants.
-#[derive(Debug, PartialEq)] 
-pub struct Enum { // Made public
+#[derive(Debug, PartialEq, Clone)]
+pub struct Enum {
+    // Made public
     /// The full original name of the enum from the OpenAPI spec, e.g., "Appliance.AutoRollbackState"
     pub full_name: String,
     /// The description of the enum, e.g. "The Appliance.AutoRollbackState enumerated type defines..."
@@ -314,7 +315,6 @@ pub struct Enum { // Made public
     /// The values of the enum, e.g. "SSD", "HDD"
     pub values: Vec<EnumValue>,
 }
-
 
 /// Represents a schema object from the OpenAPI spec that translates to a Rust struct. For example:
 /// ```json
@@ -343,8 +343,9 @@ pub struct Enum { // Made public
 /// The "Content.Type.Ovf.DiskController" object will be translated to the "DiskController" struct in
 /// Rust. The "DiskController" struct will contain the "name", "type" and "sub_type" fields.
 /// The "DiskController" struct will be part of the "Content::Type::Ovf" module.
-#[derive(Debug, PartialEq)] 
-pub struct Structure { // Made public
+#[derive(Debug, PartialEq, Clone)]
+pub struct Structure {
+    // Made public
     /// The full original name of the struct from the OpenAPI spec, e.g., "Content.Type.Ovf.DiskController"
     pub full_name: String,
     /// The description of the struct, e.g. "Provide the disk controller information in a template VM."
@@ -360,12 +361,16 @@ pub struct Structure { // Made public
 
 impl Structure {
     pub fn get_rust_name(&self) -> String {
-        self.full_name.split('.').last().unwrap().to_case(Case::Pascal)
+        self.full_name
+            .split('.')
+            .last()
+            .unwrap()
+            .to_case(Case::Pascal)
     }
 }
 
 /// Information about a discriminator for polymorphic types (OpenAPI inheritance)
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Clone)]
 pub struct DiscriminatorInfo {
     /// The name of the discriminator field (e.g., "error")
     pub property_name: String,
@@ -373,19 +378,27 @@ pub struct DiscriminatorInfo {
     pub mapping: IndexMap<String, String>,
 }
 
-#[derive(Debug, PartialEq)] 
-pub struct Field { // Made public
+#[derive(Debug, PartialEq, Clone)]
+pub struct Field {
+    // Made public
     /// The name of the field, e.g. "name"
     pub name: String,
     /// The type of the field, e.g. "String", "Long", "Boolean"
     pub data_type: DataType,
     /// The description of the field, e.g. "Name of the disk controller"
     pub description: String,
+    /// Schema that originally declared this field.
+    pub origin_schema: String,
+    /// Property name on the declaring schema.
+    pub origin_field: String,
+    /// True when the field or a nested leaf uses `format: password`.
+    pub secret: bool,
 }
 
 /// Represents a single data type from the OpenAPI spec that translates to a Rust type.
 #[derive(Debug, PartialEq, Clone, Hash, Eq)]
-pub enum DataType { // Made public
+pub enum DataType {
+    // Made public
     /// A primitive type like boolean, number, string, etc.
     Primitive(PrimitiveType),
     /// An array of another type in the OpenAPI spec.
@@ -450,23 +463,23 @@ pub enum DataType { // Made public
     Object(String),
     /// An optional type that can wrap any other data type.
     /// This represents optional/nullable fields in the OpenAPI spec in the following cases:
-    /// 
+    ///
     /// 1. **Schema fields not in the `required` array**: Fields in object schemas that are not listed
     ///    in the schema's `required` array are optional.
     ///    Example: A field "optional_field" in a schema without "optional_field" in required array.
-    /// 
+    ///
     /// 2. **Parameters with `required: false`**: Operation parameters marked as not required.
     ///    Example: Query parameters that can be omitted from the request.
-    /// 
+    ///
     /// 3. **Request bodies with `required: false`**: Request bodies that are not mandatory.
     ///    Example: POST operations where the body can be empty.
-    /// 
+    ///
     /// 4. **Response schemas with `nullable: true`**: Response fields that can be null.
     ///    Example: `Esx.Settings.ComponentInfo` fields that may be null in responses.
-    /// 
+    ///
     /// 5. **Fields with explicit `nullable: true`**: Schema fields explicitly marked as nullable.
     ///    Example: A field that can be either a value or null.
-    /// 
+    ///
     /// ```
     Optional(Box<DataType>),
     /// A boxed type used to break circular references.

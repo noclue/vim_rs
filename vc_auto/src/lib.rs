@@ -1,6 +1,7 @@
 // Core vCenter API client library
 // This file contains the core functionality and re-exports generated bindings
 
+#[rustfmt::skip]
 pub mod bindings; // Generated code will go here
 pub mod core; // Core HTTP client abstraction and utilities
 
