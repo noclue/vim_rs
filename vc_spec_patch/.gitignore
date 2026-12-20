@@ -1,0 +1,3 @@
+target/
+# Metamodel dumps are large
+metamodel*/

@@ -1,0 +1,13 @@
+[package]
+name = "vc_spec_patch"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+description = "Corrects the published vSphere Automation OpenAPI spec with the metamodel of a vCenter"
+
+# Doesn't depend on vc_auto: its bindings are generated from the spec this tool corrects.
+[dependencies]
+anyhow = "1.0"
+serde_json = { version = "1.0", features = ["preserve_order"] }
+ureq = { version = "3", default-features = false, features = ["rustls"] }
