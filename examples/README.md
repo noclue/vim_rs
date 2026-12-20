@@ -1,6 +1,6 @@
 # vim_rs usage examples
 
-This workspace contains runnable examples for the `vim_rs` crate. The **`snippets`** package holds many small binaries; **`vtui`** is a separate terminal UI demo (unchanged layout).
+This workspace contains runnable examples for the `vim_rs` crate and the generated vSphere Automation API client, `vc_auto`. The **`snippets`** package holds many small binaries; **`vtui`** is a separate terminal UI demo (unchanged layout).
 
 Build everything from this directory:
 
@@ -41,9 +41,16 @@ Optional / example-specific:
 | `VM_INVENTORY_PATH` | `vm_ip`, `vm_rename`, `vm_toggle_wol` — inventory path to a VM |
 | `NEW_VM_NAME` | `vm_rename` — new display name |
 | `MO_REF` | `inventory_path`, `vm_disabled_method_len` — managed object as `Type:id` (only the first `:` separates type from id; e.g. `VirtualMachine:vm-42`) |
+| `VM_NAME` | `tagging` — name of the VM to tag; `content_library` — name of the VM to capture |
+| `DATASTORE_NAME` | `content_library` — name of the datastore for a new library |
+| `LIBRARY_NAME` | `content_library` — name of the local library (default `local_lib`) |
+| `ITEM_NAME` | `content_library` — name of the library item (default `<VM_NAME>-template`) |
+| `SERVICE_TIER` | `tagging` — `Business`, `Pro` (default), `Gold` or `Platinum` |
 | `PERF_TICKS` | `perf_export`, `perf_vm_usage` — number of realtime ticks (default 3) |
 
 A `.env` file in the working directory is loaded automatically by the shared `snippets::connect` helper when present.
+
+`tagging` and `content_library` use the Automation API bindings, which aren't in git yet. Generate them first, or no snippet compiles: run `cargo run --release -- --spec data/vcenter.json --out ../vc_auto` in `vc_auto_build`.
 
 ## Snippets (`cargo run -p snippets --bin …`)
 
@@ -53,6 +60,8 @@ A `.env` file in the working directory is loaded automatically by the shared `sn
 | `env_browser` | `EnvironmentBrowser` / config descriptors for a named `ComputeResource`. |
 | `eventster` | `EventManager` + `EventHistoryCollector`: recent events with filtering. |
 | `inventory_path` | Resolve inventory path from `MO_REF`. Uses **One** `RetrievePropertiesEx` (govmomi `mo.Ancestors` shape). Prints path to stdout. |
+| `content_library` | `vc_auto`: create a local content library on a datastore and capture a VM into it as a template. |
+| `tagging` | `vc_auto`: create a "Service Tier" tag category and its tags, find a VM by name and tag it. |
 | `vm_disabled_method_len` | Generated `VirtualMachine::disabled_method` for `MO_REF`: single-property fetch without PropertyCollector; **JSON** or **SOAP** (`VIM_PROTOCOL`). |
 | `mac_monitor` | `WaitForUpdates`-style cache: track VM NIC MACs and guest IPs (~30s demo). |
 | `perf_batch` | One `QueryPerf` batch: virtual-machine CPU and host memory, each kind in its own typed group. |
