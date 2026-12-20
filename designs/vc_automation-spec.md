@@ -19,9 +19,9 @@ Build **`vc_auto` as a standalone, generated Rust client** first. Prove the deve
 
 ### From specification to published crate
 
-- **`openapi30` and `vc_auto_build` (host).** Read the [derived JSON](../vc_auto_build/data/vcenter.json) with Serde. Resolve modules, names, storage, wire rules and operation metadata once. Use that same model to emit Rust declarations, JSON implementations, proxies, documentation and a coverage manifest. The generator owns filesystem changes; Midiserde knows nothing about OpenAPI or VMware.
+- **`openapi30` and `vc_auto_build` (host).** Read the [derived JSON](../vc_auto_build/data/vcenter.json) with Serde. Resolve modules, names, storage, wire rules and operation metadata once. Use that same model to emit Rust declarations, JSON implementations, operation stubs and documentation. The generator owns filesystem changes; Midiserde knows nothing about OpenAPI or VMware.
 - **`midiserde` (host and target, different features).** `vc_auto_build` is an offline executable, so `midiserde` is a normal dependency with `default-features = false, features = ["codegen"]`. Use `midiserde::codegen::{Object, Field, StringEnum}`. `vc_auto` uses `midiserde` with defaults off and only the runtime adapters it needs (`base64` for the full model). Generated code uses `midiserde::protocol`. One profile, no direct `miniserde` dependency in `vc_auto`, no Midiserde derives or code generator required by consumers.
-- **`vc_auto` (target).** Generated public models and async proxies live under `src/bindings/`. Handwritten `vc_auto::core` owns the Automation request/response contract. Proxies remain generic over a cloneable [HTTP client](../vc_auto/src/core/client.rs). Use a recorder and a thin live-test adapter first. In phase 5 the standard `vc_auto::Client` adapts this same contract to `vc_core`.
+- **`vc_auto` (target).** Generated public models and operation stubs live under `src/bindings/`. Handwritten `vc_auto::core` owns the Automation request/response contract. Stubs are generic over the client, as the [operation stub design](vc_automation-operations.md) describes. Use a recorder and a thin live-test adapter first. In phase 5 `vc_core` implements the `Transport` behind the default `vc_auto::Client`.
 - **`vc_core` (target, phase 5).** HTTP connectivity covers the origin, TLS, pooling, proxies, deadlines and exchange of encoded bodies, status and headers, including non-2xx responses. Identity management covers authentication and the sessions owned for that identity. Start with username/password; leave room for OAuth and possibly SAML. Neither responsibility requires generated models, `Cis.Session` proxies or a model codec in the HTTP layer.
 - **`vim_rs` (target, later).** Its JSON transport uses the same core. VI service routing, fault decoding, typed `ServiceContent`, property access, transport selection and the optional SOAP implementation remain in `vim_rs`.
 
@@ -84,15 +84,15 @@ Stop [skipping discriminator properties](../vc_auto_build/src/auto_model/loader/
 
 ### Phase 3 — Generate operation stubs
 
-**Design:** [operation API draft](vc_automation-operations.md), with a compiling prototype. API structs are generic over the client, with an async `Client` as the default, so one set of bindings serves async, blocking and sans-IO use. This replaces the HTTP client trait described in §2.
+**Design:** [operation stubs](vc_automation-operations.md). API structs are generic over the client, with an async `Client` as the default, so one set of bindings serves async, blocking and sans-IO use.
 
-Restore proxy generation and exports, including the existing synthetic Tag regression. Replace the phase 1 stubs with generated methods. Prove Category CRUD first, then Tag, actions and pagination. Expand to all interfaces, including task variants, deprecated methods and exceptional contracts. Keep the HTTP boundary independent of the production core.
+Follow the design document. Prove Category CRUD first, then Tag, actions and pagination. Expand to all interfaces, including task variants, deprecated methods and exceptional contracts. Keep the HTTP boundary independent of the production core.
 
-**Exit:** all 1,360 operations compile. Compare original IDs and wire metadata independently against the coverage manifest. Exercise §4 through generated calls, not handwritten substitutes.
+**Exit:** all 1,360 operations compile. Compare original IDs and wire metadata independently against the raw specification. Exercise the offline cases of §4 through generated calls, not handwritten substitutes. Live checks belong to phase 4.
 
 ### Phase 4 — Verify against mocks and live vCenter
 
-Use a small set of HTTP fixtures for exact URLs, body bytes, error injection and version-specific responses. Add opt-in scripts using the generated client against a test vCenter. A thin test adapter can open and close an Automation session via [`/api/session`](../vc_auto_build/data/vcenter.yaml#L8492) without VI startup or a new public authentication API. Start with tagging, then sample other services, task results and typed errors. Record server versions and separate fixture evidence from live results.
+Use a small set of HTTP fixtures for exact URLs, body bytes, error injection and version-specific responses. Add opt-in scripts using the generated client against a test vCenter. The clients behind the `reqwest` and `ureq` features can open and close an Automation session via [`/api/session`](../vc_auto_build/data/vcenter.yaml#L8492) without VI startup. Start with tagging, then sample other services, task results and typed errors. Record server versions and separate fixture evidence from live results.
 
 **Exit:** an Automation-only consumer works across representative APIs, with reproducible offline regressions and documented live results. Review ergonomics, compile time, size and allocations. Consider a small `/api` simulator only if repeated workflows justify maintaining state across requests.
 
@@ -177,9 +177,9 @@ This reconstructs model values, not original bytes. Bound nesting and payload si
 
 ### Full operation coverage
 
-Preserve method, original operation ID, tag, template, fixed selectors, parameter location/style, media type, body presence and status-to-schema mappings. Test encoded path segments, repeated query keys, flags versus empty pairs, `action`, `vmw-task`, `image=default`, bare parameter selectors and the sole [form operation](../vc_auto_build/data/vcenter.yaml#L43964). Serialize once. Distinguish absent body, `{}` and JSON `null`.
+Preserve method, original operation ID, tag, template, fixed selectors, parameter location/style, media type, body presence and status-to-schema mappings. Test encoded path segments, repeated query keys, flags versus empty pairs, `action`, `vmw-task`, `image=default`, bare parameter selectors and the sole [form operation](../vc_auto_build/data/vcenter.yaml#L43964). Serialize once. Distinguish absent body, `{}` and JSON `null`; an optional inline body with nothing set is absent.
 
-Every 202 returns a string, not an implicit task wait. Distinguish [nullable JSON success](../vc_auto_build/data/vcenter.yaml#L48511) from empty bytes. Review the contradictory 204 schemas for [SupervisorServices precheck](../vc_auto_build/data/vcenter.yaml#L60028) and [Identity Providers create](../vc_auto_build/data/vcenter.yaml#L61903); accept empty 204 without promising an ID. Use status-specific decoders for [LogCollection](../vc_auto_build/data/vcenter.yaml#L5047). Preserve status, headers and bounded raw data when an error is undocumented or malformed. Redact sensitive diagnostics.
+Every 202 returns a string, not an implicit task wait. For [nullable JSON success](../vc_auto_build/data/vcenter.yaml#L48511), accept both `null` and an empty body. Review the contradictory 204 schemas for [SupervisorServices precheck](../vc_auto_build/data/vcenter.yaml#L60028) and [Identity Providers create](../vc_auto_build/data/vcenter.yaml#L61903); accept empty 204 without promising an ID. Let the caller decode by status for [LogCollection](../vc_auto_build/data/vcenter.yaml#L5047). Preserve status, headers and bounded raw data when an error is undocumented or malformed. Redact sensitive diagnostics.
 
 Run routine CI offline. Compare exact URLs and wire bytes where significant, plus semantic JSON and decoded fields. Measure generator time, generated size, clean/incremental builds, peak memory, stripped size, allocations and latency on equivalent workloads. Compare base-only decoding, deliberate narrowing and a text round trip. Do not assume a speedup from removing derives.
 
