@@ -60,8 +60,9 @@ pub fn operation_arg_name(wire: &str) -> String {
     )
 }
 
+/// Wire names keep the capitals of acronyms: `size_MiB` becomes `size_mib`.
 pub fn rust_field_name(wire: &str) -> String {
-    let mut name = wire.to_string();
+    let mut name = wire.to_lowercase();
     if name.chars().next().is_some_and(|c| c.is_ascii_digit()) {
         name = format!("_{name}");
     }

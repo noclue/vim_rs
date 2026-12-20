@@ -27,6 +27,8 @@ cargo run --locked -- --spec data/vcenter.json --out ../vc_auto
 cargo run --locked -- --spec data/vcenter.json --out ../vc_auto --check
 ```
 
+`data/vcenter.yaml` is the published spec. `data/vcenter.json` is the same spec with the capitalization of field names corrected, such as `guest_OS`. [`vc_spec_patch`](../vc_spec_patch/README.md) makes the corrections.
+
 `--out` is a crate root. The generator writes only `src/bindings/`, including `manifest.json`. `--check` compares every relative path and byte, reports missing, extra and changed files, and does not create missing output. A nonempty `src/bindings/` without that marker is refused.
 
 On a clean checkout, `vc_auto/src/bindings/` is absent because it is gitignored. `vc_auto/Cargo.lock` is also gitignored. Run the generate command above before building `vc_auto`. If `vc_auto/Cargo.lock` is missing, generate it with `cargo generate-lockfile` in `vc_auto/` before using `--locked`. After changing `vc_auto` dependencies, update the lockfile once without `--locked`.

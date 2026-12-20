@@ -351,6 +351,7 @@ fn resolve_component<'a>(raw: &'a Value, node: &'a Value, section: &str) -> &'a 
 fn names_escape_keywords_digits_and_oauth() {
     assert_eq!(rust_field_name("type"), "r#type");
     assert_eq!(rust_field_name("2fa"), "_2fa");
+    assert_eq!(rust_field_name("size_MiB"), "size_mib");
     assert_eq!(rust_type_name("Oauth2.Errors.Error"), "Error");
     assert_eq!(
         rust_path_for("Oauth2.Errors.Error"),

@@ -417,6 +417,27 @@ fn constructors_set_required_fields_and_omit_the_rest() {
     };
     assert_eq!(
         midiserde::json::to_string(&vm),
-        r#"{"guest_os":"OTHER_LINUX_64","name":"db 3"}"#
+        r#"{"guest_OS":"OTHER_LINUX_64","name":"db 3"}"#
     );
+}
+
+/// Captured from a vCenter 8, with other IDs. The published spec has `guest_os` and `size_mib`.
+#[test]
+fn acronyms_in_field_names_keep_their_capitals() {
+    use vc_auto::bindings::vcenter::vm_template::library_items::Info;
+
+    let template: Info = midiserde::json::from_str(
+        r#"{"memory":{"size_MiB":7168},"disks":{"2000":{"disk_storage":{"datastore":"datastore-1"},"capacity":53687091200}},"nics":{"4000":{"mac_type":"ASSIGNED","backing_type":"DISTRIBUTED_PORTGROUP","network":"dvportgroup-1"}},"cpu":{"count":2,"cores_per_socket":1},"vm_home_storage":{"datastore":"datastore-1"},"guest_OS":"FREEBSD_13_64","vm_template":"vm-1"}"#,
+    )
+    .unwrap();
+    assert_eq!(template.guest_os, vc_auto::bindings::vcenter::vm::GuestOs::Freebsd1364);
+    assert_eq!(template.memory.size_mib, 7168);
+    assert!(template.additional_properties_.is_empty());
+
+    // An optional field with the wrong name would be empty instead of an error
+    let vm: vc_auto::bindings::vcenter::vm::Summary = midiserde::json::from_str(
+        r#"{"memory_size_MiB":7168,"vm":"vm-1","name":"bsd2","power_state":"POWERED_OFF","cpu_count":2}"#,
+    )
+    .unwrap();
+    assert_eq!(vm.memory_size_mib, Some(7168));
 }
