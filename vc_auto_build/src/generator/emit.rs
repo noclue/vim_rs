@@ -61,6 +61,8 @@ fn emit_module(
     let mut mod_rs = String::new();
     if is_root {
         mod_rs.push_str("// Generated vCenter Automation bindings\n\n");
+        mod_rs.push_str("#![allow(deprecated)]\n");
+        mod_rs.push_str("#![allow(clippy::too_many_arguments)]\n\n");
         mod_rs.push_str("pub mod support_;\n");
     } else {
         mod_rs.push_str(&format!("// {} module\n", module.name));
@@ -77,6 +79,12 @@ fn emit_module(
     }
     if !module.data_structures.is_empty() {
         mod_rs.push_str("\npub mod data_;\npub use data_::*;\n");
+    }
+    if !module.interfaces.is_empty() {
+        mod_rs.push_str("\npub mod api_;\npub use api_::*;\n");
+    }
+    if !module.options.is_empty() {
+        mod_rs.push_str("\npub mod options_;\npub use options_::*;\n");
     }
     files.insert(join_rel(rel_dir, "mod.rs"), mod_rs);
 
@@ -120,6 +128,25 @@ fn emit_module(
             );
         }
         files.insert(join_rel(rel_dir, "data_.rs"), body);
+    }
+
+    if !module.interfaces.is_empty() {
+        let body = crate::generator::operations::emit_api_file(api_model, module)?;
+        files.insert(join_rel(rel_dir, "api_.rs"), body);
+        for full_name in module.interfaces.keys() {
+            symbols.insert(
+                full_name.clone(),
+                SymbolRecord {
+                    kind: "api".into(),
+                    rust_path: rust_path_for(full_name),
+                },
+            );
+        }
+    }
+
+    if !module.options.is_empty() {
+        let body = crate::generator::operations::emit_options_file(api_model, module, rel_dir)?;
+        files.insert(join_rel(rel_dir, "options_.rs"), body);
     }
 
     for name in submodules {
@@ -233,7 +260,96 @@ fn emit_struct(structure: &Structure, api_model: &ApiModel) -> Result<String, an
     })?;
     out.push_str(generated.as_str());
     out.push('\n');
+    out.push_str(&emit_constructor(structure, api_model)?);
     Ok(out)
+}
+
+fn emit_constructor(structure: &Structure, api_model: &ApiModel) -> Result<String, anyhow::Error> {
+    let required: Vec<&Field> = structure
+        .fields
+        .values()
+        .filter(|field| field_is_required(&field.data_type))
+        .collect();
+    if required.is_empty() {
+        return Ok(String::new());
+    }
+
+    let rust_name = crate::generator::names::rust_type_name(&structure.full_name);
+    let mut out = String::new();
+    out.push_str(&format!("impl {rust_name} {{\n"));
+    out.push_str("    /// Sets the required fields. Optional fields are unset.\n");
+    for (property, value) in discriminator_values(structure, api_model) {
+        out.push_str(&format!("    ///\n    /// `{property}` is `{value}`.\n"));
+    }
+    out.push_str("    pub fn new(");
+    let mut args = Vec::new();
+    for field in &required {
+        let rust_field = rust_field_name(&field.name);
+        let arg_ty = constructor_arg_type(field, api_model)?;
+        args.push(format!("{rust_field}: {arg_ty}"));
+    }
+    if args.len() <= 2 {
+        out.push_str(&args.join(", "));
+        out.push_str(") -> Self {\n");
+    } else {
+        out.push('\n');
+        for arg in &args {
+            out.push_str(&format!("        {arg},\n"));
+        }
+        out.push_str("    ) -> Self {\n");
+    }
+    out.push_str("        Self {\n");
+    for field in structure.fields.values() {
+        let rust_field = rust_field_name(&field.name);
+        if field_is_required(&field.data_type) {
+            if constructor_takes_into_string(&field.data_type) {
+                out.push_str(&format!("            {rust_field}: {rust_field}.into(),\n"));
+            } else {
+                out.push_str(&format!("            {rust_field},\n"));
+            }
+        } else {
+            out.push_str(&format!("            {rust_field}: None,\n"));
+        }
+    }
+    out.push_str("            additional_properties_: ::std::collections::BTreeMap::new(),\n");
+    out.push_str("        }\n    }\n}\n\n");
+    Ok(out)
+}
+
+fn constructor_arg_type(field: &Field, api_model: &ApiModel) -> Result<String, anyhow::Error> {
+    if constructor_takes_into_string(&field.data_type) {
+        Ok("impl Into<String>".into())
+    } else {
+        rust_decl_type(&field.data_type, api_model)
+    }
+}
+
+fn constructor_takes_into_string(data_type: &DataType) -> bool {
+    match data_type {
+        DataType::Primitive(
+            PrimitiveType::String
+            | PrimitiveType::Secret
+            | PrimitiveType::DateTime
+            | PrimitiveType::Uri,
+        ) => true,
+        DataType::Boxed(inner) => constructor_takes_into_string(inner),
+        _ => false,
+    }
+}
+
+fn discriminator_values(structure: &Structure, api_model: &ApiModel) -> Vec<(String, String)> {
+    let mut values = Vec::new();
+    for parent in api_model.structs.values() {
+        let Some(discriminator) = &parent.discriminator else {
+            continue;
+        };
+        for (wire, target) in &discriminator.mapping {
+            if target == &structure.full_name {
+                values.push((discriminator.property_name.clone(), wire.clone()));
+            }
+        }
+    }
+    values
 }
 
 fn resolve_field(
@@ -468,7 +584,7 @@ fn list_depth(stack: &mut Vec<usize>, width: usize) -> usize {
     stack.len().saturating_sub(1)
 }
 
-fn join_rel(dir: &str, name: &str) -> String {
+pub(crate) fn join_rel(dir: &str, name: &str) -> String {
     if dir.is_empty() {
         name.to_string()
     } else {

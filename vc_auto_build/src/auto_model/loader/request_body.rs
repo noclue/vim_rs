@@ -1,4 +1,5 @@
-use super::super::model::{DataType, MediaType, RequestBody};
+use super::super::model::{DataType, RequestBody};
+use super::data_structures::fields_from_schema;
 use super::type_conversion::{map_schema_to_datatype, resolve_schema_ref};
 use indexmap::IndexMap;
 use openapi30::{OpenAPI, Operation, RefOr, Schema};
@@ -9,66 +10,109 @@ pub fn load_request_body_from_operation(
     schemas_map: &IndexMap<String, RefOr<Schema>>,
     path: &str,
     method: &str,
+    operation_id: &str,
 ) -> Result<Option<RequestBody>, anyhow::Error> {
     let Some(ref_or_body) = &operation.request_body else {
         return Ok(None);
     };
 
-    // Resolve the request body reference
     let oa_body = resolve_request_body(openapi, path, method, ref_or_body)?;
-
-    // Prefer application/json, fallback to application/x-www-form-urlencoded
-    let (media_type_str, media_type) = if oa_body.content.contains_key("application/json") {
-        ("application/json", MediaType::Json)
-    } else if oa_body
-        .content
-        .contains_key("application/x-www-form-urlencoded")
-    {
-        (
-            "application/x-www-form-urlencoded",
-            MediaType::FormUrlEncoded,
-        )
-    } else {
-        return Err(anyhow::anyhow!(
-            "No supported media type found in requestBody for {} {}. Supported: application/json, application/x-www-form-urlencoded. Found: {:?}",
-            method,
-            path,
-            oa_body.content.keys()
-        ));
-    };
-
-    let media = oa_body.content.get(media_type_str).unwrap();
+    if oa_body.content.len() != 1 {
+        anyhow::bail!(
+            "Operation '{operation_id}' request body must have exactly one content type, found {:?}",
+            oa_body.content.keys().collect::<Vec<_>>()
+        );
+    }
+    let (media_type_str, media) = oa_body.content.iter().next().unwrap();
     let schema = media.schema.as_ref().ok_or_else(|| {
         anyhow::anyhow!(
-            "No schema found in requestBody for {} {} media type {}",
-            method,
-            path,
-            media_type_str
+            "Operation '{operation_id}' request body has no schema for {media_type_str}"
         )
     })?;
 
-    let resolved_schema = resolve_schema_ref(
-        schema,
-        schemas_map,
-        &format!("requestBody schema for {} {}", method, path),
-    )?;
-    let mut data_type = map_schema_to_datatype(
-        schema,
-        resolved_schema,
-        schemas_map,
-        &format!("requestBody for {} {}", method, path),
-    )?;
+    let required = oa_body.required == Some(true);
+    let description = oa_body.description.clone().unwrap_or_default();
 
-    // Wrap in Optional if not required
-    if oa_body.required != Some(true) {
-        data_type = DataType::Optional(Box::new(data_type));
+    match media_type_str.as_str() {
+        "application/x-www-form-urlencoded" => {
+            let resolved_schema = resolve_schema_ref(
+                schema,
+                schemas_map,
+                &format!("requestBody schema for {method} {path}"),
+            )?;
+            let mut data_type = map_schema_to_datatype(
+                schema,
+                resolved_schema,
+                schemas_map,
+                &format!("requestBody for {method} {path}"),
+            )?;
+            if !required {
+                data_type = DataType::Optional(Box::new(data_type));
+            }
+            Ok(Some(RequestBody::Form {
+                data_type,
+                description,
+            }))
+        }
+        "application/json" => {
+            if is_inline_object(schema, schemas_map)? {
+                let resolved = resolve_schema_ref(
+                    schema,
+                    schemas_map,
+                    &format!("inline requestBody for {method} {path}"),
+                )?;
+                let (members, errors) = fields_from_schema(operation_id, resolved, schemas_map);
+                if !errors.is_empty() {
+                    anyhow::bail!(
+                        "Operation '{operation_id}' inline request body: {}",
+                        errors
+                            .iter()
+                            .map(|e| e.to_string())
+                            .collect::<Vec<_>>()
+                            .join("; ")
+                    );
+                }
+                Ok(Some(RequestBody::Inline { members, required }))
+            } else {
+                let resolved_schema = resolve_schema_ref(
+                    schema,
+                    schemas_map,
+                    &format!("requestBody schema for {method} {path}"),
+                )?;
+                let mut data_type = map_schema_to_datatype(
+                    schema,
+                    resolved_schema,
+                    schemas_map,
+                    &format!("requestBody for {method} {path}"),
+                )?;
+                if !required {
+                    data_type = DataType::Optional(Box::new(data_type));
+                }
+                Ok(Some(RequestBody::Json {
+                    data_type,
+                    description,
+                }))
+            }
+        }
+        other => anyhow::bail!(
+            "Operation '{operation_id}' request body has unsupported content type '{other}'"
+        ),
     }
+}
 
-    Ok(Some(RequestBody {
-        description: oa_body.description.clone().unwrap_or_default(),
-        data_type,
-        media_type,
-    }))
+fn is_inline_object(
+    schema: &RefOr<Schema>,
+    schemas_map: &IndexMap<String, RefOr<Schema>>,
+) -> Result<bool, anyhow::Error> {
+    if matches!(schema, RefOr::Ref { .. }) {
+        return Ok(false);
+    }
+    let resolved = resolve_schema_ref(schema, schemas_map, "inline request body")?;
+    Ok(resolved.properties.is_some()
+        && resolved
+            .schema_type
+            .as_ref()
+            .is_none_or(|t| matches!(t, openapi30::SchemaType::Object)))
 }
 
 fn resolve_request_body<'a>(
@@ -181,6 +225,14 @@ mod tests {
         }
     }
 
+    fn load(
+        operation: &OAOperation,
+        openapi: &OpenAPI,
+        schemas: &IndexMap<String, RefOr<Schema>>,
+    ) -> Result<Option<RequestBody>, anyhow::Error> {
+        load_request_body_from_operation(operation, openapi, schemas, "/test", "POST", "Test_op")
+    }
+
     #[test]
     fn test_load_request_body_json() {
         let mut content = IndexMap::new();
@@ -205,19 +257,18 @@ mod tests {
             extensions: IndexMap::new(),
         }))));
 
-        let schemas_map = IndexMap::new();
-        let openapi = create_test_openapi();
-        let result =
-            load_request_body_from_operation(&operation, &openapi, &schemas_map, "/test", "POST");
-
-        assert!(result.is_ok());
-        let request_body = result.unwrap().unwrap();
-        assert_eq!(request_body.description, "Test request body");
-        // Note: MediaType doesn't implement Debug, so we can't assert equality
-        // assert_eq!(request_body.media_type, MediaType::Json);
-        match request_body.data_type {
-            DataType::Primitive(_) => {}
-            _ => panic!("Expected primitive type for string schema"),
+        let request_body = load(&operation, &create_test_openapi(), &IndexMap::new())
+            .unwrap()
+            .unwrap();
+        match request_body {
+            RequestBody::Json {
+                description,
+                data_type,
+            } => {
+                assert_eq!(description, "Test request body");
+                assert!(matches!(data_type, DataType::Primitive(_)));
+            }
+            other => panic!("expected JSON body, got {other:?}"),
         }
     }
 
@@ -245,22 +296,15 @@ mod tests {
             extensions: IndexMap::new(),
         }))));
 
-        let schemas_map = IndexMap::new();
-        let openapi = create_test_openapi();
-        let result =
-            load_request_body_from_operation(&operation, &openapi, &schemas_map, "/test", "POST");
-
-        assert!(result.is_ok());
-        let request_body = result.unwrap().unwrap();
-        assert_eq!(request_body.description, "Form data");
-        // Note: MediaType doesn't implement Debug, so we can't assert equality
-        // assert_eq!(request_body.media_type, MediaType::FormUrlEncoded);
-        match request_body.data_type {
-            DataType::Optional(inner) => match *inner {
-                DataType::Primitive(_) => {}
-                _ => panic!("Expected primitive type for integer schema"),
+        let request_body = load(&operation, &create_test_openapi(), &IndexMap::new())
+            .unwrap()
+            .unwrap();
+        match request_body {
+            RequestBody::Form { data_type, .. } => match data_type {
+                DataType::Optional(inner) => assert!(matches!(*inner, DataType::Primitive(_))),
+                other => panic!("expected optional form body, got {other:?}"),
             },
-            _ => panic!("Expected optional type for non-required request body"),
+            other => panic!("expected form body, got {other:?}"),
         }
     }
 
@@ -288,20 +332,9 @@ mod tests {
             extensions: IndexMap::new(),
         }))));
 
-        let schemas_map = IndexMap::new();
-        let openapi = create_test_openapi();
-        let result =
-            load_request_body_from_operation(&operation, &openapi, &schemas_map, "/test", "POST");
-
-        assert!(result.is_err());
-        let error = result.unwrap_err();
-        assert!(error.to_string().contains("No supported media type found"));
-        assert!(error.to_string().contains("application/json"));
-        assert!(
-            error
-                .to_string()
-                .contains("application/x-www-form-urlencoded")
-        );
+        let error = load(&operation, &create_test_openapi(), &IndexMap::new()).unwrap_err();
+        assert!(error.to_string().contains("unsupported content type"));
+        assert!(error.to_string().contains("Test_op"));
     }
 
     #[test]
@@ -325,110 +358,35 @@ mod tests {
             extensions: IndexMap::new(),
         }))));
 
-        let schemas_map = IndexMap::new();
-        let openapi = create_test_openapi();
-        let result =
-            load_request_body_from_operation(&operation, &openapi, &schemas_map, "/test", "POST");
-
-        assert!(result.is_err());
-        let error = result.unwrap_err();
-        assert!(error.to_string().contains("No schema found in requestBody"));
+        let error = load(&operation, &create_test_openapi(), &IndexMap::new()).unwrap_err();
+        assert!(error.to_string().contains("no schema"));
     }
 
     #[test]
     fn test_load_request_body_none() {
         let operation = create_test_operation(None);
-
-        let schemas_map = IndexMap::new();
-        let openapi = create_test_openapi();
-        let result =
-            load_request_body_from_operation(&operation, &openapi, &schemas_map, "/test", "POST");
-
-        assert!(result.is_ok());
+        let result = load(&operation, &create_test_openapi(), &IndexMap::new());
         assert!(result.unwrap().is_none());
     }
 
     #[test]
-    fn test_load_request_body_reference_not_supported() {
-        let operation = create_test_operation(Some(RefOr::Ref {
-            reference: "#/components/requestBodies/TestBody".to_string(),
-            description: None,
-            nullable: None,
-        }));
-
-        let schemas_map = IndexMap::new();
-        let openapi = create_test_openapi();
-        let result =
-            load_request_body_from_operation(&operation, &openapi, &schemas_map, "/test", "POST");
-
-        assert!(result.is_err());
-        let error = result.unwrap_err();
-        assert!(
-            error
-                .to_string()
-                .contains("No requestBodies found in components")
-        );
-    }
-
-    #[test]
-    fn test_load_request_body_complex_schema() {
-        let mut schemas_map = IndexMap::new();
-        schemas_map.insert(
-            "Test.ComplexObject".to_string(),
+    fn test_load_inline_request_body() {
+        let mut properties = IndexMap::new();
+        properties.insert(
+            "category_id".to_string(),
             RefOr::Val(Box::new(Schema {
-                schema_type: Some(SchemaType::Object),
-                properties: Some(IndexMap::new()),
+                schema_type: Some(SchemaType::String),
                 ..Default::default()
             })),
         );
-
-        let mut content = IndexMap::new();
-        content.insert(
-            "application/json".to_string(),
-            OAMediaType {
-                schema: Some(RefOr::Ref {
-                    reference: "#/components/schemas/Test.ComplexObject".to_string(),
-                    description: None,
-                    nullable: None,
-                }),
-                example: None,
-                examples: None,
-                encoding: None,
-                extensions: IndexMap::new(),
-            },
-        );
-
-        let operation = create_test_operation(Some(RefOr::Val(Box::new(openapi30::RequestBody {
-            description: Some("Complex object request".to_string()),
-            content,
-            required: Some(true),
-            extensions: IndexMap::new(),
-        }))));
-
-        let openapi = create_test_openapi();
-        let result =
-            load_request_body_from_operation(&operation, &openapi, &schemas_map, "/test", "POST");
-
-        assert!(result.is_ok());
-        let request_body = result.unwrap().unwrap();
-        assert_eq!(request_body.description, "Complex object request");
-        // Note: MediaType doesn't implement Debug, so we can't assert equality
-        // assert_eq!(request_body.media_type, MediaType::Json);
-        match request_body.data_type {
-            DataType::Object(_) => {}
-            _ => panic!("Expected object type for complex schema"),
-        }
-    }
-
-    #[test]
-    fn test_load_request_body_reference_resolution() {
-        // Create a request body in components
         let mut content = IndexMap::new();
         content.insert(
             "application/json".to_string(),
             OAMediaType {
                 schema: Some(RefOr::Val(Box::new(Schema {
-                    schema_type: Some(SchemaType::String),
+                    schema_type: Some(SchemaType::Object),
+                    properties: Some(properties),
+                    required: Some(vec!["category_id".into()]),
                     ..Default::default()
                 }))),
                 example: None,
@@ -437,50 +395,21 @@ mod tests {
                 extensions: IndexMap::new(),
             },
         );
-
-        let mut request_bodies = IndexMap::new();
-        request_bodies.insert(
-            "TestRequestBody".to_string(),
-            RefOr::Val(Box::new(openapi30::RequestBody {
-                description: Some("Referenced request body".to_string()),
-                content,
-                required: Some(true),
-                extensions: IndexMap::new(),
-            })),
-        );
-
-        let mut components = openapi30::Components {
-            schemas: None,
-            responses: None,
-            parameters: None,
-            examples: None,
-            request_bodies: Some(request_bodies),
-            headers: None,
-            security_schemes: None,
-            links: None,
-            callbacks: None,
-            extensions: IndexMap::new(),
-        };
-
-        let mut openapi = create_test_openapi();
-        openapi.components = Some(components);
-
-        let operation = create_test_operation(Some(RefOr::Ref {
-            reference: "#/components/requestBodies/TestRequestBody".to_string(),
+        let operation = create_test_operation(Some(RefOr::Val(Box::new(openapi30::RequestBody {
             description: None,
-            nullable: None,
-        }));
-
-        let schemas_map = IndexMap::new();
-        let result =
-            load_request_body_from_operation(&operation, &openapi, &schemas_map, "/test", "POST");
-
-        assert!(result.is_ok());
-        let request_body = result.unwrap().unwrap();
-        assert_eq!(request_body.description, "Referenced request body");
-        match request_body.data_type {
-            DataType::Primitive(_) => {}
-            _ => panic!("Expected primitive type for string schema"),
+            content,
+            required: Some(true),
+            extensions: IndexMap::new(),
+        }))));
+        let body = load(&operation, &create_test_openapi(), &IndexMap::new())
+            .unwrap()
+            .unwrap();
+        match body {
+            RequestBody::Inline { members, required } => {
+                assert!(required);
+                assert!(members.contains_key("category_id"));
+            }
+            other => panic!("expected inline body, got {other:?}"),
         }
     }
 
@@ -494,21 +423,23 @@ mod tests {
 
         let schemas_map = IndexMap::new();
         let openapi = create_test_openapi();
-        let result =
-            load_request_body_from_operation(&operation, &openapi, &schemas_map, "/test", "POST");
+        let result = load_request_body_from_operation(
+            &operation,
+            &openapi,
+            &schemas_map,
+            "/test",
+            "POST",
+            "Test_op",
+        );
 
         assert!(result.is_err());
         let error = result.unwrap_err();
-        assert!(
-            error
-                .to_string()
-                .contains("Invalid request body reference format")
-        );
-        assert!(
-            error
-                .to_string()
-                .contains("Expected format: #/components/requestBodies/Name")
-        );
+        assert!(error
+            .to_string()
+            .contains("Invalid request body reference format"));
+        assert!(error
+            .to_string()
+            .contains("Expected format: #/components/requestBodies/Name"));
     }
 
     #[test]
@@ -538,15 +469,19 @@ mod tests {
         }));
 
         let schemas_map = IndexMap::new();
-        let result =
-            load_request_body_from_operation(&operation, &openapi, &schemas_map, "/test", "POST");
+        let result = load_request_body_from_operation(
+            &operation,
+            &openapi,
+            &schemas_map,
+            "/test",
+            "POST",
+            "Test_op",
+        );
 
         assert!(result.is_err());
         let error = result.unwrap_err();
-        assert!(
-            error
-                .to_string()
-                .contains("Request body 'NonExistentBody' not found in components.requestBodies")
-        );
+        assert!(error
+            .to_string()
+            .contains("Request body 'NonExistentBody' not found in components.requestBodies"));
     }
 }

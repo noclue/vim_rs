@@ -1,5 +1,5 @@
 use check_keyword::CheckKeyword;
-use convert_case::{Case, Casing};
+use convert_case::{Boundary, Case, Casing};
 
 use crate::auto_model::loader::module_tree::safe_module_name;
 use crate::auto_model::model::{ApiModel, DataType, PrimitiveType};
@@ -35,6 +35,29 @@ pub fn rust_path_for(full_name: &str) -> String {
     } else {
         format!("crate::bindings::{}", parts.join("::"))
     }
+}
+
+/// Operation ID without the `<tag>_` prefix, `$` to `_`, snake case.
+/// Digits stay attached: `listV2` becomes `list_v2`.
+pub fn operation_method_name(tag: &str, operation_id: &str) -> String {
+    let prefix = format!("{tag}_");
+    let rest = operation_id.strip_prefix(&prefix).unwrap_or(operation_id);
+    let rest = rest.replace('$', "_");
+    rest.without_boundaries(&[Boundary::LOWER_DIGIT, Boundary::UPPER_DIGIT])
+        .to_case(Case::Snake)
+}
+
+pub fn options_type_name(method: &str) -> String {
+    method.to_case(Case::Pascal)
+}
+
+/// Wire name in snake case, then made safe as a field name.
+pub fn operation_arg_name(wire: &str) -> String {
+    rust_field_name(
+        &wire
+            .without_boundaries(&[Boundary::LOWER_DIGIT, Boundary::UPPER_DIGIT])
+            .to_case(Case::Snake),
+    )
 }
 
 pub fn rust_field_name(wire: &str) -> String {
@@ -79,7 +102,7 @@ pub fn rust_decl_type(data_type: &DataType, api_model: &ApiModel) -> Result<Stri
     })
 }
 
-fn rust_collection_item_type(
+pub fn rust_collection_item_type(
     inner: &DataType,
     api_model: &ApiModel,
 ) -> Result<String, anyhow::Error> {

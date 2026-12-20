@@ -1,13 +1,17 @@
-// Core vCenter API client library
-// This file contains the core functionality and re-exports generated bindings
+//! vCenter Automation API client.
 
 #[rustfmt::skip]
-pub mod bindings; // Generated code will go here
-pub mod core; // Core HTTP client abstraction and utilities
+pub mod bindings;
+pub mod core;
 
-// Re-export generated bindings
-pub use bindings::*;
-pub use core::*;
+#[cfg(feature = "reqwest")]
+pub use core::ReqwestTransport;
+#[cfg(feature = "ureq")]
+pub use core::UreqClient;
+pub use core::{
+    check_origin, ApiError, Auth, BoxError, BoxFuture, Call, Client, Decoder, Error, ErrorDetail,
+    ErrorType, Execute, Limits, Method, Request, Response, SansIo, Transport,
+};
 
 /// Library version
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

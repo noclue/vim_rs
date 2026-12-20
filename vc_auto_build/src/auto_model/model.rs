@@ -1,5 +1,4 @@
 use convert_case::{Case, Casing};
-use std::collections::HashSet;
 
 use indexmap::IndexMap;
 use openapi30::OpenAPI; // Ensure OpenAPI is imported for TryFrom signature
@@ -58,6 +57,8 @@ pub struct Module {
     pub enums: IndexMap<String, String>,
     /// The full names of the interfaces that are part of this module
     pub interfaces: IndexMap<String, String>,
+    /// Options structs registered for collision checks, keyed by a synthetic name
+    pub options: IndexMap<String, String>,
     /// The submodules of this module
     pub submodules: IndexMap<String, Module>,
 }
@@ -69,6 +70,7 @@ impl Module {
             data_structures: IndexMap::new(),
             enums: IndexMap::new(),
             interfaces: IndexMap::new(),
+            options: IndexMap::new(),
             submodules: IndexMap::new(),
         }
     }
@@ -89,66 +91,60 @@ pub struct Interface {
     pub operations: IndexMap<String, Operation>,
 }
 
-/// HTTP Status code
-pub type HttpStatusCode = u16;
-
 /// Represents a single operation from the OpenAPI spec that translates to a Rust function. For
 /// example the "Appliance.Access.Consolecli_get" operation will be translated to the "get" function
 /// in Rust. The "Appliance.Access.Consolecli_get" operation will be part of the "Consolecli"
 /// struct implementation.
 #[derive(Clone)]
 pub struct Operation {
-    /// The name of the operation, e.g. "Appliance.Access.Consolecli_get"
-    pub name: String,
+    /// The operation ID, e.g. "Appliance.Access.Consolecli_get"
+    pub id: String,
     /// The HTTP method of the operation, e.g. "GET"
     pub method: String,
     /// The path of the operation, e.g. "/appliance/access/consolecli"
     pub path: String,
+    /// Vendor description of the operation.
+    pub description: String,
+    /// True when the spec marks the operation deprecated.
+    pub deprecated: bool,
     /// The parameters of the operation, e.g. "name", "type", "sub_type"
     pub parameters: IndexMap<String, Parameter>,
     /// The request body of the operation
     pub request_body: Option<RequestBody>,
-    /// The success response of the operation, e.g. "200"
-    pub success_response: Option<Response>,
-    /// The error schemas of the operation, e.g. "Vapi.Std.Errors.Error"
-    pub error_schemas: HashSet<DataType>,
+    /// Success output type. `None` means no content.
+    pub output: Option<DataType>,
+    /// Description of the success response.
+    pub output_description: String,
+    /// Documented error responses, in status order.
+    pub errors: Vec<ErrorResponse>,
 }
 
+/// One documented error response, kept for generated docs.
 #[derive(Debug, Clone)]
-pub struct Response {
-    /// The HTTP status code of the response, e.g. "200", "400", "500"
-    pub status_code: HttpStatusCode,
-    /// The description of the response, e.g. "OK", "Bad Request", "Internal Server Error"
+pub struct ErrorResponse {
+    pub status: u16,
+    pub schema: String,
     pub description: String,
-    /// The content of the response, e.g. "application/json", "text/plain"
-    pub content: DataType,
 }
 
-/// The type of content in the HTTP body. This is used to determine how the response is deserialized.
+/// Represents a single request body from the OpenAPI spec.
 #[derive(Debug, PartialEq, Clone)]
-pub enum MediaType {
-    /// The content is in JSON format.
-    Json,
-    /// The content is in form urlencoded format. See hhttps://datatracker.ietf.org/doc/html/rfc1866#section-8.2.1
-    FormUrlEncoded,
-}
-
-/// Represents a single request body from the OpenAPI spec that translates to a Rust function
-/// argument.
-#[derive(Debug, PartialEq, Clone)]
-pub struct RequestBody {
-    /// A brief description of the request body. This could contain examples of use. CommonMark
-    /// syntax MAY be used for rich text representation.
-    pub description: String,
-    /// The content of the request body.
-    pub data_type: DataType,
-    /// The media type of the request body. This is used to determine how the request body is
-    /// serialized and the content type of the request.
-    /// For example, if the media type is "application/json", the request body will be serialized
-    /// as JSON and the content type will be set to "application/json".
-    /// If the media type is "application/x-www-form-urlencoded", the request body will be serialized
-    /// as form urlencoded and the content type will be set to "application/x-www-form-urlencoded".
-    pub media_type: MediaType,
+pub enum RequestBody {
+    /// Named or whole-value JSON body. `Optional(..)` when the body is not required.
+    Json {
+        data_type: DataType,
+        description: String,
+    },
+    /// Form-encoded body (`Vcenter.Authentication.Token_issue`).
+    Form {
+        data_type: DataType,
+        description: String,
+    },
+    /// Inline object whose members become arguments or options.
+    Inline {
+        members: IndexMap<String, Field>,
+        required: bool,
+    },
 }
 
 /// The location of the parameter in the HTTP request. This is used to determine how the parameter

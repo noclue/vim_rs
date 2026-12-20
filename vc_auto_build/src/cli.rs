@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use crate::generator::engine::{
-    GenerateOptions, default_out_path, default_spec_path, generate, resolve_user_path,
+    default_out_path, default_spec_path, generate, resolve_user_path, GenerateOptions,
 };
 
 pub fn run(args: impl IntoIterator<Item = String>) -> Result<(), anyhow::Error> {
@@ -41,6 +41,10 @@ pub fn run(args: impl IntoIterator<Item = String>) -> Result<(), anyhow::Error> 
     println!(
         "loaded structs={} enums={}",
         report.loaded_structs, report.loaded_enums
+    );
+    println!(
+        "api structs={} operations={} options structs={}",
+        report.api_structs, report.operations, report.options_structs
     );
     println!("enum recoveries={}", report.enum_recoveries);
     println!("decisions={}", report.decisions.len());

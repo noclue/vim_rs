@@ -1,12 +1,12 @@
 use std::collections::BTreeMap;
 
 use vc_auto::bindings::appliance::local_accounts::Config;
+use vc_auto::bindings::appliance::timesync::TimeSyncMode;
 use vc_auto::bindings::cis::tagging::category::{CreateSpec, UpdateSpec};
 use vc_auto::bindings::cis::tagging::category_model::Cardinality;
 use vc_auto::bindings::cis::tagging::CategoryModel;
 use vc_auto::bindings::content::security_policies::Info as SecurityPolicyInfo;
 use vc_auto::bindings::content::SecurityRuleType;
-use vc_auto::bindings::appliance::timesync::TimeSyncMode;
 use vc_auto::bindings::esx::settings::{
     AlternativeImageInfo, BaseImageInfo, ComponentCompliance, ComponentInfo, SoftwareInfo,
 };
@@ -398,5 +398,25 @@ fn independent_serde_json_cross_check() {
             details: None,
             additional_properties_: extras(),
         },
+    );
+}
+
+#[test]
+fn constructors_set_required_fields_and_omit_the_rest() {
+    let category = CreateSpec::new("os", "Guest OS", Cardinality::Single, vec![]);
+    assert_eq!(
+        midiserde::json::to_string(&category),
+        r#"{"name":"os","description":"Guest OS","cardinality":"SINGLE","associable_types":[]}"#
+    );
+
+    let vm = vc_auto::bindings::vcenter::vm::CreateSpec {
+        name: Some("db 3".into()),
+        ..vc_auto::bindings::vcenter::vm::CreateSpec::new(
+            vc_auto::bindings::vcenter::vm::GuestOs::OtherLinux64,
+        )
+    };
+    assert_eq!(
+        midiserde::json::to_string(&vm),
+        r#"{"guest_os":"OTHER_LINUX_64","name":"db 3"}"#
     );
 }

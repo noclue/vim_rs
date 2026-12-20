@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 use crate::generator::emit::emit_bindings;
-use crate::generator::publish::{CheckReport, check_tree, publish_tree, validate_destination};
+use crate::generator::publish::{check_tree, publish_tree, validate_destination, CheckReport};
 
 #[derive(Debug, Clone)]
 pub struct GenerateOptions {
@@ -16,6 +16,9 @@ pub struct GenerateOptions {
 pub struct GenerateReport {
     pub loaded_structs: usize,
     pub loaded_enums: usize,
+    pub api_structs: usize,
+    pub operations: usize,
+    pub options_structs: usize,
     pub decisions: Vec<String>,
     pub enum_recoveries: usize,
     pub files: usize,
@@ -69,6 +72,13 @@ pub fn generate(options: &GenerateOptions) -> Result<GenerateReport, anyhow::Err
     Ok(GenerateReport {
         loaded_structs: model.structs.len(),
         loaded_enums: model.enums.len(),
+        api_structs: model.interfaces.len(),
+        operations: model
+            .interfaces
+            .values()
+            .map(|interface| interface.operations.len())
+            .sum(),
+        options_structs: count_options(&model.module_tree),
         decisions: model.decisions.clone(),
         enum_recoveries: model.enum_recoveries.len(),
         files: tree.files.len() + 1,
@@ -78,6 +88,10 @@ pub fn generate(options: &GenerateOptions) -> Result<GenerateReport, anyhow::Err
         emit_ms,
         check,
     })
+}
+
+fn count_options(module: &crate::auto_model::model::Module) -> usize {
+    module.options.len() + module.submodules.values().map(count_options).sum::<usize>()
 }
 
 pub fn default_spec_path() -> PathBuf {

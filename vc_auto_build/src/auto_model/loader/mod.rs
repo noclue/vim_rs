@@ -101,7 +101,8 @@ pub fn load_api_model_from_openapi_ref(value: &OpenAPI) -> (ApiModel, Vec<anyhow
 
     // Load interfaces and operations
     let mut interfaces = load_interfaces_from_openapi(value);
-    let operation_errors = load_operations_from_openapi(value, &mut interfaces);
+    let (operation_errors, operation_decisions) =
+        load_operations_from_openapi(value, &mut interfaces);
     errors.extend(operation_errors);
 
     // Create the module tree
@@ -116,6 +117,7 @@ pub fn load_api_model_from_openapi_ref(value: &OpenAPI) -> (ApiModel, Vec<anyhow
     for interface_name in interfaces.keys() {
         module_tree_builder.add_interface(interface_name);
     }
+    register_options_structs(&interfaces, &mut module_tree_builder);
 
     // Detect naming collisions before proceeding
     let collisions = module_tree_builder.detect_collisions();
@@ -131,7 +133,7 @@ pub fn load_api_model_from_openapi_ref(value: &OpenAPI) -> (ApiModel, Vec<anyhow
         structs,
         interfaces,
         module_tree: module_tree_builder.build(),
-        decisions: Vec::new(),
+        decisions: operation_decisions,
         enum_recoveries: Vec::new(),
     };
 
@@ -182,6 +184,48 @@ pub fn load_validated_api_model(value: &OpenAPI) -> Result<ApiModel, anyhow::Err
             messages.join("\n")
         ))
     }
+}
+
+fn register_options_structs(
+    interfaces: &IndexMap<String, crate::auto_model::model::Interface>,
+    builder: &mut ModuleTreeBuilder,
+) {
+    for interface in interfaces.values() {
+        for operation in interface.operations.values() {
+            if operation_has_options(operation) {
+                let method =
+                    crate::generator::names::operation_method_name(&interface.name, &operation.id);
+                let options = format!(
+                    "{}Options",
+                    crate::generator::names::options_type_name(&method)
+                );
+                builder.add_options(&interface.name, &options);
+            }
+        }
+    }
+}
+
+fn operation_has_options(operation: &crate::auto_model::model::Operation) -> bool {
+    use crate::auto_model::model::{ParameterLocation, RequestBody};
+    let optional_param = operation.parameters.values().any(|parameter| {
+        matches!(
+            parameter.location,
+            ParameterLocation::Query | ParameterLocation::Header
+        ) && matches!(
+            parameter.data_type,
+            crate::auto_model::model::DataType::Optional(_)
+        )
+    });
+    let optional_inline = match &operation.request_body {
+        Some(RequestBody::Inline { members, .. }) => members.values().any(|field| {
+            matches!(
+                field.data_type,
+                crate::auto_model::model::DataType::Optional(_)
+            )
+        }),
+        _ => false,
+    };
+    optional_param || optional_inline
 }
 
 fn validate_discriminator_mappings(api_model: &ApiModel, errors: &mut Vec<anyhow::Error>) {

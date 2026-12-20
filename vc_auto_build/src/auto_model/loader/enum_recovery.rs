@@ -185,6 +185,7 @@ fn recover_operation_sites(
                                         &target,
                                         &format!("{op_id}.request.{prop}"),
                                     )?;
+                                    apply_inline_recovery(api_model, &op_id, prop, &target)?;
                                     recoveries.push(EnumRecovery {
                                         site: format!("{op_id}.request.{prop}"),
                                         target,
@@ -274,34 +275,53 @@ fn apply_response_recovery(
     let mut found = false;
     for interface in api_model.interfaces.values_mut() {
         if let Some(operation) = interface.operations.get_mut(op_id) {
-            let success = operation.success_response.as_mut().ok_or_else(|| {
+            let output = operation.output.as_mut().ok_or_else(|| {
                 anyhow::anyhow!(
                     "Enum hint on {op_id}.response.{status} has no loaded success response"
                 )
             })?;
-            if success.status_code.to_string() != status {
-                anyhow::bail!(
-                    "Enum hint on {op_id}.response.{status} does not match loaded success status {}",
-                    success.status_code
-                );
-            }
             found = true;
-            if !leaf_compatible(&success.content, &declared) {
+            if !leaf_compatible(output, &declared) {
                 anyhow::bail!(
                     "Loaded response type {:?} on {op_id} does not match schema leaf {:?}",
-                    success.content,
+                    output,
                     declared
                 );
             }
-            promote_checked(
-                &mut success.content,
-                target,
-                &format!("{op_id}.response.{status}"),
-            )?;
+            promote_checked(output, target, &format!("{op_id}.response.{status}"))?;
         }
     }
     if !found {
         anyhow::bail!("Enum hint on {op_id}.response.{status} has no matching loaded operation");
+    }
+    Ok(())
+}
+
+fn apply_inline_recovery(
+    api_model: &mut ApiModel,
+    op_id: &str,
+    member: &str,
+    target: &str,
+) -> Result<(), anyhow::Error> {
+    let mut found = false;
+    for interface in api_model.interfaces.values_mut() {
+        if let Some(operation) = interface.operations.get_mut(op_id) {
+            if let Some(crate::auto_model::model::RequestBody::Inline { members, .. }) =
+                &mut operation.request_body
+            {
+                if let Some(field) = members.get_mut(member) {
+                    found = true;
+                    promote_checked(
+                        &mut field.data_type,
+                        target,
+                        &format!("{op_id}.request.{member}"),
+                    )?;
+                }
+            }
+        }
+    }
+    if !found {
+        anyhow::bail!("Enum hint on {op_id}.request.{member} has no matching loaded inline member");
     }
     Ok(())
 }

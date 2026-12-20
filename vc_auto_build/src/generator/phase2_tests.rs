@@ -628,11 +628,10 @@ fn committed_enum_recovery_inventory_and_literals() {
                     .values()
                     .find_map(|iface| iface.operations.get(op_id))
                     .unwrap_or_else(|| panic!("missing operation {op_id}"));
-                let content = &loaded
-                    .success_response
+                let content = loaded
+                    .output
                     .as_ref()
-                    .unwrap_or_else(|| panic!("missing success response for {op_id}"))
-                    .content;
+                    .unwrap_or_else(|| panic!("missing success response for {op_id}"));
                 assert!(
                     matches!(content, DataType::Enum(name) if name == &recovery.target)
                         || matches!(content, DataType::Optional(inner) if matches!(inner.as_ref(), DataType::Enum(name) if name == &recovery.target)),
@@ -677,8 +676,8 @@ fn committed_enum_recovery_inventory_and_literals() {
         .get("Appliance.Timesync_get")
         .unwrap();
     assert!(matches!(
-        timesync.success_response.as_ref().unwrap().content,
-        DataType::Enum(ref name) if name == "Appliance.Timesync.TimeSyncMode"
+        timesync.output.as_ref().unwrap(),
+        DataType::Enum(name) if name == "Appliance.Timesync.TimeSyncMode"
     ));
 
     for schema in [

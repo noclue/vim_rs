@@ -172,100 +172,113 @@ fn add_fields(
     errors: &mut Vec<anyhow::Error>,
     schemas_map: &IndexMap<String, RefOr<openapi30::Schema>>,
 ) {
-    if let Some(properties_map) = &schema_resolved.properties {
-        let struct_fields = &mut struct_model.fields;
-        let required_fields: HashSet<String> =
-            schema_resolved.required.iter().flatten().cloned().collect();
-        for (prop_name, original_prop_ref_or_schema) in properties_map {
-            let field_context_path = format!("{}.{}", schema_key, prop_name);
+    let (fields, field_errors) = fields_from_schema(schema_key, schema_resolved, schemas_map);
+    errors.extend(field_errors);
+    struct_model.fields.extend(fields);
+}
 
-            // Try to resolve the property schema
-            let prop_schema_resolved = match resolve_schema_ref(
-                original_prop_ref_or_schema,
-                schemas_map,
-                &field_context_path,
-            ) {
-                Ok(s) => s,
-                Err(e) => {
-                    errors.push(anyhow::anyhow!(
-                        "Failed to resolve schema for property '{}': {}",
-                        field_context_path,
-                        e
-                    ));
-                    continue;
-                }
-            };
+/// Build fields from an object schema. Used for named structs and inline request bodies.
+pub fn fields_from_schema(
+    schema_key: &str,
+    schema_resolved: &openapi30::Schema,
+    schemas_map: &IndexMap<String, RefOr<openapi30::Schema>>,
+) -> (IndexMap<String, Field>, Vec<anyhow::Error>) {
+    let mut fields = IndexMap::new();
+    let mut errors = Vec::new();
+    let Some(properties_map) = &schema_resolved.properties else {
+        return (fields, errors);
+    };
+    let required_fields: HashSet<String> =
+        schema_resolved.required.iter().flatten().cloned().collect();
+    for (prop_name, original_prop_ref_or_schema) in properties_map {
+        let field_context_path = format!("{}.{}", schema_key, prop_name);
 
-            // Try to map the data type
-            let mut data_type = match map_schema_to_datatype(
-                original_prop_ref_or_schema,
-                prop_schema_resolved,
-                schemas_map,
-                &field_context_path,
-            ) {
-                Ok(dt) => dt,
-                Err(e) => {
-                    errors.push(anyhow::anyhow!(
-                        "Failed to map data type for property '{}': {}",
-                        field_context_path,
-                        e
-                    ));
-                    continue;
-                }
-            };
-
-            data_type = crate::auto_model::loader::nullable::wrap_nullable_named_collection_values(
-                data_type,
-                schemas_map,
-            );
-            let nullable = crate::auto_model::loader::nullable::schema_or_target_is_nullable(
-                original_prop_ref_or_schema,
-                prop_schema_resolved,
-                schemas_map,
-            );
-            let required = required_fields.contains(prop_name);
-            if nullable
-                && required
-                && !matches!(
-                    data_type,
-                    DataType::Array(_) | DataType::Set(_) | DataType::Map(_)
-                )
-            {
+        let prop_schema_resolved = match resolve_schema_ref(
+            original_prop_ref_or_schema,
+            schemas_map,
+            &field_context_path,
+        ) {
+            Ok(s) => s,
+            Err(e) => {
                 errors.push(anyhow::anyhow!(
-                    "Unsupported required-nullable member '{}'; absence cannot be treated as null",
-                    field_context_path
+                    "Failed to resolve schema for property '{}': {}",
+                    field_context_path,
+                    e
                 ));
                 continue;
             }
+        };
 
-            // Wrap non-required fields in Optional
-            if !required {
-                data_type = DataType::Optional(Box::new(data_type));
+        let mut data_type = match map_schema_to_datatype(
+            original_prop_ref_or_schema,
+            prop_schema_resolved,
+            schemas_map,
+            &field_context_path,
+        ) {
+            Ok(dt) => dt,
+            Err(e) => {
+                errors.push(anyhow::anyhow!(
+                    "Failed to map data type for property '{}': {}",
+                    field_context_path,
+                    e
+                ));
+                continue;
             }
-            data_type = crate::auto_model::loader::nullable::collapse_optional(data_type);
+        };
 
-            let field_description = match original_prop_ref_or_schema {
-                RefOr::Val(s) => s.description.clone().unwrap_or_default(),
-                RefOr::Ref { .. } => prop_schema_resolved.description.clone().unwrap_or_default(),
-            };
+        data_type = crate::auto_model::loader::nullable::wrap_nullable_named_collection_values(
+            data_type,
+            schemas_map,
+        );
+        let nullable = crate::auto_model::loader::nullable::schema_or_target_is_nullable(
+            original_prop_ref_or_schema,
+            prop_schema_resolved,
+            schemas_map,
+        );
+        let required = required_fields.contains(prop_name);
+        if nullable
+            && required
+            && !matches!(
+                data_type,
+                DataType::Array(_) | DataType::Set(_) | DataType::Map(_)
+            )
+        {
+            errors.push(anyhow::anyhow!(
+                "Unsupported required-nullable member '{}'; absence cannot be treated as null",
+                field_context_path
+            ));
+            continue;
+        }
 
-            let secret = crate::auto_model::loader::nullable::data_type_contains_secret(&data_type)
-                || matches!(
-                    prop_schema_resolved.format,
-                    Some(openapi30::DataFormat::Password)
-                );
+        if !required {
+            data_type = DataType::Optional(Box::new(data_type));
+        }
+        data_type = crate::auto_model::loader::nullable::collapse_optional(data_type);
 
-            let field = Field {
+        let field_description = match original_prop_ref_or_schema {
+            RefOr::Val(s) => s.description.clone().unwrap_or_default(),
+            RefOr::Ref { .. } => prop_schema_resolved.description.clone().unwrap_or_default(),
+        };
+
+        let secret = crate::auto_model::loader::nullable::data_type_contains_secret(&data_type)
+            || matches!(
+                prop_schema_resolved.format,
+                Some(openapi30::DataFormat::Password)
+            );
+
+        fields.insert(
+            prop_name.clone(),
+            Field {
                 name: prop_name.clone(),
                 description: field_description,
                 data_type,
                 origin_schema: schema_key.to_string(),
                 origin_field: prop_name.clone(),
                 secret,
-            };
-            struct_fields.insert(prop_name.clone(), field);
-        }
+            },
+        );
     }
+    (fields, errors)
 }
 
 #[cfg(test)]

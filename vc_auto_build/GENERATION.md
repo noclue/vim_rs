@@ -1,10 +1,10 @@
 # Code Generation
 
-Phase 2 generates all vCenter Automation 9.1.2.0 JSON models into `vc_auto/src/bindings/` using Midiserde. Operation proxies are not emitted.
+Phase 3 generates vCenter Automation 9.1.2.0 JSON models and operation stubs into `vc_auto/src/bindings/` using Midiserde.
 
 ## Dependencies
 
-`vc_auto_build` keeps Serde, `serde_json`, `IndexMap` and `openapi30` for ingestion and uses Midiserde with `features = ["codegen"]`. `vc_auto` uses the same Midiserde source with `features = ["base64"]`.
+`vc_auto_build` keeps Serde, `serde_json`, `IndexMap` and `openapi30` for ingestion and uses Midiserde with `features = ["codegen"]`. `vc_auto` uses the same Midiserde source with `features = ["base64"]`. Optional clients sit behind the `reqwest` and `ureq` features.
 
 Published Midiserde 0.1.4 was unavailable at rehearsal. Both crates pin the immutable revision `ffa7823e2cf03d37a378ad18b591115bf90546c7`. If that revision is not already in the local Cargo cache, fetch it once with a temporary Git URL remap (do not write a permanent Cargo config):
 
@@ -29,21 +29,22 @@ cargo run --locked -- --spec data/vcenter.json --out ../vc_auto --check
 
 `--out` is a crate root. The generator writes only `src/bindings/`, including `manifest.json`. `--check` compares every relative path and byte, reports missing, extra and changed files, and does not create missing output. A nonempty `src/bindings/` without that marker is refused.
 
-On a clean checkout, `vc_auto/src/bindings/` is absent because it is gitignored. `vc_auto/Cargo.lock` is also gitignored. Run the generate command above before building `vc_auto`. If `vc_auto/Cargo.lock` is missing, generate it with `cargo generate-lockfile` in `vc_auto/` before using `--locked`.
+On a clean checkout, `vc_auto/src/bindings/` is absent because it is gitignored. `vc_auto/Cargo.lock` is also gitignored. Run the generate command above before building `vc_auto`. If `vc_auto/Cargo.lock` is missing, generate it with `cargo generate-lockfile` in `vc_auto/` before using `--locked`. After changing `vc_auto` dependencies, update the lockfile once without `--locked`.
 
 ## Smoke checks
 
 ```sh
 # from vc_auto_build/
 cargo test --locked
-scripts/phase2_smoke.sh
+scripts/smoke.sh
 ```
 
-The script regenerates full bindings, runs `--check`, and runs `vc_auto` model and doctests. It creates a consumer lockfile when the ignored file is absent.
+The script regenerates full bindings, runs `--check`, and runs all `vc_auto` tests, including the optional clients. It creates a consumer lockfile when the ignored file is absent.
 
 ## Output
 
 - 2,127 object structs and 547 open string enums
+- 519 API structs, 1,360 operations and 136 options structs
 - Public layout remains `vc_auto::bindings::…`
 - Shared `Base64Bytes` lives in generated `src/bindings/support_.rs`
-- No `proxies_.rs`, Serde derives, or Midiserde codegen in the target crate
+- Runtime lives in `vc_auto::core`; `reqwest` and `ureq` are opt-in

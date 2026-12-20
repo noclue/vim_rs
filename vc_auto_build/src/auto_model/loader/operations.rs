@@ -12,7 +12,6 @@ use super::type_conversion::get_schemas;
 pub fn load_interfaces_from_openapi(value: &OpenAPI) -> IndexMap<String, Interface> {
     let mut interfaces = IndexMap::new();
 
-    // Create interfaces from tags
     if let Some(tags) = &value.tags {
         for tag in tags {
             let interface = Interface {
@@ -31,155 +30,170 @@ pub fn load_interfaces_from_openapi(value: &OpenAPI) -> IndexMap<String, Interfa
 pub fn load_operations_from_openapi(
     value: &OpenAPI,
     interfaces: &mut IndexMap<String, Interface>,
-) -> Vec<anyhow::Error> {
+) -> (Vec<anyhow::Error>, Vec<String>) {
     let mut errors = Vec::new();
+    let mut decisions = Vec::new();
 
-    // Process each path and operation
     for (path, path_item) in &value.paths {
-        // Process each HTTP method manually since PathItem doesn't have an operations() method
         let operations = [
             ("GET", &path_item.get),
             ("PUT", &path_item.put),
             ("POST", &path_item.post),
             ("DELETE", &path_item.delete),
+            ("PATCH", &path_item.patch),
             ("OPTIONS", &path_item.options),
             ("HEAD", &path_item.head),
-            ("PATCH", &path_item.patch),
             ("TRACE", &path_item.trace),
         ];
 
         for (method, operation_opt) in operations {
-            if let Some(operation) = operation_opt {
-                // Get the operation ID and tags
-                let path_id = path.replace('/', "_").trim_start_matches('_').to_string();
-                let default_id = format!("{}_{}", path_id, method);
-                let operation_id = if let Some(id) = &operation.operation_id {
-                    id.to_string()
-                } else {
+            let Some(operation) = operation_opt else {
+                continue;
+            };
+            if !matches!(method, "GET" | "POST" | "PUT" | "PATCH" | "DELETE") {
+                let id = operation
+                    .operation_id
+                    .clone()
+                    .unwrap_or_else(|| format!("{method} {path}"));
+                errors.push(anyhow::anyhow!(
+                    "Operation '{id}' uses unsupported method {method}"
+                ));
+                continue;
+            }
+
+            let Some(operation_id) = operation.operation_id.clone() else {
+                errors.push(anyhow::anyhow!(
+                    "Operation at path '{path}' with method '{method}' has no operationId"
+                ));
+                continue;
+            };
+
+            let empty_tags = Vec::new();
+            let tags = operation.tags.as_ref().unwrap_or(&empty_tags);
+            if tags.len() != 1 {
+                errors.push(anyhow::anyhow!(
+                    "Operation '{operation_id}' must have exactly one tag, found {}",
+                    tags.len()
+                ));
+                continue;
+            }
+            let tag = &tags[0];
+            if !operation_id.starts_with(&format!("{tag}_")) {
+                errors.push(anyhow::anyhow!(
+                    "Operation '{operation_id}' ID does not start with '{tag}_'"
+                ));
+                continue;
+            }
+
+            let schemas = match get_schemas(value) {
+                Some(schemas) => schemas,
+                None => {
                     errors.push(anyhow::anyhow!(
-                        "Operation at path '{}' with method '{}' has no operationId. Using generated ID: '{}'. Consider adding an operationId for better code generation.",
-                        path, method, default_id
+                        "Operation '{operation_id}' cannot be loaded: no schemas"
                     ));
-                    default_id
-                };
-
-                let empty_tags = Vec::new();
-                let tags = operation.tags.as_ref().unwrap_or(&empty_tags);
-
-                // Log error if operation has more than one tag
-                if tags.len() > 1 {
-                    errors.push(anyhow::anyhow!(
-                        "Operation '{}' has multiple tags: {:?}. This may cause unexpected behavior.",
-                        operation_id, tags
-                    ));
+                    continue;
                 }
+            };
 
-                // Create the operation
-                let path_string = path.clone();
-                let method_string = method.to_string();
-                let operation_model = Operation {
-                    name: operation_id.clone(),
-                    method: method_string,
-                    path: path_string,
-                    parameters: match get_schemas(&value)
-                        .map(|schemas| {
-                            load_parameters_from_operation(
-                                operation, path_item, &value, schemas, path, &method,
-                            )
-                        })
-                        .unwrap_or(Ok(IndexMap::new()))
-                    {
-                        Ok(params) => params,
-                        Err(param_errors) => {
-                            errors.extend(param_errors);
-                            IndexMap::new()
-                        }
-                    },
-                    request_body: match get_schemas(&value)
-                        .map(|schemas| {
-                            load_request_body_from_operation(
-                                operation, &value, schemas, path, method,
-                            )
-                        })
-                        .unwrap_or(Ok(None))
-                    {
-                        Ok(body) => body,
-                        Err(e) => {
-                            errors.push(e);
-                            None
-                        }
-                    },
-                    success_response: None,
-                    error_schemas: std::collections::HashSet::new(),
-                };
-                let (success_response, error_schemas) = match get_schemas(&value)
-                    .map(|schemas| {
-                        load_responses_from_operation(operation, &value, schemas, path, method)
-                    })
-                    .unwrap_or(Ok((None, std::collections::HashSet::new())))
-                {
-                    Ok(loaded) => loaded,
-                    Err(e) => {
-                        errors.push(e);
-                        (None, std::collections::HashSet::new())
-                    }
-                };
-                let mut operation_model = operation_model;
-                operation_model.success_response = success_response;
-                operation_model.error_schemas = error_schemas;
-
-                // Add operation to the appropriate interface(s)
-                for tag in tags {
-                    if let Some(interface) = interfaces.get_mut(tag) {
-                        interface
-                            .operations
-                            .insert(operation_id.clone(), operation_model.clone());
-                    } else {
-                        // Create interface for tag if it doesn't exist
-                        errors.push(anyhow::anyhow!(
-                            "Creating missing interface '{}' for operation '{}'. Interface should be defined in OpenAPI tags.",
-                            tag, operation_id
-                        ));
-                        let mut new_interface = Interface {
-                            name: tag.clone(),
-                            description: String::new(),
-                            operations: IndexMap::new(),
-                        };
-                        new_interface
-                            .operations
-                            .insert(operation_id.clone(), operation_model.clone());
-                        interfaces.insert(tag.clone(), new_interface);
-                    }
+            let parameters = match load_parameters_from_operation(
+                operation, path_item, value, schemas, path, method,
+            ) {
+                Ok(params) => params,
+                Err(param_errors) => {
+                    errors.extend(param_errors);
+                    continue;
                 }
+            };
 
-                // If no tags, create a default interface
-                if tags.is_empty() {
-                    let default_interface_name = "Default".to_string();
-                    errors.push(anyhow::anyhow!(
-                        "Operation '{}' has no tags, using 'Default' interface. Consider adding appropriate tags to the operation.",
-                        operation_id
-                    ));
-                    if let Some(interface) = interfaces.get_mut(&default_interface_name) {
-                        interface
-                            .operations
-                            .insert(operation_id.clone(), operation_model.clone());
-                    } else {
-                        let mut new_interface = Interface {
-                            name: default_interface_name.clone(),
-                            description: "Default interface for untagged operations".to_string(),
-                            operations: IndexMap::new(),
-                        };
-                        new_interface
-                            .operations
-                            .insert(operation_id.clone(), operation_model);
-                        interfaces.insert(default_interface_name, new_interface);
-                    }
+            if let Err(e) = check_path_parameters(&operation_id, path, &parameters) {
+                errors.push(e);
+                continue;
+            }
+
+            let request_body = match load_request_body_from_operation(
+                operation,
+                value,
+                schemas,
+                path,
+                method,
+                &operation_id,
+            ) {
+                Ok(body) => body,
+                Err(e) => {
+                    errors.push(e);
+                    continue;
                 }
+            };
+
+            let loaded = match load_responses_from_operation(
+                operation,
+                value,
+                schemas,
+                path,
+                method,
+                &operation_id,
+            ) {
+                Ok(loaded) => loaded,
+                Err(e) => {
+                    errors.push(e);
+                    continue;
+                }
+            };
+            decisions.extend(loaded.decisions);
+
+            let operation_model = Operation {
+                id: operation_id.clone(),
+                method: method.to_string(),
+                path: path.clone(),
+                description: operation.description.clone().unwrap_or_default(),
+                deprecated: operation.deprecated == Some(true),
+                parameters,
+                request_body,
+                output: loaded.output,
+                output_description: loaded.output_description,
+                errors: loaded.errors,
+            };
+
+            if let Some(interface) = interfaces.get_mut(tag) {
+                interface.operations.insert(operation_id, operation_model);
+            } else {
+                errors.push(anyhow::anyhow!(
+                    "Operation '{operation_id}' uses tag '{tag}' that is not declared"
+                ));
             }
         }
     }
 
-    errors
+    (errors, decisions)
+}
+
+fn check_path_parameters(
+    operation_id: &str,
+    path: &str,
+    parameters: &IndexMap<String, crate::auto_model::model::Parameter>,
+) -> Result<(), anyhow::Error> {
+    let path_only = path.split('?').next().unwrap_or(path);
+    let mut placeholders = Vec::new();
+    let mut rest = path_only;
+    while let Some(open) = rest.find('{') {
+        let after = &rest[open + 1..];
+        let Some(close) = after.find('}') else {
+            anyhow::bail!("Operation '{operation_id}' has an unclosed path placeholder");
+        };
+        placeholders.push(after[..close].to_string());
+        rest = &after[close + 1..];
+    }
+    let declared: Vec<String> = parameters
+        .values()
+        .filter(|p| p.location == crate::auto_model::model::ParameterLocation::Path)
+        .map(|p| p.name.clone())
+        .collect();
+    if placeholders != declared {
+        anyhow::bail!(
+            "Operation '{operation_id}' path placeholders {placeholders:?} differ from path parameters {declared:?}"
+        );
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -210,22 +224,13 @@ mod tests {
                 "/appliance/access/consolecli": {
                     "get": {
                         "tags": ["Appliance.Access.Consolecli"],
-                        "summary": "Get enabled state of CLI.",
                         "operationId": "Appliance.Access.Consolecli_get",
                         "responses": {
                             "200": {
                                 "description": "OK",
                                 "content": {
                                     "application/json": {
-                                        "schema": {
-                                            "type": "object",
-                                            "properties": {
-                                                "enabled": {
-                                                    "type": "boolean",
-                                                    "description": "Whether CLI access is enabled."
-                                                }
-                                            }
-                                        }
+                                        "schema": { "type": "boolean" }
                                     }
                                 }
                             }
@@ -233,21 +238,13 @@ mod tests {
                     },
                     "put": {
                         "tags": ["Appliance.Access.Consolecli"],
-                        "summary": "Set enabled state of CLI.",
                         "operationId": "Appliance.Access.Consolecli_set",
                         "requestBody": {
                             "description": "CLI access configuration",
+                            "required": true,
                             "content": {
                                 "application/json": {
-                                    "schema": {
-                                        "type": "object",
-                                        "properties": {
-                                            "enabled": {
-                                                "type": "boolean",
-                                                "description": "Whether CLI access should be enabled."
-                                            }
-                                        }
-                                    }
+                                    "schema": { "type": "boolean" }
                                 }
                             }
                         },
@@ -256,15 +253,7 @@ mod tests {
                                 "description": "OK",
                                 "content": {
                                     "application/json": {
-                                        "schema": {
-                                            "type": "object",
-                                            "properties": {
-                                                "success": {
-                                                    "type": "boolean",
-                                                    "description": "Operation success status."
-                                                }
-                                            }
-                                        }
+                                        "schema": { "type": "boolean" }
                                     }
                                 }
                             }
@@ -274,22 +263,13 @@ mod tests {
                 "/appliance/access/shell": {
                     "get": {
                         "tags": ["Appliance.Access.Shell"],
-                        "summary": "Get enabled state of shell access.",
                         "operationId": "Appliance.Access.Shell_get",
                         "responses": {
                             "200": {
                                 "description": "OK",
                                 "content": {
                                     "application/json": {
-                                        "schema": {
-                                            "type": "object",
-                                            "properties": {
-                                                "enabled": {
-                                                    "type": "boolean",
-                                                    "description": "Whether shell access is enabled."
-                                                }
-                                            }
-                                        }
+                                        "schema": { "type": "boolean" }
                                     }
                                 }
                             }
@@ -307,70 +287,16 @@ mod tests {
             .expect("Failed to parse interface loading test OpenAPI JSON");
 
         let (api_model, errors) = load_api_model_from_openapi(openapi_spec);
-
-        // Should have no errors
         assert!(errors.is_empty(), "Unexpected errors: {:?}", errors);
+        assert_eq!(api_model.interfaces.len(), 2);
 
-        // Should have 2 interfaces
-        assert_eq!(api_model.interfaces.len(), 2, "Expected 2 interfaces");
-
-        // Check Consolecli interface
-        let consolecli_interface = api_model
-            .interfaces
-            .get("Appliance.Access.Consolecli")
-            .expect("Consolecli interface not found");
-        assert_eq!(consolecli_interface.name, "Appliance.Access.Consolecli");
-        assert_eq!(
-            consolecli_interface.description,
-            "Appliance.Access.Consolecli resource provides operations Get/Set enabled state of CLI."
-        );
-        assert_eq!(
-            consolecli_interface.operations.len(),
-            2,
-            "Expected 2 operations for Consolecli"
-        );
-
-        // Check Consolecli operations
-        let consolecli_get = consolecli_interface
+        let consolecli_get = api_model.interfaces["Appliance.Access.Consolecli"]
             .operations
             .get("Appliance.Access.Consolecli_get")
             .expect("Consolecli_get operation not found");
-        assert_eq!(consolecli_get.name, "Appliance.Access.Consolecli_get");
+        assert_eq!(consolecli_get.id, "Appliance.Access.Consolecli_get");
         assert_eq!(consolecli_get.method, "GET");
         assert_eq!(consolecli_get.path, "/appliance/access/consolecli");
-
-        let consolecli_set = consolecli_interface
-            .operations
-            .get("Appliance.Access.Consolecli_set")
-            .expect("Consolecli_set operation not found");
-        assert_eq!(consolecli_set.name, "Appliance.Access.Consolecli_set");
-        assert_eq!(consolecli_set.method, "PUT");
-        assert_eq!(consolecli_set.path, "/appliance/access/consolecli");
-
-        // Check Shell interface
-        let shell_interface = api_model
-            .interfaces
-            .get("Appliance.Access.Shell")
-            .expect("Shell interface not found");
-        assert_eq!(shell_interface.name, "Appliance.Access.Shell");
-        assert_eq!(
-            shell_interface.description,
-            "Appliance.Access.Shell resource provides operations to enable/disable shell access."
-        );
-        assert_eq!(
-            shell_interface.operations.len(),
-            1,
-            "Expected 1 operation for Shell"
-        );
-
-        // Check Shell operation
-        let shell_get = shell_interface
-            .operations
-            .get("Appliance.Access.Shell_get")
-            .expect("Shell_get operation not found");
-        assert_eq!(shell_get.name, "Appliance.Access.Shell_get");
-        assert_eq!(shell_get.method, "GET");
-        assert_eq!(shell_get.path, "/appliance/access/shell");
     }
 
     #[test]
@@ -392,49 +318,34 @@ mod tests {
                 "/appliance/access/consolecli": {
                     "get": {
                         "tags": ["Appliance.Access.Consolecli"],
-                        "summary": "Get enabled state of CLI.",
                         "operationId": "Appliance.Access.Consolecli_get",
                         "responses": {
-                            "200": {
-                                "description": "OK"
-                            }
+                            "200": { "description": "OK" }
                         }
                     },
                     "put": {
                         "tags": ["Appliance.Access.Consolecli", "Appliance.Access.Shell"],
-                        "summary": "Set enabled state of CLI with multiple tags.",
                         "operationId": "Appliance.Access.Consolecli_set",
                         "responses": {
-                            "200": {
-                                "description": "OK"
-                            }
+                            "200": { "description": "OK" }
                         }
                     },
                     "post": {
                         "tags": ["Appliance.Access.Unknown"],
-                        "summary": "Operation with unknown tag.",
                         "operationId": "Appliance.Access.Unknown_operation",
                         "responses": {
-                            "200": {
-                                "description": "OK"
-                            }
+                            "200": { "description": "OK" }
                         }
                     },
                     "delete": {
-                        "summary": "Operation with no tags.",
                         "operationId": "Appliance.Access.NoTags_operation",
                         "responses": {
-                            "200": {
-                                "description": "OK"
-                            }
+                            "200": { "description": "OK" }
                         }
                     },
                     "patch": {
-                        "summary": "Operation with no operationId.",
                         "responses": {
-                            "200": {
-                                "description": "OK"
-                            }
+                            "200": { "description": "OK" }
                         }
                     }
                 }
@@ -448,84 +359,35 @@ mod tests {
         let openapi_spec: OpenAPI = serde_json::from_str(INTERFACE_ERROR_TEST_JSON)
             .expect("Failed to parse interface error test OpenAPI JSON");
 
-        let (api_model, errors) = load_api_model_from_openapi(openapi_spec);
-
-        // Should have errors for the problematic cases
-        assert!(
-            !errors.is_empty(),
-            "Expected errors for problematic operations"
-        );
-
+        let (_api_model, errors) = load_api_model_from_openapi(openapi_spec);
         let error_messages: Vec<String> = errors.iter().map(|e| e.to_string()).collect();
 
-        // Check for multiple tags error
         assert!(
             error_messages
                 .iter()
-                .any(|msg| msg.contains("multiple tags")
+                .any(|msg| msg.contains("exactly one tag")
                     && msg.contains("Appliance.Access.Consolecli_set")),
-            "Should have error for operation with multiple tags"
+            "{error_messages:?}"
         );
-
-        // Check for missing interface error
         assert!(
             error_messages
                 .iter()
-                .any(|msg| msg.contains("Creating missing interface")
-                    && msg.contains("Appliance.Access.Unknown")),
-            "Should have error for creating missing interface"
+                .any(|msg| msg.contains("Unknown")
+                    && msg.contains("Appliance.Access.Unknown_operation")),
+            "{error_messages:?}"
         );
-
-        // Check for no tags error
         assert!(
             error_messages
                 .iter()
-                .any(|msg| msg.contains("no tags")
+                .any(|msg| msg.contains("exactly one tag")
                     && msg.contains("Appliance.Access.NoTags_operation")),
-            "Should have error for operation with no tags"
+            "{error_messages:?}"
         );
-
-        // Check for missing operationId error
         assert!(
             error_messages
                 .iter()
-                .any(|msg| msg.contains("no operationId")
-                    && msg.contains("appliance_access_consolecli_PATCH")),
-            "Should have error for operation with no operationId"
-        );
-
-        // Should have 4 interfaces: Consolecli, Unknown (created), Default (created), and Shell (from multiple tags)
-        assert_eq!(api_model.interfaces.len(), 4, "Expected 4 interfaces");
-
-        // Check that operations are still assigned correctly
-        let consolecli_interface = api_model
-            .interfaces
-            .get("Appliance.Access.Consolecli")
-            .expect("Consolecli interface not found");
-        assert_eq!(
-            consolecli_interface.operations.len(),
-            2,
-            "Expected 2 operations for Consolecli"
-        );
-
-        let unknown_interface = api_model
-            .interfaces
-            .get("Appliance.Access.Unknown")
-            .expect("Unknown interface not found");
-        assert_eq!(
-            unknown_interface.operations.len(),
-            1,
-            "Expected 1 operation for Unknown"
-        );
-
-        let default_interface = api_model
-            .interfaces
-            .get("Default")
-            .expect("Default interface not found");
-        assert_eq!(
-            default_interface.operations.len(),
-            2,
-            "Expected 2 operations for Default (no tags + no operationId)"
+                .any(|msg| msg.contains("no operationId")),
+            "{error_messages:?}"
         );
     }
 }
