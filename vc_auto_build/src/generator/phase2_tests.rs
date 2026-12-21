@@ -84,12 +84,27 @@ fn write_small_spec(dir: &Path) -> PathBuf {
 }
 
 fn generate_spec(spec: &Path, out: &Path, check: bool) -> Result<(), anyhow::Error> {
+    let sweep = sweep_root_for(out);
     generate(&GenerateOptions {
         spec: spec.to_path_buf(),
         out: out.to_path_buf(),
+        sweep_out: sweep,
         check,
     })
     .map(|_| ())
+}
+
+fn sweep_root_for(out: &Path) -> PathBuf {
+    let sweep = out.join(".sweep-crate");
+    let repo = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .unwrap()
+        .to_path_buf();
+    let generator = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    if out.exists() && out != repo && out != generator {
+        let _ = fs::create_dir_all(sweep.join("src"));
+    }
+    sweep
 }
 
 fn generate_small(out: &Path, check: bool) -> Result<(), anyhow::Error> {
@@ -913,7 +928,11 @@ fn invalid_generated_path_does_not_replace_live_tree() {
     let before = snapshot_tree(&live);
     let mut tree = emit_bindings(&load_fixture(SMALL_SPEC).unwrap()).unwrap();
     tree.files.insert("../lib.rs".into(), "// wrong\n".into());
-    let err = expect_err(crate::generator::publish::publish_tree(root.path(), &tree));
+    let err = expect_err(crate::generator::publish::publish_tree(
+        root.path(),
+        &tree,
+        "src/api",
+    ));
     assert!(
         err.contains("Invalid generated file path '../lib.rs'"),
         "{err}"

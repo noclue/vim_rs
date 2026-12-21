@@ -684,6 +684,12 @@ fn check_arg_name(
     Ok(())
 }
 
+const API_RELEASE_MARK: &str = "requires additional `api_release` request parameter";
+
+const API_RELEASE_NOTE: &str = "\
+Requires a client with an API release: see `Client::with_api_release`.
+The operation fails with `INVALID_ARGUMENT` without one.";
+
 fn method_docs(operation: &Operation, plan: &Plan) -> String {
     let mut out = String::new();
     if !operation.description.trim().is_empty() {
@@ -727,6 +733,16 @@ fn method_docs(operation: &Operation, plan: &Plan) -> String {
                 error.description.trim()
             ));
         }
+    }
+    if operation.description.contains(API_RELEASE_MARK) {
+        if !out.ends_with('\n') {
+            out.push('\n');
+        }
+        if !out.ends_with("\n\n") {
+            out.push('\n');
+        }
+        out.push_str(API_RELEASE_NOTE);
+        out.push('\n');
     }
     out
 }
@@ -790,10 +806,7 @@ fn options_rel_dir(tag: &str) -> String {
 }
 
 fn options_rust_path(tag: &str) -> String {
-    format!(
-        "crate::api::{}",
-        options_rel_dir(tag).replace('/', "::")
-    )
+    format!("crate::api::{}", options_rel_dir(tag).replace('/', "::"))
 }
 
 fn operation_has_options(operation: &Operation) -> bool {
@@ -821,5 +834,46 @@ fn type_is_secret(data_type: &DataType) -> bool {
         | DataType::Set(inner)
         | DataType::Map(inner) => type_is_secret(inner),
         _ => false,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::BTreeSet;
+    use std::fs;
+    use std::path::PathBuf;
+
+    use crate::auto_model::model::ApiModel;
+
+    use super::{API_RELEASE_NOTE, method_docs, plan_operation};
+
+    #[test]
+    fn api_release_paragraph_is_only_on_the_two_environment_browser_gets() {
+        let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/vcenter.json");
+        let openapi: openapi30::OpenAPI =
+            serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap();
+        let model = ApiModel::try_from(openapi).unwrap();
+        let mut found = BTreeSet::new();
+        for interface in model.interfaces.values() {
+            for operation in interface.operations.values() {
+                let plan = plan_operation(&model, interface, operation).unwrap();
+                let docs = method_docs(operation, &plan);
+                if docs.contains(API_RELEASE_NOTE) {
+                    assert!(
+                        docs.ends_with(&format!("\n\n{API_RELEASE_NOTE}\n")),
+                        "{} note is not its own trailing paragraph",
+                        operation.id
+                    );
+                    found.insert(operation.id.clone());
+                }
+            }
+        }
+        assert_eq!(
+            found,
+            BTreeSet::from([
+                "Vcenter.EnvironmentBrowser.ConfigOptions_get".to_string(),
+                "Vcenter.EnvironmentBrowser.ConfigTargets_get".to_string(),
+            ])
+        );
     }
 }

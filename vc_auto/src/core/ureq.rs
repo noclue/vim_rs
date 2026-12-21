@@ -5,7 +5,7 @@ use std::io::Read;
 use ureq::RequestExt;
 
 use super::origin::{basic_header, check_origin, login_allowed, session_header, Auth};
-use super::{Call, Error, Execute, Limits, Method, Request, Response};
+use super::{ApiRelease, Call, Error, Execute, Limits, Method, Request, Response};
 
 /// Blocking client. TLS, proxies and timeouts come from the agent.
 #[derive(Clone)]
@@ -14,6 +14,7 @@ pub struct UreqClient {
     auth: Auth,
     agent: ureq::Agent,
     limits: Limits,
+    api_release: Option<ApiRelease>,
 }
 
 impl std::fmt::Debug for UreqClient {
@@ -22,6 +23,7 @@ impl std::fmt::Debug for UreqClient {
             .field("origin", &self.origin)
             .field("auth", &self.auth)
             .field("limits", &self.limits)
+            .field("api_release", &self.api_release)
             .finish()
     }
 }
@@ -40,6 +42,7 @@ impl UreqClient {
             auth,
             agent,
             limits: Limits::default(),
+            api_release: None,
         })
     }
 
@@ -51,11 +54,25 @@ impl UreqClient {
             auth,
             agent: self.agent.clone(),
             limits: self.limits,
+            api_release: self.api_release.clone(),
         })
     }
 
     pub fn with_limits(mut self, limits: Limits) -> Self {
         self.limits = limits;
+        self
+    }
+
+    /// Sends this release on every request as the query parameter `api_release`.
+    ///
+    /// Set it to the release whose types the application can parse. A server may
+    /// hide newer types and fields from older releases, so it does not have to be
+    /// the server's release. It is typically the result of `System::hello`.
+    /// `EnvironmentBrowser.ConfigTargets_get` and `ConfigOptions_get` fail without it.
+    ///
+    /// Unset by default, so no release is sent.
+    pub fn with_api_release(mut self, release: ApiRelease) -> Self {
+        self.api_release = Some(release);
         self
     }
 }
@@ -64,7 +81,10 @@ impl Execute for UreqClient {
     type Output<T: Send + 'static> = Result<T, Error>;
 
     fn execute<T: Send + 'static>(&self, call: Call<T>) -> Self::Output<T> {
-        let (request, decoder) = call.into_parts()?;
+        let (mut request, decoder) = call.into_parts()?;
+        if let Some(release) = &self.api_release {
+            request.add_api_release(release);
+        }
         let response = send_ureq(&self.agent, &self.origin, &self.auth, request, self.limits)?;
         decoder.decode(response)
     }

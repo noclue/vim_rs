@@ -53,6 +53,43 @@ impl fmt::Debug for Request {
     }
 }
 
+/// An API release such as `8.0.3.0`, as `Vcenter.System_hello` negotiates it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ApiRelease(String);
+
+impl ApiRelease {
+    /// Rejects an empty release, one longer than 64 bytes, or any character other
+    /// than ASCII letters, digits, `.`, `-` and `_`.
+    pub fn new(release: &str) -> Result<Self, Error> {
+        if release.is_empty() {
+            return Err(Error::Argument {
+                name: "api_release",
+                reason: "release is empty",
+            });
+        }
+        if release.len() > 64 {
+            return Err(Error::Argument {
+                name: "api_release",
+                reason: "release is longer than 64 bytes",
+            });
+        }
+        if !release
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'-' | b'_'))
+        {
+            return Err(Error::Argument {
+                name: "api_release",
+                reason: "release must contain only ASCII letters, digits, '.', '-' and '_'",
+            });
+        }
+        Ok(Self(release.to_string()))
+    }
+
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+}
+
 /// How much of a response body is kept in memory.
 #[derive(Clone, Copy, Debug)]
 pub struct Limits {
@@ -187,6 +224,7 @@ pub trait Transport: Send + Sync + 'static {
 pub struct Client {
     transport: Arc<dyn Transport>,
     limits: Limits,
+    api_release: Option<ApiRelease>,
 }
 
 impl Client {
@@ -194,11 +232,25 @@ impl Client {
         Self {
             transport: Arc::new(transport),
             limits: Limits::default(),
+            api_release: None,
         }
     }
 
     pub fn with_limits(mut self, limits: Limits) -> Self {
         self.limits = limits;
+        self
+    }
+
+    /// Sends this release on every request as the query parameter `api_release`.
+    ///
+    /// Set it to the release whose types the application can parse. A server may
+    /// hide newer types and fields from older releases, so it does not have to be
+    /// the server's release. It is typically the result of `System::hello`.
+    /// `EnvironmentBrowser.ConfigTargets_get` and `ConfigOptions_get` fail without it.
+    ///
+    /// Unset by default, so no release is sent.
+    pub fn with_api_release(mut self, release: ApiRelease) -> Self {
+        self.api_release = Some(release);
         self
     }
 }
@@ -207,6 +259,7 @@ impl fmt::Debug for Client {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("Client")
             .field("limits", &self.limits)
+            .field("api_release", &self.api_release)
             .finish_non_exhaustive()
     }
 }
@@ -217,9 +270,16 @@ impl Execute for Client {
     /// Nothing is sent until the future is first polled.
     /// Dropping the future after that doesn't undo the operation on the server.
     fn execute<T: Send + 'static>(&self, call: Call<T>) -> Self::Output<T> {
-        let Self { transport, limits } = self.clone();
+        let Self {
+            transport,
+            limits,
+            api_release,
+        } = self.clone();
         Box::pin(async move {
-            let (request, decoder) = call.into_parts()?;
+            let (mut request, decoder) = call.into_parts()?;
+            if let Some(release) = &api_release {
+                request.add_api_release(release);
+            }
             let response = transport.send(request, limits).await;
             decoder.decode(response.map_err(Error::Transport)?)
         })
@@ -269,6 +329,33 @@ impl<T> Decoder<T> {
             })
         } else {
             (self.0)(response)
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{ApiRelease, Error};
+
+    #[test]
+    fn api_release_accepts_a_hello_id_and_rejects_the_rest() {
+        assert_eq!(ApiRelease::new("8.0.3.0").unwrap().as_str(), "8.0.3.0");
+        assert_eq!(ApiRelease::new("A-b_1").unwrap().as_str(), "A-b_1");
+        assert!(ApiRelease::new(&"a".repeat(64)).is_ok());
+
+        let too_long = "a".repeat(65);
+        for release in ["", too_long.as_str(), "8.0.3.0 ", "a&b", "a/b", "8.0.é"] {
+            let err = ApiRelease::new(release).unwrap_err();
+            assert!(
+                matches!(
+                    err,
+                    Error::Argument {
+                        name: "api_release",
+                        ..
+                    }
+                ),
+                "{release:?} -> {err:?}"
+            );
         }
     }
 }

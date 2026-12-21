@@ -9,8 +9,8 @@ pub use core::ReqwestTransport;
 #[cfg(feature = "ureq")]
 pub use core::UreqClient;
 pub use core::{
-    check_origin, ApiError, Auth, BoxError, BoxFuture, Call, Client, Decoder, Error, ErrorDetail,
-    ErrorType, Execute, Limits, Method, Request, Response, SansIo, Transport,
+    check_origin, ApiError, ApiRelease, Auth, BoxError, BoxFuture, Call, Client, Decoder, Error,
+    ErrorDetail, ErrorType, Execute, Limits, Method, Request, Response, SansIo, Transport,
 };
 
 /// Library version

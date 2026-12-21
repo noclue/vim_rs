@@ -1,12 +1,14 @@
 use std::path::PathBuf;
 
 use crate::generator::engine::{
-    default_out_path, default_spec_path, generate, resolve_user_path, GenerateOptions,
+    GenerateOptions, default_out_path, default_spec_path, default_sweep_out_path, generate,
+    resolve_user_path,
 };
 
 pub fn run(args: impl IntoIterator<Item = String>) -> Result<(), anyhow::Error> {
     let mut spec = None;
     let mut out = None;
+    let mut sweep_out = None;
     let mut check = false;
     let mut iter = args.into_iter();
     let _argv0 = iter.next();
@@ -17,6 +19,9 @@ pub fn run(args: impl IntoIterator<Item = String>) -> Result<(), anyhow::Error> 
             }
             "--out" => {
                 out = Some(require_value(&mut iter, "--out")?);
+            }
+            "--sweep-out" => {
+                sweep_out = Some(require_value(&mut iter, "--sweep-out")?);
             }
             "--check" => check = true,
             other => anyhow::bail!("Unknown argument '{other}'"),
@@ -31,10 +36,15 @@ pub fn run(args: impl IntoIterator<Item = String>) -> Result<(), anyhow::Error> 
         Some(p) => resolve_user_path(&PathBuf::from(p)),
         None => default_out_path(),
     };
+    let sweep_out_path = match sweep_out {
+        Some(p) => resolve_user_path(&PathBuf::from(p)),
+        None => default_sweep_out_path(),
+    };
 
     let report = generate(&GenerateOptions {
         spec: spec_path,
         out: out_path,
+        sweep_out: sweep_out_path,
         check,
     })?;
 

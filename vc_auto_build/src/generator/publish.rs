@@ -47,10 +47,11 @@ pub fn validate_destination(
     out: &Path,
     generator_root: &Path,
     repo_root: &Path,
+    tree_folder: &str,
 ) -> Result<PathBuf, anyhow::Error> {
     if !out.exists() {
         anyhow::bail!(
-            "Output crate root '{}' does not exist. Create the crate first; the generator writes only src/api/.",
+            "Output crate root '{}' does not exist. Create the crate first; the generator writes only {tree_folder}/.",
             out.display()
         );
     }
@@ -70,22 +71,28 @@ pub fn validate_destination(
     Ok(canon)
 }
 
-pub(crate) fn publish_tree(crate_root: &Path, tree: &EmittedTree) -> Result<(), anyhow::Error> {
-    let src = crate_root.join("src");
-    if src.exists() {
-        if !src.is_dir() {
-            anyhow::bail!("Output src '{}' is not a directory", src.display());
+pub(crate) fn publish_tree(
+    crate_root: &Path,
+    tree: &EmittedTree,
+    tree_folder: &str,
+) -> Result<(), anyhow::Error> {
+    let live = crate_root.join(tree_folder);
+    let parent = live.parent().ok_or_else(|| {
+        anyhow::anyhow!("Generated tree folder '{tree_folder}' has no parent directory")
+    })?;
+    if parent.exists() {
+        if !parent.is_dir() {
+            anyhow::bail!("Output '{}' is not a directory", parent.display());
         }
     } else {
-        fs::create_dir(&src)?;
+        fs::create_dir_all(parent)?;
     }
 
-    let live = src.join("api");
     refuse_unmarked_tree(&live)?;
 
     let stage = tempfile::Builder::new()
         .prefix(".bindings-stage-")
-        .tempdir_in(&src)?;
+        .tempdir_in(parent)?;
     write_tree(stage.path(), tree)?;
     let staged = stage.keep();
     if live.exists() {
@@ -98,8 +105,12 @@ pub(crate) fn publish_tree(crate_root: &Path, tree: &EmittedTree) -> Result<(), 
     Ok(())
 }
 
-pub fn check_tree(crate_root: &Path, tree: &EmittedTree) -> Result<CheckReport, anyhow::Error> {
-    let live = crate_root.join("src").join("api");
+pub fn check_tree(
+    crate_root: &Path,
+    tree: &EmittedTree,
+    tree_folder: &str,
+) -> Result<CheckReport, anyhow::Error> {
+    let live = crate_root.join(tree_folder);
     if !live.exists() {
         anyhow::bail!(
             "Check failed: '{}' is missing. --check does not create output.",

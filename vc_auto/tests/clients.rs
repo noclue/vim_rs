@@ -13,7 +13,11 @@ use vc_auto::api::cis::Session;
 use vc_auto::api::esx::hosts::software::connection_spec::AuthenticationType;
 use vc_auto::api::esx::hosts::software::ConnectionSpec;
 use vc_auto::api::esx::hosts::Software as HostSoftware;
-use vc_auto::{check_origin, Auth, Client, Error, ReqwestTransport, UreqClient};
+use vc_auto::api::vcenter::system::HelloSpec;
+use vc_auto::api::vcenter::utilization::connections::ListOptions;
+use vc_auto::api::vcenter::utilization::Connections;
+use vc_auto::api::vcenter::System;
+use vc_auto::{check_origin, ApiRelease, Auth, Client, Error, ReqwestTransport, UreqClient};
 
 const CATEGORY: &str = r#"{"id":"cat/1","name":"os","description":"Guest OS","cardinality":"SINGLE","associable_types":[],"used_by":[]}"#;
 const NOT_FOUND: &str =
@@ -555,6 +559,114 @@ fn localhost_ignores_http_proxy() {
         .status()
         .unwrap();
     assert!(status.success());
+}
+
+fn release() -> ApiRelease {
+    ApiRelease::new("8.0.3.0").unwrap()
+}
+
+fn hello_body() -> HelloSpec {
+    HelloSpec::new(vec!["8.0.3.0".into()])
+}
+
+fn query_options() -> ListOptions {
+    ListOptions {
+        services: vec!["vpxd".into()],
+        ..ListOptions::default()
+    }
+}
+
+#[test]
+fn reqwest_sends_api_release_on_every_request() {
+    let server = Server::start(default_reply);
+    let plain = reqwest_client(&server.origin, Auth::Session("sess-1".into()));
+    let _ = block_on(Category::new(&plain).list());
+    let _ = block_on(System::new(&plain).hello(&hello_body()));
+    let recorded = server.requests();
+    assert_eq!(recorded[0].target, "/api/cis/tagging/category");
+    assert_eq!(recorded[1].target, "/api/vcenter/system?action=hello");
+
+    let client = plain.with_api_release(release());
+    assert!(format!("{client:?}").contains("8.0.3.0"));
+    let _ = block_on(Category::new(&client).list());
+    let options = query_options();
+    let _ = block_on(Connections::new(&client).list(&options));
+    let _ = block_on(System::new(&client).hello(&hello_body()));
+    let recorded = server.requests();
+    assert_eq!(
+        recorded[2].target,
+        "/api/cis/tagging/category?api_release=8.0.3.0"
+    );
+    assert_eq!(
+        recorded[3].target,
+        "/api/vcenter/utilization/connections?services=vpxd&api_release=8.0.3.0"
+    );
+    assert_eq!(
+        recorded[4].target,
+        "/api/vcenter/system?action=hello&api_release=8.0.3.0"
+    );
+
+    let login = reqwest_client(&server.origin, login()).with_api_release(release());
+    let _ = block_on(Session::new(&login).create());
+    let create = server.requests().into_iter().next_back().unwrap();
+    assert_eq!(create.method, "POST");
+    assert_eq!(create.target, "/api/session?api_release=8.0.3.0");
+    assert!(header(&create, "authorization")
+        .unwrap()
+        .starts_with("Basic "));
+}
+
+#[test]
+fn ureq_sends_api_release_on_every_request() {
+    let server = Server::start(default_reply);
+    let plain = ureq_client(&server.origin, Auth::Session("sess-1".into()));
+    let _ = Category::new(&plain).list();
+    let _ = System::new(&plain).hello(&hello_body());
+    let recorded = server.requests();
+    assert_eq!(recorded[0].target, "/api/cis/tagging/category");
+    assert_eq!(recorded[1].target, "/api/vcenter/system?action=hello");
+
+    let client = plain.with_api_release(release());
+    assert!(format!("{client:?}").contains("8.0.3.0"));
+    let _ = Category::new(&client).list();
+    let options = query_options();
+    let _ = Connections::new(&client).list(&options);
+    let _ = System::new(&client).hello(&hello_body());
+    let recorded = server.requests();
+    assert_eq!(
+        recorded[2].target,
+        "/api/cis/tagging/category?api_release=8.0.3.0"
+    );
+    assert_eq!(
+        recorded[3].target,
+        "/api/vcenter/utilization/connections?services=vpxd&api_release=8.0.3.0"
+    );
+    assert_eq!(
+        recorded[4].target,
+        "/api/vcenter/system?action=hello&api_release=8.0.3.0"
+    );
+
+    let login = ureq_client(&server.origin, login()).with_api_release(release());
+    let _ = Session::new(&login).create();
+    let create = server.requests().into_iter().next_back().unwrap();
+    assert_eq!(create.method, "POST");
+    assert_eq!(create.target, "/api/session?api_release=8.0.3.0");
+    assert!(header(&create, "authorization")
+        .unwrap()
+        .starts_with("Basic "));
+}
+
+#[test]
+fn ureq_with_auth_keeps_api_release() {
+    let server = Server::start(default_reply);
+    let login = ureq_client(&server.origin, login()).with_api_release(release());
+    let client = login.with_auth(Auth::Session("sess-1".into())).unwrap();
+    assert!(format!("{client:?}").contains("8.0.3.0"));
+    let _ = Category::new(&client).list();
+    assert_eq!(
+        server.requests()[0].target,
+        "/api/cis/tagging/category?api_release=8.0.3.0"
+    );
 }
 
 fn within<T>(timeout: Duration, f: impl FnOnce() -> T + Send + 'static) -> T
