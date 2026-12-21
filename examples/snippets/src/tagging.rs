@@ -27,11 +27,11 @@
 use anyhow::{Context, Result, bail};
 use log::{debug, info, warn};
 use std::env;
-use vc_auto::bindings::cis::Session;
-use vc_auto::bindings::cis::tagging::category_model::Cardinality;
-use vc_auto::bindings::cis::tagging::{Category, Tag, TagAssociation, category, tag};
-use vc_auto::bindings::vapi::std::DynamicId;
-use vc_auto::bindings::vcenter::{Vm, vm};
+use vc_auto::api::cis::Session;
+use vc_auto::api::cis::tagging::category_model::Cardinality;
+use vc_auto::api::cis::tagging::{Category, Tag, TagAssociation, category, tag};
+use vc_auto::api::vapi::std::DynamicId;
+use vc_auto::api::vcenter::{Vm, vm};
 use vc_auto::{Auth, Client, ReqwestTransport};
 
 const CATEGORY: &str = "Service Tier";

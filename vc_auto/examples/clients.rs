@@ -6,9 +6,9 @@ use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::thread;
 
-use vc_auto::bindings::cis::tagging::Category;
-use vc_auto::bindings::cis::Session;
-use vc_auto::bindings::vapi::std::errors::error::Type as ErrorType;
+use vc_auto::api::cis::tagging::Category;
+use vc_auto::api::cis::Session;
+use vc_auto::api::vapi::std::errors::error::Type as ErrorType;
 use vc_auto::{Auth, Client, Error, ReqwestTransport, UreqClient};
 
 const CATEGORY: &str = r#"{"id":"cat/1","name":"os","description":"Guest OS","cardinality":"SINGLE","associable_types":[],"used_by":[]}"#;

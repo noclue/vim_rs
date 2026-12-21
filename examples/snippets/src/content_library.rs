@@ -34,14 +34,14 @@ use anyhow::{Context, Result, bail};
 use log::{debug, info, trace, warn};
 use std::env;
 use std::time::Instant;
-use vc_auto::bindings::cis::Session;
-use vc_auto::bindings::content::library::storage_backing::Type as BackingType;
-use vc_auto::bindings::content::library::{FindSpec, Item, StorageBacking, item};
-use vc_auto::bindings::content::library_model::LibraryType;
-use vc_auto::bindings::content::{Library, LibraryModel, LocalLibrary};
-use vc_auto::bindings::vcenter::vm_template::LibraryItems;
-use vc_auto::bindings::vcenter::vm_template::library_items::{CreatePlacementSpec, CreateSpec};
-use vc_auto::bindings::vcenter::{Cluster, Datastore, Vm, datastore, vm};
+use vc_auto::api::cis::Session;
+use vc_auto::api::content::library::storage_backing::Type as BackingType;
+use vc_auto::api::content::library::{FindSpec, Item, StorageBacking, item};
+use vc_auto::api::content::library_model::LibraryType;
+use vc_auto::api::content::{Library, LibraryModel, LocalLibrary};
+use vc_auto::api::vcenter::vm_template::LibraryItems;
+use vc_auto::api::vcenter::vm_template::library_items::{CreatePlacementSpec, CreateSpec};
+use vc_auto::api::vcenter::{Cluster, Datastore, Vm, datastore, vm};
 use vc_auto::{
     Auth, BoxError, BoxFuture, Client, Limits, Request, ReqwestTransport, Response, Transport,
 };

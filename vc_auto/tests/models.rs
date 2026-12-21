@@ -1,35 +1,33 @@
 use std::collections::BTreeMap;
 
-use vc_auto::bindings::appliance::local_accounts::Config;
-use vc_auto::bindings::appliance::timesync::TimeSyncMode;
-use vc_auto::bindings::cis::tagging::category::{CreateSpec, UpdateSpec};
-use vc_auto::bindings::cis::tagging::category_model::Cardinality;
-use vc_auto::bindings::cis::tagging::CategoryModel;
-use vc_auto::bindings::content::security_policies::Info as SecurityPolicyInfo;
-use vc_auto::bindings::content::SecurityRuleType;
-use vc_auto::bindings::esx::settings::{
+use vc_auto::api::appliance::local_accounts::Config;
+use vc_auto::api::appliance::timesync::TimeSyncMode;
+use vc_auto::api::cis::tagging::category::{CreateSpec, UpdateSpec};
+use vc_auto::api::cis::tagging::category_model::Cardinality;
+use vc_auto::api::cis::tagging::CategoryModel;
+use vc_auto::api::content::security_policies::Info as SecurityPolicyInfo;
+use vc_auto::api::content::SecurityRuleType;
+use vc_auto::api::esx::settings::{
     AlternativeImageInfo, BaseImageInfo, ComponentCompliance, ComponentInfo, SoftwareInfo,
 };
-use vc_auto::bindings::oauth_2::errors::error::Type as OauthErrorType;
-use vc_auto::bindings::oauth_2::errors::{Error as OauthError, InvalidClient};
-use vc_auto::bindings::support_::Base64Bytes;
-use vc_auto::bindings::vapi::metadata::metamodel::generic_instantiation::GenericType;
-use vc_auto::bindings::vapi::metadata::metamodel::type_::Category as TypeCategory;
-use vc_auto::bindings::vapi::metadata::metamodel::{GenericInstantiation, Type as MetaType};
-use vc_auto::bindings::vapi::std::errors::error::Type as VapiErrorType;
-use vc_auto::bindings::vapi::std::errors::NotFound;
-use vc_auto::bindings::vcenter::authorization::roles::ListItem;
-use vc_auto::bindings::vcenter::compute::policies::capabilities::vm_vm_anti_affinity::CreateSpec as AntiAffinityCreateSpec;
-use vc_auto::bindings::vcenter::compute::policies::CreateSpec as PolicyCreateSpec;
-use vc_auto::bindings::vcenter::host::entropy::external_pool::AddSpec;
-use vc_auto::bindings::vcenter::storage::policies::compliance::vm::Info as VmComplianceInfo;
-use vc_auto::bindings::vcenter::storage::policies::compliance::Summary as ComplianceSummary;
-use vc_auto::bindings::vcenter::tokenservice::Error as TokenError;
-use vc_auto::bindings::vcenter::trusted_infrastructure::hosts::hardware::tpm::event_log::Info as EventLogInfo;
-use vc_auto::bindings::vcenter::trusted_infrastructure::hosts::hardware::tpm::event_log::Type as EventLogType;
-use vc_auto::bindings::vcenter::trusted_infrastructure::hosts::hardware::tpm::{
-    HashAlgorithm, PcrBank,
-};
+use vc_auto::api::oauth_2::errors::error::Type as OauthErrorType;
+use vc_auto::api::oauth_2::errors::{Error as OauthError, InvalidClient};
+use vc_auto::api::support_::Base64Bytes;
+use vc_auto::api::vapi::metadata::metamodel::generic_instantiation::GenericType;
+use vc_auto::api::vapi::metadata::metamodel::type_::Category as TypeCategory;
+use vc_auto::api::vapi::metadata::metamodel::{GenericInstantiation, Type as MetaType};
+use vc_auto::api::vapi::std::errors::error::Type as VapiErrorType;
+use vc_auto::api::vapi::std::errors::NotFound;
+use vc_auto::api::vcenter::authorization::roles::ListItem;
+use vc_auto::api::vcenter::compute::policies::capabilities::vm_vm_anti_affinity::CreateSpec as AntiAffinityCreateSpec;
+use vc_auto::api::vcenter::compute::policies::CreateSpec as PolicyCreateSpec;
+use vc_auto::api::vcenter::host::entropy::external_pool::AddSpec;
+use vc_auto::api::vcenter::storage::policies::compliance::vm::Info as VmComplianceInfo;
+use vc_auto::api::vcenter::storage::policies::compliance::Summary as ComplianceSummary;
+use vc_auto::api::vcenter::tokenservice::Error as TokenError;
+use vc_auto::api::vcenter::trusted_infrastructure::hosts::hardware::tpm::event_log::Info as EventLogInfo;
+use vc_auto::api::vcenter::trusted_infrastructure::hosts::hardware::tpm::event_log::Type as EventLogType;
+use vc_auto::api::vcenter::trusted_infrastructure::hosts::hardware::tpm::{HashAlgorithm, PcrBank};
 
 fn extras() -> BTreeMap<String, midiserde::json::Value> {
     BTreeMap::new()
@@ -409,10 +407,10 @@ fn constructors_set_required_fields_and_omit_the_rest() {
         r#"{"name":"os","description":"Guest OS","cardinality":"SINGLE","associable_types":[]}"#
     );
 
-    let vm = vc_auto::bindings::vcenter::vm::CreateSpec {
+    let vm = vc_auto::api::vcenter::vm::CreateSpec {
         name: Some("db 3".into()),
-        ..vc_auto::bindings::vcenter::vm::CreateSpec::new(
-            vc_auto::bindings::vcenter::vm::GuestOs::OtherLinux64,
+        ..vc_auto::api::vcenter::vm::CreateSpec::new(
+            vc_auto::api::vcenter::vm::GuestOs::OtherLinux64,
         )
     };
     assert_eq!(
@@ -424,18 +422,21 @@ fn constructors_set_required_fields_and_omit_the_rest() {
 /// Captured from a vCenter 8, with other IDs. The published spec has `guest_os` and `size_mib`.
 #[test]
 fn acronyms_in_field_names_keep_their_capitals() {
-    use vc_auto::bindings::vcenter::vm_template::library_items::Info;
+    use vc_auto::api::vcenter::vm_template::library_items::Info;
 
     let template: Info = midiserde::json::from_str(
         r#"{"memory":{"size_MiB":7168},"disks":{"2000":{"disk_storage":{"datastore":"datastore-1"},"capacity":53687091200}},"nics":{"4000":{"mac_type":"ASSIGNED","backing_type":"DISTRIBUTED_PORTGROUP","network":"dvportgroup-1"}},"cpu":{"count":2,"cores_per_socket":1},"vm_home_storage":{"datastore":"datastore-1"},"guest_OS":"FREEBSD_13_64","vm_template":"vm-1"}"#,
     )
     .unwrap();
-    assert_eq!(template.guest_os, vc_auto::bindings::vcenter::vm::GuestOs::Freebsd1364);
+    assert_eq!(
+        template.guest_os,
+        vc_auto::api::vcenter::vm::GuestOs::Freebsd1364
+    );
     assert_eq!(template.memory.size_mib, 7168);
     assert!(template.additional_properties_.is_empty());
 
     // An optional field with the wrong name would be empty instead of an error
-    let vm: vc_auto::bindings::vcenter::vm::Summary = midiserde::json::from_str(
+    let vm: vc_auto::api::vcenter::vm::Summary = midiserde::json::from_str(
         r#"{"memory_size_MiB":7168,"vm":"vm-1","name":"bsd2","power_state":"POWERED_OFF","cpu_count":2}"#,
     )
     .unwrap();

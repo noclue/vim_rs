@@ -3,16 +3,16 @@
 use std::collections::VecDeque;
 use std::sync::Mutex;
 
-use vc_auto::bindings::cis::tagging::category::{CreateSpec, UpdateSpec};
-use vc_auto::bindings::cis::tagging::category_model::Cardinality;
-use vc_auto::bindings::cis::tagging::{Category, Tag};
-use vc_auto::bindings::vapi::std::errors::error::Type as ErrorType;
-use vc_auto::bindings::vapi::std::errors::InvalidArgument;
-use vc_auto::bindings::vcenter::tagging::{categories, Categories};
-use vc_auto::bindings::vcenter::vm as vm_models;
-use vc_auto::bindings::vcenter::vm::power::State;
-use vc_auto::bindings::vcenter::vm::GuestOs;
-use vc_auto::bindings::vcenter::{vm, Vm};
+use vc_auto::api::cis::tagging::category::{CreateSpec, UpdateSpec};
+use vc_auto::api::cis::tagging::category_model::Cardinality;
+use vc_auto::api::cis::tagging::{Category, Tag};
+use vc_auto::api::vapi::std::errors::error::Type as ErrorType;
+use vc_auto::api::vapi::std::errors::InvalidArgument;
+use vc_auto::api::vcenter::tagging::{categories, Categories};
+use vc_auto::api::vcenter::vm as vm_models;
+use vc_auto::api::vcenter::vm::power::State;
+use vc_auto::api::vcenter::vm::GuestOs;
+use vc_auto::api::vcenter::{vm, Vm};
 use vc_auto::{
     BoxError, BoxFuture, Client, Error, ErrorDetail, Limits, Request, Response, Transport,
 };

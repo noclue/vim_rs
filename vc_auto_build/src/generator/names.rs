@@ -31,9 +31,9 @@ pub fn rust_path_for(full_name: &str) -> String {
     let mut parts = module_path_for(full_name);
     parts.push(rust_type_name(full_name));
     if parts.is_empty() {
-        format!("crate::bindings::{}", rust_type_name(full_name))
+        format!("crate::api::{}", rust_type_name(full_name))
     } else {
-        format!("crate::bindings::{}", parts.join("::"))
+        format!("crate::api::{}", parts.join("::"))
     }
 }
 
@@ -108,10 +108,10 @@ pub fn rust_collection_item_type(
     api_model: &ApiModel,
 ) -> Result<String, anyhow::Error> {
     if is_binary_leaf(inner) {
-        Ok("crate::bindings::support_::Base64Bytes".into())
+        Ok("crate::api::support_::Base64Bytes".into())
     } else if let DataType::Optional(nested) = inner {
         if is_binary_leaf(nested) {
-            Ok("Option<crate::bindings::support_::Base64Bytes>".into())
+            Ok("Option<crate::api::support_::Base64Bytes>".into())
         } else {
             rust_decl_type(inner, api_model)
         }

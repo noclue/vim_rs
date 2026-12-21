@@ -136,7 +136,7 @@ pub struct SansIo;                                       // Output<T> = Call<T>
 - `Client::execute` returns `BoxFuture<'static, Result<T, Error>>`. Nothing is sent before the first poll. Dropping the future after that doesn't undo the operation on the server.
 - A client whose futures aren't `Send`, such as a browser client, implements `Execute` itself. Generated code doesn't change.
 - `Client` implements `Debug` without showing the transport, so API structs can derive `Debug`.
-- `core` also exports `ErrorType`, an alias of `bindings::vapi::std::errors::error::Type`.
+- `core` also exports `ErrorType`, an alias of `api::vapi::std::errors::error::Type`.
 
 ### 3.2 Request encoding
 
@@ -384,7 +384,7 @@ impl<C: crate::core::Execute> Category<C> {
     /// ## Errors:
     ///
     /// ***404 Vapi.Std.Errors.NotFound***: <response description>
-    pub fn get(&self, category_id: &str) -> C::Output<crate::bindings::cis::tagging::CategoryModel> {
+    pub fn get(&self, category_id: &str) -> C::Output<crate::api::cis::tagging::CategoryModel> {
         self.client.execute(
             crate::core::op(crate::core::Method::Get, "/cis/tagging/category/{categoryId}")
                 .path(&category_id)

@@ -50,7 +50,7 @@ pub fn validate_destination(
 ) -> Result<PathBuf, anyhow::Error> {
     if !out.exists() {
         anyhow::bail!(
-            "Output crate root '{}' does not exist. Create the crate first; the generator writes only src/bindings/.",
+            "Output crate root '{}' does not exist. Create the crate first; the generator writes only src/api/.",
             out.display()
         );
     }
@@ -80,7 +80,7 @@ pub(crate) fn publish_tree(crate_root: &Path, tree: &EmittedTree) -> Result<(), 
         fs::create_dir(&src)?;
     }
 
-    let live = src.join("bindings");
+    let live = src.join("api");
     refuse_unmarked_tree(&live)?;
 
     let stage = tempfile::Builder::new()
@@ -99,7 +99,7 @@ pub(crate) fn publish_tree(crate_root: &Path, tree: &EmittedTree) -> Result<(), 
 }
 
 pub fn check_tree(crate_root: &Path, tree: &EmittedTree) -> Result<CheckReport, anyhow::Error> {
-    let live = crate_root.join("src").join("bindings");
+    let live = crate_root.join("src").join("api");
     if !live.exists() {
         anyhow::bail!(
             "Check failed: '{}' is missing. --check does not create output.",

@@ -3,36 +3,36 @@
 
 use std::collections::BTreeMap;
 
-use vc_auto::bindings::cis::tagging::category::UpdateSpec;
-use vc_auto::bindings::cis::tagging::{Category, Tag, TagAssociation};
-use vc_auto::bindings::cis::tasks::ListOptions as TaskListOptions;
-use vc_auto::bindings::cis::Tasks;
-use vc_auto::bindings::content::library::Item;
-use vc_auto::bindings::content::LibraryModel;
-use vc_auto::bindings::content::{local_library, LocalLibrary};
-use vc_auto::bindings::esx::hosts::software::connection_spec::AuthenticationType;
-use vc_auto::bindings::esx::hosts::software::ConnectionSpec;
-use vc_auto::bindings::esx::hosts::Software as HostSoftware;
-use vc_auto::bindings::esx::settings::clusters::software::drafts::software::Components as DraftComponents;
-use vc_auto::bindings::esx::settings::clusters::software::{Components, EffectiveComponents};
-use vc_auto::bindings::esx::settings::clusters::Software;
-use vc_auto::bindings::vapi::std::errors::error::Type as ErrorType;
-use vc_auto::bindings::vapi::std::errors::{NotFound, Unauthenticated};
-use vc_auto::bindings::vapi::std::DynamicId;
-use vc_auto::bindings::vcenter::authentication::token::IssueSpec;
-use vc_auto::bindings::vcenter::authentication::Token;
-use vc_auto::bindings::vcenter::consumption_domains::zones::cluster::Associations;
-use vc_auto::bindings::vcenter::datastore::DefaultPolicy;
-use vc_auto::bindings::vcenter::namespace_management::software::Clusters;
-use vc_auto::bindings::vcenter::tagging::categories::IterationSpec;
-use vc_auto::bindings::vcenter::tagging::{categories, Categories};
-use vc_auto::bindings::vcenter::vm::data_sets::Entries;
-use vc_auto::bindings::vcenter::vm::guest::credentials::Type as CredentialsType;
-use vc_auto::bindings::vcenter::vm::guest::Credentials;
-use vc_auto::bindings::vcenter::vm::guest::Processes;
-use vc_auto::bindings::vcenter::vm::power::State;
-use vc_auto::bindings::vcenter::vm::CloneSpec;
-use vc_auto::bindings::vcenter::{vm, Vm};
+use vc_auto::api::cis::tagging::category::UpdateSpec;
+use vc_auto::api::cis::tagging::{Category, Tag, TagAssociation};
+use vc_auto::api::cis::tasks::ListOptions as TaskListOptions;
+use vc_auto::api::cis::Tasks;
+use vc_auto::api::content::library::Item;
+use vc_auto::api::content::LibraryModel;
+use vc_auto::api::content::{local_library, LocalLibrary};
+use vc_auto::api::esx::hosts::software::connection_spec::AuthenticationType;
+use vc_auto::api::esx::hosts::software::ConnectionSpec;
+use vc_auto::api::esx::hosts::Software as HostSoftware;
+use vc_auto::api::esx::settings::clusters::software::drafts::software::Components as DraftComponents;
+use vc_auto::api::esx::settings::clusters::software::{Components, EffectiveComponents};
+use vc_auto::api::esx::settings::clusters::Software;
+use vc_auto::api::vapi::std::errors::error::Type as ErrorType;
+use vc_auto::api::vapi::std::errors::{NotFound, Unauthenticated};
+use vc_auto::api::vapi::std::DynamicId;
+use vc_auto::api::vcenter::authentication::token::IssueSpec;
+use vc_auto::api::vcenter::authentication::Token;
+use vc_auto::api::vcenter::consumption_domains::zones::cluster::Associations;
+use vc_auto::api::vcenter::datastore::DefaultPolicy;
+use vc_auto::api::vcenter::namespace_management::software::Clusters;
+use vc_auto::api::vcenter::tagging::categories::IterationSpec;
+use vc_auto::api::vcenter::tagging::{categories, Categories};
+use vc_auto::api::vcenter::vm::data_sets::Entries;
+use vc_auto::api::vcenter::vm::guest::credentials::Type as CredentialsType;
+use vc_auto::api::vcenter::vm::guest::Credentials;
+use vc_auto::api::vcenter::vm::guest::Processes;
+use vc_auto::api::vcenter::vm::power::State;
+use vc_auto::api::vcenter::vm::CloneSpec;
+use vc_auto::api::vcenter::{vm, Vm};
 use vc_auto::{
     BoxError, BoxFuture, Call, Client, Error, ErrorDetail, Execute, Limits, Method, Request,
     Response, SansIo, Transport,
@@ -428,9 +428,7 @@ fn json_string_array_and_map_bodies() {
     let mut specs = BTreeMap::new();
     specs.insert(
         "c1".into(),
-        vc_auto::bindings::vcenter::namespace_management::software::clusters::UpgradeSpec::new(
-            "1.0",
-        ),
+        vc_auto::api::vcenter::namespace_management::software::clusters::UpgradeSpec::new("1.0"),
     );
     let call = Clusters::new(&SansIo).upgrade_multiple(&specs);
     assert!(body(&call).contains(r#""c1""#));
@@ -479,10 +477,10 @@ fn debug_of_nested_error_data_is_safe() {
 #[test]
 fn request_and_response_debug_hide_bodies() {
     let call =
-        Category::new(&SansIo).create(&vc_auto::bindings::cis::tagging::category::CreateSpec::new(
+        Category::new(&SansIo).create(&vc_auto::api::cis::tagging::category::CreateSpec::new(
             "os",
             "Guest OS",
-            vc_auto::bindings::cis::tagging::category_model::Cardinality::Single,
+            vc_auto::api::cis::tagging::category_model::Cardinality::Single,
             vec![],
         ));
     let debug = format!("{:?}", request(&call));

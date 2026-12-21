@@ -69,5 +69,5 @@ fn check_missing_output_exits_nonzero_without_creating() {
         .output()
         .unwrap();
     assert!(!output.status.success());
-    assert!(!tmp.path().join("src/bindings").exists());
+    assert!(!tmp.path().join("src/api").exists());
 }

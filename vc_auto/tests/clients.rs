@@ -8,11 +8,11 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
 
-use vc_auto::bindings::cis::tagging::Category;
-use vc_auto::bindings::cis::Session;
-use vc_auto::bindings::esx::hosts::software::connection_spec::AuthenticationType;
-use vc_auto::bindings::esx::hosts::software::ConnectionSpec;
-use vc_auto::bindings::esx::hosts::Software as HostSoftware;
+use vc_auto::api::cis::tagging::Category;
+use vc_auto::api::cis::Session;
+use vc_auto::api::esx::hosts::software::connection_spec::AuthenticationType;
+use vc_auto::api::esx::hosts::software::ConnectionSpec;
+use vc_auto::api::esx::hosts::Software as HostSoftware;
 use vc_auto::{check_origin, Auth, Client, Error, ReqwestTransport, UreqClient};
 
 const CATEGORY: &str = r#"{"id":"cat/1","name":"os","description":"Guest OS","cardinality":"SINGLE","associable_types":[],"used_by":[]}"#;

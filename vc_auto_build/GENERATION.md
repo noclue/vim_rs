@@ -1,6 +1,6 @@
 # Code Generation
 
-Phase 3 generates vCenter Automation 9.1.2.0 JSON models and operation stubs into `vc_auto/src/bindings/` using Midiserde.
+Phase 3 generates vCenter Automation 9.1.2.0 JSON models and operation stubs into `vc_auto/src/api/` using Midiserde.
 
 ## Dependencies
 
@@ -29,9 +29,9 @@ cargo run --locked -- --spec data/vcenter.json --out ../vc_auto --check
 
 `data/vcenter.yaml` is the published spec. `data/vcenter.json` is the same spec with the capitalization of field names corrected, such as `guest_OS`. [`vc_spec_patch`](../vc_spec_patch/README.md) makes the corrections.
 
-`--out` is a crate root. The generator writes only `src/bindings/`, including `manifest.json`. `--check` compares every relative path and byte, reports missing, extra and changed files, and does not create missing output. A nonempty `src/bindings/` without that marker is refused.
+`--out` is a crate root. The generator writes only `src/api/`, including `manifest.json`. `--check` compares every relative path and byte, reports missing, extra and changed files, and does not create missing output. A nonempty `src/api/` without that marker is refused.
 
-On a clean checkout, `vc_auto/src/bindings/` is absent because it is gitignored. `vc_auto/Cargo.lock` is also gitignored. Run the generate command above before building `vc_auto`. If `vc_auto/Cargo.lock` is missing, generate it with `cargo generate-lockfile` in `vc_auto/` before using `--locked`. After changing `vc_auto` dependencies, update the lockfile once without `--locked`.
+On a clean checkout, `vc_auto/src/api/` is absent because it is gitignored. `vc_auto/Cargo.lock` is also gitignored. Run the generate command above before building `vc_auto`. If `vc_auto/Cargo.lock` is missing, generate it with `cargo generate-lockfile` in `vc_auto/` before using `--locked`. After changing `vc_auto` dependencies, update the lockfile once without `--locked`.
 
 ## Smoke checks
 
@@ -47,6 +47,6 @@ The script regenerates full bindings, runs `--check`, and runs all `vc_auto` tes
 
 - 2,127 object structs and 547 open string enums
 - 519 API structs, 1,360 operations and 136 options structs
-- Public layout remains `vc_auto::bindings::…`
-- Shared `Base64Bytes` lives in generated `src/bindings/support_.rs`
+- Public layout remains `vc_auto::api::…`
+- Shared `Base64Bytes` lives in generated `src/api/support_.rs`
 - Runtime lives in `vc_auto::core`; `reqwest` and `ureq` are opt-in

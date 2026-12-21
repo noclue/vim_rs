@@ -516,7 +516,7 @@ fn positional_type(data_type: &DataType, api_model: &ApiModel) -> Result<String,
         DataType::Primitive(PrimitiveType::Long) => Ok("i64".into()),
         DataType::Primitive(PrimitiveType::Double) => Ok("f64".into()),
         DataType::Primitive(PrimitiveType::Binary) => {
-            Ok("&crate::bindings::support_::Base64Bytes".into())
+            Ok("&crate::api::support_::Base64Bytes".into())
         }
         DataType::Array(item) | DataType::Set(item) => {
             Ok(format!("&[{}]", collection_item_type(item, api_model)?))
@@ -540,7 +540,7 @@ fn options_type(
             Ok(format!("Vec<{}>", collection_item_type(item, api_model)?))
         }
         DataType::Primitive(PrimitiveType::Binary) => {
-            Ok("Option<crate::bindings::support_::Base64Bytes>".into())
+            Ok("Option<crate::api::support_::Base64Bytes>".into())
         }
         _ => Ok(format!(
             "Option<{}>",
@@ -558,7 +558,7 @@ fn body_ref_type(data_type: &DataType, api_model: &ApiModel) -> Result<String, a
             | PrimitiveType::Uri,
         ) => Ok("&str".into()),
         DataType::Primitive(PrimitiveType::Binary) => {
-            Ok("&crate::bindings::support_::Base64Bytes".into())
+            Ok("&crate::api::support_::Base64Bytes".into())
         }
         DataType::Array(item) | DataType::Set(item) => {
             Ok(format!("&[{}]", collection_item_type(item, api_model)?))
@@ -572,11 +572,11 @@ fn operation_decl_type(
     api_model: &ApiModel,
 ) -> Result<String, anyhow::Error> {
     if is_binary_leaf(data_type) {
-        return Ok("crate::bindings::support_::Base64Bytes".into());
+        return Ok("crate::api::support_::Base64Bytes".into());
     }
     match data_type {
         DataType::Optional(inner) if is_binary_leaf(inner) => {
-            Ok("Option<crate::bindings::support_::Base64Bytes>".into())
+            Ok("Option<crate::api::support_::Base64Bytes>".into())
         }
         DataType::Array(inner) | DataType::Set(inner) => {
             Ok(format!("Vec<{}>", collection_item_type(inner, api_model)?))
@@ -595,10 +595,10 @@ fn operation_decl_type(
 
 fn collection_item_type(inner: &DataType, api_model: &ApiModel) -> Result<String, anyhow::Error> {
     if is_binary_leaf(inner) {
-        Ok("crate::bindings::support_::Base64Bytes".into())
+        Ok("crate::api::support_::Base64Bytes".into())
     } else if let DataType::Optional(nested) = inner {
         if is_binary_leaf(nested) {
-            Ok("Option<crate::bindings::support_::Base64Bytes>".into())
+            Ok("Option<crate::api::support_::Base64Bytes>".into())
         } else {
             operation_decl_type(inner, api_model)
         }
@@ -791,7 +791,7 @@ fn options_rel_dir(tag: &str) -> String {
 
 fn options_rust_path(tag: &str) -> String {
     format!(
-        "crate::bindings::{}",
+        "crate::api::{}",
         options_rel_dir(tag).replace('/', "::")
     )
 }

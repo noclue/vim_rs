@@ -355,7 +355,7 @@ fn names_escape_keywords_digits_and_oauth() {
     assert_eq!(rust_type_name("Oauth2.Errors.Error"), "Error");
     assert_eq!(
         rust_path_for("Oauth2.Errors.Error"),
-        "crate::bindings::oauth_2::errors::Error"
+        "crate::api::oauth_2::errors::Error"
     );
 }
 
@@ -504,7 +504,7 @@ fn fixture_wraps_nullable_array_items_and_byte_arrays() {
         .unwrap();
     assert!(data.contains("pub names: Vec<Option<String>>"), "{data}");
     assert!(
-        data.contains("pub blobs: Vec<crate::bindings::support_::Base64Bytes>"),
+        data.contains("pub blobs: Vec<crate::api::support_::Base64Bytes>"),
         "{data}"
     );
 }
@@ -791,8 +791,8 @@ fn full_generation_is_deterministic() {
     let b = crate_root();
     generate_full(a.path(), false).unwrap();
     generate_full(b.path(), false).unwrap();
-    let left = snapshot_tree(&a.path().join("src/bindings"));
-    let right = snapshot_tree(&b.path().join("src/bindings"));
+    let left = snapshot_tree(&a.path().join("src/api"));
+    let right = snapshot_tree(&b.path().join("src/api"));
     assert_eq!(left, right);
 }
 
@@ -802,7 +802,7 @@ fn small_spec_check_detects_drift_without_writes() {
     generate_small(a.path(), false).unwrap();
     generate_small(a.path(), true).unwrap();
 
-    let target = a.path().join("src/bindings/mod.rs");
+    let target = a.path().join("src/api/mod.rs");
     let original = fs::read(&target).unwrap();
     fs::write(&target, b"changed\n").unwrap();
     let err = expect_err(generate_small(a.path(), true));
@@ -810,15 +810,15 @@ fn small_spec_check_detects_drift_without_writes() {
     assert_eq!(fs::read(&target).unwrap(), b"changed\n");
     fs::write(&target, original).unwrap();
 
-    fs::remove_file(a.path().join("src/bindings/test/mod.rs")).unwrap();
+    fs::remove_file(a.path().join("src/api/test/mod.rs")).unwrap();
     let err = expect_err(generate_small(a.path(), true));
     assert!(err.contains("missing"), "{err}");
     generate_small(a.path(), false).unwrap();
 
-    fs::write(a.path().join("src/bindings/foreign.rs"), "fn x() {}\n").unwrap();
+    fs::write(a.path().join("src/api/foreign.rs"), "fn x() {}\n").unwrap();
     let err = expect_err(generate_small(a.path(), true));
     assert!(err.contains("extra") && err.contains("foreign.rs"), "{err}");
-    fs::remove_file(a.path().join("src/bindings/foreign.rs")).unwrap();
+    fs::remove_file(a.path().join("src/api/foreign.rs")).unwrap();
 
     let missing = TempDir::new().unwrap();
     let spec = write_small_spec(missing.path());
@@ -826,18 +826,18 @@ fn small_spec_check_detects_drift_without_writes() {
         .unwrap_err()
         .to_string();
     assert!(err.contains("is missing"), "{err}");
-    assert!(!missing.path().join("src/bindings").exists());
+    assert!(!missing.path().join("src/api").exists());
 
-    let after = mtimes(&a.path().join("src/bindings"));
+    let after = mtimes(&a.path().join("src/api"));
     generate_small(a.path(), true).unwrap();
-    let checked = mtimes(&a.path().join("src/bindings"));
+    let checked = mtimes(&a.path().join("src/api"));
     assert_eq!(after, checked);
 }
 
 #[test]
 fn unmarked_tree_is_rejected() {
     let root = crate_root();
-    let bindings = root.path().join("src/bindings");
+    let bindings = root.path().join("src/api");
     fs::create_dir_all(&bindings).unwrap();
     fs::write(bindings.join("mod.rs"), "// user work\n").unwrap();
     let err = generate_small(root.path(), false).unwrap_err().to_string();
@@ -852,7 +852,7 @@ fn unmarked_tree_is_rejected() {
 fn unknown_manifest_version_preserves_existing_tree() {
     let root = crate_root();
     generate_small(root.path(), false).unwrap();
-    let manifest = root.path().join("src/bindings").join(MANIFEST_NAME);
+    let manifest = root.path().join("src/api").join(MANIFEST_NAME);
     let mut future: BindingsManifest =
         serde_json::from_slice(&fs::read(&manifest).unwrap()).unwrap();
     future.format_version += 1;
@@ -909,7 +909,7 @@ fn possible_values_keep_literals_after_version_notes() {
 fn invalid_generated_path_does_not_replace_live_tree() {
     let root = crate_root();
     generate_small(root.path(), false).unwrap();
-    let live = root.path().join("src/bindings");
+    let live = root.path().join("src/api");
     let before = snapshot_tree(&live);
     let mut tree = emit_bindings(&load_fixture(SMALL_SPEC).unwrap()).unwrap();
     tree.files.insert("../lib.rs".into(), "// wrong\n".into());

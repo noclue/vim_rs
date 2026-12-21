@@ -4,8 +4,8 @@ use std::fmt;
 
 use midiserde::Deserialize;
 
-use crate::bindings::oauth_2::errors::Error as OauthError;
-use crate::bindings::vapi::std::errors::{error::Type as VapiErrorType, Error as VapiError};
+use crate::api::oauth_2::errors::Error as OauthError;
+use crate::api::vapi::std::errors::{error::Type as VapiErrorType, Error as VapiError};
 
 use super::{BoxError, Response};
 

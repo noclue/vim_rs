@@ -1,7 +1,7 @@
 //! vCenter Automation API client.
 
 #[rustfmt::skip]
-pub mod bindings;
+pub mod api;
 pub mod core;
 
 #[cfg(feature = "reqwest")]

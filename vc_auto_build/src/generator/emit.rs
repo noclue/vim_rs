@@ -44,7 +44,7 @@ pub fn emit_bindings(api_model: &ApiModel) -> Result<EmittedTree, anyhow::Error>
         "support.Base64Bytes".into(),
         SymbolRecord {
             kind: "support".into(),
-            rust_path: "crate::bindings::support_::Base64Bytes".into(),
+            rust_path: "crate::api::support_::Base64Bytes".into(),
         },
     );
     Ok(EmittedTree { files, symbols })
