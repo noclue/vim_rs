@@ -115,6 +115,10 @@ path = "src/tagging.rs"
 name = "content_library"
 path = "src/content_library.rs"
 
+[[bin]]
+name = "config_target"
+path = "src/config_target.rs"
+
 [dependencies]
 anyhow = "1.0"
 chrono = "0.4"
@@ -122,7 +126,8 @@ env_logger = "0.11"
 log = "0.4"
 tokio = { version = "1.44", features = ["macros", "rt-multi-thread", "time"] }
 vim_rs = { version = "0.7.0", path = "../../vim_rs", features = ["defaults", "xml", "perf"] }
-vc_auto = { version = "0.1.0", path = "../../vc_auto", features = ["reqwest"] }
+vc_auto = { version = "0.1.0", path = "../../vc_auto", features = ["reqwest", "ureq"] }
+ureq = { version = "3", default-features = false, features = ["rustls"] }
 reqwest = { version = "0.13", default-features = false }
 miniserde = "0.1"
 dotenvy = "0.15"

@@ -46,11 +46,13 @@ Optional / example-specific:
 | `LIBRARY_NAME` | `content_library` — name of the local library (default `local_lib`) |
 | `ITEM_NAME` | `content_library` — name of the library item (default `<VM_NAME>-template`) |
 | `SERVICE_TIER` | `tagging` — `Business`, `Pro` (default), `Gold` or `Platinum` |
+| `CLUSTER_NAME` | `config_target` — name of the cluster |
+| `API_RELEASES` | `config_target` — releases offered to `hello`, newest first (default `9.1.2.0,8.0.3.0`) |
 | `PERF_TICKS` | `perf_export`, `perf_vm_usage` — number of realtime ticks (default 3) |
 
 A `.env` file in the working directory is loaded automatically by the shared `snippets::connect` helper when present.
 
-`tagging` and `content_library` use the Automation API bindings, which aren't in git yet. Generate them first, or no snippet compiles: run `cargo run --release -- --spec data/vcenter.json --out ../vc_auto` in `vc_auto_build`.
+`tagging`, `content_library` and `config_target` use the Automation API bindings, which aren't in git yet. Generate them first, or no snippet compiles: run `cargo run --release -- --spec data/vcenter.json --out ../vc_auto` in `vc_auto_build`.
 
 ## Snippets (`cargo run -p snippets --bin …`)
 
@@ -60,6 +62,7 @@ A `.env` file in the working directory is loaded automatically by the shared `sn
 | `env_browser` | `EnvironmentBrowser` / config descriptors for a named `ComputeResource`. |
 | `eventster` | `EventManager` + `EventHistoryCollector`: recent events with filtering. |
 | `inventory_path` | Resolve inventory path from `MO_REF`. Uses **One** `RetrievePropertiesEx` (govmomi `mo.Ancestors` shape). Prints path to stdout. |
+| `config_target` | `vc_auto` with the blocking `ureq` client: find a cluster by name, negotiate an API release, and list the cluster's hardware versions and config target. |
 | `content_library` | `vc_auto`: create a local content library on a datastore and capture a VM into it as a template. |
 | `tagging` | `vc_auto`: create a "Service Tier" tag category and its tags, find a VM by name and tag it. |
 | `vm_disabled_method_len` | Generated `VirtualMachine::disabled_method` for `MO_REF`: single-property fetch without PropertyCollector; **JSON** or **SOAP** (`VIM_PROTOCOL`). |
