@@ -120,6 +120,10 @@ name = "config_target"
 path = "src/config_target.rs"
 
 [[bin]]
+name = "library_item"
+path = "src/library_item.rs"
+
+[[bin]]
 name = "vm_lifecycle"
 path = "src/vm_lifecycle.rs"
 
@@ -135,3 +139,4 @@ ureq = { version = "3", default-features = false, features = ["rustls"] }
 reqwest = { version = "0.13", default-features = false }
 miniserde = "0.1"
 dotenvy = "0.15"
+uuid = { version = "1", features = ["v4"] }

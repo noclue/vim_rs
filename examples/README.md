@@ -44,8 +44,8 @@ Optional / example-specific:
 | `VM_NAME` | `tagging` — name of the VM to tag; `content_library` — name of the VM to capture; `vm_lifecycle` — name of the VM to clone |
 | `CLONE_NAME` | `vm_lifecycle` — name of the temporary clone (default `<VM_NAME>-lifecycle`) |
 | `DATASTORE_NAME` | `content_library` — name of the datastore for a new library |
-| `LIBRARY_NAME` | `content_library` — name of the local library (default `local_lib`) |
-| `ITEM_NAME` | `content_library` — name of the library item (default `<VM_NAME>-template`) |
+| `LIBRARY_NAME` | `content_library`, `library_item` — name of the local library (default `local_lib`) |
+| `ITEM_NAME` | `content_library` — name of the library item (default `<VM_NAME>-template`); `library_item` — name of the temporary item (default `vc-auto-idempotent`) |
 | `SERVICE_TIER` | `tagging` — `Business`, `Pro` (default), `Gold` or `Platinum` |
 | `CLUSTER_NAME` | `config_target` — name of the cluster |
 | `API_RELEASES` | `config_target`, `vm_lifecycle` — releases offered to `hello`, newest first (default `9.1.2.0,8.0.3.0`) |
@@ -53,7 +53,7 @@ Optional / example-specific:
 
 A `.env` file in the working directory is loaded automatically by the shared `snippets::connect` helper when present.
 
-`tagging`, `content_library`, `config_target` and `vm_lifecycle` use the Automation API bindings, which aren't in git yet. Generate them first, or no snippet compiles: run `cargo run --release -- --spec data/vcenter.json --out ../vc_auto` in `vc_auto_build`.
+`tagging`, `content_library`, `config_target`, `library_item` and `vm_lifecycle` use the Automation API bindings, which aren't in git yet. Generate them first, or no snippet compiles: run `cargo run --release -- --spec data/vcenter.json --out ../vc_auto` in `vc_auto_build`.
 
 ## Snippets (`cargo run -p snippets --bin …`)
 
@@ -67,6 +67,7 @@ A `.env` file in the working directory is loaded automatically by the shared `sn
 | `content_library` | `vc_auto`: create a local content library on a datastore and capture a VM into it as a template. |
 | `tagging` | `vc_auto`: create a "Service Tier" tag category and its tags, find a VM by name and tag it. |
 | `vm_disabled_method_len` | Generated `VirtualMachine::disabled_method` for `MO_REF`: single-property fetch without PropertyCollector; **JSON** or **SOAP** (`VIM_PROTOCOL`). |
+| `library_item` | `vc_auto`: create a content library item twice with the same client token, get one item, and delete it. |
 | `mac_monitor` | `WaitForUpdates`-style cache: track VM NIC MACs and guest IPs (~30s demo). |
 | `perf_batch` | One `QueryPerf` batch: virtual-machine CPU and host memory, each kind in its own typed group. |
 | `perf_export` | Incremental realtime VM export with a per-entity watermark. Refreshes inventory every other tick. |
