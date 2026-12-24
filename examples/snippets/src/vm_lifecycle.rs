@@ -286,8 +286,10 @@ fn wait(client: &UreqClient, task: &str) -> Result<Outcome> {
     if info.status == Status::Failed {
         return Ok(Outcome::Failed(info.error.as_ref().map(describe)));
     }
+    // vCenter 8.0.3 accepts `exclude_result` but ignores it for this clone task, which vpxd runs.
+    // Other vCenter services run tasks too, such as the content library. We haven't checked those.
     if info.result.is_some() {
-        println!("Note: vCenter sent the result although exclude_result was set");
+        println!("Note: vCenter ignored exclude_result for this task (seen on 8.0.3)");
     }
     Ok(Outcome::Succeeded(
         poll(client, task, false, deadline)?.result,
