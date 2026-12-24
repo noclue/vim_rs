@@ -41,18 +41,19 @@ Optional / example-specific:
 | `VM_INVENTORY_PATH` | `vm_ip`, `vm_rename`, `vm_toggle_wol` — inventory path to a VM |
 | `NEW_VM_NAME` | `vm_rename` — new display name |
 | `MO_REF` | `inventory_path`, `vm_disabled_method_len` — managed object as `Type:id` (only the first `:` separates type from id; e.g. `VirtualMachine:vm-42`) |
-| `VM_NAME` | `tagging` — name of the VM to tag; `content_library` — name of the VM to capture |
+| `VM_NAME` | `tagging` — name of the VM to tag; `content_library` — name of the VM to capture; `vm_lifecycle` — name of the VM to clone |
+| `CLONE_NAME` | `vm_lifecycle` — name of the temporary clone (default `<VM_NAME>-lifecycle`) |
 | `DATASTORE_NAME` | `content_library` — name of the datastore for a new library |
 | `LIBRARY_NAME` | `content_library` — name of the local library (default `local_lib`) |
 | `ITEM_NAME` | `content_library` — name of the library item (default `<VM_NAME>-template`) |
 | `SERVICE_TIER` | `tagging` — `Business`, `Pro` (default), `Gold` or `Platinum` |
 | `CLUSTER_NAME` | `config_target` — name of the cluster |
-| `API_RELEASES` | `config_target` — releases offered to `hello`, newest first (default `9.1.2.0,8.0.3.0`) |
+| `API_RELEASES` | `config_target`, `vm_lifecycle` — releases offered to `hello`, newest first (default `9.1.2.0,8.0.3.0`) |
 | `PERF_TICKS` | `perf_export`, `perf_vm_usage` — number of realtime ticks (default 3) |
 
 A `.env` file in the working directory is loaded automatically by the shared `snippets::connect` helper when present.
 
-`tagging`, `content_library` and `config_target` use the Automation API bindings, which aren't in git yet. Generate them first, or no snippet compiles: run `cargo run --release -- --spec data/vcenter.json --out ../vc_auto` in `vc_auto_build`.
+`tagging`, `content_library`, `config_target` and `vm_lifecycle` use the Automation API bindings, which aren't in git yet. Generate them first, or no snippet compiles: run `cargo run --release -- --spec data/vcenter.json --out ../vc_auto` in `vc_auto_build`.
 
 ## Snippets (`cargo run -p snippets --bin …`)
 
@@ -83,6 +84,7 @@ A `.env` file in the working directory is loaded automatically by the shared `sn
 | `root_objects` | `RootObjects`: VIM + EAM/PBM/VSLM/SMS “about” style probes. |
 | `vm_events` | `vim_updatable!` + property cache: VM create/update/remove for 60s. |
 | `vm_ip` | `SearchIndex` + `vim_retrievable!` for `guest.ip_address` on one VM path. |
+| `vm_lifecycle` | `vc_auto` with the blocking `ureq` client: clone a VM as a task and wait for it, change the clone's CPU and memory, read its disks, and delete it. |
 | `vm_rename` | Rename VM display name via `rename_task` + `TaskTracker`. |
 | `vm_toggle_wol` | Toggle Wake-on-LAN on all vNICs: devices, reconfig task, `TaskTracker`. |
 

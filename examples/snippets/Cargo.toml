@@ -119,6 +119,10 @@ path = "src/content_library.rs"
 name = "config_target"
 path = "src/config_target.rs"
 
+[[bin]]
+name = "vm_lifecycle"
+path = "src/vm_lifecycle.rs"
+
 [dependencies]
 anyhow = "1.0"
 chrono = "0.4"
