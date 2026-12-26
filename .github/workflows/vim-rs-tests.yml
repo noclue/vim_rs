@@ -3,12 +3,14 @@ name: vim_rs tests
 on:
   pull_request:
     paths:
+      - "vc_core/**"
       - "vim_rs/**"
       - "vim_macros/**"
       - ".github/workflows/vim-rs-tests.yml"
   push:
     branches: [main]
     paths:
+      - "vc_core/**"
       - "vim_rs/**"
       - "vim_macros/**"
       - ".github/workflows/vim-rs-tests.yml"
@@ -56,3 +58,34 @@ jobs:
       - name: Run tests
         working-directory: vim_rs
         run: cargo test --locked ${{ matrix.features }}
+
+  vc_core:
+    name: cargo test (vc_core)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            vc_core/target
+          key: vc-core-test-${{ runner.os }}-${{ hashFiles('vc_core/Cargo.lock') }}
+
+      # The compile-fail tests run cargo offline.
+      - name: Fetch the dependencies of the compile-fail tests
+        working-directory: vc_core
+        run: cargo fetch --manifest-path tests/type_safety/Cargo.toml
+
+      - name: Run tests
+        working-directory: vc_core
+        run: |
+          set -euo pipefail
+          cargo test --locked --no-default-features
+          cargo test --locked --no-default-features --features reqwest
+          cargo test --locked --no-default-features --features ureq
+          cargo test --locked --all-features

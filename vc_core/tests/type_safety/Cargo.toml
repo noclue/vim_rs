@@ -1,0 +1,29 @@
+[package]
+name = "type_safety"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+ureq = { version = "3", default-features = false }
+vc_core = { path = "../..", default-features = false, features = ["reqwest", "ureq"] }
+
+[[bin]]
+name = "matching"
+path = "matching.rs"
+
+[[bin]]
+name = "ureq_in_async"
+path = "ureq_in_async.rs"
+
+[[bin]]
+name = "reqwest_in_blocking"
+path = "reqwest_in_blocking.rs"
+
+[[bin]]
+name = "async_as_blocking"
+path = "async_as_blocking.rs"
+
+[[bin]]
+name = "blocking_as_async"
+path = "blocking_as_async.rs"

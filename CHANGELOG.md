@@ -24,6 +24,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `core::error::Error` is `Clone`. Clones share one source, so several consumers can each keep the error.
 - `ErrorKind::TaskNotFound`, for a task that the server doesn't know or no longer knows.
 
+- New crate `vc_core`: one connection with its sessions for the VIM API and the Automation API, over reqwest, ureq or your own HTTP stack. `vim_rs` and `vc_auto` don't use it yet.
+
 ### Changed
 
 - `vim_rs::perf` fetches no longer need a tokio runtime. Without one, or on a current-thread runtime, the calling thread decodes all replies. On a multi-thread runtime they are decoded in parallel, as before.

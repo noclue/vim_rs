@@ -21,8 +21,10 @@ use std::{path::Path, time::Instant};
 static PRUNED_TYPES: [&str; 2] = ["MethodFault", "Event"];
 
 fn main() {
-    let root_folder = Path::new("../");
-    let vi_json_spec_path = Path::new("data/vi_json_openapi_specification_v9_1_0_0.json");
+    let crate_folder = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let root_folder = &crate_folder.join("..");
+    let vi_json_spec_path =
+        &crate_folder.join("data/vi_json_openapi_specification_v9_1_0_0.json");
 
     //generate_to_console(vi_json_spec_path).unwrap();
     let start = Instant::now();

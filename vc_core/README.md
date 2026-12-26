@@ -1,117 +1,57 @@
 # vc_core
 
-Core HTTP transport and session management for VMware vCenter APIs. Powers vim_rs and vc_auto with unified connectivity.
+The connection that the vSphere clients [`vim_rs`](https://crates.io/crates/vim_rs) (VIM API) and `vc_auto` (Automation API) share: server, HTTP stack and sessions. You rarely need it directly.
 
-## Quick Start
+- **One connection for both APIs.** From vCenter 8.0 U3 they also share one session.
+- **Your choice of HTTP stack.** Async with reqwest, blocking with ureq, or your own.
+- **Async and blocking don't mix.** The wrong combination doesn't compile.
 
-```rust
-use vc_core::ClientBuilder;
+## Async, with reqwest
 
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // Create a client with basic authentication
-    let client = ClientBuilder::new("vcenter.example.com")
-        .basic_auth("administrator@vsphere.local", "secure_password")
-        .build()
-        .await?;
+```rust,no_run
+use vc_core::{Connection, Credentials};
 
-    println!("Connected to: {}", client.server());
-    println!("API Release: {}", client.api_release());
-    println!("User Agent: {}", client.user_agent());
-
-    Ok(())
-}
-```
-
-## Common Configurations
-
-### Basic Connection
-
-```rust
-let client = ClientBuilder::new("vcenter.example.com")
-    .basic_auth("admin@vsphere.local", "password")
-    .build()
-    .await?;
-```
-
-### Production Setup
-
-```rust
-let client = ClientBuilder::new("vcenter.example.com")
-    .basic_auth("service_account@vsphere.local", "secure_password")
-    .compatible_api_releases(vec!["8.0.3.0", "8.0.2.0"]),
-    .app_details("MyService", "1.0.0")
-    .build()
-    .await?;
-```
-
-
-### Development Setup
-
-```rust
-let client = ClientBuilder::new("vcenter-dev.example.com")
-    .basic_auth("admin@vsphere.local", "dev_password")
-    .insecure(true)  // Allow self-signed certificates
-    .build()
-    .await?;
-```
-
-### Custom HTTP Client
-
-```rust
-use reqwest::Client;
-use std::time::Duration;
-
-let http_client = Client::builder()
-    .timeout(Duration::from_secs(30))
-    .pool_max_idle_per_host(10)
+# async fn run() -> Result<(), vc_core::Error> {
+let conn = Connection::builder("vc.example.com")
+    .app_details(env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION"))
     .build()?;
-
-let client = ClientBuilder::new("vcenter.example.com")
-    .http_client(http_client)
-    .basic_auth("admin@vsphere.local", "password")
-    .build()
-    .await?;
+conn.login(&Credentials::password("user", "password")).await?;
+// Attach clients to `conn` here.
+conn.close().await?;
+# Ok(())
+# }
 ```
 
-## Core Purpose & Architecture
+## Blocking, with ureq
 
-`vc_core` manages the fundamental aspects of vCenter connectivity:
+```toml
+vc_core = { version = "0.8", default-features = false, features = ["ureq"] }
+```
 
-- **API Release Negotiation**: Automatically negotiates compatible API versions
-- **Shared Connectivity**: Single HTTP client instance shared across all API interactions
-- **Authentication & Session Management**: Handles login, session tokens, and logout
-- **Transport Abstraction**: Unified `Transport` trait for both VIM and Automation APIs
+```rust,no_run
+use vc_core::{blocking::Connection, Credentials};
 
-### Key Benefits
+# fn run() -> Result<(), vc_core::Error> {
+let conn = Connection::builder("vc.example.com").build()?;
+conn.login(&Credentials::password("user", "password"))?;
+conn.close()?;
+# Ok(())
+# }
+```
 
-- **Single Connection**: One HTTP client serves both VIM and Automation APIs
-- **Shared Authentication**: Login once, use everywhere across the ecosystem
-- **Resource Optimization**: Connection pooling and keep-alive shared between APIs
-- **Consistent Behavior**: Unified error handling and logging across APIs
+## Your own HTTP stack
 
-### Design Philosophy
+Implement `Transport` or `BlockingTransport`. If your code can do neither, for example behind an FFI, `sans_io::Outbox` hands you the requests and takes the answers.
 
-- **Single Client**: One `CoreClient` instance can serve both VIM and Automation APIs
-- **No Buffering**: Support streaming responses to handle large payloads efficiently
-- **Extensible**: Per-API state stored via typed extensions
-- **Async-First**: Built on `tokio` with proper async initialization patterns
-- **Header Preservation**: Full access to HTTP headers for REST API requirements
+## Features
 
-## Dependencies
-
-- `reqwest`: HTTP client
-- `tokio`: Async runtime
-- `serde`: Serialization
-- `dashmap`: Thread-safe hash map for extensions
-- `futures-core`: Stream traits
-- `thiserror`: Error handling
-- `bytes`: Byte handling utilities
-
-## MSRV
-
-Minimum Supported Rust Version: 1.70.0
+| Feature | Provides |
+|---|---|
+| `default-client` (on by default) | reqwest with its default TLS |
+| `reqwest` | `ReqwestTransport`, without choosing a TLS library |
+| `ureq` | `blocking::Connection` and `UreqTransport` |
+| `blocking` | `blocking::Connection` for your own `BlockingTransport` |
 
 ## License
 
-Apache 2.0
+Apache-2.0
