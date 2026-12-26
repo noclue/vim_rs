@@ -14,7 +14,8 @@ use vc_auto::api::vcenter::vm::power::State;
 use vc_auto::api::vcenter::vm::GuestOs;
 use vc_auto::api::vcenter::{vm, Vm};
 use vc_auto::{
-    BoxError, BoxFuture, Client, Error, ErrorDetail, Limits, Request, Response, Transport,
+    Api, BoxFuture, Client, Connection, Error, ErrorDetail, Limits, Request, Response, Transport,
+    TransportError, TransportErrorKind,
 };
 
 async fn tour(client: &Client) -> Result<(), Error> {
@@ -109,21 +110,26 @@ async fn tour(client: &Client) -> Result<(), Error> {
 struct Script(Mutex<VecDeque<(u16, &'static str)>>);
 
 impl Transport for Script {
-    fn send(&self, request: Request, limits: Limits) -> BoxFuture<'_, Result<Response, BoxError>> {
+    fn send(
+        &self,
+        _origin: &str,
+        request: Request,
+        limits: Limits,
+    ) -> BoxFuture<'_, Result<Response, TransportError>> {
         println!("  > {:?} {}", request.method, request.target);
         let next = self.0.lock().unwrap().pop_front();
         Box::pin(async move {
-            let (status, body) = next.ok_or("script exhausted")?;
-            let mut response = Response::new(status, vec![], limits);
-            let _ = response.push(body.as_bytes());
-            Ok(response)
+            let (status, body) = next.ok_or_else(|| {
+                TransportError::new(TransportErrorKind::Other, false, "script exhausted")
+            })?;
+            Ok(Response::from_parts(status, vec![], body.into(), limits))
         })
     }
 }
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> Result<(), Error> {
-    let client = Client::new(Script(Mutex::new(VecDeque::from([
+    let script = Script(Mutex::new(VecDeque::from([
         (201, r#""cat/1""#),
         (
             200,
@@ -149,6 +155,12 @@ async fn main() -> Result<(), Error> {
         ),
         (400, r#"{"error_type":"INVALID_ARGUMENT","messages":[]}"#),
         (204, ""),
-    ]))));
+    ])));
+    // A real application calls `login` instead of passing a session.
+    let conn = Connection::builder("vc.example.com")
+        .transport(script)
+        .session(Api::Automation, "session")
+        .build()?;
+    let client = Client::from_connection(&conn).await?;
     tour(&client).await
 }

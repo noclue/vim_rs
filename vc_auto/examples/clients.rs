@@ -7,9 +7,8 @@ use std::net::TcpListener;
 use std::thread;
 
 use vc_auto::api::cis::tagging::Category;
-use vc_auto::api::cis::Session;
 use vc_auto::api::vapi::std::errors::error::Type as ErrorType;
-use vc_auto::{Auth, Client, Error, ReqwestTransport, UreqClient};
+use vc_auto::{blocking, Client, Connection, Credentials, Error};
 
 const CATEGORY: &str = r#"{"id":"cat/1","name":"os","description":"Guest OS","cardinality":"SINGLE","associable_types":[],"used_by":[]}"#;
 const NOT_FOUND: &str = r#"{"error_type":"NOT_FOUND","messages":[{"id":"x","default_message":"No such category","args":[]}]}"#;
@@ -21,16 +20,11 @@ fn main() -> Result<(), Error> {
         .build()
         .unwrap();
 
-    let login = ReqwestTransport::new(
-        &origin,
-        Auth::Login {
-            username: "admin".into(),
-            password: "secret".into(),
-        },
-        reqwest::Client::builder(),
-    )?;
-    let session = runtime.block_on(Session::new(&Client::new(login.clone())).create())?;
-    let async_client = Client::new(login.with_auth(Auth::Session(session.clone()))?);
+    let credentials = Credentials::password("admin", "secret");
+
+    let conn = Connection::builder(&origin).build()?;
+    runtime.block_on(conn.login(&credentials))?;
+    let async_client = runtime.block_on(Client::from_connection(&conn))?;
     let model = runtime.block_on(Category::new(&async_client).get("cat/1"))?;
     println!("reqwest: {}", model.name);
 
@@ -40,11 +34,11 @@ fn main() -> Result<(), Error> {
         Err(e) => return Err(e),
     }
 
-    let blocking = UreqClient::new(
-        &origin,
-        Auth::Session(session),
-        ureq::Agent::new_with_defaults(),
-    )?;
+    runtime.block_on(async_client.close())?;
+
+    let conn = blocking::Connection::builder(&origin).build()?;
+    conn.login(&credentials)?;
+    let blocking = blocking::Client::from_connection(&conn)?;
     let model = Category::new(&blocking).get("cat/1")?;
     println!("ureq: {}", model.name);
     match Category::new(&blocking).get("gone") {
@@ -52,7 +46,7 @@ fn main() -> Result<(), Error> {
         Err(e) if e.error_type() == Some(&ErrorType::NotFound) => println!("ureq: {e}"),
         Err(e) => return Err(e),
     }
-    Ok(())
+    blocking.close()
 }
 
 fn start_server() -> String {

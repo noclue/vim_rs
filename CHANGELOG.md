@@ -24,7 +24,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `core::error::Error` is `Clone`. Clones share one source, so several consumers can each keep the error.
 - `ErrorKind::TaskNotFound`, for a task that the server doesn't know or no longer knows.
 
-- New crate `vc_core`: one connection with its sessions for the VIM API and the Automation API, over reqwest, ureq or your own HTTP stack. `vim_rs` and `vc_auto` don't use it yet.
+- New crate `vc_core`: one connection with its sessions for the VIM API and the Automation API, over reqwest, ureq or your own HTTP stack. `vc_auto` runs on it, `vim_rs` doesn't yet.
+- `vc_auto`, the client for the vSphere Automation API, async and as `vc_auto::blocking`. It isn't published yet.
 
 ### Changed
 

@@ -27,12 +27,11 @@
 use anyhow::{Context, Result, bail};
 use log::{debug, info, warn};
 use std::env;
-use vc_auto::api::cis::Session;
 use vc_auto::api::cis::tagging::category_model::Cardinality;
 use vc_auto::api::cis::tagging::{Category, Tag, TagAssociation, category, tag};
 use vc_auto::api::vapi::std::DynamicId;
 use vc_auto::api::vcenter::{Vm, vm};
-use vc_auto::{Auth, Client, ReqwestTransport};
+use vc_auto::{Client, Connection, Credentials};
 
 const CATEGORY: &str = "Service Tier";
 const TIERS: [&str; 4] = ["Business", "Pro", "Gold", "Platinum"];
@@ -51,17 +50,17 @@ async fn login() -> Result<Client> {
     let username = env::var("VIM_USERNAME").context("VIM_USERNAME env var not set")?;
     let password = env::var("VIM_PASSWORD").context("VIM_PASSWORD env var not set")?;
 
-    let transport = ReqwestTransport::new(
-        &format!("https://{server}"),
-        Auth::Login { username, password },
+    let conn = Connection::builder(&server)
         // Lab servers often have self-signed certificates. Don't do this in production.
-        reqwest::Client::builder().danger_accept_invalid_certs(true),
-    )?;
-    let session = Session::new(&Client::new(transport.clone()))
-        .create()
-        .await?;
+        .insecure(true)
+        // vCenter shows these in its list of sessions
+        .app_details(env!("CARGO_BIN_NAME"), env!("CARGO_PKG_VERSION"))
+        .build()?;
+    conn.login(&Credentials::password(username, password))
+        .await
+        .context("login failed")?;
     info!("Logged in to {server}");
-    Ok(Client::new(transport.with_auth(Auth::Session(session))?))
+    Ok(Client::from_connection(&conn).await?)
 }
 
 async fn tag_vm(client: &Client) -> Result<()> {
@@ -177,7 +176,7 @@ async fn main() -> Result<()> {
     let client = login().await?;
     let result = tag_vm(&client).await;
     // Log out even when tagging failed
-    if let Err(e) = Session::new(&client).delete().await {
+    if let Err(e) = client.close().await {
         warn!("Could not log out: {e}");
     }
     result

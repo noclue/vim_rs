@@ -5,7 +5,10 @@ use std::borrow::Cow;
 use midiserde::protocol::ser::{Fragment, Map};
 use midiserde::{Deserialize, Serialize};
 
-use super::{ApiRelease, Call, Decoder, Error, Method, Request, Response};
+use vc_core::__private::{encode, header_ok};
+use vc_core::{Method, Request, Response};
+
+use super::{Call, Decoder, Error};
 
 /// Start an operation. `template` is the spec path without the `/api` prefix.
 pub(crate) fn op<'a>(method: Method, template: &'static str) -> Op<'a> {
@@ -96,7 +99,7 @@ impl<'a> Op<'a> {
             Fragment::Null => {}
             _ => match scalar_text(value) {
                 Ok(text) => {
-                    if !header_value_ok(&text) {
+                    if !header_ok(&text) {
                         self.error = Some(Error::Argument {
                             name,
                             reason: "header value must be visible ASCII or spaces",
@@ -160,7 +163,7 @@ impl<'a> Op<'a> {
         self.finish(|response| {
             super::error::decode_json_success(&response).ok_or(Error::Decode {
                 expected: std::any::type_name::<T>(),
-                response: response.for_error(),
+                response: response.__for_error(),
             })
         })
     }
@@ -267,97 +270,5 @@ fn scalar_text(value: &dyn Serialize) -> Result<String, &'static str> {
         Fragment::F64(_) => Err("floating-point values are not allowed"),
         Fragment::Seq(_) => Err("list values are not allowed"),
         Fragment::Map(_) => Err("object values are not allowed"),
-    }
-}
-
-fn header_value_ok(value: &str) -> bool {
-    value.bytes().all(|b| (0x20..=0x7e).contains(&b))
-}
-
-impl Request {
-    /// Appends `api_release=<release>` to the query, unless the target already has an
-    /// `api_release` parameter. vCenter reserves this name on every operation.
-    pub fn add_api_release(&mut self, release: &ApiRelease) {
-        if query_has_api_release(&self.target) {
-            return;
-        }
-        self.target
-            .push(if self.target.contains('?') { '&' } else { '?' });
-        self.target.push_str("api_release=");
-        encode(&mut self.target, release.as_str());
-    }
-}
-
-/// The name of a query segment is the text before `=`, or the whole segment when
-/// it has no `=`. Generated targets have no fragment.
-fn query_has_api_release(target: &str) -> bool {
-    let Some((_, query)) = target.split_once('?') else {
-        return false;
-    };
-    query.split('&').any(|segment| {
-        let name = match segment.split_once('=') {
-            Some((name, _)) => name,
-            None => segment,
-        };
-        name == "api_release"
-    })
-}
-
-pub(crate) fn encode(out: &mut String, text: &str) {
-    for byte in text.bytes() {
-        if byte.is_ascii_alphanumeric() || b"-_.~".contains(&byte) {
-            out.push(byte as char);
-        } else {
-            out.push_str(&format!("%{byte:02X}"));
-        }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::super::{ApiRelease, Method, Request};
-
-    fn request(target: &str) -> Request {
-        Request {
-            method: Method::Get,
-            target: target.to_string(),
-            headers: Vec::new(),
-            body: None,
-        }
-    }
-
-    #[test]
-    fn add_api_release_appends_unless_the_name_is_already_present() {
-        let release = ApiRelease::new("8.0.3.0").unwrap();
-
-        let mut plain = request("/api/cis/tagging/category");
-        plain.add_api_release(&release);
-        assert_eq!(
-            plain.target,
-            "/api/cis/tagging/category?api_release=8.0.3.0"
-        );
-
-        let mut action = request("/api/vcenter/system?action=hello");
-        action.add_api_release(&release);
-        assert_eq!(
-            action.target,
-            "/api/vcenter/system?action=hello&api_release=8.0.3.0"
-        );
-
-        let mut existing = request("/api/x?foo=1&api_release=9.0");
-        existing.add_api_release(&release);
-        assert_eq!(existing.target, "/api/x?foo=1&api_release=9.0");
-
-        let mut bare = request("/api/x?api_release");
-        bare.add_api_release(&release);
-        assert_eq!(bare.target, "/api/x?api_release");
-
-        let mut prefixed = request("/api/x?xapi_release=1");
-        prefixed.add_api_release(&release);
-        assert_eq!(prefixed.target, "/api/x?xapi_release=1&api_release=8.0.3.0");
-
-        let mut value = request("/api/x?foo=api_release");
-        value.add_api_release(&release);
-        assert_eq!(value.target, "/api/x?foo=api_release&api_release=8.0.3.0");
     }
 }

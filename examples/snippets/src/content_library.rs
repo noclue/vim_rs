@@ -34,7 +34,6 @@ use anyhow::{Context, Result, bail};
 use log::{debug, info, trace, warn};
 use std::env;
 use std::time::Instant;
-use vc_auto::api::cis::Session;
 use vc_auto::api::content::library::storage_backing::Type as BackingType;
 use vc_auto::api::content::library::{FindSpec, Item, StorageBacking, item};
 use vc_auto::api::content::library_model::LibraryType;
@@ -43,15 +42,26 @@ use vc_auto::api::vcenter::vm_template::LibraryItems;
 use vc_auto::api::vcenter::vm_template::library_items::{CreatePlacementSpec, CreateSpec};
 use vc_auto::api::vcenter::{Cluster, Datastore, Vm, datastore, vm};
 use vc_auto::{
-    Auth, BoxError, BoxFuture, Client, Limits, Request, ReqwestTransport, Response, Transport,
+    BoxFuture, Client, Connection, Credentials, Limits, Request, ReqwestTransport, Response,
+    Transport, TransportError,
 };
 
 /// Logs requests and responses at trace level. Bodies can contain private data.
 struct WireLog(ReqwestTransport);
 
 impl Transport for WireLog {
-    fn send(&self, request: Request, limits: Limits) -> BoxFuture<'_, Result<Response, BoxError>> {
+    fn send(
+        &self,
+        origin: &str,
+        request: Request,
+        limits: Limits,
+    ) -> BoxFuture<'_, Result<Response, TransportError>> {
+        let origin = origin.to_string();
         Box::pin(async move {
+            // The answer to a login contains the session ID
+            if request.target.starts_with("/api/session") {
+                return self.0.send(&origin, request, limits).await;
+            }
             let body = request.body.as_deref().unwrap_or_default();
             trace!(
                 "> {:?} {} {}",
@@ -59,7 +69,7 @@ impl Transport for WireLog {
                 request.target,
                 String::from_utf8_lossy(body)
             );
-            let response = self.0.send(request, limits).await?;
+            let response = self.0.send(&origin, request, limits).await?;
             trace!(
                 "< {} {}",
                 response.status(),
@@ -84,20 +94,18 @@ async fn login() -> Result<Client> {
     let username = env::var("VIM_USERNAME").context("VIM_USERNAME env var not set")?;
     let password = env::var("VIM_PASSWORD").context("VIM_PASSWORD env var not set")?;
 
-    let transport = ReqwestTransport::new(
-        &format!("https://{server}"),
-        Auth::Login { username, password },
-        // Lab servers often have self-signed certificates. Don't do this in production.
-        reqwest::Client::builder().danger_accept_invalid_certs(true),
-    )?;
-    let session = Session::new(&Client::new(transport.clone()))
-        .create()
-        .await?;
+    // Lab servers often have self-signed certificates. Don't do this in production.
+    let http = reqwest::Client::builder().danger_accept_invalid_certs(true);
+    let conn = Connection::builder(&server)
+        .transport(WireLog(ReqwestTransport::new(http)?))
+        // vCenter shows these in its list of sessions
+        .app_details(env!("CARGO_BIN_NAME"), env!("CARGO_PKG_VERSION"))
+        .build()?;
+    conn.login(&Credentials::password(username, password))
+        .await
+        .context("login failed")?;
     info!("Logged in to {server}");
-    // Only requests after the login are logged, so the password and session ID never are
-    Ok(Client::new(WireLog(
-        transport.with_auth(Auth::Session(session))?,
-    )))
+    Ok(Client::from_connection(&conn).await?)
 }
 
 async fn capture_vm(client: &Client) -> Result<()> {
@@ -270,7 +278,7 @@ async fn main() -> Result<()> {
     let client = login().await?;
     let result = capture_vm(&client).await;
     // Log out even when capturing failed
-    if let Err(e) = Session::new(&client).delete().await {
+    if let Err(e) = client.close().await {
         warn!("Could not log out: {e}");
     }
     result

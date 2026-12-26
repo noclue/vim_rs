@@ -2467,7 +2467,6 @@ dependencies = [
  "miniserde",
  "reqwest",
  "tokio",
- "ureq",
  "uuid",
  "vc_auto",
  "vim_rs",
@@ -3046,10 +3045,23 @@ dependencies = [
 
 [[package]]
 name = "vc_auto"
-version = "0.1.0"
+version = "0.8.0"
 dependencies = [
  "midiserde",
+ "vc_core",
+]
+
+[[package]]
+name = "vc_core"
+version = "0.8.0"
+dependencies = [
+ "base64 0.22.1",
+ "log",
+ "miniserde",
  "reqwest",
+ "rustc_version",
+ "rustls",
+ "tokio",
  "ureq",
 ]
 

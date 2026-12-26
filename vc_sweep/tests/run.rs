@@ -1,6 +1,6 @@
 use std::collections::{HashMap, VecDeque};
 
-use vc_auto::{Call, Error, Limits, Response};
+use vc_auto::{Call, Error, Limits, Response, TransportError, TransportErrorKind};
 use vc_sweep::generated;
 use vc_sweep::probe::{Filter, Probe};
 use vc_sweep::report::{record, Report};
@@ -16,7 +16,7 @@ enum Entry {
         body: Vec<u8>,
         limits: Limits,
     },
-    Transport(ureq::Error),
+    Transport(TransportError),
 }
 
 struct FakeProbe {
@@ -81,7 +81,7 @@ impl FakeProbe {
         self
     }
 
-    fn transport(mut self, operation: &'static str, error: ureq::Error) -> Self {
+    fn transport(mut self, operation: &'static str, error: TransportError) -> Self {
         self.push(operation, Entry::Transport(error));
         self
     }
@@ -118,7 +118,7 @@ impl Probe for FakeProbe {
                         limits: Limits::default(),
                     });
                 match entry {
-                    Entry::Transport(error) => Err(Error::Transport(Box::new(error))),
+                    Entry::Transport(error) => Err(Error::Transport(error)),
                     Entry::Http {
                         status,
                         headers,
@@ -359,9 +359,11 @@ fn every_outcome_row_is_produced() {
         200,
         "application/json",
         r#"["a","b"]"#,
-        Limits {
-            error_body: 64 * 1024,
-            success_body: 2,
+        {
+            let mut limits = Limits::default();
+            limits.error_body = 64 * 1024;
+            limits.success_body = 2;
+            limits
         },
     );
     generated::run(&mut too_large);
@@ -369,7 +371,7 @@ fn every_outcome_row_is_produced() {
 
     let mut transport = FakeProbe::new(&["Cis.Tagging.Category_list"], 1).transport(
         "Cis.Tagging.Category_list",
-        ureq::Error::Timeout(ureq::Timeout::Global),
+        TransportError::new(TransportErrorKind::Timeout, true, "slow"),
     );
     generated::run(&mut transport);
     assert!(transport.report.render(false).contains("transport"));

@@ -34,8 +34,8 @@ use vc_auto::api::vcenter::vm::power::State;
 use vc_auto::api::vcenter::vm::CloneSpec;
 use vc_auto::api::vcenter::{vm, Vm};
 use vc_auto::{
-    BoxError, BoxFuture, Call, Client, Error, ErrorDetail, Execute, Limits, Method, Request,
-    Response, SansIo, Transport,
+    Api, BoxFuture, Call, Client, Connection, Error, ErrorDetail, Execute, Limits, Method, Request,
+    Response, SansIo, Transport, TransportError, TransportErrorKind,
 };
 
 fn request<T>(call: &Call<T>) -> &Request {
@@ -192,9 +192,11 @@ fn error_families_are_told_apart() {
 #[test]
 fn error_bodies_are_cut_and_success_bodies_fail() {
     let api = Category::new(&SansIo);
-    let limits = Limits {
-        error_body: 50,
-        success_body: 100,
+    let limits = {
+        let mut limits = Limits::default();
+        limits.error_body = 50;
+        limits.success_body = 100;
+        limits
     };
     let exact = format!("{:<50}", r#"{"error_type":"NOT_FOUND","messages":[]}"#);
     let err = reply_within(limits, api.get("c"), 404, &exact).unwrap_err();
@@ -221,14 +223,25 @@ fn error_bodies_are_cut_and_success_bodies_fail() {
 struct Offline;
 
 impl Transport for Offline {
-    fn send(&self, _: Request, _: Limits) -> BoxFuture<'_, Result<Response, BoxError>> {
-        Box::pin(async { Err("offline".into()) })
+    fn send(
+        &self,
+        _: &str,
+        _: Request,
+        _: Limits,
+    ) -> BoxFuture<'_, Result<Response, TransportError>> {
+        let error = TransportError::new(TransportErrorKind::Connect, false, "offline");
+        Box::pin(async { Err(error) })
     }
 }
 
 #[tokio::test]
 async fn the_default_client_returns_futures() {
-    let api: Category = Category::new(&Client::new(Offline));
+    let conn = Connection::builder("vc.example.com")
+        .transport(Offline)
+        .session(Api::Automation, "sess-1")
+        .build()
+        .unwrap();
+    let api: Category = Category::new(&Client::from_connection(&conn).await.unwrap());
     let spawned = tokio::spawn(api.list()).await.unwrap();
     assert!(matches!(spawned, Err(Error::Transport(_))));
     let (a, b) = tokio::join!(api.get("a"), api.get("b"));
@@ -491,4 +504,18 @@ fn request_and_response_debug_hide_bodies() {
     let _ = response.push(br#""session-secret""#);
     let debug = format!("{response:?}");
     assert!(!debug.contains("session-secret"));
+}
+
+#[test]
+fn error_text_prefers_the_translation() {
+    for (localized, expected) in [
+        (r#","localized":"Kategorie fehlt""#, "Kategorie fehlt"),
+        ("", "No such category"),
+    ] {
+        let body = format!(
+            r#"{{"error_type":"NOT_FOUND","messages":[{{"id":"x","default_message":"No such category","args":[]{localized}}}]}}"#
+        );
+        let error = reply(Category::new(&SansIo).get("c"), 404, &body).unwrap_err();
+        assert_eq!(error.to_string(), format!("HTTP 404 NotFound: {expected}"));
+    }
 }

@@ -3,7 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Debug;
 
-use vc_auto::{Error, ErrorDetail, ErrorType};
+use vc_auto::{Error, ErrorDetail, ErrorType, TransportError, TransportErrorKind};
 
 use crate::scan::{scan, Finding};
 
@@ -470,15 +470,12 @@ fn json_content_type(headers: &[(String, String)]) -> bool {
     })
 }
 
-fn transport_kind(error: &vc_auto::BoxError) -> &'static str {
-    let Some(error) = error.downcast_ref::<ureq::Error>() else {
-        return "other";
-    };
-    match error {
-        ureq::Error::Timeout(_) => "timeout",
-        ureq::Error::HostNotFound | ureq::Error::ConnectionFailed => "connect",
-        ureq::Error::Tls(_) | ureq::Error::Rustls(_) | ureq::Error::Pem(_) => "tls",
-        ureq::Error::Io(_) => "io",
+fn transport_kind(error: &TransportError) -> &'static str {
+    match error.kind() {
+        TransportErrorKind::Timeout => "timeout",
+        TransportErrorKind::Dns | TransportErrorKind::Connect => "connect",
+        TransportErrorKind::Tls => "tls",
+        TransportErrorKind::Io => "io",
         _ => "other",
     }
 }
@@ -486,7 +483,7 @@ fn transport_kind(error: &vc_auto::BoxError) -> &'static str {
 pub fn outcome_class(error: &Error) -> &'static str {
     match error {
         Error::Decode { .. } => "decode",
-        Error::Api(_) => "error",
+        Error::Api(_) | Error::Http(_) => "error",
         Error::TooLarge { .. } => "too-large",
         Error::Transport(_) => "transport",
         Error::Argument { .. } => "argument",

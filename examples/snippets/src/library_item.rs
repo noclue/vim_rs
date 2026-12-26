@@ -30,33 +30,26 @@ use anyhow::{Context, Result, bail, ensure};
 use log::{debug, info, warn};
 use std::env;
 use uuid::Uuid;
-use vc_auto::api::cis::Session;
 use vc_auto::api::content::Library;
 use vc_auto::api::content::library::{FindSpec, Item, ItemModel, item};
 use vc_auto::api::content::library_model::LibraryType;
-use vc_auto::{Auth, Client, ErrorType, ReqwestTransport};
+use vc_auto::{Client, Connection, Credentials, ErrorType};
 
 async fn login() -> Result<Client> {
     let server = env::var("VIM_SERVER").context("VIM_SERVER env var not set")?;
     let username = env::var("VIM_USERNAME").context("VIM_USERNAME env var not set")?;
     let password = env::var("VIM_PASSWORD").context("VIM_PASSWORD env var not set")?;
-    let origin = if server.contains("://") {
-        server
-    } else {
-        format!("https://{server}")
-    };
-
-    let transport = ReqwestTransport::new(
-        &origin,
-        Auth::Login { username, password },
+    let conn = Connection::builder(&server)
         // Lab servers often have self-signed certificates. Don't do this in production.
-        reqwest::Client::builder().danger_accept_invalid_certs(true),
-    )?;
-    let session = Session::new(&Client::new(transport.clone()))
-        .create()
-        .await?;
-    info!("Logged in to {origin}");
-    Ok(Client::new(transport.with_auth(Auth::Session(session))?))
+        .insecure(true)
+        // vCenter shows these in its list of sessions
+        .app_details(env!("CARGO_BIN_NAME"), env!("CARGO_PKG_VERSION"))
+        .build()?;
+    conn.login(&Credentials::password(username, password))
+        .await
+        .context("login failed")?;
+    info!("Logged in to {server}");
+    Ok(Client::from_connection(&conn).await?)
 }
 
 async fn run(client: &Client) -> Result<()> {
@@ -178,7 +171,7 @@ async fn main() -> Result<()> {
     let client = login().await?;
     let result = run(&client).await;
     // Log out even when a step failed
-    if let Err(e) = Session::new(&client).delete().await {
+    if let Err(e) = client.close().await {
         warn!("Could not log out: {e}");
     }
     result

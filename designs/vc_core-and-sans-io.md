@@ -1,6 +1,6 @@
 # One connection, any HTTP stack: `vc_core`, sans-I/O and `ureq` for `vim_rs`
 
-**Revised 26 December 2026.** Covers phases 5–7 of the [master plan](vc_automation-spec.md) and wins where the two differ. Nothing here is implemented yet.
+**Revised 26 December 2026.** Covers phases 5–7 of the [master plan](vc_automation-spec.md) and wins where the two differ. Work orders A1, A2, B1 and B2 are implemented.
 
 **If you implement this:** take one work order from §10 at a time. The decisions in §2 are final. Signatures shown in Rust are binding; names marked *internal* may change. If the code contradicts a decision or a binding signature, stop and report it. For smaller gaps, choose the simplest behavior that keeps today's, and mention it in the review.
 
@@ -320,9 +320,10 @@ All sessions are tried, and the first error is returned. Later calls go out with
 
 | Answer | Who clears it |
 |---|---|
-| Automation: status 401 | `__send` |
+| Automation: status 401, and `GET /api/session` with the same session answers 401 too | `__send` |
 | VI JSON and SOAP: fault `NotAuthenticated` | `vim_rs`, with `__reject` |
 
+- A 401 alone proves nothing. About 30 Automation operations, such as those for guest files and processes or for adding a host, also use it for a wrong password of that guest or host. Seen live on 8.0.3: a wrong guest login gives 401 with the message ID `com.vmware.vcenter.vm.guest.invalid_login`, and the session stays valid. So `__send` asks before it forgets a session. Any other answer, or none, keeps it.
 - `__reject` clears the ID only if it is still the one the request carried. A late answer can't end a newer session.
 - `conn.login` then finds no usable session and logs in. Existing `vc_auto` clients use the new session.
 - For VIM, the application calls `vim_rs::Client::from_connection` again, with credentials if the server doesn't share sessions. On a shared session, `conn.login` alone is enough. Clients made before the loss then work again for one-off calls, because the session belongs to the connection. Hubs, trackers, caches and views have to be created again.
@@ -431,7 +432,7 @@ pub enum Error {
 - **`hello`** with a non-2xx answer becomes `Http`.
 - **Perf:** `is_fatal` in `perf/client.rs` ends with `_ => true`. Add `Error::Http(_) => false`, because these answers are `ParseError` today and don't end a fetch.
 - **`vc_auto::Error`:** `Transport(BoxError)` becomes `Transport(TransportError)`. New are `LoginRequired`, and `Http(HttpError)` for a failed `hello` while attaching.
-- **`is_not_authenticated()`** exists on `client::Error` and `core::error::Error` (fault `NotAuthenticated`) and on `vc_auto::Error` (status 401).
+- **`is_not_authenticated()`** exists on `client::Error` and `core::error::Error` (fault `NotAuthenticated`) and on `vc_auto::Error` (status 401, which can also mean a wrong guest or host password).
 - **`From<reqwest::Error>`** goes away.
 
 **Mapping.** The first match wins. With `ureq`, convert an `io::Error` from reading the body with `ureq::Error::from` first; otherwise a timeout there looks like `Io`. reqwest doesn't tell TLS failures apart, so they are `Connect` there and `Tls` with ureq. The documentation says so.

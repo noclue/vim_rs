@@ -1,34 +1,42 @@
 [package]
 name = "vc_auto"
-version = "0.1.0"
+version = "0.8.0"
 edition = "2021"
+# The same as vim_rs.
+rust-version = "1.86"
 description = "vCenter Automation API client library with auto-generated bindings and core functionality"
 license = "Apache-2.0"
-repository = "https://github.com/your-repo/vc_auto"
+repository = "https://github.com/noclue/vim_rs"
 
 [dependencies]
 # Runtime codec for generated models. Same immutable pin as vc_auto_build.
 # Defaults stay off; generated bindings need the base64 adapter only.
 midiserde = { git = "https://github.com/noclue/midiserde", rev = "ffa7823e2cf03d37a378ad18b591115bf90546c7", default-features = false, features = ["base64"] }
-reqwest = { version = "0.13", default-features = false, optional = true }
-ureq = { version = "3", default-features = false, optional = true }
+# Exactly this version, because it uses hidden functions of vc_core.
+vc_core = { version = "=0.8.0", path = "../vc_core", default-features = false }
 
 [dev-dependencies]
 serde_json = "1.0"
 tokio = { version = "1.0", features = ["full"] }
 
 [features]
-default = []
-reqwest = ["dep:reqwest", "reqwest/default-tls"]
-ureq = ["dep:ureq", "ureq/rustls"]
+default = ["default-client"]
+# reqwest with its default TLS. A connection without a transport of its own uses it.
+default-client = ["reqwest", "vc_core/default-client"]
+# `ReqwestTransport`, without choosing a TLS library.
+reqwest = ["vc_core/reqwest"]
+# `vc_auto::blocking` for a transport of your own.
+blocking = ["vc_core/blocking"]
+# `UreqTransport`, the default of `vc_auto::blocking`.
+ureq = ["blocking", "vc_core/ureq"]
 
 [[example]]
 name = "tour"
 
 [[example]]
 name = "clients"
-required-features = ["reqwest", "ureq"]
+required-features = ["default-client", "ureq"]
 
 [[test]]
 name = "clients"
-required-features = ["reqwest", "ureq"]
+required-features = ["default-client", "ureq"]

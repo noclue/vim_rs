@@ -4,7 +4,7 @@ Phase 3 generates vCenter Automation 9.1.2.0 JSON models and operation stubs int
 
 ## Dependencies
 
-`vc_auto_build` keeps Serde, `serde_json`, `IndexMap` and `openapi30` for ingestion and uses Midiserde with `features = ["codegen"]`. `vc_auto` uses the same Midiserde source with `features = ["base64"]`. Optional clients sit behind the `reqwest` and `ureq` features.
+`vc_auto_build` keeps Serde, `serde_json`, `IndexMap` and `openapi30` for ingestion and uses Midiserde with `features = ["codegen"]`. `vc_auto` uses the same Midiserde source with `features = ["base64"]`. The async client uses `reqwest` by default; the feature `ureq` adds `vc_auto::blocking`. Connection, session and HTTP live in `vc_core`.
 
 Published Midiserde 0.1.4 was unavailable at rehearsal. Both crates pin the immutable revision `ffa7823e2cf03d37a378ad18b591115bf90546c7`. If that revision is not already in the local Cargo cache, fetch it once with a temporary Git URL remap (do not write a permanent Cargo config):
 
@@ -49,4 +49,4 @@ The script regenerates full bindings, runs `--check`, and runs all `vc_auto` tes
 - 519 API structs, 1,360 operations and 136 options structs
 - Public layout remains `vc_auto::api::…`
 - Shared `Base64Bytes` lives in generated `src/api/support_.rs`
-- Runtime lives in `vc_auto::core`; `reqwest` and `ureq` are opt-in
+- Runtime lives in `vc_auto::core` and `vc_auto::blocking`, on top of `vc_core::Connection`

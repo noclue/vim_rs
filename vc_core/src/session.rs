@@ -96,17 +96,12 @@ impl Session {
 
     /// Puts the session on a request.
     pub fn apply(self: &Arc<Self>, request: &mut Request) -> SessionUse {
-        let id = self.id();
-        if let Some(id) = &id {
-            request.headers.push(match self.kind {
-                SessionKind::Header => (HEADER, id.clone()),
-                SessionKind::SoapCookie => ("cookie", format!("{COOKIE}={id}")),
-            });
-        }
-        SessionUse {
+        let used = SessionUse {
             session: self.clone(),
-            id,
-        }
+            id: self.id(),
+        };
+        used.apply(request);
+        used
     }
 
     fn logout(&self) -> MutexGuard<'_, Option<Logout>> {
@@ -128,6 +123,18 @@ impl Session {
 }
 
 impl SessionUse {
+    /// Puts the same ID on another request. `false` if there was none.
+    pub fn apply(&self, request: &mut Request) -> bool {
+        let Some(id) = &self.id else {
+            return false;
+        };
+        request.headers.push(match self.session.kind {
+            SessionKind::Header => (HEADER, id.clone()),
+            SessionKind::SoapCookie => ("cookie", format!("{COOKIE}={id}")),
+        });
+        true
+    }
+
     /// The server says that this session isn't valid.
     pub fn reject(&self) {
         self.session.replace_id(&self.id, None);

@@ -3,8 +3,8 @@ use std::process;
 use std::time::Duration;
 
 use vc_auto::api::appliance::system::Version;
-use vc_auto::api::cis::Session;
-use vc_auto::{check_origin, ApiRelease, Auth, UreqClient};
+use vc_auto::blocking::{Client, Connection};
+use vc_auto::{ApiRelease, Credentials, Error, UreqTransport};
 
 use vc_sweep::generated;
 use vc_sweep::probe::{Filter, UreqProbe};
@@ -50,26 +50,27 @@ fn run() -> Result<i32, StartError> {
     let password =
         env::var("VIM_PASSWORD").map_err(|_| StartError("VIM_PASSWORD is not set".into()))?;
 
-    let origin = normalize_origin(&server)?;
     let agent = build_agent(args.insecure, args.timeout);
-    let mut login = UreqClient::new(&origin, Auth::Login { username, password }, agent)
+    let conn = Connection::builder(&server)
+        .transport(UreqTransport::new(agent))
+        .app_details(env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION"))
+        .build()
         .map_err(|_| StartError("origin error".into()))?;
-    if let Some(release) = args.api_release.clone() {
-        login = login.with_api_release(release);
-    }
-
-    let session = match Session::new(&login).create() {
-        Ok(token) => token,
+    // Logs out when it is dropped.
+    let client = conn
+        .login(&Credentials::password(username, password))
+        .map_err(Error::from)
+        .and_then(|()| Client::from_connection(&conn));
+    let mut client = match client {
+        Ok(client) => client,
         Err(error) => {
             eprintln!("{}", outcome_class(&error));
             return Ok(2);
         }
     };
-
-    let client = login
-        .with_auth(Auth::Session(session))
-        .map_err(|_| StartError("session error".into()))?;
-    let _logout = Logout(client.clone());
+    if let Some(release) = args.api_release.clone() {
+        client = client.with_api_release(release);
+    }
 
     match Version::new(&client).get() {
         Ok(info) => println!(
@@ -99,14 +100,6 @@ fn run() -> Result<i32, StartError> {
     let report = probe.into_report();
     report.print(args.verbose);
     Ok(if report.has_failures() { 1 } else { 0 })
-}
-
-struct Logout(UreqClient);
-
-impl Drop for Logout {
-    fn drop(&mut self) {
-        let _ = Session::new(&self.0).delete();
-    }
 }
 
 fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Args, StartError> {
@@ -190,15 +183,6 @@ fn header_line(
         ),
         None => format!("vCenter version unknown, {per_list} items per list, {release}"),
     }
-}
-
-fn normalize_origin(server: &str) -> Result<String, StartError> {
-    let origin = if server.contains("://") {
-        server.to_string()
-    } else {
-        format!("https://{server}")
-    };
-    check_origin(&origin).map_err(|_| StartError("origin error".into()))
 }
 
 fn build_agent(insecure: bool, timeout: u64) -> ureq::Agent {

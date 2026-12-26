@@ -1,6 +1,7 @@
 //! Probe trait and the live ureq implementation.
 
-use vc_auto::{Call, Execute, UreqClient};
+use vc_auto::blocking::Client;
+use vc_auto::{Call, Execute};
 
 use crate::report::{record, Report};
 
@@ -34,14 +35,14 @@ impl Filter {
 }
 
 pub struct UreqProbe {
-    client: UreqClient,
+    client: Client,
     report: Report,
     filter: Filter,
     per_list: usize,
 }
 
 impl UreqProbe {
-    pub fn new(client: UreqClient, filter: Filter, per_list: usize) -> Self {
+    pub fn new(client: Client, filter: Filter, per_list: usize) -> Self {
         Self {
             client,
             report: Report::default(),

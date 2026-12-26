@@ -32,13 +32,13 @@
 use anyhow::{Context, Result, bail};
 use miniserde::json::Value;
 use std::env;
-use vc_auto::api::cis::Session;
 use vc_auto::api::vcenter::environment_browser::{
     ConfigOptionDescriptors, ConfigTargets, config_option_descriptors, config_targets,
 };
 use vc_auto::api::vcenter::system::HelloSpec;
 use vc_auto::api::vcenter::{Cluster, System, cluster};
-use vc_auto::{ApiRelease, Auth, UreqClient};
+use vc_auto::blocking::{Client, Connection};
+use vc_auto::{ApiRelease, Credentials};
 
 fn main() -> Result<()> {
     let _ = dotenvy::dotenv();
@@ -53,25 +53,15 @@ fn main() -> Result<()> {
         .filter(|r| !r.is_empty())
         .collect();
 
-    let agent: ureq::Agent = ureq::Agent::config_builder()
-        .tls_config(
-            ureq::tls::TlsConfig::builder()
-                .disable_verification(true)
-                .build(),
-        )
-        .build()
-        .into();
-    let origin = if server.contains("://") {
-        server
-    } else {
-        format!("https://{server}")
-    };
-
-    let login = UreqClient::new(&origin, Auth::Login { username, password }, agent)?;
-    let session = Session::new(&login).create().context("login failed")?;
-    let client = login.with_auth(Auth::Session(session))?;
-    // Log out however the rest ends.
-    let _logout = Logout(client.clone());
+    // Logs out when the last clone is dropped, so however the rest ends
+    let conn = Connection::builder(&server)
+        .insecure(true)
+        // vCenter shows these in its list of sessions
+        .app_details(env!("CARGO_BIN_NAME"), env!("CARGO_PKG_VERSION"))
+        .build()?;
+    conn.login(&Credentials::password(username, password))
+        .context("login failed")?;
+    let client = Client::from_connection(&conn)?;
 
     // Ask vCenter which of our releases it speaks, then send that release on every request.
     let hello = System::new(&client).hello(&HelloSpec::new(offered.clone()))?;
@@ -129,7 +119,7 @@ fn main() -> Result<()> {
     Ok(())
 }
 
-fn find_cluster(client: &UreqClient, name: &str) -> Result<String> {
+fn find_cluster(client: &Client, name: &str) -> Result<String> {
     let clusters = Cluster::new(client).list(&cluster::ListOptions {
         names: vec![name.to_string()],
         ..Default::default()
@@ -142,15 +132,5 @@ fn find_cluster(client: &UreqClient, name: &str) -> Result<String> {
         }
         [] => bail!("No cluster is named '{name}'"),
         _ => bail!("{} clusters are named '{name}'", clusters.len()),
-    }
-}
-
-struct Logout(UreqClient);
-
-impl Drop for Logout {
-    fn drop(&mut self) {
-        if let Err(e) = Session::new(&self.0).delete() {
-            eprintln!("Logout failed: {e}");
-        }
     }
 }

@@ -1,19 +1,21 @@
 //! One error type for every operation.
 
 use std::fmt;
+use std::sync::Arc;
 
 use midiserde::Deserialize;
 
 use crate::api::oauth_2::errors::Error as OauthError;
 use crate::api::vapi::std::errors::{error::Type as VapiErrorType, Error as VapiError};
+use crate::api::vapi::std::LocalizableMessage;
 
-use super::{BoxError, Response};
+use vc_core::{HttpError, Response, TransportError};
 
 /// Alias of the vAPI error discriminator.
 pub type ErrorType = VapiErrorType;
 
 /// One error type for every operation. New variants are not a breaking change.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 #[non_exhaustive]
 pub enum Error {
     /// An argument cannot be sent safely. Nothing was sent.
@@ -22,19 +24,25 @@ pub enum Error {
         name: &'static str,
         reason: &'static str,
     },
-    /// No usable HTTP response. The operation may or may not have run.
-    Transport(BoxError),
+    /// No usable HTTP response. [`TransportError::may_have_been_sent`] tells whether the
+    /// operation may have run.
+    Transport(TransportError),
+    /// An unexpected answer while the client was created or closed, not from an operation.
+    Http(HttpError),
+    /// The connection has no session for the Automation API. Call
+    /// [`Connection::login`](vc_core::Connection::login) first.
+    LoginRequired,
     /// A success status with a body that does not match the model.
     #[non_exhaustive]
     Decode {
         expected: &'static str,
         response: Response,
     },
-    /// A 2xx body longer than [`super::Limits::success_body`]. The operation did run.
+    /// A 2xx body longer than [`vc_core::Limits::success_body`]. The operation did run.
     #[non_exhaustive]
     TooLarge { status: u16, limit: usize },
     /// The server answered with a non-2xx status.
-    Api(Box<ApiError>),
+    Api(Arc<ApiError>),
 }
 
 /// A non-2xx response. Fields are private so it can grow.
@@ -75,7 +83,7 @@ impl ApiError {
         &self.detail
     }
 
-    /// Status, headers and the body, up to [`super::Limits::error_body`].
+    /// Status, headers and the body, up to [`vc_core::Limits::error_body`].
     ///
     /// Printing the body is unsafe: it can contain secrets, and deeply nested
     /// JSON can overflow the stack.
@@ -105,11 +113,7 @@ impl fmt::Debug for ApiError {
         debug.field("error_type", &self.error_type());
         match &self.detail {
             ErrorDetail::Vapi(error) => {
-                let messages: Vec<&str> = error
-                    .messages
-                    .iter()
-                    .map(|message| message.default_message.as_str())
-                    .collect();
+                let messages: Vec<&str> = error.messages.iter().map(text).collect();
                 debug.field("messages", &messages);
             }
             ErrorDetail::Oauth(error) => {
@@ -155,8 +159,15 @@ impl Error {
             Error::Api(error) => Some(error.status()),
             Error::Decode { response, .. } => Some(response.status()),
             Error::TooLarge { status, .. } => Some(*status),
-            Error::Argument { .. } | Error::Transport(_) => None,
+            Error::Http(error) => Some(error.status()),
+            Error::Argument { .. } | Error::Transport(_) | Error::LoginRequired => None,
         }
+    }
+
+    /// Status 401: the session has ended, or there is none. Operations that take credentials of
+    /// their own, for example for a guest OS or a new host, also answer this when those are wrong.
+    pub fn is_not_authenticated(&self) -> bool {
+        self.status() == Some(401)
     }
 
     /// Read an API error body as a specific model. Forwards to [`ApiError::decode`].
@@ -172,6 +183,8 @@ impl fmt::Display for Error {
                 write!(f, "invalid argument {name}: {reason}")
             }
             Error::Transport(error) => write!(f, "transport error: {error}"),
+            Error::Http(error) => write!(f, "unexpected answer: {error}"),
+            Error::LoginRequired => f.write_str("the Automation API needs a login of its own"),
             Error::Decode { expected, response } => {
                 write!(
                     f,
@@ -190,7 +203,7 @@ impl fmt::Display for Error {
                             write!(f, " {kind:?}")?;
                         }
                         for message in &error.messages {
-                            write!(f, ": {}", message.default_message)?;
+                            write!(f, ": {}", text(message))?;
                         }
                     }
                     ErrorDetail::Oauth(error) => write!(f, " {:?}", error.error)?,
@@ -205,10 +218,40 @@ impl fmt::Display for Error {
 impl std::error::Error for Error {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
-            Error::Transport(error) => Some(error.as_ref()),
+            Error::Transport(error) => Some(error),
+            Error::Http(error) => Some(error),
             _ => None,
         }
     }
+}
+
+impl From<TransportError> for Error {
+    fn from(error: TransportError) -> Self {
+        Self::Transport(error)
+    }
+}
+
+impl From<vc_core::Error> for Error {
+    fn from(error: vc_core::Error) -> Self {
+        match error {
+            vc_core::Error::Argument { name, reason, .. } => Self::Argument { name, reason },
+            vc_core::Error::Transport(error) => Self::Transport(error),
+            vc_core::Error::Http(error) => Self::Http(error),
+            vc_core::Error::LoginRequired => Self::LoginRequired,
+            _ => Self::Argument {
+                name: "connection",
+                reason: "unknown error of vc_core",
+            },
+        }
+    }
+}
+
+/// The server translates into `localized`. `default_message` is always English.
+fn text(message: &LocalizableMessage) -> &str {
+    message
+        .localized
+        .as_deref()
+        .unwrap_or(&message.default_message)
 }
 
 pub(crate) fn decode_json<T: Deserialize>(response: &Response) -> Option<T> {

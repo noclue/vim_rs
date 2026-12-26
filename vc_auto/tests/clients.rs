@@ -9,7 +9,6 @@ use std::thread;
 use std::time::Duration;
 
 use vc_auto::api::cis::tagging::Category;
-use vc_auto::api::cis::Session;
 use vc_auto::api::esx::hosts::software::connection_spec::AuthenticationType;
 use vc_auto::api::esx::hosts::software::ConnectionSpec;
 use vc_auto::api::esx::hosts::Software as HostSoftware;
@@ -17,7 +16,7 @@ use vc_auto::api::vcenter::system::HelloSpec;
 use vc_auto::api::vcenter::utilization::connections::ListOptions;
 use vc_auto::api::vcenter::utilization::Connections;
 use vc_auto::api::vcenter::System;
-use vc_auto::{check_origin, ApiRelease, Auth, Client, Error, ReqwestTransport, UreqClient};
+use vc_auto::{blocking, Api, ApiRelease, Client, Connection, Credentials, Error};
 
 const CATEGORY: &str = r#"{"id":"cat/1","name":"os","description":"Guest OS","cardinality":"SINGLE","associable_types":[],"used_by":[]}"#;
 const NOT_FOUND: &str =
@@ -226,19 +225,25 @@ fn default_reply(request: &Recorded) -> Reply {
     }
 }
 
-fn login() -> Auth {
-    Auth::Login {
-        username: "admin".into(),
-        password: "secret".into(),
-    }
+fn credentials() -> Credentials {
+    Credentials::password("admin", "secret")
 }
 
-fn reqwest_client(origin: &str, auth: Auth) -> Client {
-    Client::new(ReqwestTransport::new(origin, auth, reqwest::Client::builder()).unwrap())
+/// Uses a session that was opened elsewhere.
+fn reqwest_client(origin: &str) -> Client {
+    let conn = Connection::builder(origin)
+        .session(Api::Automation, "sess-1")
+        .build()
+        .unwrap();
+    block_on(Client::from_connection(&conn)).unwrap()
 }
 
-fn ureq_client(origin: &str, auth: Auth) -> UreqClient {
-    UreqClient::new(origin, auth, ureq::Agent::new_with_defaults()).unwrap()
+fn ureq_client(origin: &str) -> blocking::Client {
+    let conn = blocking::Connection::builder(origin)
+        .session(Api::Automation, "sess-1")
+        .build()
+        .unwrap();
+    blocking::Client::from_connection(&conn).unwrap()
 }
 
 fn block_on<F: std::future::Future>(future: F) -> F::Output {
@@ -254,135 +259,9 @@ fn header<'a>(request: &'a Recorded, name: &str) -> Option<&'a str> {
 }
 
 #[test]
-fn rejected_origins() {
-    for origin in [
-        "https://user:pass@vc.example.com",
-        "https://vc.example.com/sdk",
-        "https://vc.example.com?x=1",
-        "https://vc.example.com#frag",
-        "https://vc.example.com\\x",
-        "https://vc.example.com ",
-        "http://vc.example.com",
-        "ftp://localhost",
-        "vc.example.com",
-    ] {
-        assert!(
-            matches!(
-                check_origin(origin),
-                Err(Error::Argument { name: "origin", .. })
-            ),
-            "{origin}"
-        );
-    }
-    assert_eq!(
-        check_origin("https://vc.example.com/").unwrap(),
-        "https://vc.example.com"
-    );
-    assert_eq!(
-        check_origin("http://localhost").unwrap(),
-        "http://localhost"
-    );
-    assert_eq!(
-        check_origin("http://127.0.0.1:8080").unwrap(),
-        "http://127.0.0.1:8080"
-    );
-    assert_eq!(check_origin("http://[::1]").unwrap(), "http://[::1]");
-}
-
-const NON_ASCII_BASIC: &str = "Basic YWRtaW46cMOkc3N3w7ZyZA==";
-
-fn non_ascii_login() -> Auth {
-    Auth::Login {
-        username: "admin".into(),
-        password: "pässwörd".into(),
-    }
-}
-
-#[test]
-fn reqwest_login_encodes_non_ascii_password() {
-    let server = Server::start(default_reply);
-    let login = ReqwestTransport::new(
-        &server.origin,
-        non_ascii_login(),
-        reqwest::Client::builder(),
-    )
-    .unwrap();
-    let session = block_on(Session::new(&Client::new(login)).create()).unwrap();
-    assert_eq!(session, "sess-1");
-    let create = server
-        .requests()
-        .into_iter()
-        .find(|r| r.target == "/api/session")
-        .unwrap();
-    assert_eq!(header(&create, "authorization"), Some(NON_ASCII_BASIC));
-}
-
-#[test]
-fn ureq_login_encodes_non_ascii_password() {
-    let server = Server::start(default_reply);
-    let login = ureq_client(&server.origin, non_ascii_login());
-    let session = Session::new(&login).create().unwrap();
-    assert_eq!(session, "sess-1");
-    let create = server
-        .requests()
-        .into_iter()
-        .find(|r| r.target == "/api/session")
-        .unwrap();
-    assert_eq!(header(&create, "authorization"), Some(NON_ASCII_BASIC));
-}
-
-#[test]
-fn reqwest_login_rejects_password_line_break() {
-    let err = ReqwestTransport::new(
-        "https://vc.example.com",
-        Auth::Login {
-            username: "admin".into(),
-            password: "sec\nret".into(),
-        },
-        reqwest::Client::builder(),
-    )
-    .unwrap_err();
-    assert!(matches!(err, Error::Argument { .. }), "{err:?}");
-}
-
-#[test]
-fn ureq_login_rejects_password_line_break() {
-    let err = UreqClient::new(
-        "https://vc.example.com",
-        Auth::Login {
-            username: "admin".into(),
-            password: "sec\nret".into(),
-        },
-        ureq::Agent::new_with_defaults(),
-    )
-    .unwrap_err();
-    assert!(matches!(err, Error::Argument { .. }), "{err:?}");
-}
-
-#[test]
-fn colon_in_username_is_rejected() {
-    let err = ReqwestTransport::new(
-        "https://vc.example.com",
-        Auth::Login {
-            username: "ad:min".into(),
-            password: "secret".into(),
-        },
-        reqwest::Client::builder(),
-    )
-    .unwrap_err();
-    assert!(matches!(
-        err,
-        Error::Argument {
-            name: "username",
-            ..
-        }
-    ));
-}
-
-#[test]
 fn reqwest_get_with_body_and_404() {
     let server = Server::start(default_reply);
-    let client = reqwest_client(&server.origin, Auth::Session("sess-1".into()));
+    let client = reqwest_client(&server.origin);
     let spec = ConnectionSpec::new(AuthenticationType::Existing);
     let err = block_on(HostSoftware::new(&client).get(&spec)).unwrap_err();
     assert_eq!(err.status(), Some(404));
@@ -401,7 +280,7 @@ fn reqwest_get_with_body_and_404() {
 #[test]
 fn ureq_get_with_body_and_404() {
     let server = Server::start(default_reply);
-    let client = ureq_client(&server.origin, Auth::Session("sess-1".into()));
+    let client = ureq_client(&server.origin);
     let spec = ConnectionSpec::new(AuthenticationType::Existing);
     let err = HostSoftware::new(&client).get(&spec).unwrap_err();
     assert_eq!(err.status(), Some(404), "{err:?}");
@@ -419,7 +298,7 @@ fn ureq_get_with_body_and_404() {
 #[test]
 fn reqwest_stops_endless_error_body() {
     let server = Server::start(|_| Reply::Endless);
-    let client = reqwest_client(&server.origin, Auth::Session("sess-1".into()));
+    let client = reqwest_client(&server.origin);
     let err = within(Duration::from_secs(5), move || {
         block_on(Category::new(&client).get("cat/1")).unwrap_err()
     });
@@ -436,7 +315,7 @@ fn reqwest_stops_endless_error_body() {
 #[test]
 fn ureq_stops_endless_error_body() {
     let server = Server::start(|_| Reply::Endless);
-    let client = ureq_client(&server.origin, Auth::Session("sess-1".into()));
+    let client = ureq_client(&server.origin);
     let err = within(Duration::from_secs(5), move || {
         Category::new(&client).get("cat/1").unwrap_err()
     });
@@ -460,7 +339,7 @@ fn reqwest_does_not_follow_redirect() {
     let server = Server::start(move |_| Reply::Redirect {
         location: location.clone(),
     });
-    let client = reqwest_client(&server.origin, Auth::Session("sess-1".into()));
+    let client = reqwest_client(&server.origin);
     let err = block_on(Category::new(&client).get("cat/1")).unwrap_err();
     assert_eq!(err.status(), Some(302));
     assert!(target.requests().is_empty());
@@ -476,7 +355,7 @@ fn ureq_does_not_follow_redirect() {
     let server = Server::start(move |_| Reply::Redirect {
         location: location.clone(),
     });
-    let client = ureq_client(&server.origin, Auth::Session("sess-1".into()));
+    let client = ureq_client(&server.origin);
     let err = Category::new(&client).get("cat/1").unwrap_err();
     assert_eq!(err.status(), Some(302), "{err:?}");
     assert!(target.requests().is_empty());
@@ -485,10 +364,9 @@ fn ureq_does_not_follow_redirect() {
 #[test]
 fn reqwest_login_sends_password_only_on_session_create() {
     let server = Server::start(default_reply);
-    let login = ReqwestTransport::new(&server.origin, login(), reqwest::Client::builder()).unwrap();
-    let session = block_on(Session::new(&Client::new(login.clone())).create()).unwrap();
-    assert_eq!(session, "sess-1");
-    let client = Client::new(login.with_auth(Auth::Session(session)).unwrap());
+    let conn = Connection::builder(&server.origin).build().unwrap();
+    block_on(conn.login(&credentials())).unwrap();
+    let client = block_on(Client::from_connection(&conn)).unwrap();
     let model = block_on(Category::new(&client).get("cat/1")).unwrap();
     assert_eq!(model.name, "os");
     let requests = server.requests();
@@ -512,10 +390,11 @@ fn reqwest_login_sends_password_only_on_session_create() {
 #[test]
 fn ureq_login_sends_password_only_on_session_create() {
     let server = Server::start(default_reply);
-    let login = ureq_client(&server.origin, login());
-    let session = Session::new(&login).create().unwrap();
-    assert_eq!(session, "sess-1");
-    let client = login.with_auth(Auth::Session(session)).unwrap();
+    let conn = blocking::Connection::builder(&server.origin)
+        .build()
+        .unwrap();
+    conn.login(&credentials()).unwrap();
+    let client = blocking::Client::from_connection(&conn).unwrap();
     let model = Category::new(&client).get("cat/1").unwrap();
     assert_eq!(model.name, "os");
     let requests = server.requests();
@@ -540,10 +419,10 @@ fn ureq_login_sends_password_only_on_session_create() {
 fn localhost_ignores_http_proxy() {
     if std::env::var_os("VC_AUTO_PROXY_CHILD").is_some() {
         let server = Server::start(default_reply);
-        let reqwest = reqwest_client(&server.origin, Auth::Session("sess-1".into()));
+        let reqwest = reqwest_client(&server.origin);
         let model = block_on(Category::new(&reqwest).get("cat/1")).unwrap();
         assert_eq!(model.name, "os");
-        let ureq = ureq_client(&server.origin, Auth::Session("sess-1".into()));
+        let ureq = ureq_client(&server.origin);
         let model = Category::new(&ureq).get("cat/1").unwrap();
         assert_eq!(model.name, "os");
         assert_eq!(server.requests().len(), 2);
@@ -579,7 +458,7 @@ fn query_options() -> ListOptions {
 #[test]
 fn reqwest_sends_api_release_on_every_request() {
     let server = Server::start(default_reply);
-    let plain = reqwest_client(&server.origin, Auth::Session("sess-1".into()));
+    let plain = reqwest_client(&server.origin);
     let _ = block_on(Category::new(&plain).list());
     let _ = block_on(System::new(&plain).hello(&hello_body()));
     let recorded = server.requests();
@@ -605,21 +484,12 @@ fn reqwest_sends_api_release_on_every_request() {
         recorded[4].target,
         "/api/vcenter/system?action=hello&api_release=8.0.3.0"
     );
-
-    let login = reqwest_client(&server.origin, login()).with_api_release(release());
-    let _ = block_on(Session::new(&login).create());
-    let create = server.requests().into_iter().next_back().unwrap();
-    assert_eq!(create.method, "POST");
-    assert_eq!(create.target, "/api/session?api_release=8.0.3.0");
-    assert!(header(&create, "authorization")
-        .unwrap()
-        .starts_with("Basic "));
 }
 
 #[test]
 fn ureq_sends_api_release_on_every_request() {
     let server = Server::start(default_reply);
-    let plain = ureq_client(&server.origin, Auth::Session("sess-1".into()));
+    let plain = ureq_client(&server.origin);
     let _ = Category::new(&plain).list();
     let _ = System::new(&plain).hello(&hello_body());
     let recorded = server.requests();
@@ -645,28 +515,64 @@ fn ureq_sends_api_release_on_every_request() {
         recorded[4].target,
         "/api/vcenter/system?action=hello&api_release=8.0.3.0"
     );
-
-    let login = ureq_client(&server.origin, login()).with_api_release(release());
-    let _ = Session::new(&login).create();
-    let create = server.requests().into_iter().next_back().unwrap();
-    assert_eq!(create.method, "POST");
-    assert_eq!(create.target, "/api/session?api_release=8.0.3.0");
-    assert!(header(&create, "authorization")
-        .unwrap()
-        .starts_with("Basic "));
 }
 
 #[test]
-fn ureq_with_auth_keeps_api_release() {
+fn a_client_needs_a_session_and_close_ends_it() {
     let server = Server::start(default_reply);
-    let login = ureq_client(&server.origin, login()).with_api_release(release());
-    let client = login.with_auth(Auth::Session("sess-1".into())).unwrap();
-    assert!(format!("{client:?}").contains("8.0.3.0"));
-    let _ = Category::new(&client).list();
-    assert_eq!(
-        server.requests()[0].target,
-        "/api/cis/tagging/category?api_release=8.0.3.0"
-    );
+    let conn = Connection::builder(&server.origin).build().unwrap();
+    let result = block_on(Client::from_connection(&conn));
+    assert!(matches!(result, Err(Error::LoginRequired)));
+    assert!(server.requests().is_empty());
+
+    block_on(conn.login(&credentials())).unwrap();
+    let client = block_on(Client::from_connection(&conn)).unwrap();
+    let other = block_on(Client::from_connection(&client.connection())).unwrap();
+    block_on(client.close()).unwrap();
+    let _ = block_on(Category::new(&other).get("cat/1"));
+    let requests = server.requests();
+    let session = |r: &Recorded| header(r, "vmware-api-session-id").map(str::to_owned);
+    assert_eq!(requests.len(), 3);
+    assert_eq!(requests[1].method, "DELETE");
+    assert_eq!(requests[1].target, "/api/session");
+    assert_eq!(session(&requests[1]).as_deref(), Some("sess-1"));
+    assert_eq!(session(&requests[2]), None);
+}
+
+#[test]
+fn a_blocking_client_needs_a_session_and_drop_ends_it() {
+    let server = Server::start(default_reply);
+    let conn = blocking::Connection::builder(&server.origin)
+        .build()
+        .unwrap();
+    let result = blocking::Client::from_connection(&conn);
+    assert!(matches!(result, Err(Error::LoginRequired)));
+
+    conn.login(&credentials()).unwrap();
+    let client = blocking::Client::from_connection(&conn).unwrap();
+    drop(conn);
+    assert_eq!(server.requests().len(), 1);
+    drop(client);
+    assert_eq!(server.requests()[1].method, "DELETE");
+}
+
+#[test]
+fn a_rejected_login_is_not_authenticated() {
+    let server = Server::start(|_| Reply::Http {
+        status: 401,
+        body: r#"{"error_type":"UNAUTHENTICATED","messages":[]}"#.into(),
+    });
+    let conn = blocking::Connection::builder(&server.origin)
+        .build()
+        .unwrap();
+    let error = Error::from(conn.login(&credentials()).unwrap_err());
+    assert!(matches!(error, Error::Http(_)));
+    assert!(error.is_not_authenticated());
+
+    let client = ureq_client(&server.origin);
+    let error = Category::new(&client).list().unwrap_err();
+    assert!(error.is_not_authenticated());
+    assert!(matches!(error.clone(), Error::Api(_)));
 }
 
 fn within<T>(timeout: Duration, f: impl FnOnce() -> T + Send + 'static) -> T

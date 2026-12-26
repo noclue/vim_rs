@@ -216,10 +216,27 @@ impl Connection {
             .send(&self.0.origin, request, limits)
             .await?;
         used.learn(&response);
-        if api == Api::Automation && response.status() == 401 {
+        if api == Api::Automation && response.status() == 401 && self.has_ended(&used, limits).await
+        {
             used.reject();
         }
         Ok((response, used))
+    }
+
+    /// Asks the server about a session after a 401. That status alone doesn't tell: it can also
+    /// mean a wrong password for a guest OS or for a new host.
+    async fn has_ended(&self, used: &SessionUse, limits: Limits) -> bool {
+        let mut get = request(Method::Get, "/api/session");
+        if !used.apply(&mut get) {
+            return false;
+        }
+        self.0.dress(&mut get, Api::Automation);
+        let limits = Limits {
+            timeout: limits.timeout,
+            ..Limits::default()
+        };
+        let sent = self.0.transport.send(&self.0.origin, get, limits).await;
+        sent.is_ok_and(|response| response.status() == 401)
     }
 }
 
@@ -355,6 +372,11 @@ impl Drop for Inner {
                         notify(&logout.observer, LogoutEvent::Request(request));
                     }
                     notify_result(&logout.observer, &result, start.elapsed());
+                    match result {
+                        Ok(response) if response.is_success() => {}
+                        Ok(response) => log::warn!("Logout failed: HTTP {}", response.status()),
+                        Err(error) => log::warn!("Logout failed: {error}"),
+                    }
                 }
                 None => log::warn!(
                     "Connection dropped with an active session. Call close() to log out. With \

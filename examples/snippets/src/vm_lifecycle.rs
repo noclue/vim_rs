@@ -35,14 +35,15 @@ use std::collections::BTreeMap;
 use std::env;
 use std::thread::sleep;
 use std::time::{Duration, Instant};
+use vc_auto::api::cis::Tasks;
 use vc_auto::api::cis::task::{Info, Status};
 use vc_auto::api::cis::tasks::{GetOptions, GetSpec};
-use vc_auto::api::cis::{Session, Tasks};
 use vc_auto::api::vcenter::system::HelloSpec;
 use vc_auto::api::vcenter::vm::hardware::{Cpu, Disk, Memory, cpu, memory};
 use vc_auto::api::vcenter::vm::{self, CloneSpec};
 use vc_auto::api::vcenter::{System, Vm};
-use vc_auto::{ApiRelease, Auth, Error, ErrorType, UreqClient};
+use vc_auto::blocking::{Client, Connection};
+use vc_auto::{ApiRelease, Credentials, Error, ErrorType};
 
 const POLL_INTERVAL: Duration = Duration::from_secs(2);
 const TASK_TIMEOUT: Duration = Duration::from_secs(30 * 60);
@@ -61,25 +62,15 @@ fn main() -> Result<()> {
         .filter(|r| !r.is_empty())
         .collect();
 
-    let agent: ureq::Agent = ureq::Agent::config_builder()
-        .tls_config(
-            ureq::tls::TlsConfig::builder()
-                .disable_verification(true)
-                .build(),
-        )
-        .build()
-        .into();
-    let origin = if server.contains("://") {
-        server
-    } else {
-        format!("https://{server}")
-    };
-
-    let login = UreqClient::new(&origin, Auth::Login { username, password }, agent)?;
-    let session = Session::new(&login).create().context("login failed")?;
-    let client = login.with_auth(Auth::Session(session))?;
-    // Log out however the rest ends.
-    let _logout = Logout(client.clone());
+    // Logs out when the last clone is dropped, so however the rest ends
+    let conn = Connection::builder(&server)
+        .insecure(true)
+        // vCenter shows these in its list of sessions
+        .app_details(env!("CARGO_BIN_NAME"), env!("CARGO_PKG_VERSION"))
+        .build()?;
+    conn.login(&Credentials::password(username, password))
+        .context("login failed")?;
+    let client = Client::from_connection(&conn)?;
 
     let hello = System::new(&client).hello(&HelloSpec::new(offered))?;
     println!("API release {}", hello.api_release);
@@ -115,7 +106,7 @@ fn main() -> Result<()> {
 }
 
 fn exercise(
-    client: &UreqClient,
+    client: &Client,
     source: &str,
     clone_name: &str,
     created: &mut Vec<String>,
@@ -146,7 +137,7 @@ fn exercise(
 }
 
 /// PATCH sends only the fields that are set, so the others must keep their values.
-fn change_cpu(client: &UreqClient, vm: &str) -> Result<()> {
+fn change_cpu(client: &Client, vm: &str) -> Result<()> {
     let cpus = Cpu::new(client);
     let before = cpus.get(vm)?;
     // The count must be a multiple of the cores per socket
@@ -177,7 +168,7 @@ fn change_cpu(client: &UreqClient, vm: &str) -> Result<()> {
     Ok(())
 }
 
-fn change_memory(client: &UreqClient, vm: &str) -> Result<()> {
+fn change_memory(client: &Client, vm: &str) -> Result<()> {
     let memories = Memory::new(client);
     let before = memories.get(vm)?;
     let size = before.size_mib + 256;
@@ -203,7 +194,7 @@ fn change_memory(client: &UreqClient, vm: &str) -> Result<()> {
     Ok(())
 }
 
-fn read_disks(client: &UreqClient, vm: &str) -> Result<()> {
+fn read_disks(client: &Client, vm: &str) -> Result<()> {
     let disks = Disk::new(client);
     let found = disks.list(vm)?;
     println!("{} disks", found.len());
@@ -220,7 +211,7 @@ fn read_disks(client: &UreqClient, vm: &str) -> Result<()> {
 
 /// Clones to the same name again, which must fail. The plain operation reports that as an HTTP
 /// error. The task can also be accepted first and fail later.
-fn name_conflict(client: &UreqClient, spec: &CloneSpec, created: &mut Vec<String>) -> Result<()> {
+fn name_conflict(client: &Client, spec: &CloneSpec, created: &mut Vec<String>) -> Result<()> {
     let vms = Vm::new(client);
     match vms.clone(spec) {
         Err(e) if e.error_type() == Some(&ErrorType::AlreadyExists) => {
@@ -272,7 +263,7 @@ enum Outcome {
 }
 
 /// Polls a task until it ends. An error means its outcome is unknown.
-fn wait(client: &UreqClient, task: &str) -> Result<Outcome> {
+fn wait(client: &Client, task: &str) -> Result<Outcome> {
     let deadline = Instant::now() + TASK_TIMEOUT;
     // The result isn't needed until the task is done
     let mut info = poll(client, task, true, deadline)?;
@@ -298,7 +289,7 @@ fn wait(client: &UreqClient, task: &str) -> Result<Outcome> {
 
 /// Reads the task once. Retries while vCenter can't be reached, because giving up would leave
 /// the clone behind.
-fn poll(client: &UreqClient, task: &str, exclude_result: bool, deadline: Instant) -> Result<Info> {
+fn poll(client: &Client, task: &str, exclude_result: bool, deadline: Instant) -> Result<Info> {
     let options = GetOptions {
         spec: Some(GetSpec {
             exclude_result: Some(exclude_result),
@@ -344,7 +335,7 @@ fn describe(error: &BTreeMap<String, Value>) -> String {
 }
 
 /// Deletes a VM and checks that it's gone.
-fn delete(client: &UreqClient, id: &str) -> Result<()> {
+fn delete(client: &Client, id: &str) -> Result<()> {
     let vms = Vm::new(client);
     vms.delete(id)?;
     match vms.get(id) {
@@ -355,20 +346,10 @@ fn delete(client: &UreqClient, id: &str) -> Result<()> {
 }
 
 /// VM names are unique only within a folder, so there can be several.
-fn find_vms(client: &UreqClient, name: &str) -> Result<Vec<String>> {
+fn find_vms(client: &Client, name: &str) -> Result<Vec<String>> {
     let found = Vm::new(client).list(&vm::ListOptions {
         names: vec![name.to_string()],
         ..Default::default()
     })?;
     Ok(found.into_iter().map(|vm| vm.vm).collect())
-}
-
-struct Logout(UreqClient);
-
-impl Drop for Logout {
-    fn drop(&mut self) {
-        if let Err(e) = Session::new(&self.0).delete() {
-            eprintln!("Logout failed: {e}");
-        }
-    }
 }

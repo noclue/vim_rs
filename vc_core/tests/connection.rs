@@ -25,6 +25,8 @@ struct State {
     hello: (u16, &'static str),
     login_status: u16,
     get: Response,
+    /// Of `GET /api/session`.
+    session_status: u16,
     logout_status: u16,
     /// What a destructor can do.
     sends_on_drop: bool,
@@ -47,6 +49,7 @@ impl Fake {
             hello,
             login_status: 201,
             get: answer(200, &[], "null"),
+            session_status: 200,
             logout_status: 204,
             sends_on_drop: true,
             logins: 0,
@@ -82,6 +85,7 @@ impl Fake {
                 let body = format!("\"S{}\"", state.logins);
                 answer(state.login_status, &[], &body)
             }
+            (Method::Get, "/api/session") => answer(state.session_status, &[], "{}"),
             (Method::Delete, _) | (_, "/logout") => answer(state.logout_status, &[], ""),
             _ => state.get.clone(),
         }
@@ -413,12 +417,38 @@ fn a_401_ends_the_automation_session() {
     let fake = Fake::new(SHARED);
     let conn = fake.connect();
     login(&conn).unwrap();
-    fake.set(|state| state.get = answer(401, &[], ""));
+    fake.set(|state| {
+        state.get = answer(401, &[], "");
+        state.session_status = 401;
+    });
     get(&conn, Automation);
+    assert_eq!(fake.last(), "Get /api/session S1");
+    // Without a session there is nothing to ask about.
+    get(&conn, Automation);
+    assert_eq!(fake.last(), "Get /api/x -");
     fake.set(|state| state.get = answer(200, &[], "null"));
     login(&conn).unwrap();
     get(&conn, Automation);
     assert_eq!(fake.last(), "Get /api/x S2");
+}
+
+/// For example a wrong password for a guest OS.
+#[test]
+fn a_401_about_something_else_keeps_the_session() {
+    for session_status in [200, 503] {
+        let fake = Fake::new(SHARED);
+        let conn = fake.connect();
+        login(&conn).unwrap();
+        fake.set(|state| {
+            state.get = answer(401, &[], "wrong guest password");
+            state.session_status = session_status;
+        });
+        let sent = wait(conn.__send(Automation, request("/api/x"), Limits::default()));
+        assert_eq!(sent.unwrap().0.body(), b"wrong guest password");
+        get(&conn, Vim);
+        wait(conn.close()).unwrap();
+        assert_eq!(fake.last(), "Delete /api/session S1");
+    }
 }
 
 #[test]
