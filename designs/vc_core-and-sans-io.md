@@ -500,7 +500,8 @@ impl<'a, T> Flow<'a, T> {
 /// At most `limit` futures run at once. Results keep the input order. The first `Err` drops the rest.
 pub(crate) async fn try_join_bounded<T, E, F>(limit: usize, futures: impl IntoIterator<Item = F>)
     -> Result<Vec<T>, E>
-where F: Future<Output = Result<T, E>> + Send + 'static, T: Send + 'static, E: Send + 'static;
+where F: Future<Output = Result<T, E>> + Send + 'static, T: Send + 'static,
+      E: From<client::Error> + Send + 'static;          // a task that panicked, as today
 ```
 
 - **On a multi-thread tokio runtime** (feature `reqwest`, found with `Handle::try_current()`) it uses `JoinSet`, as today. The replies are then decoded on several threads. Decoding is most of the work for large replies, so running it on one thread would make perf fetches clearly slower.
@@ -767,11 +768,13 @@ vpxd's Automation tasks are probably ordinary VIM tasks, but other services, suc
 
 ## 10. Work orders
 
-One order, one review, one commit, with all tests passing. "Checks" are the commands that must succeed. Don't edit generated files by hand; run `vim_build`.
+One order, one review, one local commit, with all tests passing. Start the next order only from a committed state. Every order adds its entry to `CHANGELOG.md` under "Unreleased", and rustdoc for whatever it makes public. "Checks" are the commands that must succeed. Don't edit generated files by hand; run `vim_build`.
 
 **Where to run cargo:** the repository root is not a workspace. Run every command in the crate's own folder, for example `cd vim_rs && cargo test`. `vim_build` uses paths relative to its own folder until B1 fixes that, so run it only there: `cd vim_build && cargo run`.
 
-**Order:** A1, A2 and B1 are independent. Then B1 → B2, B1 → C1 → C2 → C3, C1 → D1, A1 + C1 → E1, E1 + C2 → E2. C3 also needs A2, and F1 needs B2 and C1. 0.8.0 ships when all are done. A1 and A2 can ship earlier as 0.7.1.
+**Order:** A1, A2 and B1 are independent. Then B1 → B2, B1 → C1 → C2 → C3, C1 → D1, A1 + C1 → E1, E1 + C2 → E2. C3 also needs A2, and F1 needs B2 and C1. G1 comes last. 0.8.0 ships when all are done. A1 and A2 can ship earlier as 0.7.1.
+
+**Not part of this plan, but due before 0.8.0:** regenerating the VI JSON bindings from the 9.1.2.0 spec. It adds fields to structs such as `VirtualMachineConfigSpec`, so it can't go into 0.7.1.
 
 ### A1. Fix the three `TaskTracker` bugs
 - **Files:** `vim_rs/src/core/tasks.rs`, `core/error.rs`, `tests/task_tracker_integration.rs`, `tests/support/mock_vim_client.rs`.
@@ -856,6 +859,17 @@ One order, one review, one commit, with all tests passing. "Checks" are the comm
 - **Files:** a new snippet in async and blocking form, `README.md`.
 - **Done when:** the snippets read one VM through both APIs, attaching in both orders.
 - **Owner:** on 8.0.3, the session list shows one session, and none after `close`. Before 8.0 U3, when a server is available: two sessions, both closed.
+
+### G1. Documentation
+- **Files:** `README.md`, `vim_rs/README.md`, `vc_auto/README.md`, `vc_core/README.md`, `docs/MIGRATION_0.7_TO_0.8.md` (new), `vim_rs/docs/REPOSITORY.md`, `CLAUDE.md`, `CHANGELOG.md`.
+- **Do:**
+  - Repository README: what each crate is for, and how to choose between `reqwest`, `ureq` and your own I/O.
+  - `vim_rs`: blocking use, shared connections, the update hub, and the new features.
+  - `vc_auto`: login, a first call, blocking use, and the supported vCenter versions.
+  - `vc_core`: short. Point to the other two, and describe custom transports.
+  - Migration guide: from the table in §9, with code before and after.
+  - `REPOSITORY.md` and `CLAUDE.md`: the new crates, their commands and features.
+- **Done when:** the code in all four READMEs compiles in a test. `vim_rs` has `doctest = false` because of the size of the generated docs, so its README needs a small doc-test crate next to it. Every public item of §4 to §8 has rustdoc. `cargo doc` gives no warnings about broken links in hand-written code.
 
 ## 11. Live checks for the owner
 
