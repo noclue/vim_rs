@@ -34,6 +34,7 @@
 use super::client;
 use crate::types::structs::MethodFault;
 use std::fmt;
+use std::sync::Arc;
 use thiserror::Error;
 
 /// Result type alias for PropertyCollector and Task operations.
@@ -60,6 +61,11 @@ pub enum ErrorKind {
     TaskCancelled,
     /// Task completed with an error/fault.
     TaskFailed,
+    /// The server doesn't know the task, or no longer knows it.
+    ///
+    /// This doesn't say whether the task succeeded: vCenter removes finished tasks after a
+    /// while.
+    TaskNotFound,
     /// Lock poisoned (typically from RwLock/Mutex).
     LockPoisoned,
     /// Internal error or unexpected condition.
@@ -97,6 +103,9 @@ enum ErrorSource {
     #[error("task failed: {0:?}")]
     TaskFailed(MethodFault),
 
+    #[error("task not found: {0}")]
+    TaskNotFound(String),
+
     #[error("lock poisoned: {0}")]
     LockPoisoned(String),
 
@@ -111,10 +120,13 @@ enum ErrorSource {
 ///
 /// This struct exposes a stable `ErrorKind` for pattern matching while keeping
 /// the internal error representation private and evolvable.
-#[derive(Debug)]
+///
+/// Cloning is cheap: all clones share one source. Use it when several consumers need the
+/// same error.
+#[derive(Debug, Clone)]
 pub struct Error {
     kind: ErrorKind,
-    source: ErrorSource,
+    source: Arc<ErrorSource>,
 }
 
 impl Error {
@@ -145,7 +157,7 @@ impl Error {
     /// }
     /// ```
     pub fn task_fault(&self) -> Option<&MethodFault> {
-        match &self.source {
+        match self.source.as_ref() {
             ErrorSource::TaskFailed(fault) => Some(fault),
             _ => None,
         }
@@ -166,7 +178,7 @@ impl Error {
     /// }
     /// ```
     pub fn client_error(&self) -> Option<&client::Error> {
-        match &self.source {
+        match self.source.as_ref() {
             ErrorSource::RemoteCommunication(e) => Some(e),
             _ => None,
         }
@@ -174,7 +186,10 @@ impl Error {
 
     // Private constructor
     fn new(kind: ErrorKind, source: ErrorSource) -> Self {
-        Self { kind, source }
+        Self {
+            kind,
+            source: Arc::new(source),
+        }
     }
 
     /// Create an error for an invalid property type.
@@ -218,6 +233,11 @@ impl Error {
     /// Create an error for a task failure with a method fault.
     pub fn task_failed(fault: MethodFault) -> Self {
         Self::new(ErrorKind::TaskFailed, ErrorSource::TaskFailed(fault))
+    }
+
+    /// Create an error for a task that the server doesn't know.
+    pub fn task_not_found(task_id: String) -> Self {
+        Self::new(ErrorKind::TaskNotFound, ErrorSource::TaskNotFound(task_id))
     }
 
     /// Create an error for a poisoned lock.
@@ -266,5 +286,28 @@ impl From<miniserde::Error> for Error {
             ErrorKind::Internal,
             ErrorSource::Internal("miniserde deserialization error".to_string()),
         )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::error::Error as _;
+
+    #[test]
+    fn clones_share_the_source() {
+        fn assert_send_sync<T: Send + Sync + 'static>() {}
+        assert_send_sync::<Error>();
+
+        let first = Error::from(client::Error::MissingOrInvalidSessionKey);
+        let second = first.clone();
+        assert!(Arc::ptr_eq(&first.source, &second.source));
+        drop(first);
+        assert_eq!(second.kind(), ErrorKind::RemoteCommunication);
+        assert!(matches!(
+            second.client_error(),
+            Some(client::Error::MissingOrInvalidSessionKey)
+        ));
+        assert!(second.source().is_some());
     }
 }

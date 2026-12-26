@@ -19,6 +19,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `core::error::Error` is `Clone`. Clones share one source, so several consumers can each keep the error.
+- `ErrorKind::TaskNotFound`, for a task that the server doesn't know or no longer knows.
+
+### Changed
+
+- When the `TaskTracker` loop fails, waiters get the original error with its kind and `client_error()`, instead of an `Internal` error that says "TaskTracker loop terminated."
+
+### Fixed
+
+- `TaskTracker`: several callers can wait for the same task. Before, a second caller made the first one fail with "TaskTracker channel closed".
+- `TaskTracker`: waiting for a task that the server can't resolve fails with `TaskNotFound`. Before, it never returned.
+- `TaskTracker`: a `wait_any` future that is dropped while its task is being added no longer keeps the background loop running.
+
 ## [0.7.0] - 2026-10-31
 
 > **Breaking minor release.** `vim_rs::core::client::Error` is `Clone`, which `^0.6.1` callers that take a `MethodFault` or `reqwest::Error` by value cannot accept. This release adds opt-in performance queries (`vim_rs::perf`). Bindings stay on vSphere API **9.1.0.0**. MSRV stays **1.86**. `vim_macros` **0.7.0** is the matching release; the macros are unchanged. Destructor logout, which 0.6.1 scheduled for removal here, is unchanged.

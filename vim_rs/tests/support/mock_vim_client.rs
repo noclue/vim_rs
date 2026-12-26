@@ -2,6 +2,7 @@
 //! PropertyCollector long-poll behavior. Implements `invoke`, `invoke_optional`, `invoke_void`,
 //! and `fetch_property_raw` (GET-style paths).
 
+use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 
 use bytes::Bytes;
@@ -65,6 +66,12 @@ pub struct MockVimClient {
     // Optional gate to block the Nth ModifyListView call (used for race tests).
     block_modify_list_view_at: Mutex<Option<(usize, Arc<tokio::sync::Notify>)>>,
 
+    // Scripted ModifyListView replies, used in call order. Without one, the reply is empty.
+    modify_list_view_replies: Mutex<VecDeque<Result<Option<Bytes>>>>,
+
+    // JSON bodies of the ModifyListView calls.
+    modify_list_view_bodies: Mutex<Vec<String>>,
+
     // Control CreateListView behavior.
     create_list_view_behavior: Mutex<CreateListViewBehavior>,
 }
@@ -77,8 +84,21 @@ impl MockVimClient {
             counters: Mutex::new(Counters::default()),
             pc_rx: tokio::sync::Mutex::new(pc_rx),
             block_modify_list_view_at: Mutex::new(None),
+            modify_list_view_replies: Mutex::new(VecDeque::new()),
+            modify_list_view_bodies: Mutex::new(Vec::new()),
             create_list_view_behavior: Mutex::new(CreateListViewBehavior::Success),
         }
+    }
+
+    pub fn push_modify_list_view_reply(&self, reply: Result<Option<Bytes>>) {
+        self.modify_list_view_replies
+            .lock()
+            .unwrap()
+            .push_back(reply);
+    }
+
+    pub fn modify_list_view_bodies(&self) -> Vec<String> {
+        self.modify_list_view_bodies.lock().unwrap().clone()
     }
 
     /// Make CreateListView fail once, then succeed on subsequent calls.
@@ -191,7 +211,8 @@ impl MockVimClient {
                 }
             }
             // Returning None means empty body -> Ok(None) for Option return type.
-            return Ok(None);
+            let reply = self.modify_list_view_replies.lock().unwrap().pop_front();
+            return reply.unwrap_or(Ok(None));
         }
 
         if path.contains("/WaitForUpdatesEx") && path.starts_with("/PropertyCollector/") {
@@ -244,9 +265,15 @@ impl VimClient for MockVimClient {
         mo_type: &'a str,
         mo_id: &'a str,
         method_name: &'a str,
-        _params: Option<&'a (dyn miniserde::Serialize + Send + Sync)>,
+        params: Option<&'a (dyn miniserde::Serialize + Send + Sync)>,
     ) -> BoxFuture<'a, Result<Option<Bytes>>> {
         let path = vi_json_path(svc, mo_type, mo_id, method_name);
+        if let ("ModifyListView", Some(params)) = (method_name, params) {
+            self.modify_list_view_bodies
+                .lock()
+                .unwrap()
+                .push(miniserde::json::to_string(params));
+        }
         Box::pin(async move { self.handle_option_bytes(HttpVerb::Post, &path).await })
     }
 

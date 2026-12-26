@@ -51,17 +51,18 @@
 //! ```
 
 use crate::types::mini_helpers::from_value;
+use crate::types::struct_enum::StructType;
 use log::{debug, error};
 use std::collections::HashMap;
 use std::sync::Arc;
 use tokio::sync::{mpsc, oneshot, RwLock};
 
-use crate::core::client::VimClientHandle;
+use crate::core::client::{Error as ClientError, VimClientHandle};
 use crate::core::error::{Error, Result};
 use crate::core::pc_cache::{CacheAction, CacheManager, ObjectCache, ObjectCacheListener};
 use crate::mo::{ListView, ViewManager};
 use crate::types::enums::{MoTypesEnum, TaskInfoStateEnum};
-use crate::types::structs::ManagedObjectReference;
+use crate::types::structs::{ManagedObjectReference, MethodFault};
 use crate::types::vim_any::VimAny;
 use vim_macros::vim_updatable;
 
@@ -121,6 +122,15 @@ impl TaskTracker {
     /// - `Ok(None)` means the task succeeded but did not return a value.
     /// - `Ok(Some(VimAny::Value(..)))` is a primitive/boxed-array result.
     /// - `Ok(Some(VimAny::Object(..)))` is a data-object result behind `Box<dyn VimObjectTrait>`.
+    ///
+    /// Several callers can wait for the same task, and each gets the result. The first one gets
+    /// the original, the others get a copy made through JSON.
+    ///
+    /// Call this soon after starting the task. vCenter removes finished tasks after a while, and
+    /// then this fails with [`ErrorKind::TaskNotFound`](crate::core::error::ErrorKind::TaskNotFound),
+    /// which doesn't say whether the task succeeded.
+    ///
+    /// Dropping the returned future stops the wait. The task itself continues on the server.
     pub async fn wait_any(&self, task: ManagedObjectReference) -> Result<Option<VimAny>> {
         let (tx, rx) = oneshot::channel();
         let task_id = task.value.clone();
@@ -146,7 +156,11 @@ impl TaskTracker {
             // add the task to the list view.
             // Do ONLY after the list view is created, so we do not leak the map entry in case of
             // error
-            state.pending_tasks.insert(task_id.clone(), tx);
+            state
+                .pending_tasks
+                .entry(task_id.clone())
+                .or_default()
+                .push(tx);
 
             if !state.is_running {
                 let (shutdown_tx, shutdown_rx) = oneshot::channel();
@@ -164,15 +178,12 @@ impl TaskTracker {
                             state.shutdown_signal = None;
                             let lv = state.list_view.take();
                             state.list_view_mor = None;
-                            let pending: Vec<_> =
-                                state.pending_tasks.drain().map(|(_, tx)| tx).collect();
+                            let pending: Vec<_> = state.drain_waiters();
                             (lv, pending)
                         };
                         // Notify pending tasks outside the lock to avoid deadlock
                         for tx in pending_to_notify {
-                            let _ = tx.send(Err(Error::internal(
-                                "TaskTracker loop terminated.".to_string(),
-                            )));
+                            let _ = tx.send(Err(e.clone()));
                         }
                         // Destroy the list view outside the lock
                         if let Some(lv) = list_view_to_destroy {
@@ -186,14 +197,8 @@ impl TaskTracker {
             state.list_view.as_ref().unwrap().clone()
         };
 
-        if let Err(e) = list_view
-            .modify_list_view(Some(&[task.clone()]), Some(&[]))
-            .await
-        {
-            let mut state = self.state.write().await;
-            state.pending_tasks.remove(&task_id);
-            return Err(e.into());
-        }
+        // On an error only this call fails. The loop forgets this waiter, because `rx` is dropped.
+        self.add_to_view(&list_view, task).await?;
 
         match rx.await {
             Ok(res) => res,
@@ -242,6 +247,54 @@ impl TaskTracker {
                 Ok(Some(val))
             }
         }
+    }
+
+    /// Adds a task to the view. If the server doesn't know the task, all its waiters are told,
+    /// and the result is `Ok`.
+    async fn add_to_view(&self, list_view: &ListView, task: ManagedObjectReference) -> Result<()> {
+        let task_id = task.value.clone();
+        let not_found = match list_view.modify_list_view(Some(&[task]), Some(&[])).await {
+            Ok(unresolved) => unresolved
+                .unwrap_or_default()
+                .iter()
+                .any(|mor| mor.value == task_id),
+            Err(ClientError::MethodFault(fault)) if is_task_not_found(&fault, &task_id) => true,
+            Err(e) => return Err(e.into()),
+        };
+        if not_found {
+            let error = Error::task_not_found(task_id.clone());
+            self.notify_waiters(&task_id, Err(error)).await;
+        }
+        Ok(())
+    }
+
+    /// Removes tasks from the view.
+    async fn remove_from_view(&self, list_view: &ListView, task_ids: Vec<String>) {
+        let tasks: Vec<_> = task_ids.into_iter().map(task_mor).collect();
+        if let Err(e) = list_view.modify_list_view(Some(&[]), Some(&tasks)).await {
+            error!("Failed to remove tasks from ListView: {}", e);
+        }
+
+        // A new waiter may have added one of these tasks just before we removed it.
+        let wanted: Vec<_> = {
+            let state = self.state.read().await;
+            tasks
+                .into_iter()
+                .filter(|task| state.pending_tasks.contains_key(&task.value))
+                .collect()
+        };
+        for task in wanted {
+            let task_id = task.value.clone();
+            if let Err(e) = self.add_to_view(list_view, task).await {
+                self.notify_waiters(&task_id, Err(e)).await;
+            }
+        }
+    }
+
+    /// Sends the result to everyone who waits for the task.
+    async fn notify_waiters(&self, task_id: &str, result: Result<Option<VimAny>>) {
+        let waiters = self.state.write().await.pending_tasks.remove(task_id);
+        deliver(waiters.unwrap_or_default(), result);
     }
 
     async fn background_loop(&self, mut shutdown_rx: oneshot::Receiver<()>) -> Result<()> {
@@ -296,17 +349,18 @@ impl TaskTracker {
             // Atomically check if empty AND mark as not running to prevent race with new wait_any calls.
             // This ensures that any new wait_any arriving during shutdown will see is_running=false
             // and spawn a fresh loop instead of adding to a dying one.
-            let (should_exit, list_view_to_destroy) = {
+            let (should_exit, list_view_to_destroy, abandoned) = {
                 let mut state = self.state.write().await;
+                let abandoned = state.remove_abandoned();
                 if state.pending_tasks.is_empty() {
                     state.is_running = false;
                     state.shutdown_signal = None;
                     // Take the list_view so new wait_any calls create fresh resources
                     let lv = state.list_view.take();
                     state.list_view_mor = None;
-                    (true, lv)
+                    (true, lv, abandoned)
                 } else {
-                    (false, None)
+                    (false, None, abandoned)
                 }
             };
             if should_exit {
@@ -319,6 +373,10 @@ impl TaskTracker {
                 }
                 return Ok(());
             }
+            if !abandoned.is_empty() {
+                debug!("Nobody waits for tasks {:?} any more", abandoned);
+                self.remove_from_view(&list_view, abandoned).await;
+            }
         }
 
         // This path is reached only on shutdown signal (not empty exit).
@@ -330,7 +388,7 @@ impl TaskTracker {
             state.shutdown_signal = None;
             let lv = state.list_view.take();
             state.list_view_mor = None;
-            let pending: Vec<_> = state.pending_tasks.drain().map(|(_, tx)| tx).collect();
+            let pending = state.drain_waiters();
             (lv, pending)
         };
 
@@ -359,26 +417,58 @@ impl TaskTracker {
         task_id: String,
         final_result: Result<Option<VimAny>>,
     ) {
-        let tx_opt = {
-            let mut state = self.state.write().await;
-            state.pending_tasks.remove(&task_id)
+        self.notify_waiters(&task_id, final_result).await;
+        self.remove_from_view(list_view, vec![task_id]).await;
+    }
+}
+
+type Waiter = oneshot::Sender<Result<Option<VimAny>>>;
+
+fn task_mor(task_id: String) -> ManagedObjectReference {
+    ManagedObjectReference {
+        r#type: MoTypesEnum::Task,
+        value: task_id,
+    }
+}
+
+/// Gives the original result to the first waiter and copies to the others.
+fn deliver(mut waiters: Vec<Waiter>, result: Result<Option<VimAny>>) {
+    waiters.retain(|tx| !tx.is_closed());
+    let mut waiters = waiters.into_iter();
+    let Some(first) = waiters.next() else {
+        return;
+    };
+    for tx in waiters {
+        let copy = match &result {
+            Ok(None) => Ok(None),
+            Ok(Some(any)) => copy_any(any).map(Some),
+            Err(e) => Err(e.clone()),
         };
+        let _ = tx.send(copy);
+    }
+    let _ = first.send(result);
+}
 
-        if let Some(tx) = tx_opt {
-            let _ = tx.send(final_result);
-        }
+/// `VimAny` isn't `Clone`, so copy it through JSON.
+fn copy_any(any: &VimAny) -> Result<VimAny> {
+    miniserde::json::from_str(&miniserde::json::to_string(any))
+        .map_err(|_| Error::internal("Failed to copy the task result".to_string()))
+}
 
-        let task_mor = ManagedObjectReference {
-            r#type: MoTypesEnum::Task,
-            value: task_id,
-        };
-
-        if let Err(e) = list_view
-            .modify_list_view(Some(&[]), Some(&[task_mor]))
-            .await
-        {
-            error!("Failed to remove completed task from ListView: {}", e);
-        }
+/// Whether a fault from adding one task to the view means that the task doesn't exist.
+/// The same fault about another object, such as the view, is a different problem.
+fn is_task_not_found(fault: &MethodFault, task_id: &str) -> bool {
+    if fault.type_ != Some(StructType::ManagedObjectNotFound) {
+        return false;
+    }
+    let object = fault
+        .extra_fields_
+        .get("obj")
+        .and_then(|obj| from_value::<ManagedObjectReference>(obj).ok());
+    match object {
+        Some(object) => object.value == task_id,
+        // The call named only this task.
+        None => true,
     }
 }
 
@@ -396,10 +486,29 @@ use crate::core::pc_helpers::obj_spec_for_view;
 struct SharedState {
     list_view: Option<ListView>,
     list_view_mor: Option<ManagedObjectReference>,
-    /// Pending tasks keyed by task MoID. Each sender is completed exactly once on terminal state.
-    pending_tasks: HashMap<String, oneshot::Sender<Result<Option<VimAny>>>>,
+    /// Everyone who waits, keyed by task MoID. Each sender is completed at most once.
+    pending_tasks: HashMap<String, Vec<Waiter>>,
     is_running: bool,
     shutdown_signal: Option<oneshot::Sender<()>>,
+}
+
+impl SharedState {
+    fn drain_waiters(&mut self) -> Vec<Waiter> {
+        self.pending_tasks.drain().flat_map(|(_, tx)| tx).collect()
+    }
+
+    /// Forgets waiters that gave up. Returns the tasks that nobody waits for any more.
+    fn remove_abandoned(&mut self) -> Vec<String> {
+        let mut abandoned = Vec::new();
+        self.pending_tasks.retain(|task_id, waiters| {
+            waiters.retain(|tx| !tx.is_closed());
+            if waiters.is_empty() {
+                abandoned.push(task_id.clone());
+            }
+            !waiters.is_empty()
+        });
+        abandoned
+    }
 }
 
 /// TaskListener is used to listen for TaskUpdate objects and check if the task is complete.
@@ -477,6 +586,23 @@ impl TaskListener {
 
         if let Some(r) = result {
             let _ = self.tx.send((task_id, r));
+        }
+    }
+}
+
+#[cfg(all(test, feature = "xml"))]
+mod soap_tests {
+    use super::*;
+
+    #[test]
+    fn not_found_fault_names_its_object() {
+        for (kind, id, expected) in [("Task", "task-1", true), ("ListView", "view-1", false)] {
+            let xml = format!(
+                r#"<fault xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="ManagedObjectNotFound"><obj type="{kind}">{id}</obj></fault>"#
+            );
+            let fault: MethodFault = crate::xml::de::from_xml(&xml).unwrap();
+            assert!(fault.extra_fields_.contains_key("obj"));
+            assert_eq!(is_task_not_found(&fault, "task-1"), expected, "{kind}");
         }
     }
 }
