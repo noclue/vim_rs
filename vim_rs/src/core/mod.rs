@@ -1,6 +1,8 @@
 pub mod client;
 pub mod error;
 pub(crate) mod helpers;
+#[cfg(feature = "perf")]
+pub(crate) mod join;
 pub mod pc_cache;
 pub mod pc_helpers;
 pub mod pc_retrieve;

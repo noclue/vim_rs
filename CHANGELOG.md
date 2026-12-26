@@ -26,6 +26,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- `vim_rs::perf` fetches no longer need a tokio runtime. Without one, or on a current-thread runtime, the calling thread decodes all replies. On a multi-thread runtime they are decoded in parallel, as before.
 - When the `TaskTracker` loop fails, waiters get the original error with its kind and `client_error()`, instead of an `Internal` error that says "TaskTracker loop terminated."
 
 ### Fixed

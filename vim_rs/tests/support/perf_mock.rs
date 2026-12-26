@@ -895,7 +895,7 @@ fn echo_metrics(
     format!("[{}]", entities.join(","))
 }
 
-fn parse_query_specs(
+pub fn parse_query_specs(
     params: Option<&(dyn miniserde::Serialize + Send + Sync)>,
 ) -> Vec<RecordedSpec> {
     let Some(root) = parse_params(params) else {

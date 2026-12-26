@@ -23,10 +23,9 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime};
 
 use indexmap::IndexMap;
-use tokio::sync::Semaphore;
-use tokio::task::JoinSet;
 
 use crate::core::client::{self, Transport};
+use crate::core::join::try_join_bounded;
 use crate::perf::client::{self as session, PerfClient};
 use crate::perf::decode::{self, decode_metrics};
 use crate::perf::entity::{mo_type_bit, EntityScope, MASK_ALL};
@@ -1597,38 +1596,17 @@ async fn fetch_available(
     concurrency: usize,
 ) -> Result<HashMap<ManagedObjectReference, Result<Option<Vec<PerfMetricId>>, PerfError>>, PerfError>
 {
-    let mut out = HashMap::with_capacity(jobs.len());
-    if jobs.is_empty() {
-        return Ok(out);
-    }
-    let sem = Arc::new(Semaphore::new(concurrency.max(1)));
-    let mut set = JoinSet::new();
-    for (entity, interval_id) in jobs {
+    let queries = jobs.into_iter().map(|(entity, interval_id)| {
         let client = client.clone();
-        let sem = Arc::clone(&sem);
-        set.spawn(async move {
-            let _permit = sem.acquire_owned().await.expect("semaphore open");
-            let result = client.available_metrics(&entity, interval_id).await;
-            (entity, result)
-        });
-    }
-    while let Some(joined) = set.join_next().await {
-        let (entity, result) = joined.map_err(|err| {
-            PerfError::Client(client::Error::ParseError(format!(
-                "availability query task failed: {err}"
-            )))
-        })?;
-        match result {
-            Err(err) if is_fatal_perf(&err) => {
-                set.abort_all();
-                return Err(err);
-            }
-            other => {
-                out.insert(entity, other);
+        async move {
+            match client.available_metrics(&entity, interval_id).await {
+                Err(err) if is_fatal_perf(&err) => Err(err),
+                other => Ok((entity, other)),
             }
         }
-    }
-    Ok(out)
+    });
+    let out = try_join_bounded(concurrency, queries).await?;
+    Ok(out.into_iter().collect())
 }
 
 fn is_fatal_perf(err: &PerfError) -> bool {
@@ -2115,43 +2093,23 @@ async fn run_chunks(
             failed: IndexMap::new(),
         });
     }
-    let sem = Arc::new(Semaphore::new(concurrency.max(1)));
-    let mut set = JoinSet::new();
-    for (index, chunk) in chunks.into_iter().enumerate() {
+    let queries = chunks.into_iter().map(|chunk| {
         let manager = client.manager().clone();
-        let sem = Arc::clone(&sem);
-        set.spawn(async move {
-            let _permit = sem.acquire_owned().await.expect("semaphore open");
-            let result = manager.query_perf(&chunk.specs).await;
-            (index, chunk.members, result)
-        });
-    }
-    let mut pending = Vec::new();
-    while let Some(joined) = set.join_next().await {
-        let (index, chunk_members, result) = joined.map_err(|err| {
-            PerfError::Client(client::Error::ParseError(format!(
-                "performance query task failed: {err}"
-            )))
-        })?;
-        if let Err(err) = &result {
-            if session::is_fatal(err) {
-                set.abort_all();
-                let Err(err) = result else {
-                    unreachable!("fatal error")
-                };
-                return Err(err.into());
+        async move {
+            match manager.query_perf(&chunk.specs).await {
+                Err(err) if session::is_fatal(&err) => Err(PerfError::from(err)),
+                result => Ok((chunk.members, result)),
             }
         }
-        pending.push((index, chunk_members, result));
-    }
-    pending.sort_by_key(|(index, _, _)| *index);
+    });
+    let replies = try_join_bounded(concurrency, queries).await?;
     let mut gather = FetchGather {
         succeeded: HashSet::new(),
         payloads: IndexMap::new(),
         failed: IndexMap::new(),
     };
-    let mut chunk_errors: Vec<(usize, Arc<PerfError>)> = Vec::new();
-    for (index, chunk_members, result) in pending {
+    let mut first_error = None;
+    for (chunk_members, result) in replies {
         // A payload of an unknown subtype has no object to file it under. It fails
         // the chunk as a parse error.
         let result = result.and_then(|payload| {
@@ -2175,7 +2133,7 @@ async fn run_chunks(
             }
             Err(err) => {
                 let err = Arc::new(PerfError::from(err));
-                chunk_errors.push((index, Arc::clone(&err)));
+                first_error.get_or_insert_with(|| Arc::clone(&err));
                 for member in &chunk_members {
                     gather
                         .failed
@@ -2185,11 +2143,10 @@ async fn run_chunks(
             }
         }
     }
-    if gather.succeeded.is_empty() && !chunk_errors.is_empty() {
-        chunk_errors.sort_by_key(|(index, _)| *index);
-        return Err(Arc::unwrap_or_clone(chunk_errors.remove(0).1));
+    match first_error {
+        Some(err) if gather.succeeded.is_empty() => Err(Arc::unwrap_or_clone(err)),
+        _ => Ok(gather),
     }
-    Ok(gather)
 }
 
 fn assemble(

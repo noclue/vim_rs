@@ -69,6 +69,11 @@ criterion = { version = "0.8", features = ["html_reports"] }
 name = "miniserde_bench"
 harness = false
 
+[[bench]]
+name = "perf_fetch"
+harness = false
+required-features = ["perf"]
+
 # docs.rs builds default features only. `perf` is off by default, so the
 # reference omits `vim_rs::perf` unless the build is told to enable it.
 # `perf-chrono` and `perf-polars` stay off: chrono conversions and the
