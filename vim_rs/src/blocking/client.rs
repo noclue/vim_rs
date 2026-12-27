@@ -191,6 +191,10 @@ impl ClientBuilder {
     ///
     /// ureq trusts Mozilla's certificates, not those of the operating system. If your vCenter
     /// has a certificate of a private CA, set that CA with `root_certs` of ureq's `TlsConfig`.
+    ///
+    /// Use a separate agent for each connection if anything in your build enables ureq's feature
+    /// `cookies`. The agent then also sends the cookies it has stored, and with them the session
+    /// of another connection. By default, each client has its own agent.
     #[cfg(feature = "ureq")]
     pub fn agent(self, agent: ureq::Agent) -> Self {
         let transport = vc_core::UreqTransport::new(agent);

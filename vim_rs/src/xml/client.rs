@@ -84,7 +84,8 @@ fn push_this(out: &mut String, mo_type: &str, mo_id: &str) {
     out.push_str("<_this type=\"");
     out.push_str(mo_type);
     out.push_str("\">");
-    out.push_str(mo_id);
+    // An ESXi host builds the IDs of NFS datastores from the path of the share.
+    out.push_str(&quick_xml::escape::escape(mo_id));
     out.push_str("</_this>");
 }
 
@@ -375,6 +376,19 @@ impl SoapClient {
         mo_id: &str,
         params: Option<&(dyn Serialize + Send + Sync)>,
     ) -> Result<String> {
+        let (body, _) = self
+            .soap_exchange(method_name, mo_type, mo_id, params)
+            .await?;
+        Ok(body)
+    }
+
+    async fn soap_exchange(
+        &self,
+        method_name: &str,
+        mo_type: &str,
+        mo_id: &str,
+        params: Option<&(dyn Serialize + Send + Sync)>,
+    ) -> Result<(String, SessionUse)> {
         let method_xml = build_soap_method_xml(method_name, mo_type, mo_id, params);
         let soap_body = super::soap::envelope(&method_xml);
         let started = Instant::now();
@@ -469,7 +483,7 @@ impl SoapClient {
             }
             return Err(err);
         }
-        Ok(body.into_owned())
+        Ok((body.into_owned(), used))
     }
 
     fn pc_mor(&self) -> Result<&ManagedObjectReference> {
@@ -510,8 +524,8 @@ impl SoapClient {
             spec_set: &[spec],
             options: &options,
         };
-        let body = self
-            .soap_invoke(
+        let (body, used) = self
+            .soap_exchange(
                 "RetrievePropertiesEx",
                 "PropertyCollector",
                 &pc.value,
@@ -527,6 +541,14 @@ impl SoapClient {
             return Ok(None);
         }
         let obj_content = result.objects.into_iter().next().unwrap();
+        // A property that can't be read comes with status 200. The JSON API returns its fault.
+        if let Some(missing) = obj_content.missing_set.into_iter().flatten().next() {
+            let err = Error::MethodFault(Arc::new(missing.fault));
+            if err.is_not_authenticated() {
+                self.connection.__reject(&used);
+            }
+            return Err(err);
+        }
         let prop_set = match obj_content.prop_set {
             Some(ps) if !ps.is_empty() => ps,
             _ => return Ok(None),
@@ -738,6 +760,12 @@ mod fault_extraction_tests {
     /// `faultstring`, typed `RequestCanceled` in `<detail>`.
     const VCSIM_REQUEST_CANCELED: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
 <soapenv:Envelope xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><soapenv:Body><soapenv:Fault><faultcode>ServerFaultCode</faultcode><faultstring></faultstring><detail><RequestCanceledFault xmlns="urn:vim25" xsi:type="RequestCanceled"></RequestCanceledFault></detail></soapenv:Fault></soapenv:Body></soapenv:Envelope>"#;
+
+    #[test]
+    fn object_ids_are_escaped() {
+        let xml = super::build_soap_method_xml("Refresh", "Datastore", "nas:/a&b<c", None);
+        assert!(xml.contains(r#"<_this type="Datastore">nas:/a&amp;b&lt;c</_this>"#));
+    }
 
     #[test]
     fn extracts_request_canceled_from_vcsim_fault() {

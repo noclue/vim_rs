@@ -15,6 +15,9 @@ use crate::{
 /// ureq verifies Mozilla's bundled certificates, not the operating system's.
 /// For a private vCenter CA, set `root_certs` on the agent's TLS configuration.
 /// ureq's TRACE log is not redacted.
+///
+/// Use a separate agent for each connection if anything in your build enables ureq's feature
+/// `cookies`: the agent then sends the session cookies of one connection on the other as well.
 #[derive(Clone, Debug)]
 pub struct UreqTransport(ureq::Agent);
 

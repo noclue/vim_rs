@@ -52,6 +52,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- SOAP: faults inside of data are read, for example in `TaskInfo.error` and `MissingProperty.fault`. Before, a failed task or an object with an unreadable property couldn't be parsed at all. The server's text is in `extra_fields_["localizedMessage"]`.
+- SOAP: a property that can't be read returns its fault, as over JSON. Before, it looked like a property without a value, also when the session had ended.
+- SOAP: special characters in object IDs are escaped.
 - `vim_rs::perf` treats subtypes of a fault like the fault itself. A login that fails with `PasswordExpired` now ends the fetch, as `InvalidLogin` does.
 - `TaskTracker`: several callers can wait for the same task. Before, a second caller made the first one fail with "TaskTracker channel closed".
 - `TaskTracker`: waiting for a task that the server can't resolve fails with `TaskNotFound`. Before, it never returned.

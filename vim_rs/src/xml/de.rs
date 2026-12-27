@@ -863,19 +863,70 @@ fn drive_object_element(
         skip_nested_element(reader)?;
         return visitor.null();
     }
-    let effective_st = resolve_object_effective_st(base, &attrs)?;
+    if base == StructType::MethodFault
+        && matches!(xsi_type_local(&attrs), None | Some("LocalizedMethodFault"))
+    {
+        return drive_localized_fault(reader, visitor);
+    }
     let mut map = visitor.map()?;
-    emit_attrs_to_map(&mut *map, &attrs)?;
+    stream_object_typed(reader, &mut *map, base, &attrs)?;
+    let element_hint = local_tag_name(start).unwrap_or_default();
+    finish_map_or_tolerate(map, &element_hint)
+}
+
+/// The JSON API has a plain `MethodFault` where SOAP has a `LocalizedMethodFault`, for example in
+/// `TaskInfo.error` and `MissingProperty.fault`. The bindings follow JSON, so this unwraps
+/// `<error><fault xsi:type="…">…</fault><localizedMessage>…</localizedMessage></error>`.
+/// The message becomes the extra field `localizedMessage` of the fault.
+fn drive_localized_fault(reader: &mut NsReader<&[u8]>, visitor: &mut dyn Visitor) -> Result<()> {
+    let mut visitor = Some(visitor);
+    let mut fault = None;
+    while let Some((child, is_empty)) = read_next_child(reader)? {
+        match (local_tag_name(&child)?.as_str(), &mut fault) {
+            ("fault", None) => {
+                let attrs = extract_attrs(reader.resolver(), &child)?;
+                let mut map = visitor.take().ok_or(Error)?.map()?;
+                if is_empty {
+                    resolve_object_effective_st(StructType::MethodFault, &attrs)?;
+                    emit_attrs_to_map(&mut *map, &attrs)?;
+                } else {
+                    stream_object_typed(reader, &mut *map, StructType::MethodFault, &attrs)?;
+                }
+                fault = Some(map);
+            }
+            ("localizedMessage", Some(map)) if !is_empty => {
+                let message = map.key("localizedMessage")?;
+                stream_drive(reader, &child, message, ApiFieldType::Str)?;
+            }
+            _ if is_empty => {}
+            _ => skip_nested_element(reader)?,
+        }
+    }
+    let fault = fault.ok_or_else(|| {
+        wire_log::log_xml_deser_failure("LocalizedMethodFault without a fault");
+        Error
+    })?;
+    finish_map_or_tolerate(fault, "fault")
+}
+
+/// Streams the attributes and children of an object. Consumes its end tag.
+fn stream_object_typed(
+    reader: &mut NsReader<&[u8]>,
+    map: &mut dyn miniserde::de::Map,
+    base: StructType,
+    attrs: &[XmlAttr],
+) -> Result<()> {
+    let effective_st = resolve_object_effective_st(base, attrs)?;
+    emit_attrs_to_map(map, attrs)?;
     let mut text = String::new();
     let first_child = accumulate_text(reader, &mut text)?;
     if !text.trim().is_empty() {
         deliver_text_typed(ApiFieldType::Str, &text, map.key("#text")?)?;
     }
     if let Some((child_start, is_empty)) = first_child {
-        stream_children_typed(reader, &mut *map, effective_st, child_start, is_empty)?;
+        stream_children_typed(reader, map, effective_st, child_start, is_empty)?;
     }
-    let element_hint = local_tag_name(start).unwrap_or_default();
-    finish_map_or_tolerate(map, &element_hint)
+    Ok(())
 }
 
 fn stream_children_typed(

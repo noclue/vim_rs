@@ -1,6 +1,6 @@
 # One connection, any HTTP stack: `vc_core`, sans-I/O and `ureq` for `vim_rs`
 
-**Revised 26 December 2026.** Covers phases 5–7 of the [master plan](vc_automation-spec.md) and wins where the two differ. Work orders A1, A2, B1, B2, C1, C2 and C3 are implemented.
+**Revised 26 December 2026.** Covers phases 5–7 of the [master plan](vc_automation-spec.md) and wins where the two differ. Work orders A1, A2, B1, B2, C1, C2, C3 and D1 are implemented. Live check 3 passed on ESXi 8.0.3, and the SOAP faults were checked on vCenter 8.0.3.
 
 **If you implement this:** take one work order from §10 at a time. The decisions in §2 are final. Signatures shown in Rust are binding; names marked *internal* may change. If the code contradicts a decision or a binding signature, stop and report it. For smaller gaps, choose the simplest behavior that keeps today's, and mention it in the review.
 
@@ -850,6 +850,8 @@ One order, one review, one local commit, with all tests passing. Start the next 
 - **Files:** `vim_rs/src/xml/client.rs`, `core/client.rs` (`Soap` and `Auto`), `Cargo.toml`.
 - **Do:** SOAP over `ureq`. `SoapClient` on `Connection` is part of C1 already, with tests for the cookie, logout and `Auto` after a 404.
 - **Done when:** the SOAP tests pass. New tests cover the cookie on later calls, a cookie change, logout, and `Auto` falling back after a 404 and after a transport error. A `ureq` snippet runs against `vcsim -esx`.
+- **Found on the way:** SOAP wraps a fault inside of data in a `LocalizedMethodFault`, where the JSON API and the bindings have a plain `MethodFault` (104 fields). `xml/de.rs` unwraps it. Such faults in *requests* are still sent unwrapped; that concerns a few calls, such as `HttpNfcLease.abort`.
+- **ureq's own cookies:** if anything in the build enables ureq's feature `cookies`, an agent shared by two connections mixes up their sessions. Documented; each client has its own agent by default.
 - **Owner:** live check 3.
 
 ### E1. `HubCore` and the poller
