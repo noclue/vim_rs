@@ -8,7 +8,7 @@ use vim_rs::xml::de::from_xml;
 const NS: &str = r#"xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema""#;
 
 fn message(fault: &MethodFault) -> Option<String> {
-    match fault.extra_fields_.get("localizedMessage")? {
+    match fault.extra_fields_.get("faultstring")? {
         miniserde::json::Value::String(text) => Some(text.clone()),
         other => panic!("{other:?}"),
     }

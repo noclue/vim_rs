@@ -8,6 +8,7 @@ use vc_core::{Api, Connection, HttpError, Method, Request, Response, SessionUse,
 
 use crate::core::client::WireLoggingMode;
 use crate::core::wire_log;
+use miniserde::json::Value;
 use miniserde::ser::{Fragment, Map as SerMap, Serialize};
 
 use crate::core::client::{limits, BoxFuture, Error, PropertyValue, Result, Transport, VimClient};
@@ -136,6 +137,8 @@ fn extract_soap_fault(body: &str) -> Option<String> {
 /// `<detail>` element and handing its first child element (with `xsi:type`)
 /// to the generic XML deserializer.
 ///
+/// The text of `<faultstring>` becomes the extra field `faultstring`, as over JSON.
+///
 /// Returns `None` if the body is not a SOAP fault, the `<detail>` element is
 /// missing/empty, or the inner fault element fails to deserialize.
 ///
@@ -206,7 +209,13 @@ pub(crate) fn extract_soap_method_fault(body: &str) -> Option<MethodFault> {
     if slice.is_empty() {
         return None;
     }
-    super::de::from_xml::<MethodFault>(slice).ok()
+    let mut fault = super::de::from_xml::<MethodFault>(slice).ok()?;
+    if let Some(text) = extract_soap_fault(body).filter(|text| !text.is_empty()) {
+        fault
+            .extra_fields_
+            .insert("faultstring".to_string(), Value::String(text));
+    }
+    Some(fault)
 }
 
 /// Classify a SOAP HTTP error body into the most specific `Error` variant
@@ -772,6 +781,7 @@ mod fault_extraction_tests {
         let fault = extract_soap_method_fault(VCSIM_REQUEST_CANCELED)
             .expect("detail/RequestCanceled must parse as MethodFault");
         assert_eq!(fault.type_, Some(StructType::RequestCanceled));
+        assert!(!fault.extra_fields_.contains_key("faultstring"));
     }
 
     #[test]
@@ -819,6 +829,10 @@ mod fault_extraction_tests {
 <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><soapenv:Body><soapenv:Fault><faultcode>ServerFaultCode</faultcode><faultstring>missing</faultstring><detail><VAppPropertyFaultFault xmlns="urn:vim25" xsi:type="VAppPropertyFault"><id>config.product.version</id><category>string</category><label>Product Version</label><type>string</type><value>1.0.0</value></VAppPropertyFaultFault></detail></soapenv:Fault></soapenv:Body></soapenv:Envelope>"#;
         let fault = extract_soap_method_fault(body).expect("typed VAppPropertyFault must parse");
         assert_eq!(fault.type_, Some(StructType::VAppPropertyFault));
+        match fault.extra_fields_.get("faultstring") {
+            Some(miniserde::json::Value::String(text)) => assert_eq!(text, "missing"),
+            other => panic!("{other:?}"),
+        }
     }
 
     /// Faultstring-only body (no typed `<detail>`): SOAP envelope-level

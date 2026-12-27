@@ -877,7 +877,7 @@ fn drive_object_element(
 /// The JSON API has a plain `MethodFault` where SOAP has a `LocalizedMethodFault`, for example in
 /// `TaskInfo.error` and `MissingProperty.fault`. The bindings follow JSON, so this unwraps
 /// `<error><fault xsi:type="…">…</fault><localizedMessage>…</localizedMessage></error>`.
-/// The message becomes the extra field `localizedMessage` of the fault.
+/// The message becomes the extra field `faultstring` of the fault, as over JSON.
 fn drive_localized_fault(reader: &mut NsReader<&[u8]>, visitor: &mut dyn Visitor) -> Result<()> {
     let mut visitor = Some(visitor);
     let mut fault = None;
@@ -895,7 +895,7 @@ fn drive_localized_fault(reader: &mut NsReader<&[u8]>, visitor: &mut dyn Visitor
                 fault = Some(map);
             }
             ("localizedMessage", Some(map)) if !is_empty => {
-                let message = map.key("localizedMessage")?;
+                let message = map.key("faultstring")?;
                 stream_drive(reader, &child, message, ApiFieldType::Str)?;
             }
             _ if is_empty => {}
