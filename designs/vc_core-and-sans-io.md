@@ -1,6 +1,6 @@
 # One connection, any HTTP stack: `vc_core`, sans-I/O and `ureq` for `vim_rs`
 
-**Revised 26 December 2026.** Covers phases 5–7 of the [master plan](vc_automation-spec.md) and wins where the two differ. Work orders A1, A2, B1, B2, C1, C2, C3, D1, E1 and E2 are implemented. Live check 3 passed on ESXi 8.0.3, and the SOAP faults were checked on vCenter 8.0.3.
+**Revised 26 December 2026.** Covers phases 5–7 of the [master plan](vc_automation-spec.md) and wins where the two differ. Work orders A1, A2, B1, B2, C1, C2, C3, D1, E1, E2 and F1 are implemented. Live check 3 passed on ESXi 8.0.3, and the SOAP faults were checked on vCenter 8.0.3.
 
 **If you implement this:** take one work order from §10 at a time. The decisions in §2 are final. Signatures shown in Rust are binding; names marked *internal* may change. If the code contradicts a decision or a binding signature, stop and report it. For smaller gaps, choose the simplest behavior that keeps today's, and mention it in the review.
 
@@ -893,6 +893,7 @@ One order, one review, one local commit, with all tests passing. Start the next 
 ### F1. Both APIs on one connection
 - **Files:** a new snippet in async and blocking form, `README.md`.
 - **Done when:** the snippets read one VM through both APIs, attaching in both orders.
+- **Done as** `both_apis` and `blocking_both_apis`. They count their own sessions through `SessionManager.sessionList`, and log in a second time after closing the first connection.
 - **Owner:** on 8.0.3, the session list shows one session, and none after `close`. Before 8.0 U3, when a server is available: two sessions, both closed.
 
 ### G1. Documentation

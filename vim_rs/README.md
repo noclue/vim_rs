@@ -110,7 +110,7 @@ conn.login(&credentials).await?;
 let client = vim_rs::core::Client::from_connection(&conn).await?;
 ```
 
-Older servers need a second session: `ClientBuilder::from_connection(&conn).basic_authn(user, password)` logs in only if needed.
+Older servers need a second session: `ClientBuilder::from_connection(&conn).basic_authn(user, password)` logs in only if needed. The programs [`both_apis.rs`](https://github.com/noclue/vim_rs/blob/main/examples/snippets/src/both_apis.rs) and `blocking_both_apis.rs` show both orders, for all versions.
 
 ## Wire logging
 

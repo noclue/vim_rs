@@ -41,7 +41,7 @@ Optional / example-specific:
 | `VM_INVENTORY_PATH` | `vm_ip`, `vm_rename`, `vm_toggle_wol` — inventory path to a VM |
 | `NEW_VM_NAME` | `vm_rename` — new display name |
 | `MO_REF` | `inventory_path`, `vm_disabled_method_len` — managed object as `Type:id` (only the first `:` separates type from id; e.g. `VirtualMachine:vm-42`) |
-| `VM_NAME` | `tagging` — name of the VM to tag; `content_library` — name of the VM to capture; `vm_lifecycle` — name of the VM to clone |
+| `VM_NAME` | `tagging` — name of the VM to tag; `content_library` — name of the VM to capture; `vm_lifecycle` — name of the VM to clone; `both_apis`, `blocking_both_apis` — name of the VM to show |
 | `CLONE_NAME` | `vm_lifecycle` — name of the temporary clone (default `<VM_NAME>-lifecycle`) |
 | `DATASTORE_NAME` | `content_library` — name of the datastore for a new library |
 | `LIBRARY_NAME` | `content_library`, `library_item` — name of the local library (default `local_lib`) |
@@ -53,12 +53,14 @@ Optional / example-specific:
 
 A `.env` file in the working directory is loaded automatically by the shared `snippets::connect` helper when present.
 
-`tagging`, `content_library`, `config_target`, `library_item` and `vm_lifecycle` use the Automation API bindings, which aren't in git yet. Generate them first, or no snippet compiles: run `cargo run --release -- --spec data/vcenter.json --out ../vc_auto` in `vc_auto_build`.
+`tagging`, `content_library`, `config_target`, `library_item`, `vm_lifecycle`, `both_apis` and `blocking_both_apis` use the Automation API bindings, which aren't in git yet. Generate them first, or no snippet compiles: run `cargo run --release -- --spec data/vcenter.json --out ../vc_auto` in `vc_auto_build`.
 
 ## Snippets (`cargo run -p snippets --bin …`)
 
 | Binary | Summary |
 |--------|---------|
+| `both_apis` | `vim_rs` and `vc_auto` on one connection: the live state of a VM and its tags. Logs in through either API first. |
+| `blocking_both_apis` | The same over `ureq`, without `async`. |
 | `blocking_hub` | `vim_rs::blocking::hub` over `ureq`: watch all VMs and a task with one long poll, in a plain loop. |
 | `blocking_perf` | `vim_rs::blocking::perf` over `ureq`: CPU and memory usage of all powered-on VMs, repeated in a plain loop. |
 | `blocking_vms` | `vim_rs::blocking` over `ureq`: all VMs with their power state, without `async` or tokio. JSON or SOAP. |

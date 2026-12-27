@@ -64,6 +64,14 @@ name = "dynamic_property_fetch"
 path = "src/dynamic_property_fetch.rs"
 
 [[bin]]
+name = "both_apis"
+path = "src/both_apis.rs"
+
+[[bin]]
+name = "blocking_both_apis"
+path = "src/blocking_both_apis.rs"
+
+[[bin]]
 name = "blocking_hub"
 path = "src/blocking_hub.rs"
 
