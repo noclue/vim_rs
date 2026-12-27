@@ -4,9 +4,17 @@
 //! watches. The hub keeps that poll going: it creates views and filters as you add work, survives
 //! short outages, and cleans up on the server.
 //!
-//! [`HubPoller`] has no thread or task of its own. Your loop calls [`HubPoller::poll`], so it
-//! runs on any HTTP stack and without an async runtime. `vim_rs::blocking::hub::HubPoller` is the
-//! same without `async`.
+//! There are three ways to run it:
+//!
+//! | | Runs in | Needs |
+//! |---|---|---|
+//! | `HubBuilder::spawn` | a tokio task | the feature `reqwest` |
+//! | `HubBuilder::run_in_threads` in `vim_rs::blocking::hub` | two threads | the feature `blocking` or `ureq` |
+//! | [`HubBuilder::poller`] | your own loop | nothing, and any HTTP stack |
+//!
+//! The first two give you a `Hub`: a handle that you can clone and use from everywhere.
+//! [`HubPoller`] has no thread or task of its own and works while you call it.
+//! `vim_rs::blocking::hub::HubPoller` is the same without `async`.
 //!
 //! After an outage the server sends the updates that got lost again. The simulator `vcsim` can't do
 //! that: there, changes during an outage are missing.
@@ -44,6 +52,7 @@
 
 mod calls;
 mod poller;
+mod runner;
 mod state;
 
 use std::time::Duration;
@@ -55,13 +64,14 @@ use crate::types::enums::MoTypesEnum;
 use crate::types::structs::ManagedObjectReference;
 
 pub use poller::{HubPoller, Polled, TaskWatch};
+pub use runner::{Hub, HubChanges, HubStatus};
 
 /// A cache in a hub.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct CacheId(u64);
 
 /// Settings of a hub.
-#[must_use = "a builder does nothing until poller()"]
+#[must_use = "a builder does nothing until spawn() or poller()"]
 pub struct HubBuilder {
     client: VimClientHandle,
     config: state::Config,
@@ -76,6 +86,7 @@ impl HubBuilder {
                 max_wait_seconds: 10,
                 idle_cleanup: Duration::from_secs(30),
                 give_up_after: Duration::from_secs(300),
+                closing_time: Duration::from_secs(10),
                 cancel_wait_on_filter_change: false,
             },
         }
@@ -91,6 +102,16 @@ impl HubBuilder {
             r#type: MoTypesEnum::PropertyCollector,
             value: collector.mo_id,
         });
+        self
+    }
+
+    /// How long the *server* holds a request open while nothing changes. It answers a change at
+    /// once, so a longer time doesn't delay updates, it only means fewer empty answers. Rounded up
+    /// to whole seconds, at least one. Default: 10 seconds.
+    ///
+    /// Not for [`Self::poller`]: there, [`HubPoller::poll`] says how long.
+    pub fn max_wait(mut self, max_wait: Duration) -> Self {
+        self.config.max_wait_seconds = whole_seconds(max_wait).max(1);
         self
     }
 
@@ -128,11 +149,43 @@ impl HubBuilder {
     ///
     /// Fails if the server has no `ViewManager`. Sends no request.
     pub fn poller(self) -> Result<HubPoller> {
-        if self.client.service_content().view_manager.is_none() {
-            return Err(Error::internal("ViewManager not available".to_string()));
-        }
+        self.check()?;
         Ok(HubPoller::new(self.client, self.config))
     }
+
+    /// A hub that works in a tokio task.
+    ///
+    /// Fails outside of a tokio runtime, and if the server has no `ViewManager`. Sends no request.
+    #[cfg(feature = "reqwest")]
+    pub fn spawn(self) -> Result<Hub> {
+        self.check()?;
+        Hub::spawn(self.client, self.config)
+    }
+
+    /// For [`crate::blocking::hub`].
+    #[cfg(feature = "blocking")]
+    pub(crate) fn run_in_threads(self) -> Result<Hub> {
+        self.check()?;
+        Hub::run_in_threads(self.client, self.config)
+    }
+
+    fn check(&self) -> Result<()> {
+        match self.client.service_content().view_manager {
+            Some(_) => Ok(()),
+            None => Err(Error::internal("ViewManager not available".to_string())),
+        }
+    }
+}
+
+fn gone() -> Error {
+    Error::internal("The hub is gone".to_string())
+}
+
+/// Rounded up.
+fn whole_seconds(time: Duration) -> i32 {
+    let seconds = time.as_secs();
+    let seconds = seconds.saturating_add(u64::from(time.subsec_nanos() > 0));
+    seconds.try_into().unwrap_or(i32::MAX)
 }
 
 #[cfg(test)]

@@ -1,6 +1,6 @@
 use std::borrow::Cow;
 use std::sync::Arc;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use bytes::Bytes;
 use log::{debug, trace, warn};
@@ -11,7 +11,9 @@ use crate::core::wire_log;
 use miniserde::json::Value;
 use miniserde::ser::{Fragment, Map as SerMap, Serialize};
 
-use crate::core::client::{limits, BoxFuture, Error, PropertyValue, Result, Transport, VimClient};
+use crate::core::client::{
+    limits, BoxFuture, Error, PropertyValue, Result, Transport, VimClient, VimClientHandle,
+};
 use crate::types::enums::MoTypesEnum;
 use crate::types::structs::{
     ManagedObjectReference, MethodFault, ObjectSpec, PropertyFilterSpec, PropertySpec,
@@ -248,11 +250,13 @@ fn soap_error(response: &Response) -> Error {
 // ============================================================================
 
 /// VIM SOAP/XML client for the `/sdk` endpoint. The session cookie belongs to the connection.
+#[derive(Clone)]
 pub(crate) struct SoapClient {
     connection: Connection,
     api_release: String,
-    service_content: Option<ServiceContent>,
+    service_content: Option<Arc<ServiceContent>>,
     wire_logging: WireLoggingMode,
+    timeout: Option<Duration>,
 }
 
 impl SoapClient {
@@ -266,6 +270,7 @@ impl SoapClient {
             api_release: api_release.to_string(),
             service_content: None,
             wire_logging,
+            timeout: None,
         }
     }
 
@@ -358,7 +363,7 @@ impl SoapClient {
         let sc: ServiceContent = super::soap::vim_response_internal(&body)
             .map_err(|_| Error::ParseError("Failed to parse ServiceContent".to_string()))?;
         debug!("SOAP ServiceContent obtained from: {}", sc.about.full_name);
-        self.service_content = Some(sc);
+        self.service_content = Some(Arc::new(sc));
         Ok(())
     }
 
@@ -367,7 +372,8 @@ impl SoapClient {
         soap_body: &str,
     ) -> std::result::Result<(Response, SessionUse), TransportError> {
         let request = self.request(soap_body);
-        self.connection.__send(Api::Vim, request, limits()).await
+        let limits = limits(self.timeout);
+        self.connection.__send(Api::Vim, request, limits).await
     }
 
     fn soap_failure(&self, response: &Response, used: &SessionUse) -> Error {
@@ -574,6 +580,13 @@ impl VimClient for SoapClient {
             .expect("ServiceContent not initialized")
     }
 
+    fn with_timeout(&self, timeout: Duration) -> Option<VimClientHandle> {
+        Some(Arc::new(Self {
+            timeout: Some(timeout),
+            ..self.clone()
+        }))
+    }
+
     fn transport(&self) -> Transport {
         Transport::Soap
     }
@@ -730,7 +743,7 @@ pub(crate) fn soap_test_client_with_service_content() -> SoapClient {
     };
     let conn = test_connection(TEST_WIRE_DEAD_ADDR, None);
     let mut c = SoapClient::new(&conn, API_RELEASE, WireLoggingMode::Summary);
-    c.service_content = Some(test_minimal_service_content_for_tests());
+    c.service_content = Some(Arc::new(test_minimal_service_content_for_tests()));
     c
 }
 
@@ -743,7 +756,9 @@ pub(crate) fn soap_test_client_for_logout_drop(origin: &str) -> SoapClient {
     let conn = test_connection(origin, Some("soap-session"));
     let wire = WireLoggingMode::Summary;
     let mut c = SoapClient::new(&conn, API_RELEASE, wire);
-    c.service_content = Some(test_service_content_with_session_manager_for_tests());
+    c.service_content = Some(Arc::new(
+        test_service_content_with_session_manager_for_tests(),
+    ));
     let observer = wire_log::logout_observer(
         wire,
         wire_log::TARGET_SOAP,

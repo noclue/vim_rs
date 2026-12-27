@@ -30,8 +30,8 @@
 //! Types can't stop you from calling this API inside an `async fn`, where it blocks a thread of
 //! the runtime. Use tokio's `spawn_blocking` there.
 //!
-//! With the feature `perf`, performance queries are in `vim_rs::blocking::perf`. To wait for
-//! tasks, use [`hub::HubPoller::wait_task`]. `TaskTracker` has no blocking version yet.
+//! With the feature `perf`, performance queries are in `vim_rs::blocking::perf`. [`TaskTracker`]
+//! waits for tasks, and [`hub`] keeps caches up to date.
 
 // How it works: the managed objects are plain code. The client calls below them, and helpers with
 // several steps such as `ObjectRetriever`, run the async code of `core` with `wait`. The HTTP stack
@@ -48,12 +48,14 @@ pub mod mo;
 pub mod perf;
 mod retrieve;
 mod root_objects;
+mod tasks;
 
 pub use cache::{CacheManager, Monitor};
 pub use client::{Client, ClientBuilder};
 pub use mo::*;
 pub use retrieve::ObjectRetriever;
 pub use root_objects::{RootObjects, VsanObjectCatalog};
+pub use tasks::TaskTracker;
 pub use vc_core::blocking::{Connection, ConnectionBuilder};
 pub use vc_core::BlockingTransport;
 #[cfg(feature = "ureq")]

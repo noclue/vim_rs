@@ -32,7 +32,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - `vim_rs::blocking`: all managed objects, `ObjectRetriever`, `CacheManager` and `RootObjects` without `async`. The feature `ureq` brings an HTTP client, `blocking` is for your own. Neither needs a tokio runtime.
-- `core::hub::HubPoller` and `blocking::hub::HubPoller`: keep any number of caches up to date and wait for tasks with a single long poll, driven by your own loop. They retry during short outages, and need no runtime.
+- `core::hub` and `blocking::hub`, the update hub: keeps any number of caches up to date and waits for tasks with a single long poll. It retries during short outages. `Hub` works in the background, in a tokio task (`spawn`) or in threads (`run_in_threads`), and tells about changes and its status. `HubPoller` is driven by your own loop and needs no runtime.
+- `blocking::TaskTracker`, and `TaskTracker::with_hub` to share a hub.
+- `VimClient::with_timeout`, with a default. The hub limits the time of each request, so a connection that goes silent doesn't hang it.
 - `Cache` has the new methods `begin_resync`, `end_resync` and `on_error` with empty defaults. Only the hub calls them. `ObjectCacheListener::on_error` passes the last one on.
 - `vim_rs::blocking::perf`: all performance queries without `async`. The query builders in `vim_rs::perf` have a new type parameter for the client, with a default, so existing code compiles unchanged.
 - `Client::from_connection`, `ClientBuilder::from_connection` and `Client::connection`: one connection for `vim_rs` and `vc_auto`. From vCenter 8.0 U3 they share one session, and closing either client closes both.
@@ -50,6 +52,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - SOAP no longer needs a cookie store in your `reqwest::Client`.
 - With wire logging, a call that returns nothing now also has a response line.
 - `vim_rs::perf` fetches no longer need a tokio runtime. Without one, or on a current-thread runtime, the calling thread decodes all replies. On a multi-thread runtime they are decoded in parallel, as before.
+- `TaskTracker` runs on the update hub. It survives network outages of up to 5 minutes, uses a PropertyCollector of its own, and keeps its objects on the server for 30 seconds after the last task. `shutdown` returns when they are removed.
 - When the `TaskTracker` loop fails, waiters get the original error with its kind and `client_error()`, instead of an `Internal` error that says "TaskTracker loop terminated."
 
 ### Fixed

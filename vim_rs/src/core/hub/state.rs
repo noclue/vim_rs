@@ -56,6 +56,8 @@ pub(super) enum CacheTarget {
     Objects(Vec<ObjectSpec>),
     /// All objects of the cache's type in this container and below. Needs a view.
     Container(ManagedObjectReference),
+    /// These objects, in a list view.
+    List(Vec<ManagedObjectReference>),
 }
 
 /// What the application wants. The `done` channels carry the answer.
@@ -99,7 +101,7 @@ pub(super) enum HubCall {
         container: ManagedObjectReference,
         kind: String,
     },
-    CreateListView,
+    CreateListView(Vec<ManagedObjectReference>),
     DestroyView(ManagedObjectReference),
     /// The list view holds the watched tasks.
     AddToListView(ManagedObjectReference, Vec<ManagedObjectReference>),
@@ -153,6 +155,9 @@ pub(super) struct Config {
     /// call fails, so the end can come up to one retry pause (30 s) later. Other errors don't
     /// wait for this.
     pub give_up_after: Duration,
+    /// How long the background runners wait at the end for answers, after an open wait has reached
+    /// its time.
+    pub closing_time: Duration,
     /// Cancel an open `Wait` after creating a filter. Only `vcsim` needs it.
     pub cancel_wait_on_filter_change: bool,
 }
@@ -160,11 +165,16 @@ pub(super) struct Config {
 /// How often the server may cancel a wait or lose our objects without a single good answer.
 const MAX_RESTARTS: u32 = 16;
 
+enum ViewOf {
+    Container(ManagedObjectReference),
+    List(Vec<ManagedObjectReference>),
+}
+
 /// A cache that the application wants. Without a `filter`, it isn't on the server yet.
 struct CacheEntry {
     cache: SharedCache,
-    /// `None` for objects that the application specified.
-    container: Option<ManagedObjectReference>,
+    /// What its view covers. `None` for objects that the application specified.
+    view_of: Option<ViewOf>,
     view: Option<ManagedObjectReference>,
     prop_kind: String,
     /// Kept, because a lost filter is created again.
@@ -285,8 +295,8 @@ pub(super) struct HubCore {
     early: Vec<PropertyFilterUpdate>,
 
     // Times. The first three are for an outage, and any success clears them.
-    /// The first failure. See [`Config::give_up_after`].
-    failing_since: Option<Instant>,
+    /// The first failure, with the latest error. See [`Config::give_up_after`].
+    failing: Option<(Instant, Error)>,
     /// Failures in a row. They set the length of the next pause.
     failures: u32,
     /// End of the retry pause. Until then only direct work and cleanup are sent.
@@ -294,8 +304,11 @@ pub(super) struct HubCore {
     /// See [`Config::idle_cleanup`].
     idle_since: Option<Instant>,
 
-    /// A watch has ended since the runner last asked.
+    // News for the runner
+    /// A watch has ended since it last asked.
     task_ended: bool,
+    /// See [`HubCore::updates`].
+    updates: u64,
 }
 
 impl HubCore {
@@ -322,11 +335,12 @@ impl HubCore {
             resync: Resync::No,
             restarts: 0,
             early: Vec::new(),
-            failing_since: None,
+            failing: None,
             failures: 0,
             retry_at: None,
             idle_since: None,
             task_ended: false,
+            updates: 0,
         }
     }
 
@@ -345,6 +359,23 @@ impl HubCore {
         match &self.phase {
             Phase::Ended(result) => Some(result.clone()),
             _ => None,
+        }
+    }
+
+    /// Since when the server can't be reached, and the latest error.
+    pub fn failing(&self) -> Option<&(Instant, Error)> {
+        self.failing.as_ref()
+    }
+
+    /// Grows whenever the server has sent something for a cache.
+    pub fn updates(&self) -> u64 {
+        self.updates
+    }
+
+    /// Ends a hub that is cleaning up, without waiting for the calls that are still open.
+    pub fn abandon(&mut self) {
+        if let Phase::Closing(result) = &self.phase {
+            self.phase = Phase::Ended(result.clone());
         }
     }
 
@@ -474,7 +505,7 @@ impl HubCore {
         };
         let mut entry = CacheEntry {
             cache,
-            container: None,
+            view_of: None,
             view: None,
             prop_kind: prop_spec.r#type.clone(),
             spec: None,
@@ -485,7 +516,10 @@ impl HubCore {
         };
         match target {
             CacheTarget::Objects(objects) => entry.make_spec(objects, prop_spec),
-            CacheTarget::Container(container) => entry.container = Some(container),
+            CacheTarget::Container(container) => {
+                entry.view_of = Some(ViewOf::Container(container));
+            }
+            CacheTarget::List(objects) => entry.view_of = Some(ViewOf::List(objects)),
         }
         let id = CacheId(self.new_id());
         self.caches.insert(id, entry);
@@ -625,16 +659,20 @@ impl HubCore {
         if let Some(id) = cache {
             let collector = self.collector.clone()?;
             let entry = &self.caches[&id];
-            return Some(match (&entry.spec, &entry.container) {
+            return Some(match (&entry.spec, &entry.view_of) {
                 (Some(spec), _) => {
                     let spec = spec.clone();
                     let purpose = Purpose::CacheFilter(id, collector.clone());
                     (purpose, HubCall::CreateFilter { collector, spec })
                 }
-                (None, container) => {
-                    let container = container.clone()?;
-                    let kind = entry.prop_kind.clone();
-                    let call = HubCall::CreateContainerView { container, kind };
+                (None, view_of) => {
+                    let call = match view_of.as_ref()? {
+                        ViewOf::Container(container) => HubCall::CreateContainerView {
+                            container: container.clone(),
+                            kind: entry.prop_kind.clone(),
+                        },
+                        ViewOf::List(objects) => HubCall::CreateListView(objects.clone()),
+                    };
                     (Purpose::CacheView(id), call)
                 }
             });
@@ -643,7 +681,7 @@ impl HubCore {
             return None;
         }
         let Some(view) = self.task_view.clone() else {
-            return Some((Purpose::TaskView, HubCall::CreateListView));
+            return Some((Purpose::TaskView, HubCall::CreateListView(Vec::new())));
         };
         if self.task_filter.is_none() {
             let collector = self.collector.clone()?;
@@ -766,7 +804,7 @@ impl HubCore {
 
     /// The server has answered, so an outage is over.
     fn works_again(&mut self) {
-        self.failing_since = None;
+        self.failing = None;
         self.failures = 0;
         self.retry_at = None;
     }
@@ -1096,7 +1134,7 @@ impl HubCore {
     /// Pauses, or ends the hub after [`Config::give_up_after`]. What was asked for stays, except
     /// for direct work.
     fn outage(&mut self, purpose: Option<Purpose>, now: Instant, error: ClientError) {
-        let since = *self.failing_since.get_or_insert(now);
+        let since = self.failing.as_ref().map_or(now, |(since, _)| *since);
         if now.duration_since(since) >= self.config.give_up_after {
             return self.end(error.into());
         }
@@ -1107,6 +1145,7 @@ impl HubCore {
         debug!("The hub retries in {pause:?}: {error}");
 
         let error = Error::from(error);
+        self.failing = Some((since, error.clone()));
         match purpose {
             None => return,
             Some(Purpose::Destroy(call, done)) => {
@@ -1164,6 +1203,7 @@ impl HubCore {
         let cache = self.caches.iter_mut().find(|(_, c)| is_it(&c.filter));
         if let Some((&id, entry)) = cache {
             let objects = update.object_set.unwrap_or_default();
+            self.updates += 1;
             if let Err(error) = entry.cache.process_update(objects) {
                 self.drop_cache(id, &error);
             }
@@ -1260,6 +1300,7 @@ impl HubCore {
         for id in self.caches.keys().copied().collect::<Vec<_>>() {
             let entry = &mut self.caches[&id];
             if std::mem::take(&mut entry.resyncing) {
+                self.updates += 1;
                 if let Err(error) = entry.cache.end_resync() {
                     self.drop_cache(id, &error);
                 }
@@ -1345,7 +1386,7 @@ fn filter_spec(object_set: Vec<ObjectSpec>, properties: PropertySpec) -> Propert
     }
 }
 
-fn shutdown_requested() -> Error {
+pub(super) fn shutdown_requested() -> Error {
     Error::internal("shutdown requested".to_string())
 }
 

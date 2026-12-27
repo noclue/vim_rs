@@ -21,7 +21,7 @@ defaults = []
 default-client = ["reqwest", "vc_core/default-client"]
 # reqwest without choosing a TLS library, and tokio's runtime for `TaskTracker`. Without it, set
 # an HTTP stack of your own with `ClientBuilder::http_transport`.
-reqwest = ["dep:reqwest", "vc_core/reqwest", "tokio/rt-multi-thread"]
+reqwest = ["dep:reqwest", "vc_core/reqwest", "tokio/rt-multi-thread", "tokio/time"]
 # `vim_rs::blocking`, for an HTTP stack of your own.
 blocking = ["vc_core/blocking"]
 # `vim_rs::blocking` with ureq and rustls. Needs no async runtime.

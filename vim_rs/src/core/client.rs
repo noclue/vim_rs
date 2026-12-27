@@ -1,5 +1,5 @@
 use std::sync::Arc;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use super::super::types::structs;
 use super::wire_log;
@@ -166,8 +166,9 @@ pub(crate) fn head(text: &str, mut max: usize) -> &str {
 }
 
 /// Faults can be large, and answers have no limit.
-pub(crate) fn limits() -> Limits {
+pub(crate) fn limits(timeout: Option<Duration>) -> Limits {
     let mut limits = Limits::default();
+    limits.timeout = timeout;
     limits.error_body = 1024 * 1024;
     limits.success_body = usize::MAX;
     limits
@@ -333,6 +334,15 @@ pub trait VimClient: Send + Sync {
         mo_id: &'a str,
         property: &'a str,
     ) -> BoxFuture<'a, Result<Option<PropertyValue>>>;
+
+    /// The same client, with a time limit for each request, or `None` if it can't have one.
+    ///
+    /// The [hub](crate::core::hub) uses this, so that a connection that goes silent doesn't hang
+    /// it. The default is `None`.
+    fn with_timeout(&self, timeout: Duration) -> Option<VimClientHandle> {
+        let _ = timeout;
+        None
+    }
 
     /// End the vSphere session if one is active.
     ///
@@ -965,6 +975,10 @@ impl VimClient for Client {
         self.inner.service_content()
     }
 
+    fn with_timeout(&self, timeout: Duration) -> Option<VimClientHandle> {
+        self.inner.with_timeout(timeout)
+    }
+
     fn transport(&self) -> Transport {
         self.inner.transport()
     }
@@ -1042,11 +1056,13 @@ fn json_method_path(svc: &str, mo_type: &str, mo_id: &str, method_name: &str) ->
 
 /// VI JSON API implementation (`/sdk/vim25/{release}`). Crate-private; users hold [`Client`].
 /// The session belongs to the connection.
+#[derive(Clone)]
 pub(crate) struct JsonClient {
     connection: Connection,
     api_release: String,
-    service_content: Option<ServiceContent>,
+    service_content: Option<Arc<ServiceContent>>,
     wire_logging: WireLoggingMode,
+    timeout: Option<Duration>,
 }
 
 impl JsonClient {
@@ -1059,8 +1075,9 @@ impl JsonClient {
         Self {
             connection: connection.clone(),
             api_release: api_release.to_string(),
-            service_content,
+            service_content: service_content.map(Arc::new),
             wire_logging,
+            timeout: None,
         }
     }
 
@@ -1116,7 +1133,8 @@ impl JsonClient {
         );
         let started = Instant::now();
         let request = self.request(method, c.path, json);
-        let sent = self.connection.__send(Api::Vim, request, limits()).await;
+        let limits = limits(self.timeout);
+        let sent = self.connection.__send(Api::Vim, request, limits).await;
         let (response, used) = match sent {
             Ok(answer) => answer,
             Err(err) => {
@@ -1219,6 +1237,13 @@ impl VimClient for JsonClient {
         self.service_content
             .as_ref()
             .expect("JsonClient missing ServiceContent")
+    }
+
+    fn with_timeout(&self, timeout: Duration) -> Option<VimClientHandle> {
+        Some(Arc::new(Self {
+            timeout: Some(timeout),
+            ..self.clone()
+        }))
     }
 
     fn transport(&self) -> Transport {

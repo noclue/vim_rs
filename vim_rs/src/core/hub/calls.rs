@@ -1,14 +1,78 @@
 //! Makes the calls that the core asks for.
 
-use crate::core::client::{Error, Result, VimClientHandle};
+use std::future::poll_fn;
+use std::task::Poll;
+use std::time::Duration;
+
+use crate::core::client::{BoxFuture, Error, Result, VimClientHandle};
 use crate::mo::{ListView, PropertyCollector, PropertyFilter, Task, ViewManager};
 use crate::types::structs::{ManagedObjectReference, WaitOptions};
 
-use super::state::{HubCall, HubValue};
+use super::state::{CallId, HubCall, HubValue};
 
 const MAX_OBJECT_UPDATES: i32 = 256;
 
-pub(super) async fn make(client: VimClientHandle, call: HubCall) -> Result<HubValue> {
+/// How long an answer may take, for a wait in addition to its own time. Only a connection that went
+/// silent should reach this: the first state of a large inventory can take a while.
+const TIMEOUT: Duration = Duration::from_secs(120);
+
+pub(super) type Reply = Result<HubValue>;
+
+/// The open calls of a hub. They survive when a future that polls them is dropped.
+pub(super) struct Calls {
+    client: VimClientHandle,
+    open: Vec<Open>,
+}
+
+struct Open {
+    id: CallId,
+    is_wait: bool,
+    reply: BoxFuture<'static, Reply>,
+}
+
+impl Calls {
+    pub fn new(client: VimClientHandle) -> Self {
+        let open = Vec::new();
+        Self { client, open }
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.open.is_empty()
+    }
+
+    pub fn start(&mut self, id: CallId, call: HubCall) {
+        self.open.push(Open {
+            id,
+            is_wait: matches!(call, HubCall::Wait { .. }),
+            reply: Box::pin(make(self.client.clone(), call)),
+        });
+    }
+
+    /// The next answer, and whether it answers a wait. Needs an open call.
+    pub async fn next(&mut self) -> (CallId, bool, Reply) {
+        let open = &mut self.open;
+        let (index, reply) = poll_fn(|cx| {
+            for (index, call) in open.iter_mut().enumerate() {
+                if let Poll::Ready(reply) = call.reply.as_mut().poll(cx) {
+                    return Poll::Ready((index, reply));
+                }
+            }
+            Poll::Pending
+        })
+        .await;
+        let call = self.open.swap_remove(index);
+        (call.id, call.is_wait, reply)
+    }
+}
+
+pub(super) async fn make(client: VimClientHandle, call: HubCall) -> Reply {
+    let timeout = match call {
+        HubCall::Wait {
+            max_wait_seconds, ..
+        } => TIMEOUT + Duration::from_secs(max_wait_seconds.max(0) as u64),
+        _ => TIMEOUT,
+    };
+    let client = client.with_timeout(timeout).unwrap_or(client);
     let collector =
         |mor: &ManagedObjectReference| PropertyCollector::new(client.clone(), &mor.value);
     let views = || match &client.service_content().view_manager {
@@ -32,8 +96,8 @@ pub(super) async fn make(client: VimClientHandle, call: HubCall) -> Result<HubVa
             let view = views.create_container_view(&container, Some(&kinds), true);
             Ok(HubValue::Object(view.await?))
         }
-        HubCall::CreateListView => {
-            let view = views()?.create_list_view(Some(&[])).await?;
+        HubCall::CreateListView(objects) => {
+            let view = views()?.create_list_view(Some(&objects)).await?;
             Ok(HubValue::Object(view))
         }
         HubCall::DestroyView(mor) => {

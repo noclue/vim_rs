@@ -1,6 +1,6 @@
 # One connection, any HTTP stack: `vc_core`, sans-I/O and `ureq` for `vim_rs`
 
-**Revised 26 December 2026.** Covers phases 5–7 of the [master plan](vc_automation-spec.md) and wins where the two differ. Work orders A1, A2, B1, B2, C1, C2, C3, D1 and E1 are implemented. Live check 3 passed on ESXi 8.0.3, and the SOAP faults were checked on vCenter 8.0.3.
+**Revised 26 December 2026.** Covers phases 5–7 of the [master plan](vc_automation-spec.md) and wins where the two differ. Work orders A1, A2, B1, B2, C1, C2, C3, D1, E1 and E2 are implemented. Live check 3 passed on ESXi 8.0.3, and the SOAP faults were checked on vCenter 8.0.3.
 
 **If you implement this:** take one work order from §10 at a time. The decisions in §2 are final. Signatures shown in Rust are binding; names marked *internal* may change. If the code contradicts a decision or a binding signature, stop and report it. For smaller gaps, choose the simplest behavior that keeps today's, and mention it in the review.
 
@@ -875,12 +875,18 @@ One order, one review, one local commit, with all tests passing. Start the next 
 
 ### E2. Runners and `TaskTracker`
 - **Files:** `core/hub/`, `core/tasks.rs`, `blocking/`.
-- **Proposed additions, from the needs of vtui.** That application uses `CacheManager` and `Monitor` over tokio today, and moves to `Hub::spawn` after 0.8.0.
-  - *Change signal:* one signal per batch of updates, so that a user interface redraws once and not once per object. In the background nobody sees that `poll` returned.
-  - *Status:* connected, retrying since a given time, or ended with an error. So an application can show that its data may be out of date.
+- **Additions from the needs of vtui.** That application uses `CacheManager` and `Monitor` over tokio today, and moves to `Hub::spawn` after 0.8.0.
+  - *Change signal,* `Hub::changes`: one signal per batch of updates, so that a user interface redraws once and not once per object. In the background nobody sees that `poll` returned.
+  - *Status,* `Hub::status`: working, retrying since a given time, or ended with an error. So an application can show that its data may be out of date.
   - *List caches:* `add_list_cache`, as `CacheManager` has.
-  - *Timeout:* each wait gets an HTTP timeout a little longer than `max_wait`. Without one, a connection that goes silent hangs the wait, and `give_up_after` never starts.
+  - *Timeout:* each request gets 2 minutes, and a wait its `max_wait` in addition (`VimClient::with_timeout`). The margin is large because the first state of a large inventory can take a while. Without one, a connection that goes silent hangs the wait, and `give_up_after` never starts.
   - *Not needed:* progress in `TaskWatch`. An `ObjectCache` over `Task` objects shows it, with `info.progress`.
+- **Differences from §8:**
+  - `Hub::wait_task` is public. `HubBuilder::max_wait` takes a `Duration`, like `poll`.
+  - The handle sends a shutdown when the last one is dropped, instead of closing the channel.
+  - `TaskTracker::shutdown` returns when the cleanup is done. Before, it only started it.
+  - In threads, a short call that hangs delays a shutdown until its timeout, because the hub thread makes these calls itself.
+  - Checked on vCenter 8.0.3, over JSON and SOAP, on both runners: the cancel ends an open wait within about 50 ms.
 - **Done when:** the tests of A1 pass on the new implementation. Tests cover: a task added during an open wait on both runners; shutdown during an open wait, also when the server ignores the cancel; a network failure that ends before `give_up_after`; two trackers on one hub; a supplied collector that survives the shutdown; dropping the last handle returns at once, on both runners, and cleans up afterwards.
 - **Owner:** live check 4, and the tracker over JSON and SOAP.
 

@@ -73,7 +73,7 @@ That fallback runs only on a **multi-thread** Tokio runtime (with the reqwest tr
 
 A clone of the connection that you keep, or a second client on it, keeps the session alive when a client is dropped.
 
-Stop PropertyCollector waiters (`Monitor::cancel_wait`, `TaskTracker::shutdown`) and `CacheManager::destroy().await` **before** `close`.
+Stop PropertyCollector waiters (`Monitor::cancel_wait`, `TaskTracker::shutdown`, `Hub::shutdown`) and `CacheManager::destroy().await` **before** `close`.
 
 ---
 

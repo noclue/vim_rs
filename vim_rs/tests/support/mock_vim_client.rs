@@ -72,6 +72,12 @@ pub struct MockVimClient {
     // JSON bodies of the ModifyListView calls.
     modify_list_view_bodies: Mutex<Vec<String>>,
 
+    // The property `info` of all tasks.
+    task_info: Mutex<Option<String>>,
+
+    // Ends an open wait.
+    cancel: tokio::sync::Notify,
+
     // Control CreateListView behavior.
     create_list_view_behavior: Mutex<CreateListViewBehavior>,
 }
@@ -86,6 +92,8 @@ impl MockVimClient {
             block_modify_list_view_at: Mutex::new(None),
             modify_list_view_replies: Mutex::new(VecDeque::new()),
             modify_list_view_bodies: Mutex::new(Vec::new()),
+            task_info: Mutex::new(None),
+            cancel: tokio::sync::Notify::new(),
             create_list_view_behavior: Mutex::new(CreateListViewBehavior::Success),
         }
     }
@@ -95,6 +103,10 @@ impl MockVimClient {
             .lock()
             .unwrap()
             .push_back(reply);
+    }
+
+    pub fn set_task_info(&self, json: String) {
+        *self.task_info.lock().unwrap() = Some(json);
     }
 
     pub fn modify_list_view_bodies(&self) -> Vec<String> {
@@ -152,6 +164,9 @@ impl MockVimClient {
             self.bump(|c| c.destroy_filter += 1);
             return Ok(());
         }
+        if path.ends_with("/CancelWaitForUpdates") {
+            self.cancel.notify_waiters();
+        }
         Ok(())
     }
 
@@ -181,6 +196,13 @@ impl MockVimClient {
             let mor = vim_rs::types::structs::ManagedObjectReference {
                 r#type: MoTypesEnum::ListView,
                 value: "listview-1".to_string(),
+            };
+            return Ok(Bytes::from(miniserde::json::to_string(&mor).into_bytes()));
+        }
+        if path.ends_with("/CreatePropertyCollector") {
+            let mor = vim_rs::types::structs::ManagedObjectReference {
+                r#type: MoTypesEnum::PropertyCollector,
+                value: "pc-2".to_string(),
             };
             return Ok(Bytes::from(miniserde::json::to_string(&mor).into_bytes()));
         }
@@ -215,10 +237,22 @@ impl MockVimClient {
             return reply.unwrap_or(Ok(None));
         }
 
+        if path.starts_with("/Task/") && path.ends_with("/info") {
+            let info = self.task_info.lock().unwrap().clone();
+            return Ok(info.map(|info| Bytes::from(info.into_bytes())));
+        }
+
         if path.contains("/WaitForUpdatesEx") && path.starts_with("/PropertyCollector/") {
             self.bump(|c| c.wait_for_updates_ex += 1);
             let mut rx = self.pc_rx.lock().await;
-            match rx.recv().await {
+            let event = tokio::select! {
+                event = rx.recv() => event,
+                () = self.cancel.notified() => {
+                    let fault = miniserde::json::from_str(r#"{"_typeName":"RequestCanceled"}"#);
+                    Some(PcEvent::Err(Error::MethodFault(Arc::new(fault.unwrap()))))
+                }
+            };
+            match event {
                 Some(PcEvent::None) => return Ok(None),
                 Some(PcEvent::Bytes(b)) => return Ok(Some(b)),
                 Some(PcEvent::Err(e)) => return Err(e),

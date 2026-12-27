@@ -92,7 +92,8 @@ let vms: Vec<Vm> = ObjectRetriever::new(&client)?.retrieve_objects_from_containe
 - Structs from `vim_retrievable!` and `vim_updatable!` work with both APIs.
 - `ureq` trusts Mozilla's certificates, not the system's. For a private CA, set `root_certs` on your own agent and pass it to `ClientBuilder::agent`.
 - For another HTTP library, use the feature `blocking` and implement `BlockingTransport`.
-- Don't call it inside an `async fn`: it blocks the thread. `TaskTracker` has no blocking version yet: to wait for tasks, use `vim_rs::blocking::hub::HubPoller::wait_task`.
+- Don't call it inside an `async fn`: it blocks the thread.
+- `TaskTracker` and the [update hub](#update-hub) do their background work in threads.
 - With the feature `perf`, performance queries are in `vim_rs::blocking::perf`.
 
 ## One connection for both APIs
@@ -271,6 +272,35 @@ async fn monitor_vms(client: &Arc<Client>) -> Result<(), Error> {
 
 Destroy the cache manager before `client.close()`.
 
+## Update hub
+
+`core::hub` does the same with less code of yours: one long poll for any number of caches and tasks. It retries during short outages, starts over when the server lost track, and removes its objects at the end.
+
+```rust
+use std::sync::RwLock;
+use vim_rs::core::hub::{Hub, HubStatus};
+use vim_rs::core::tasks::TaskTracker;
+
+let hub = Hub::builder(client.clone()).spawn()?;               // a tokio task
+let vms = Arc::new(RwLock::new(ObjectCache::<Vm>::new()));
+hub.add_container_cache(Box::new(ReadWriteCacheProxy::new(vms.clone())), &root).await?;
+let task_tracker = TaskTracker::with_hub(&hub);              // shares the poll
+
+let mut changes = hub.changes();
+loop {
+    match changes.next().await {                             // once per batch of updates
+        HubStatus::Working => println!("{} VMs", vms.read().unwrap().len()),
+        HubStatus::Retrying { since, error } => println!("offline since {since:?}: {error}"),
+        HubStatus::Ended(result) => break result?,
+        _ => {}
+    }
+}
+```
+
+- `vim_rs::blocking::hub` has the same without `async`: `run_in_threads()` in place of `spawn()`.
+- `poller()` gives you a hub without a task or thread, which works while you call `poll`. See [`blocking_hub.rs`](https://github.com/noclue/vim_rs/blob/main/examples/snippets/src/blocking_hub.rs).
+- Call `hub.shutdown()` before `client.close()`.
+
 ## Tasks
 
 Methods named `*_Task` return a `Task` managed object. `TaskTracker` waits for them through PropertyCollector. Create one tracker per client and reuse it.
@@ -309,8 +339,9 @@ match result {
 }
 ```
 
-- The monitoring loop starts on the first `wait_any()` (and `wait` uses that path) and stops when every tracked task has finished.
-- Tasks are removed from the shared `ListView` when they reach a terminal state.
+- The first wait starts the background work, and further tasks join the same request. It stops when every task has finished. The tracker's objects stay on the server for another 30 seconds, for the next task.
+- Short network outages are retried for up to 5 minutes.
+- Wait soon after you start a task: vCenter forgets finished ones after a while, and then you get `ErrorKind::TaskNotFound`.
 - A failed task is `Error::TaskFailed` and carries the `MethodFault`.
 - Shut the tracker down before `client.close()`.
 

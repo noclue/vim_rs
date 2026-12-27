@@ -97,7 +97,7 @@
 //! | Feature | Default | Effect |
 //! |---------|---------|--------|
 //! | `default-client` | on | `reqwest` client with rustls. Enables `reqwest`. |
-//! | `reqwest` | on | `ClientBuilder::http_client` for your own `reqwest` client, and `TaskTracker`. |
+//! | `reqwest` | on | `ClientBuilder::http_client` for your own `reqwest` client, and `TaskTracker` and the update hub in a tokio task. |
 //! | `blocking` | off | `vim_rs::blocking`: the API without `async`, for an HTTP stack of your own. |
 //! | `ureq` | off | `vim_rs::blocking` with [ureq](https://docs.rs/ureq) and rustls. |
 //! | `xml` | off | Experimental SOAP/XML. About +500 KB release binary size and +30–40% debug build time. Core VIM only. |

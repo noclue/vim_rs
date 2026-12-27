@@ -6,6 +6,12 @@
 //! use vim_rs::blocking::hub::HubBuilder;
 //!
 //! # fn run(client: vim_rs::blocking::Client, task: ManagedObjectReference) -> vim_rs::core::Result<()> {
+//! // In the background, usable from all threads:
+//! let hub = HubBuilder::new(&client).run_in_threads()?;
+//! let result = hub.wait_task(task.clone())?;
+//! hub.shutdown();
+//!
+//! // Without a thread:
 //! let mut hub = HubBuilder::new(&client).poller()?;
 //! let result = hub.wait_task(task)?;
 //! hub.shutdown()?;
@@ -26,10 +32,10 @@ use crate::mo;
 use crate::types::structs::{ManagedObjectReference, ObjectSpec};
 use crate::types::vim_any::VimAny;
 
-pub use crate::core::hub::{CacheId, Polled, TaskWatch};
+pub use crate::core::hub::{CacheId, HubStatus, Polled, TaskWatch};
 
 /// Like [`crate::core::hub::HubBuilder`], for a blocking [`Client`].
-#[must_use = "a builder does nothing until poller()"]
+#[must_use = "a builder does nothing until run_in_threads() or poller()"]
 pub struct HubBuilder(hub::HubBuilder);
 
 impl HubBuilder {
@@ -42,6 +48,11 @@ impl HubBuilder {
         let client = collector.client.handle();
         let collector = mo::PropertyCollector::new(client, &collector.mo_id);
         Self(self.0.property_collector(collector))
+    }
+
+    /// See [`hub::HubBuilder::max_wait`].
+    pub fn max_wait(self, max_wait: Duration) -> Self {
+        Self(self.0.max_wait(max_wait))
     }
 
     /// See [`hub::HubBuilder::idle_cleanup`].
@@ -59,9 +70,98 @@ impl HubBuilder {
         Self(self.0.cancel_wait_on_filter_change(enabled))
     }
 
+    /// A hub that works in two threads of its own.
+    ///
+    /// Fails if the server has no `ViewManager`, or the threads can't be started. Sends no request.
+    pub fn run_in_threads(self) -> Result<Hub> {
+        self.0.run_in_threads().map(Hub)
+    }
+
     /// See [`hub::HubBuilder::poller`].
     pub fn poller(self) -> Result<HubPoller> {
         self.0.poller().map(HubPoller)
+    }
+}
+
+/// Like [`crate::core::hub::Hub`], but its methods block the thread.
+///
+/// Dropping the last handle ends the hub, and doesn't block. Its threads then clean up on the
+/// server, if the program doesn't end first. To be sure, call [`Self::shutdown`].
+#[derive(Clone)]
+pub struct Hub(pub(super) hub::Hub);
+
+impl Hub {
+    /// The same as [`HubBuilder::new`].
+    pub fn builder(client: &Client) -> HubBuilder {
+        HubBuilder::new(client)
+    }
+
+    /// See [`hub::Hub::add_cache`].
+    pub fn add_cache(
+        &self,
+        cache: Box<dyn Cache + Send + Sync>,
+        objects: Vec<ObjectSpec>,
+    ) -> Result<CacheId> {
+        wait(self.0.add_cache(cache, objects))
+    }
+
+    /// See [`hub::Hub::add_container_cache`].
+    pub fn add_container_cache(
+        &self,
+        cache: Box<dyn Cache + Send + Sync>,
+        container: &ManagedObjectReference,
+    ) -> Result<CacheId> {
+        wait(self.0.add_container_cache(cache, container))
+    }
+
+    /// See [`hub::Hub::add_list_cache`].
+    pub fn add_list_cache(
+        &self,
+        cache: Box<dyn Cache + Send + Sync>,
+        objects: &[ManagedObjectReference],
+    ) -> Result<CacheId> {
+        wait(self.0.add_list_cache(cache, objects))
+    }
+
+    /// See [`hub::Hub::remove_cache`].
+    pub fn remove_cache(&self, id: CacheId) -> Result<()> {
+        wait(self.0.remove_cache(id))
+    }
+
+    /// See [`hub::Hub::wait_task`].
+    pub fn wait_task(&self, task: ManagedObjectReference) -> Result<Option<VimAny>> {
+        wait(self.0.wait_task(task))
+    }
+
+    /// See [`hub::Hub::shutdown`].
+    pub fn shutdown(&self) {
+        wait(self.0.shutdown())
+    }
+
+    /// See [`hub::Hub::ended`].
+    pub fn ended(&self) -> Result<()> {
+        wait(self.0.ended())
+    }
+
+    /// See [`hub::Hub::status`].
+    pub fn status(&self) -> HubStatus {
+        self.0.status()
+    }
+
+    /// See [`hub::Hub::changes`].
+    pub fn changes(&self) -> HubChanges {
+        HubChanges(self.0.changes())
+    }
+}
+
+/// Like [`crate::core::hub::HubChanges`], but it blocks the thread.
+pub struct HubChanges(hub::HubChanges);
+
+impl HubChanges {
+    /// See [`hub::HubChanges::next`].
+    #[allow(clippy::should_implement_trait)]
+    pub fn next(&mut self) -> HubStatus {
+        wait(self.0.next())
     }
 }
 
@@ -85,6 +185,15 @@ impl HubPoller {
         container: &ManagedObjectReference,
     ) -> Result<CacheId> {
         wait(self.0.add_container_cache(cache, container))
+    }
+
+    /// See [`hub::HubPoller::add_list_cache`].
+    pub fn add_list_cache(
+        &mut self,
+        cache: Box<dyn Cache + Send + Sync>,
+        objects: &[ManagedObjectReference],
+    ) -> Result<CacheId> {
+        wait(self.0.add_list_cache(cache, objects))
     }
 
     /// See [`hub::HubPoller::remove_cache`].

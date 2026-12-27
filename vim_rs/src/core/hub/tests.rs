@@ -108,6 +108,7 @@ impl Hub {
             max_wait_seconds: 10,
             idle_cleanup: secs(30),
             give_up_after: secs(300),
+            closing_time: secs(10),
             cancel_wait_on_filter_change: false,
         };
         change(&mut config);
@@ -131,7 +132,8 @@ impl Hub {
             HubCall::CreateContainerView { container, kind } => {
                 format!("+view of {kind} in {}", container.value)
             }
-            HubCall::CreateListView => "+list".into(),
+            HubCall::CreateListView(objects) if objects.is_empty() => "+list".into(),
+            HubCall::CreateListView(objects) => format!("+list of {}", ids(objects)),
             HubCall::DestroyView(v) => format!("-{}", v.value),
             HubCall::AddToListView(_, tasks) => format!("add {}", ids(tasks)),
             HubCall::RemoveFromListView(_, tasks) => format!("remove {}", ids(tasks)),
@@ -758,6 +760,21 @@ fn an_outage_is_retried_and_waiters_stay() {
     assert!(hub.next().is_none());
 }
 
+#[test]
+fn only_caches_count_as_updates() {
+    let mut hub = Hub::new();
+    let _watch = hub.watch("t");
+    hub.serve();
+    hub.wait_reply(Err(fault("InvalidCollectorVersion", None)));
+    hub.serve();
+    hub.updates("1", false, &[("filter3", task_state("t", "running"))]);
+    assert_eq!(hub.core.updates(), 0);
+    let (_cache, _added) = hub.cache(false);
+    hub.serve();
+    hub.updates("2", false, &[("filter5", vm("a"))]);
+    assert_eq!(hub.core.updates(), 1);
+}
+
 /// The server sends lost updates again, but a truncated version works only once.
 #[test]
 fn a_lost_answer() {
@@ -1011,6 +1028,22 @@ fn shutdown_while_a_filter_is_created() {
     calls.sort();
     assert_eq!(calls, ["-filter3", "-pc1", "-view2"]);
     assert!(hub.core.ended().unwrap().is_ok());
+}
+
+/// The runners don't wait forever for a server that is silent.
+#[test]
+fn a_shutdown_without_answers() {
+    let mut hub = Hub::new();
+    let (_cache, _added) = hub.cache(false);
+    hub.serve();
+    hub.core.abandon();
+    assert!(hub.core.ended().is_none());
+    hub.core.command(Command::Shutdown);
+    hub.expect("cancel");
+    hub.expect("-filter3");
+    assert!(hub.next().is_none() && hub.core.ended().is_none());
+    hub.core.abandon();
+    assert!(hub.core.ended().unwrap().is_ok() && hub.next().is_none());
 }
 
 #[test]

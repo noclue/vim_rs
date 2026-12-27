@@ -1,20 +1,16 @@
-use std::future::poll_fn;
-use std::task::Poll;
 use std::time::{Duration, Instant};
 
 use tokio::sync::oneshot;
 
-use crate::core::client::{BoxFuture, Error as ClientError, VimClientHandle};
-use crate::core::error::{Error, Result};
+use crate::core::client::VimClientHandle;
+use crate::core::error::Result;
 use crate::core::pc_cache::Cache;
 use crate::types::structs::{ManagedObjectReference, ObjectSpec};
 use crate::types::vim_any::VimAny;
 
-use super::calls;
-use super::state::{CacheTarget, CallId, Command, Config, HubCall, HubCore, HubValue};
-use super::CacheId;
-
-type Reply = std::result::Result<HubValue, ClientError>;
+use super::calls::Calls;
+use super::state::{CacheTarget, Command, Config, HubCore};
+use super::{gone, whole_seconds, CacheId};
 
 /// A hub without a thread or task of its own: it works while you call it.
 ///
@@ -24,15 +20,8 @@ type Reply = std::result::Result<HubValue, ClientError>;
 /// dropping the `HubPoller` itself leaves its objects on the server until the session ends. Call
 /// [`Self::shutdown`] to remove them.
 pub struct HubPoller {
-    client: VimClientHandle,
     core: HubCore,
-    open: Vec<Open>,
-}
-
-struct Open {
-    id: CallId,
-    is_wait: bool,
-    reply: BoxFuture<'static, Reply>,
+    open: Calls,
 }
 
 /// What [`HubPoller::poll`] did.
@@ -66,16 +55,11 @@ impl TaskWatch {
     }
 }
 
-fn gone() -> Error {
-    Error::internal("The hub is gone".to_string())
-}
-
 impl HubPoller {
     pub(super) fn new(client: VimClientHandle, config: Config) -> Self {
         Self {
-            client,
             core: HubCore::new(config),
-            open: Vec::new(),
+            open: Calls::new(client),
         }
     }
 
@@ -99,6 +83,16 @@ impl HubPoller {
         container: &ManagedObjectReference,
     ) -> Result<CacheId> {
         let target = CacheTarget::Container(container.clone());
+        self.add(cache, target).await
+    }
+
+    /// Like [`Self::add_cache`], for exactly these objects.
+    pub async fn add_list_cache(
+        &mut self,
+        cache: Box<dyn Cache + Send + Sync>,
+        objects: &[ManagedObjectReference],
+    ) -> Result<CacheId> {
+        let target = CacheTarget::List(objects.to_vec());
         self.add(cache, target).await
     }
 
@@ -152,19 +146,17 @@ impl HubPoller {
     /// Sends what is due, then waits for updates, at most `max_wait`.
     ///
     /// `max_wait` is how long the *server* waits while nothing changes. It answers a change at
-    /// once, so a long `max_wait` doesn't delay updates. If your HTTP client has a timeout, stay
-    /// below it: otherwise every quiet wait looks like an outage. `max_wait` is rounded up to whole
-    /// seconds. With zero, the server answers after one check.
+    /// once, so a long `max_wait` doesn't delay updates. It is rounded up to whole seconds. With
+    /// zero, the server answers after one check.
+    ///
+    /// If nothing at all comes for two minutes more than that, the connection counts as broken. If
+    /// your HTTP client has a shorter limit for a quiet connection, stay below it.
     /// Returns early when there are updates, or nothing to wait for. See [`Polled`] for when to
     /// call it again.
     ///
     /// An error means that the hub has ended, for example with the session.
     pub async fn poll(&mut self, max_wait: Duration) -> Result<Polled> {
-        let seconds = max_wait
-            .as_secs()
-            .saturating_add(u64::from(max_wait.subsec_nanos() > 0));
-        self.core
-            .set_max_wait(seconds.try_into().unwrap_or(i32::MAX));
+        self.core.set_max_wait(whole_seconds(max_wait));
         loop {
             // A result that didn't come with a wait, but for example from reading the task.
             if self.core.is_running() && self.core.take_task_ended() {
@@ -228,28 +220,14 @@ impl HubPoller {
             let Some((id, call)) = self.core.next_call(Instant::now(), allow_wait) else {
                 return;
             };
-            self.open.push(Open {
-                id,
-                is_wait: matches!(call, HubCall::Wait { .. }),
-                reply: Box::pin(calls::make(self.client.clone(), call)),
-            });
+            self.open.start(id, call);
         }
     }
 
     /// Hands the next reply to the core. Returns whether it answers a wait.
     async fn next_reply(&mut self) -> bool {
-        let open = &mut self.open;
-        let (index, reply) = poll_fn(|cx| {
-            for (index, call) in open.iter_mut().enumerate() {
-                if let Poll::Ready(reply) = call.reply.as_mut().poll(cx) {
-                    return Poll::Ready((index, reply));
-                }
-            }
-            Poll::Pending
-        })
-        .await;
-        let call = self.open.swap_remove(index);
-        self.core.reply(call.id, Instant::now(), reply);
-        call.is_wait
+        let (id, is_wait, reply) = self.open.next().await;
+        self.core.reply(id, Instant::now(), reply);
+        is_wait
     }
 }

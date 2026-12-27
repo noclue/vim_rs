@@ -214,6 +214,26 @@ fn a_dropped_poll_goes_on_and_shutdown_cancels_it() {
     assert!(flow.step().unwrap().is_ok());
 }
 
+/// Otherwise a connection that goes silent would hang the hub.
+#[test]
+fn every_request_has_a_time_limit() {
+    let (outbox, _client, mut hub) = connect();
+    let mut flow = Flow::new(hub.watch(task()));
+    assert!(flow.step().is_none());
+    let create = outbox.take_requests().remove(0);
+    assert_eq!(create.limits.timeout, Some(SECOND * 120));
+    drop(flow);
+
+    let (outbox, _client, mut hub) = connect();
+    let _watch = drive(&outbox, hub.watch(task())).0.unwrap();
+    let wait = open_wait(&outbox, &mut hub);
+    assert_eq!(wait.limits.timeout, Some(SECOND * 130));
+    let late = TransportError::new(TransportErrorKind::Timeout, true, "silent");
+    outbox.reply(wait.id, Err(late));
+    let polled = drive(&outbox, hub.poll(SECOND)).0.unwrap();
+    assert!(polled.not_before.is_some());
+}
+
 #[test]
 fn a_retry_pause_is_reported() {
     let (outbox, client, mut hub) = connect();
