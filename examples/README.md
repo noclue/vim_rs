@@ -59,6 +59,7 @@ A `.env` file in the working directory is loaded automatically by the shared `sn
 
 | Binary | Summary |
 |--------|---------|
+| `blocking_hub` | `vim_rs::blocking::hub` over `ureq`: watch all VMs and a task with one long poll, in a plain loop. |
 | `blocking_perf` | `vim_rs::blocking::perf` over `ureq`: CPU and memory usage of all powered-on VMs, repeated in a plain loop. |
 | `blocking_vms` | `vim_rs::blocking` over `ureq`: all VMs with their power state, without `async` or tokio. JSON or SOAP. |
 | `dynamic_property_fetch` | `Client::fetch_property` for arbitrary properties (here: root folder `permission` as JSON). |

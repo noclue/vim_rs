@@ -60,9 +60,12 @@ use tokio::sync::{mpsc, oneshot, RwLock};
 use crate::core::client::{fault_is, Error as ClientError, VimClientHandle};
 use crate::core::error::{Error, Result};
 use crate::core::pc_cache::{CacheAction, CacheManager, ObjectCache, ObjectCacheListener};
+use crate::core::pc_helpers::Queriable;
 use crate::mo::{ListView, ViewManager};
 use crate::types::enums::{MoTypesEnum, TaskInfoStateEnum};
-use crate::types::structs::{ManagedObjectReference, MethodFault};
+use crate::types::structs::{
+    ManagedObjectReference, MethodFault, PropertyChange, PropertySpec, TaskInfo,
+};
 use crate::types::vim_any::VimAny;
 use vim_macros::vim_updatable;
 
@@ -437,7 +440,7 @@ fn task_mor(task_id: String) -> ManagedObjectReference {
 }
 
 /// Gives the original result to the first waiter and copies to the others.
-fn deliver(mut waiters: Vec<Waiter>, result: Result<Option<VimAny>>) {
+pub(crate) fn deliver(mut waiters: Vec<Waiter>, result: Result<Option<VimAny>>) {
     waiters.retain(|tx| !tx.is_closed());
     let mut waiters = waiters.into_iter();
     let Some(first) = waiters.next() else {
@@ -466,14 +469,46 @@ fn is_task_not_found(fault: &MethodFault, task_id: &str) -> bool {
     if !fault_is(fault, StructType::ManagedObjectNotFound) {
         return false;
     }
-    let object = fault
-        .extra_fields_
-        .get("obj")
-        .and_then(|obj| from_value::<ManagedObjectReference>(obj).ok());
-    match object {
+    match fault_object(fault) {
         Some(object) => object.value == task_id,
         // The call named only this task.
         None => true,
+    }
+}
+
+/// The object that a `ManagedObjectNotFound` fault is about.
+pub(crate) fn fault_object(fault: &MethodFault) -> Option<ManagedObjectReference> {
+    from_value(fault.extra_fields_.get("obj")?).ok()
+}
+
+pub(crate) fn task_prop_spec() -> PropertySpec {
+    TaskUpdate::prop_spec()
+}
+
+/// The value of the property `info`.
+pub(crate) fn task_info(info: PropertyChange) -> Result<TaskInfo> {
+    match info.val {
+        Some(VimAny::Object(object)) => object
+            .as_any_box()
+            .downcast::<TaskInfo>()
+            .map(|info| *info)
+            .map_err(|_| Error::internal("The task info has an unexpected type".to_string())),
+        _ => Err(Error::missing_required_field("info".to_string())),
+    }
+}
+
+/// The result of a finished task. `None` while it is queued or running.
+///
+/// `cancelled` alone means only that someone asked for it: the task can still succeed.
+pub(crate) fn task_result(info: TaskInfo) -> Option<Result<Option<VimAny>>> {
+    match info.state {
+        TaskInfoStateEnum::Success => Some(Ok(info.result)),
+        TaskInfoStateEnum::Error if info.cancelled => Some(Err(Error::task_cancelled())),
+        TaskInfoStateEnum::Error => Some(Err(match info.error {
+            Some(error) => Error::task_failed(error),
+            None => Error::internal("Task failed but no error detail returned".to_string()),
+        })),
+        _ => None,
     }
 }
 
@@ -559,39 +594,17 @@ impl TaskListener {
         // Only terminal tasks should be evicted by the listener; still, be defensive.
         let task_id = task.id.value.clone();
 
-        let result: Option<Result<Option<VimAny>>> = match task.info.state {
-            TaskInfoStateEnum::Success => Some(Ok(task.info.result)),
-            TaskInfoStateEnum::Error => {
-                if task.info.cancelled {
-                    Some(Err(Error::task_cancelled()))
-                } else {
-                    match task.info.error {
-                        None => Some(Err(Error::internal(
-                            "Task failed but no error detail returned".to_string(),
-                        ))),
-                        Some(error) => Some(Err(Error::task_failed(error))),
-                    }
-                }
+        let (cancelled, state) = (task.info.cancelled, task.info.state.clone());
+        let result = task_result(task.info).unwrap_or_else(|| {
+            if cancelled {
+                return Err(Error::task_cancelled());
             }
-            _ => {
-                if task.info.cancelled {
-                    Some(Err(Error::task_cancelled()))
-                } else {
-                    error!(
-                        "Task {} removed from cache in unexpected state {:?}",
-                        task_id, task.info.state
-                    );
-                    Some(Err(Error::internal(format!(
-                        "Task removed in unexpected state: {:?}",
-                        task.info.state
-                    ))))
-                }
-            }
-        };
-
-        if let Some(r) = result {
-            let _ = self.tx.send((task_id, r));
-        }
+            error!("Task {task_id} removed from cache in unexpected state {state:?}");
+            Err(Error::internal(format!(
+                "Task removed in unexpected state: {state:?}"
+            )))
+        });
+        let _ = self.tx.send((task_id, result));
     }
 }
 

@@ -32,6 +32,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - `vim_rs::blocking`: all managed objects, `ObjectRetriever`, `CacheManager` and `RootObjects` without `async`. The feature `ureq` brings an HTTP client, `blocking` is for your own. Neither needs a tokio runtime.
+- `core::hub::HubPoller` and `blocking::hub::HubPoller`: keep any number of caches up to date and wait for tasks with a single long poll, driven by your own loop. They retry during short outages, and need no runtime.
+- `Cache` has the new methods `begin_resync`, `end_resync` and `on_error` with empty defaults. Only the hub calls them. `ObjectCacheListener::on_error` passes the last one on.
 - `vim_rs::blocking::perf`: all performance queries without `async`. The query builders in `vim_rs::perf` have a new type parameter for the client, with a default, so existing code compiles unchanged.
 - `Client::from_connection`, `ClientBuilder::from_connection` and `Client::connection`: one connection for `vim_rs` and `vc_auto`. From vCenter 8.0 U3 they share one session, and closing either client closes both.
 - `vc_core::ConnectionBuilder::separate_sessions`, to test the two sessions of older vCenters on a newer one.
@@ -52,6 +54,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- `ObjectCache`: when the server sends the whole state of a known object again, properties that have no value any more are cleared. Before, the old value stayed, for example after a cancelled wait.
 - SOAP: faults inside of data are read, for example in `TaskInfo.error` and `MissingProperty.fault`. Before, a failed task or an object with an unreadable property couldn't be parsed at all. The server's text is in `extra_fields_["faultstring"]`, as over JSON.
 - SOAP: the server's text of a fault that a call returns is no longer lost. It is in `extra_fields_["faultstring"]` too.
 - SOAP: a property that can't be read returns its fault, as over JSON. Before, it looked like a property without a value, also when the session had ended.

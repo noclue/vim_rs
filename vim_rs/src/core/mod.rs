@@ -1,6 +1,7 @@
 pub mod client;
 pub mod error;
 pub(crate) mod helpers;
+pub mod hub;
 #[cfg(feature = "perf")]
 pub(crate) mod join;
 pub mod pc_cache;

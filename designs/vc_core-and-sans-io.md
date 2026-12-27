@@ -1,6 +1,6 @@
 # One connection, any HTTP stack: `vc_core`, sans-I/O and `ureq` for `vim_rs`
 
-**Revised 26 December 2026.** Covers phases 5–7 of the [master plan](vc_automation-spec.md) and wins where the two differ. Work orders A1, A2, B1, B2, C1, C2, C3 and D1 are implemented. Live check 3 passed on ESXi 8.0.3, and the SOAP faults were checked on vCenter 8.0.3.
+**Revised 26 December 2026.** Covers phases 5–7 of the [master plan](vc_automation-spec.md) and wins where the two differ. Work orders A1, A2, B1, B2, C1, C2, C3, D1 and E1 are implemented. Live check 3 passed on ESXi 8.0.3, and the SOAP faults were checked on vCenter 8.0.3.
 
 **If you implement this:** take one work order from §10 at a time. The decisions in §2 are final. Signatures shown in Rust are binding; names marked *internal* may change. If the code contradicts a decision or a binding signature, stop and report it. For smaller gaps, choose the simplest behavior that keeps today's, and mention it in the review.
 
@@ -857,10 +857,30 @@ One order, one review, one local commit, with all tests passing. Start the next 
 ### E1. `HubCore` and the poller
 - **Files:** `vim_rs/src/core/hub/`, `core/pc_cache.rs` (resync methods).
 - **Do:** §8 except `spawn`, `run_in_threads` and `TaskTracker`.
+- **Differences from §8, found while building it:**
+  - *Early updates:* with a wait and `CreateFilter` open together, the server can send a new filter's objects before we know its ID. They are kept until `CreateFilter` is answered. Dropping them would lose the cache's first state.
+  - *Task leaves the view:* it isn't reported as `TaskNotFound` at once, but added again. A deleted task is unresolved then. The update can also be from before the task was watched a second time.
+  - *Old collector:* the reply to a wait on a replaced collector is ignored.
+  - *Lost list view:* a new view and filter, without a resync. The other caches aren't affected.
+  - *Lost answers:* after an outage the wait repeats the same version, and the server sends those updates again, as the API documents. A truncated version works only once, so the hub does a resync then. `vcsim` can't resend.
+  - *Filter calls and tasks being added* are tied to their collector and their watch. An answer that belongs to an earlier one is ignored.
+  - *Lost answer while adding tasks:* the server may have added them. They are added again and then read, see the next point.
+  - *Watching a task again:* the server compares the state of our version with the current one, so it doesn't repeat what it has told us. Taking a task out of the view and adding it again between two waits sends nothing (seen on 8.0.3; `vcsim` does send it). So the hub reads such a task once directly. If it is still running, the next change comes as an update.
+  - *`HubPoller::watch`* fails if the hub can't watch. What concerns the task, like `TaskNotFound`, comes from the `TaskWatch`.
+  - *Endless restarts:* after 16 cancelled waits or lost collectors without a good answer in between, the hub ends with the error.
+  - *`HubCall`* names the collector and view, and `ModifyListView` is split into one call that adds and one that removes. `next_call` has a parameter that says whether a wait can start.
+  - `HubBuilder::new(client)` creates the builder. `Hub::builder` can follow with `Hub` in E2, and so do `max_wait`, `spawn` and `run_in_threads`.
+  - `blocking::hub::HubPoller` is part of this order already.
 - **Done when:** each of the 12 rules has a test on `HubCore`, and the poller runs on `Outbox` without a runtime, including `not_before` during a retry pause. Tests cover a shutdown that arrives during an open `Wait`, during an open `CreateFilter`, and during a retry pause. One test drops a `poll` future in the middle and continues.
 
 ### E2. Runners and `TaskTracker`
 - **Files:** `core/hub/`, `core/tasks.rs`, `blocking/`.
+- **Proposed additions, from the needs of vtui.** That application uses `CacheManager` and `Monitor` over tokio today, and moves to `Hub::spawn` after 0.8.0.
+  - *Change signal:* one signal per batch of updates, so that a user interface redraws once and not once per object. In the background nobody sees that `poll` returned.
+  - *Status:* connected, retrying since a given time, or ended with an error. So an application can show that its data may be out of date.
+  - *List caches:* `add_list_cache`, as `CacheManager` has.
+  - *Timeout:* each wait gets an HTTP timeout a little longer than `max_wait`. Without one, a connection that goes silent hangs the wait, and `give_up_after` never starts.
+  - *Not needed:* progress in `TaskWatch`. An `ObjectCache` over `Task` objects shows it, with `info.progress`.
 - **Done when:** the tests of A1 pass on the new implementation. Tests cover: a task added during an open wait on both runners; shutdown during an open wait, also when the server ignores the cancel; a network failure that ends before `give_up_after`; two trackers on one hub; a supplied collector that survives the shutdown; dropping the last handle returns at once, on both runners, and cleans up afterwards.
 - **Owner:** live check 4, and the tracker over JSON and SOAP.
 
