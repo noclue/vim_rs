@@ -45,7 +45,7 @@ jobs:
           - label: no-default
             features: "--no-default-features --features perf,xml"
           - label: ureq
-            features: "--no-default-features --features ureq,xml"
+            features: "--no-default-features --features ureq,xml,perf"
           - label: default-ureq
             features: "--features ureq"
           - label: reqwest

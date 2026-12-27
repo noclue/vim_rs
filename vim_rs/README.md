@@ -92,7 +92,8 @@ let vms: Vec<Vm> = ObjectRetriever::new(&client)?.retrieve_objects_from_containe
 - Structs from `vim_retrievable!` and `vim_updatable!` work with both APIs.
 - `ureq` trusts Mozilla's certificates, not the system's. For a private CA, set `root_certs` on your own agent and pass it to `ClientBuilder::agent`.
 - For another HTTP library, use the feature `blocking` and implement `BlockingTransport`.
-- Don't call it inside an `async fn`: it blocks the thread. `TaskTracker` and `vim_rs::perf` have no blocking version yet.
+- Don't call it inside an `async fn`: it blocks the thread. `TaskTracker` has no blocking version yet.
+- With the feature `perf`, performance queries are in `vim_rs::blocking::perf`.
 
 ## One connection for both APIs
 

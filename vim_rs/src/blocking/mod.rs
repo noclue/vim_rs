@@ -30,17 +30,21 @@
 //! Types can't stop you from calling this API inside an `async fn`, where it blocks a thread of
 //! the runtime. Use tokio's `spawn_blocking` there.
 //!
-//! `TaskTracker` and `vim_rs::perf` have no blocking version yet.
+//! With the feature `perf`, performance queries are in `vim_rs::blocking::perf`. `TaskTracker` has no
+//! blocking version yet.
 
 // How it works: the managed objects are plain code. The client calls below them, and helpers with
 // several steps such as `ObjectRetriever`, run the async code of `core` with `wait`. The HTTP stack
-// blocks when it is polled, so such a future is ready at the first poll. That only holds as long
-// as the shared code has no timers and doesn't wait for another task.
+// blocks when it is polled, so such a future is usually ready at the first poll. It may wait for
+// another thread, for example for a lock. The shared code must not use timers or spawn tasks:
+// nothing would run them.
 
 mod cache;
 mod client;
 #[rustfmt::skip]
 pub mod mo;
+#[cfg(feature = "perf")]
+pub mod perf;
 mod retrieve;
 mod root_objects;
 

@@ -1,6 +1,6 @@
 # One connection, any HTTP stack: `vc_core`, sans-I/O and `ureq` for `vim_rs`
 
-**Revised 26 December 2026.** Covers phases 5–7 of the [master plan](vc_automation-spec.md) and wins where the two differ. Work orders A1, A2, B1, B2, C1 and C2 are implemented.
+**Revised 26 December 2026.** Covers phases 5–7 of the [master plan](vc_automation-spec.md) and wins where the two differ. Work orders A1, A2, B1, B2, C1, C2 and C3 are implemented.
 
 **If you implement this:** take one work order from §10 at a time. The decisions in §2 are final. Signatures shown in Rust are binding; names marked *internal* may change. If the code contradicts a decision or a binding signature, stop and report it. For smaller gaps, choose the simplest behavior that keeps today's, and mention it in the review.
 
@@ -538,7 +538,7 @@ impl VirtualMachine {
 | `Client`, `ClientBuilder` | `core::client`. The builder supports JSON, SOAP and Auto. It has `http_transport(impl BlockingTransport)`, `from_connection(&blocking::Connection)`, and with the feature `ureq` also `agent(ureq::Agent)` and `insecure` |
 | `ObjectRetriever`, `CacheManager`, `Monitor`, `RootObjects`, `VsanObjectCatalog` | the types of the same name |
 | `TaskTracker`, `Hub`, `HubPoller`, `TaskWatch` | §8 |
-| `perf` | `PerfClient` and the query builders that end in `fetch` |
+| `perf` | `PerfClient`, and `fetch` on the query builders, which are shared |
 
 - **No async type may leak out.** These methods return or take one today, so their blocking versions use the blocking types: `RootObjects::client` and all its factory methods, the same on `VsanObjectCatalog`, `PerfClient::raw`, `PreparedQuery::client`, and the closures of `PerfBatch::group` and `typed_group`.
 - **Parallel perf requests:** a blocking connection sends one request at a time, so `concurrency(n)` has no effect in `blocking::perf`. Document it.
@@ -843,7 +843,7 @@ One order, one review, one local commit, with all tests passing. Start the next 
 
 ### C3. Blocking perf
 - **Files:** `vim_rs/src/blocking/perf.rs`.
-- **Do:** wrap `PerfClient` and the query builders. Never hand out the inner async client.
+- **Do:** wrap `PerfClient`. The query builders are generic over the client, with the async one as default, so only `fetch` exists twice. The blocking managed objects count as entity kinds too. Never hand out the inner async client.
 - **Done when:** the canned-reply test of A2 also passes in its blocking form.
 
 ### D1. SOAP on `Transport`
