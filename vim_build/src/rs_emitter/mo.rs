@@ -12,12 +12,16 @@ use crate::vim_model::ManagedObject;
 use crate::vim_model::Method;
 use crate::vim_model::Model;
 use crate::vim_model::Struct;
+use convert_case::{Case, Casing};
 
+/// Emits a managed object with async methods, or its blocking twin. Both have the same code. Only
+/// the client type and `.await` differ, and the twin uses the request types of the async module.
 pub struct ManagedObjectEmitter<'a> {
     mo: &'a ManagedObject,
     vim_model: &'a Model,
     printer: &'a mut dyn Printer,
     tdf: TypeDefResolver<'a>,
+    blocking: bool,
 }
 
 impl<'a> ManagedObjectEmitter<'a> {
@@ -25,12 +29,14 @@ impl<'a> ManagedObjectEmitter<'a> {
         mo: &'a ManagedObject,
         printer: &'a mut dyn Printer,
         vim_model: &'a Model,
+        blocking: bool,
     ) -> ManagedObjectEmitter<'a> {
         ManagedObjectEmitter {
             mo,
             vim_model,
             printer,
             tdf: TypeDefResolver::new_with_root_package(vim_model, "crate::types".to_string()),
+            blocking,
         }
     }
 
@@ -38,15 +44,21 @@ impl<'a> ManagedObjectEmitter<'a> {
         self.emit_imports()?;
         self.emit_mo_struct()?;
         self.emit_impl()?;
-        self.emit_request_types()?;
-        // self.emit_footer()?;
+        if !self.blocking {
+            self.emit_request_types()?;
+        }
         Ok(())
     }
 
     fn emit_imports(&mut self) -> Result<()> {
-        self.printer.println("use std::sync::Arc;")?;
-        self.printer
-            .println("use crate::core::client::{VimClient, Result};")?;
+        if self.blocking {
+            self.printer.println("use crate::blocking::Client;")?;
+            self.printer.println("use crate::core::client::Result;")?;
+        } else {
+            self.printer.println("use std::sync::Arc;")?;
+            self.printer
+                .println("use crate::core::client::{VimClient, Result};")?;
+        }
         Ok(())
     }
 
@@ -57,8 +69,12 @@ impl<'a> ManagedObjectEmitter<'a> {
         self.printer
             .println(&format!("pub struct {} {{", struct_name))?;
         self.printer.indent();
-        self.printer.println("client: Arc<dyn VimClient>,")?;
-        self.printer.println("mo_id: String,")?;
+        if self.blocking {
+            self.printer.println("pub(crate) client: Client,")?;
+        } else {
+            self.printer.println("client: Arc<dyn VimClient>,")?;
+        }
+        self.printer.println("pub(crate) mo_id: String,")?;
         self.printer.dedent();
         self.printer.println("}")?;
         Ok(())
@@ -76,12 +92,17 @@ impl<'a> ManagedObjectEmitter<'a> {
     }
 
     fn emit_new(&mut self) -> Result<()> {
+        let (parameter, field) = if self.blocking {
+            ("client: &Client", "client: client.clone(),")
+        } else {
+            ("client: Arc<dyn VimClient>", "client,")
+        };
         self.printer
-            .println("pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {")?;
+            .println(&format!("pub fn new({parameter}, mo_id: &str) -> Self {{"))?;
         self.printer.indent();
         self.printer.println("Self {")?;
         self.printer.indent();
-        self.printer.println("client,")?;
+        self.printer.println(field)?;
         self.printer.println("mo_id: mo_id.to_string(),")?;
         self.printer.dedent();
         self.printer.println("}")?;
@@ -97,16 +118,12 @@ impl<'a> ManagedObjectEmitter<'a> {
         Ok(())
     }
 
-    fn emit_method(&mut self, method: &Method) -> Result<()> {
-        self.emit_docstring(method)?;
-
-        let request_type = get_request_type(method, self.vim_model)?;
+    /// Prints a method up to its opening brace.
+    fn emit_signature(&mut self, method: &Method, prefix: &str) -> Result<()> {
         let method_name = to_fn_name(&method.name);
         self.printer.print_indent()?;
-        self.printer
-            .print(&format!("pub async fn {}(&self", method_name))?;
-
-        if let Some(request_type) = request_type {
+        self.printer.print(&format!("{prefix} {method_name}(&self"))?;
+        if let Some(request_type) = get_request_type(method, self.vim_model)? {
             for (_, field) in &request_type.borrow().fields {
                 self.printer.print(&format!(
                     ", {}: {}",
@@ -115,27 +132,43 @@ impl<'a> ManagedObjectEmitter<'a> {
                 ))?;
             }
         }
-        match &method.output {
+        let output = match &method.output {
             Some(output) => {
                 let res_type = self.tdf.to_rust_field_type(output)?;
                 if method.optional_response {
-                    self.printer
-                        .print(&format!(") -> Result<Option<{}>> {{", res_type))?;
+                    format!("Option<{res_type}>")
                 } else {
-                    self.printer
-                        .print(&format!(") -> Result<{}> {{", res_type))?;
+                    res_type
                 }
             }
-            None => {
-                self.printer.print(") -> Result<()> {")?;
-            }
-        }
+            None => "()".to_string(),
+        };
+        self.printer.print(&format!(") -> Result<{output}> {{"))?;
+        Ok(())
+    }
+
+    fn emit_method(&mut self, method: &Method) -> Result<()> {
+        self.emit_docstring(method)?;
+        let (prefix, wait) = if self.blocking {
+            // So that an application compiles only the methods that it uses.
+            self.printer.println("#[inline]")?;
+            ("pub fn", "")
+        } else {
+            ("pub async fn", ".await")
+        };
+        self.emit_signature(method, prefix)?;
+        let request_type = get_request_type(method, self.vim_model)?;
         self.printer.indent();
         self.printer.newline()?;
         if let Some(request_type) = request_type {
             self.printer.print_indent()?;
             self.printer.print(&format!(
-                "let input = {} {{",
+                "let input = {}{} {{",
+                if self.blocking {
+                    format!("crate::mo::{}::", self.mo.name.to_case(Case::Snake))
+                } else {
+                    String::new()
+                },
                 request_type.borrow().rust_name()
             ))?;
             for (_, field) in &request_type.borrow().fields {
@@ -169,7 +202,7 @@ impl<'a> ManagedObjectEmitter<'a> {
                     Some(_) => {
                         let res_type = self.tdf.to_rust_field_type(method.output.as_ref().unwrap())?;
                         self.printer.println(&format!(
-                            "let pv_opt = self.client.fetch_property_raw(\"{service_name}\", \"{mo_type_name}\", &self.mo_id, \"{method_or_prop}\").await?;"
+                            "let pv_opt = self.client.fetch_property_raw(\"{service_name}\", \"{mo_type_name}\", &self.mo_id, \"{method_or_prop}\"){wait}?;"
                         ))?;
                         if method.optional_response {
                             self.printer.println("match pv_opt {")?;
@@ -193,7 +226,7 @@ impl<'a> ManagedObjectEmitter<'a> {
                     None => {
                         // Void GET is unusual but handle gracefully
                         self.printer.println(&format!(
-                            "let _ = self.client.fetch_property_raw(\"\", \"{mo_type_name}\", &self.mo_id, \"{method_or_prop}\").await?;"
+                            "let _ = self.client.fetch_property_raw(\"\", \"{mo_type_name}\", &self.mo_id, \"{method_or_prop}\"){wait}?;"
                         ))?;
                         self.printer.println("Ok(())")?;
                     }
@@ -213,7 +246,7 @@ impl<'a> ManagedObjectEmitter<'a> {
                         let output_dt = method.output.as_ref().unwrap();
                         if method.optional_response {
                             self.printer.println(&format!(
-                                "let bytes_opt = self.client.invoke_optional(\"{service_name}\", \"{mo_type_name}\", &self.mo_id, \"{method_or_prop}\", {params_arg}).await?;"
+                                "let bytes_opt = self.client.invoke_optional(\"{service_name}\", \"{mo_type_name}\", &self.mo_id, \"{method_or_prop}\", {params_arg}){wait}?;"
                             ))?;
                             self.printer.println("match bytes_opt {")?;
                             self.printer.indent();
@@ -227,7 +260,7 @@ impl<'a> ManagedObjectEmitter<'a> {
                             self.printer.println("}")?;
                         } else {
                             self.printer.println(&format!(
-                                "let bytes = self.client.invoke(\"{service_name}\", \"{mo_type_name}\", &self.mo_id, \"{method_or_prop}\", {params_arg}).await?;"
+                                "let bytes = self.client.invoke(\"{service_name}\", \"{mo_type_name}\", &self.mo_id, \"{method_or_prop}\", {params_arg}){wait}?;"
                             ))?;
                             let decode_bytes =
                                 mo_soap_response_unmarshal_expr(output_dt, "&bytes");
@@ -239,7 +272,7 @@ impl<'a> ManagedObjectEmitter<'a> {
                     }
                     None => {
                         self.printer.println(&format!(
-                            "self.client.invoke_void(\"{service_name}\", \"{mo_type_name}\", &self.mo_id, \"{method_or_prop}\", {params_arg}).await"
+                            "self.client.invoke_void(\"{service_name}\", \"{mo_type_name}\", &self.mo_id, \"{method_or_prop}\", {params_arg}){wait}"
                         ))?;
                     }
                 }
@@ -337,12 +370,12 @@ impl<'a> ManagedObjectEmitter<'a> {
 
         // Emit struct definition
         self.printer
-            .println(&format!("struct {struct_name}{lt} {{"))?;
+            .println(&format!("pub(crate) struct {struct_name}{lt} {{"))?;
         self.printer.indent();
         for (_, field) in &struct_ref.fields {
             let field_name = field.rust_name();
             self.printer.println(&format!(
-                "{}: {},",
+                "pub(crate) {}: {},",
                 field_name,
                 self.tdf.to_rust_param_type(field, Some("a".to_string()))?
             ))?;

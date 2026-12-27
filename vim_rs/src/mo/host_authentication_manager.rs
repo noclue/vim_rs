@@ -49,7 +49,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HostAuthenticationManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HostAuthenticationManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {

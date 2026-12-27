@@ -8,7 +8,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VsanRemoteDatastoreSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VsanRemoteDatastoreSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -309,8 +309,8 @@ impl VsanRemoteDatastoreSystem {
         Ok(result)
     }
 }
-struct VsanCreateDatastoreSourceRequestType<'a> {
-    datastore_source: &'a crate::types::structs::VsanHciMeshDatastoreSource,
+pub(crate) struct VsanCreateDatastoreSourceRequestType<'a> {
+    pub(crate) datastore_source: &'a crate::types::structs::VsanHciMeshDatastoreSource,
 }
 
 impl<'a> miniserde::Serialize for VsanCreateDatastoreSourceRequestType<'a> {
@@ -335,8 +335,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanCreateDatastoreSourceRequestTypeSer<'b,
         }
     }
 }
-struct VsanDestroyDatastoreSourceRequestType<'a> {
-    datastore_source: &'a crate::types::structs::VsanHciMeshDatastoreSource,
+pub(crate) struct VsanDestroyDatastoreSourceRequestType<'a> {
+    pub(crate) datastore_source: &'a crate::types::structs::VsanHciMeshDatastoreSource,
 }
 
 impl<'a> miniserde::Serialize for VsanDestroyDatastoreSourceRequestType<'a> {
@@ -361,10 +361,10 @@ impl<'b, 'a> miniserde::ser::Map for VsanDestroyDatastoreSourceRequestTypeSer<'b
         }
     }
 }
-struct MountPrecheckRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    datastore: &'a crate::types::structs::ManagedObjectReference,
-    server_cluster_info: Option<&'a crate::types::structs::VcRemoteVsanServerClusterInfo>,
+pub(crate) struct MountPrecheckRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) datastore: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) server_cluster_info: Option<&'a crate::types::structs::VcRemoteVsanServerClusterInfo>,
 }
 
 impl<'a> miniserde::Serialize for MountPrecheckRequestType<'a> {
@@ -396,9 +396,9 @@ impl<'b, 'a> miniserde::ser::Map for MountPrecheckRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct VsanPrecheckDatastoreSourceRequestType<'a> {
-    datastore_source: &'a crate::types::structs::VsanHciMeshDatastoreSource,
-    operation: Option<&'a str>,
+pub(crate) struct VsanPrecheckDatastoreSourceRequestType<'a> {
+    pub(crate) datastore_source: &'a crate::types::structs::VsanHciMeshDatastoreSource,
+    pub(crate) operation: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for VsanPrecheckDatastoreSourceRequestType<'a> {
@@ -429,8 +429,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanPrecheckDatastoreSourceRequestTypeSer<'
         }
     }
 }
-struct VsanQueryDatastoreSourceRequestType<'a> {
-    vc_hosts: Option<&'a [String]>,
+pub(crate) struct VsanQueryDatastoreSourceRequestType<'a> {
+    pub(crate) vc_hosts: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for VsanQueryDatastoreSourceRequestType<'a> {
@@ -460,9 +460,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryDatastoreSourceRequestTypeSer<'b, 
         }
     }
 }
-struct VsanQueryHciMeshDatastoresRequestType<'a> {
-    query_specs: Option<&'a [crate::types::structs::VsanXvcQuerySpec]>,
-    extra_vc_infos: Option<&'a [Box<dyn crate::types::traits::VsanRemoteVcInfoTrait>]>,
+pub(crate) struct VsanQueryHciMeshDatastoresRequestType<'a> {
+    pub(crate) query_specs: Option<&'a [crate::types::structs::VsanXvcQuerySpec]>,
+    pub(crate) extra_vc_infos: Option<&'a [Box<dyn crate::types::traits::VsanRemoteVcInfoTrait>]>,
 }
 
 impl<'a> miniserde::Serialize for VsanQueryHciMeshDatastoresRequestType<'a> {
@@ -496,10 +496,10 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryHciMeshDatastoresRequestTypeSer<'b
         }
     }
 }
-struct RemoteVcMountPrecheckRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    xvc_datastore: &'a crate::types::structs::VsanXvcDatastoreInfo,
-    server_cluster_info: Option<&'a crate::types::structs::VcRemoteVsanServerClusterInfo>,
+pub(crate) struct RemoteVcMountPrecheckRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) xvc_datastore: &'a crate::types::structs::VsanXvcDatastoreInfo,
+    pub(crate) server_cluster_info: Option<&'a crate::types::structs::VcRemoteVsanServerClusterInfo>,
 }
 
 impl<'a> miniserde::Serialize for RemoteVcMountPrecheckRequestType<'a> {
@@ -531,8 +531,8 @@ impl<'b, 'a> miniserde::ser::Map for RemoteVcMountPrecheckRequestTypeSer<'b, 'a>
         }
     }
 }
-struct VsanUpdateDatastoreSourceRequestType<'a> {
-    datastore_source: &'a crate::types::structs::VsanHciMeshDatastoreSource,
+pub(crate) struct VsanUpdateDatastoreSourceRequestType<'a> {
+    pub(crate) datastore_source: &'a crate::types::structs::VsanHciMeshDatastoreSource,
 }
 
 impl<'a> miniserde::Serialize for VsanUpdateDatastoreSourceRequestType<'a> {

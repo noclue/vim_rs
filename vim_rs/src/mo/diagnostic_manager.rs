@@ -10,7 +10,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct DiagnosticManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl DiagnosticManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -209,8 +209,8 @@ impl DiagnosticManager {
         }
     }
 }
-struct EmitSyslogMarkRequestType<'a> {
-    message: &'a str,
+pub(crate) struct EmitSyslogMarkRequestType<'a> {
+    pub(crate) message: &'a str,
 }
 
 impl<'a> miniserde::Serialize for EmitSyslogMarkRequestType<'a> {
@@ -235,8 +235,8 @@ impl<'b, 'a> miniserde::ser::Map for EmitSyslogMarkRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct FetchAuditRecordsRequestType<'a> {
-    token: Option<&'a str>,
+pub(crate) struct FetchAuditRecordsRequestType<'a> {
+    pub(crate) token: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for FetchAuditRecordsRequestType<'a> {
@@ -266,11 +266,11 @@ impl<'b, 'a> miniserde::ser::Map for FetchAuditRecordsRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct BrowseDiagnosticLogRequestType<'a> {
-    host: Option<&'a crate::types::structs::ManagedObjectReference>,
-    key: &'a str,
-    start: Option<i32>,
-    lines: Option<i32>,
+pub(crate) struct BrowseDiagnosticLogRequestType<'a> {
+    pub(crate) host: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) key: &'a str,
+    pub(crate) start: Option<i32>,
+    pub(crate) lines: Option<i32>,
 }
 
 impl<'a> miniserde::Serialize for BrowseDiagnosticLogRequestType<'a> {
@@ -309,9 +309,9 @@ impl<'b, 'a> miniserde::ser::Map for BrowseDiagnosticLogRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct GenerateLogBundlesRequestType<'a> {
-    include_default: bool,
-    host: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+pub(crate) struct GenerateLogBundlesRequestType<'a> {
+    pub(crate) include_default: bool,
+    pub(crate) host: Option<&'a [crate::types::structs::ManagedObjectReference]>,
 }
 
 impl<'a> miniserde::Serialize for GenerateLogBundlesRequestType<'a> {
@@ -342,8 +342,8 @@ impl<'b, 'a> miniserde::ser::Map for GenerateLogBundlesRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryDescriptionsRequestType<'a> {
-    host: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct QueryDescriptionsRequestType<'a> {
+    pub(crate) host: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for QueryDescriptionsRequestType<'a> {

@@ -1,6 +1,6 @@
 # One connection, any HTTP stack: `vc_core`, sans-I/O and `ureq` for `vim_rs`
 
-**Revised 26 December 2026.** Covers phases 5–7 of the [master plan](vc_automation-spec.md) and wins where the two differ. Work orders A1, A2, B1, B2 and C1 are implemented.
+**Revised 26 December 2026.** Covers phases 5–7 of the [master plan](vc_automation-spec.md) and wins where the two differ. Work orders A1, A2, B1, B2, C1 and C2 are implemented.
 
 **If you implement this:** take one work order from §10 at a time. The decisions in §2 are final. Signatures shown in Rust are binding; names marked *internal* may change. If the code contradicts a decision or a binding signature, stop and report it. For smaller gaps, choose the simplest behavior that keeps today's, and mention it in the review.
 
@@ -515,15 +515,19 @@ where F: Future<Output = Result<T, E>> + Send + 'static, T: Send + 'static,
 ```rust
 // vim_rs::blocking::mo, generated, and re-exported from vim_rs::blocking
 #[derive(Clone)]
-pub struct VirtualMachine(crate::mo::VirtualMachine);
+pub struct VirtualMachine { client: Client, mo_id: String }
 impl VirtualMachine {
     pub fn new(client: &Client, mo_id: &str) -> Self;
     #[inline]
-    pub fn name(&self) -> Result<String> { wait(self.0.name()) }
+    pub fn name(&self) -> Result<String> {
+        let pv_opt = self.client.fetch_property_raw("", "VirtualMachine", &self.mo_id, "name")?;
+        /* the same decoding as in the async method */
+    }
 }
 ```
 
-- **Generator:** a second emitter next to `vim_build/src/rs_emitter/mo.rs`, called where `generator.rs` writes the `mo` folder. One wrapper struct per struct in `mo`, one method per `pub async fn`, with the same name (`r#type` included), parameters, result and documentation.
+- **Generator:** `vim_build/src/rs_emitter/mo.rs` emits both kinds from the same code. Only the client type and `.await` differ, and the blocking methods use the request types of the async module. Same name (`r#type` included), parameters, result and documentation.
+- **Where it blocks:** in the four calls of `blocking::Client` that the bindings use (`invoke`, `invoke_optional`, `invoke_void`, `fetch_property_raw`), and in the helpers below. They run the shared async code with `wait`, so login, faults, logging and paging exist once.
 - **`wait`** polls the future and blocks the thread while it is pending, with a `Mutex` and a `Condvar`. `thread::park` could swallow a wake-up meant for the application. It is private to our crates, because it would also accept futures of the async client.
 - **`#[inline]`** on every method, so that only methods in use are compiled into an application.
 
@@ -832,7 +836,7 @@ One order, one review, one local commit, with all tests passing. Start the next 
 - **Checks:** the CI matrix, plus `--no-default-features` and `--no-default-features --features reqwest`. `tls_rustls_only` builds.
 
 ### C2. The blocking bindings
-- **Files:** `vim_build/src/rs_emitter/` (new emitter), `vim_build/src/generator.rs`, `vim_rs/src/blocking/`, a new snippet.
+- **Files:** `vim_build/src/rs_emitter/mo.rs`, `vim_build/src/generator.rs`, `vim_rs/src/blocking/`, a new snippet.
 - **Do:** §7 without `perf`, `TaskTracker` and `Hub`.
 - **Done when:** a test counts the same methods in `mo` and `blocking::mo`. Compile-fail tests reject an async client in `blocking` and the reverse. A test reads a property and runs `ObjectRetriever` through a fake `BlockingTransport` without a runtime.
 - **Checks:** `cargo tree --no-default-features --features ureq` lists no `reqwest` or `hyper`, and with `-e features` no tokio `rt`. Record `cargo build` times before and after.

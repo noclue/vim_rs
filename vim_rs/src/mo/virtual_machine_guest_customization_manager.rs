@@ -5,7 +5,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VirtualMachineGuestCustomizationManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VirtualMachineGuestCustomizationManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -180,9 +180,9 @@ impl VirtualMachineGuestCustomizationManager {
         Ok(result)
     }
 }
-struct AbortCustomizationRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
+pub(crate) struct AbortCustomizationRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
 }
 
 impl<'a> miniserde::Serialize for AbortCustomizationRequestType<'a> {
@@ -208,11 +208,11 @@ impl<'b, 'a> miniserde::ser::Map for AbortCustomizationRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CustomizeGuestRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
-    spec: &'a crate::types::structs::CustomizationSpec,
-    config_params: Option<&'a [Box<dyn crate::types::traits::OptionValueTrait>]>,
+pub(crate) struct CustomizeGuestRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
+    pub(crate) spec: &'a crate::types::structs::CustomizationSpec,
+    pub(crate) config_params: Option<&'a [Box<dyn crate::types::traits::OptionValueTrait>]>,
 }
 
 impl<'a> miniserde::Serialize for CustomizeGuestRequestType<'a> {
@@ -245,9 +245,9 @@ impl<'b, 'a> miniserde::ser::Map for CustomizeGuestRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct StartGuestNetworkRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
+pub(crate) struct StartGuestNetworkRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
 }
 
 impl<'a> miniserde::Serialize for StartGuestNetworkRequestType<'a> {

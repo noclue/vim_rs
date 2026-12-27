@@ -21,7 +21,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VsanVcClusterConfigSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VsanVcClusterConfigSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -426,8 +426,8 @@ impl VsanVcClusterConfigSystem {
         }
     }
 }
-struct VsanGetClusterRaidInfoRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct VsanGetClusterRaidInfoRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for VsanGetClusterRaidInfoRequestType<'a> {
@@ -452,8 +452,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanGetClusterRaidInfoRequestTypeSer<'b, 'a
         }
     }
 }
-struct VsanClusterGetClaimedCapacityRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct VsanClusterGetClaimedCapacityRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for VsanClusterGetClaimedCapacityRequestType<'a> {
@@ -478,8 +478,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanClusterGetClaimedCapacityRequestTypeSer
         }
     }
 }
-struct VsanClusterGetConfigRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct VsanClusterGetConfigRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for VsanClusterGetConfigRequestType<'a> {
@@ -504,9 +504,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanClusterGetConfigRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct VsanClusterGetRuntimeStatsRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    stats: Option<&'a [String]>,
+pub(crate) struct VsanClusterGetRuntimeStatsRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) stats: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for VsanClusterGetRuntimeStatsRequestType<'a> {
@@ -537,9 +537,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanClusterGetRuntimeStatsRequestTypeSer<'b
         }
     }
 }
-struct VsanQueryClusterDrsStatsRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    vms: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+pub(crate) struct VsanQueryClusterDrsStatsRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) vms: Option<&'a [crate::types::structs::ManagedObjectReference]>,
 }
 
 impl<'a> miniserde::Serialize for VsanQueryClusterDrsStatsRequestType<'a> {
@@ -570,9 +570,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryClusterDrsStatsRequestTypeSer<'b, 
         }
     }
 }
-struct VsanClusterReconfigRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    vsan_reconfig_spec: &'a crate::types::structs::VimVsanReconfigSpec,
+pub(crate) struct VsanClusterReconfigRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) vsan_reconfig_spec: &'a crate::types::structs::VimVsanReconfigSpec,
 }
 
 impl<'a> miniserde::Serialize for VsanClusterReconfigRequestType<'a> {
@@ -598,10 +598,10 @@ impl<'b, 'a> miniserde::ser::Map for VsanClusterReconfigRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct VsanEncryptedClusterRekeyRequestType<'a> {
-    encrypted_cluster: &'a crate::types::structs::ManagedObjectReference,
-    deep_rekey: Option<bool>,
-    allow_reduced_redundancy: Option<bool>,
+pub(crate) struct VsanEncryptedClusterRekeyRequestType<'a> {
+    pub(crate) encrypted_cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) deep_rekey: Option<bool>,
+    pub(crate) allow_reduced_redundancy: Option<bool>,
 }
 
 impl<'a> miniserde::Serialize for VsanEncryptedClusterRekeyRequestType<'a> {
@@ -636,9 +636,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanEncryptedClusterRekeyRequestTypeSer<'b,
         }
     }
 }
-struct RunLifecycleCheckRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    vsan_lifecycle_check_spec: &'a crate::types::structs::VsanVcLifecycleCheckSpec,
+pub(crate) struct RunLifecycleCheckRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) vsan_lifecycle_check_spec: &'a crate::types::structs::VsanVcLifecycleCheckSpec,
 }
 
 impl<'a> miniserde::Serialize for RunLifecycleCheckRequestType<'a> {
@@ -664,9 +664,9 @@ impl<'b, 'a> miniserde::ser::Map for RunLifecycleCheckRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct VsanValidateConfigSpecRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    vsan_reconfig_spec: &'a crate::types::structs::VimVsanReconfigSpec,
+pub(crate) struct VsanValidateConfigSpecRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) vsan_reconfig_spec: &'a crate::types::structs::VimVsanReconfigSpec,
 }
 
 impl<'a> miniserde::Serialize for VsanValidateConfigSpecRequestType<'a> {

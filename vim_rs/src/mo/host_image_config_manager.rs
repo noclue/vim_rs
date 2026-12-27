@@ -8,7 +8,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HostImageConfigManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HostImageConfigManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -88,8 +88,8 @@ impl HostImageConfigManager {
         self.client.invoke_void("", "HostImageConfigManager", &self.mo_id, "UpdateHostImageAcceptanceLevel", Some(&input)).await
     }
 }
-struct UpdateHostImageAcceptanceLevelRequestType<'a> {
-    new_acceptance_level: &'a str,
+pub(crate) struct UpdateHostImageAcceptanceLevelRequestType<'a> {
+    pub(crate) new_acceptance_level: &'a str,
 }
 
 impl<'a> miniserde::Serialize for UpdateHostImageAcceptanceLevelRequestType<'a> {

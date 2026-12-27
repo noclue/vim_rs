@@ -3,7 +3,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct ClusterProfile {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl ClusterProfile {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -196,8 +196,8 @@ impl ClusterProfile {
         Ok(result)
     }
 }
-struct AssociateProfileRequestType<'a> {
-    entity: &'a [crate::types::structs::ManagedObjectReference],
+pub(crate) struct AssociateProfileRequestType<'a> {
+    pub(crate) entity: &'a [crate::types::structs::ManagedObjectReference],
 }
 
 impl<'a> miniserde::Serialize for AssociateProfileRequestType<'a> {
@@ -222,8 +222,8 @@ impl<'b, 'a> miniserde::ser::Map for AssociateProfileRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CheckProfileComplianceRequestType<'a> {
-    entity: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+pub(crate) struct CheckProfileComplianceRequestType<'a> {
+    pub(crate) entity: Option<&'a [crate::types::structs::ManagedObjectReference]>,
 }
 
 impl<'a> miniserde::Serialize for CheckProfileComplianceRequestType<'a> {
@@ -253,8 +253,8 @@ impl<'b, 'a> miniserde::ser::Map for CheckProfileComplianceRequestTypeSer<'b, 'a
         }
     }
 }
-struct DissociateProfileRequestType<'a> {
-    entity: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+pub(crate) struct DissociateProfileRequestType<'a> {
+    pub(crate) entity: Option<&'a [crate::types::structs::ManagedObjectReference]>,
 }
 
 impl<'a> miniserde::Serialize for DissociateProfileRequestType<'a> {
@@ -284,8 +284,8 @@ impl<'b, 'a> miniserde::ser::Map for DissociateProfileRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UpdateClusterProfileRequestType<'a> {
-    config: &'a dyn crate::types::traits::ClusterProfileConfigSpecTrait,
+pub(crate) struct UpdateClusterProfileRequestType<'a> {
+    pub(crate) config: &'a dyn crate::types::traits::ClusterProfileConfigSpecTrait,
 }
 
 impl<'a> miniserde::Serialize for UpdateClusterProfileRequestType<'a> {

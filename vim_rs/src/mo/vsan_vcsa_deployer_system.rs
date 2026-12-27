@@ -8,7 +8,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VsanVcsaDeployerSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VsanVcsaDeployerSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -115,8 +115,8 @@ impl VsanVcsaDeployerSystem {
         Ok(result)
     }
 }
-struct VsanPostConfigForVcsaRequestType<'a> {
-    spec: &'a crate::types::structs::VsanVcPostDeployConfigSpec,
+pub(crate) struct VsanPostConfigForVcsaRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::VsanVcPostDeployConfigSpec,
 }
 
 impl<'a> miniserde::Serialize for VsanPostConfigForVcsaRequestType<'a> {
@@ -141,8 +141,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanPostConfigForVcsaRequestTypeSer<'b, 'a>
         }
     }
 }
-struct VsanPrepareVsanForVcsaRequestType<'a> {
-    spec: &'a crate::types::structs::VsanPrepareVsanForVcsaSpec,
+pub(crate) struct VsanPrepareVsanForVcsaRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::VsanPrepareVsanForVcsaSpec,
 }
 
 impl<'a> miniserde::Serialize for VsanPrepareVsanForVcsaRequestType<'a> {
@@ -167,8 +167,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanPrepareVsanForVcsaRequestTypeSer<'b, 'a
         }
     }
 }
-struct VsanVcsaGetBootstrapProgressRequestType<'a> {
-    task_id: &'a [String],
+pub(crate) struct VsanVcsaGetBootstrapProgressRequestType<'a> {
+    pub(crate) task_id: &'a [String],
 }
 
 impl<'a> miniserde::Serialize for VsanVcsaGetBootstrapProgressRequestType<'a> {

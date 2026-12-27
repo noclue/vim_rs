@@ -107,7 +107,8 @@ pub fn generate_bindings(vim_model: &Model, root_folder: &Path) -> Result<()> {
     println!("Time to emit types: {:?}", start_emit.elapsed());
 
     let start_emit_mo = Instant::now();
-    emit_managed_objects(root_folder, vim_model)?;
+    emit_managed_objects(&root_folder.join("mo"), vim_model, false)?;
+    emit_managed_objects(&root_folder.join("blocking/mo"), vim_model, true)?;
     println!(
         "Time to emit managed objects: {:?}",
         start_emit_mo.elapsed()
@@ -125,28 +126,24 @@ fn transform_model(model: &OpenAPI, pruned_types: Option<&[&str]>) -> Result<Mod
     Ok(vim_model)
 }
 
-fn emit_managed_objects(root_folder: &Path, vim_model: &vim_model::Model) -> Result<()> {
-    let mo_folder = root_folder.join("mo");
-    std::fs::create_dir_all(&mo_folder).expect("Could not create mo folder");
-
+/// Writes the async managed objects, or their blocking twins.
+fn emit_managed_objects(
+    mo_folder: &Path,
+    vim_model: &vim_model::Model,
+    blocking: bool,
+) -> Result<()> {
+    std::fs::create_dir_all(mo_folder)?;
     let mut modules = Vec::new();
     for (mo_type, mo) in vim_model.managed_objects.iter() {
         if mo.methods.is_empty() {
             continue; // Skip managed objects without methods
         }
         let file_name = mo_type.to_case(Case::Snake);
-        modules.push(file_name.clone());
-        let file_path = mo_folder.join(format!("{}.rs", file_name));
-        let file = std::fs::File::create(&file_path)
-            .unwrap_or_else(|_| panic!("Could not create {} file", file_path.display()));
-        let mut printer = printer::FilePrinter::new(file, None, None);
-        let mut emitter = rs_emitter::ManagedObjectEmitter::new(mo, &mut printer, vim_model);
-        emitter.emit()?;
+        let mut printer = printer_for_file(mo_folder.join(format!("{file_name}.rs")))?;
+        modules.push(file_name);
+        rs_emitter::ManagedObjectEmitter::new(mo, &mut printer, vim_model, blocking).emit()?;
     }
-    // Generate mod.rs
-    let file =
-        std::fs::File::create(mo_folder.join("mod.rs")).expect("Could not create mo/mod.rs file");
-    let mut printer = printer::FilePrinter::new(file, None, None);
+    let mut printer = printer_for_file(mo_folder.join("mod.rs"))?;
     emit_library(&modules, &mut printer)?;
     Ok(())
 }

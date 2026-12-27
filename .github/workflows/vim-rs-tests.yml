@@ -44,6 +44,10 @@ jobs:
             features: "--features perf,xml"
           - label: no-default
             features: "--no-default-features --features perf,xml"
+          - label: ureq
+            features: "--no-default-features --features ureq,xml"
+          - label: default-ureq
+            features: "--features ureq"
           - label: reqwest
             features: "--no-default-features --features reqwest"
     steps:
@@ -58,6 +62,13 @@ jobs:
             ~/.cargo/git
             vim_rs/target
           key: vim-rs-test-${{ runner.os }}-${{ matrix.label }}-${{ hashFiles('vim_rs/Cargo.lock', 'vim_macros/Cargo.lock') }}
+
+      # The compile-fail tests run cargo offline.
+      - name: Fetch the dependencies of the compile-fail tests
+        working-directory: vim_rs
+        run: |
+          cargo fetch --manifest-path tests/blocking_type_safety/Cargo.toml
+          cargo fetch --manifest-path tests/perf_scope_fail/Cargo.toml
 
       - name: Run tests
         working-directory: vim_rs

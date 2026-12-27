@@ -8,7 +8,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VsanHostVdsSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VsanHostVdsSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -78,9 +78,9 @@ impl VsanHostVdsSystem {
         Ok(result)
     }
 }
-struct VsanCompleteMigrateVmsToVdsRequestType<'a> {
-    job_id: &'a str,
-    new_state: &'a str,
+pub(crate) struct VsanCompleteMigrateVmsToVdsRequestType<'a> {
+    pub(crate) job_id: &'a str,
+    pub(crate) new_state: &'a str,
 }
 
 impl<'a> miniserde::Serialize for VsanCompleteMigrateVmsToVdsRequestType<'a> {
@@ -106,11 +106,11 @@ impl<'b, 'a> miniserde::ser::Map for VsanCompleteMigrateVmsToVdsRequestTypeSer<'
         }
     }
 }
-struct VsanMigrateVmsToVdsRequestType<'a> {
-    vm_config_specs: &'a [crate::types::structs::VsanVmVdsMigrationSpec],
-    vds_uuid: &'a str,
-    timeout_sec: i64,
-    revert: Option<bool>,
+pub(crate) struct VsanMigrateVmsToVdsRequestType<'a> {
+    pub(crate) vm_config_specs: &'a [crate::types::structs::VsanVmVdsMigrationSpec],
+    pub(crate) vds_uuid: &'a str,
+    pub(crate) timeout_sec: i64,
+    pub(crate) revert: Option<bool>,
 }
 
 impl<'a> miniserde::Serialize for VsanMigrateVmsToVdsRequestType<'a> {

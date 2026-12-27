@@ -14,7 +14,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct SearchIndex {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl SearchIndex {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -417,10 +417,10 @@ impl SearchIndex {
         Ok(result)
     }
 }
-struct FindAllByDnsNameRequestType<'a> {
-    datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
-    dns_name: &'a str,
-    vm_search: bool,
+pub(crate) struct FindAllByDnsNameRequestType<'a> {
+    pub(crate) datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) dns_name: &'a str,
+    pub(crate) vm_search: bool,
 }
 
 impl<'a> miniserde::Serialize for FindAllByDnsNameRequestType<'a> {
@@ -452,10 +452,10 @@ impl<'b, 'a> miniserde::ser::Map for FindAllByDnsNameRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct FindAllByIpRequestType<'a> {
-    datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
-    ip: &'a str,
-    vm_search: bool,
+pub(crate) struct FindAllByIpRequestType<'a> {
+    pub(crate) datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) ip: &'a str,
+    pub(crate) vm_search: bool,
 }
 
 impl<'a> miniserde::Serialize for FindAllByIpRequestType<'a> {
@@ -487,11 +487,11 @@ impl<'b, 'a> miniserde::ser::Map for FindAllByIpRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct FindAllByUuidRequestType<'a> {
-    datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
-    uuid: &'a str,
-    vm_search: bool,
-    instance_uuid: Option<bool>,
+pub(crate) struct FindAllByUuidRequestType<'a> {
+    pub(crate) datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) uuid: &'a str,
+    pub(crate) vm_search: bool,
+    pub(crate) instance_uuid: Option<bool>,
 }
 
 impl<'a> miniserde::Serialize for FindAllByUuidRequestType<'a> {
@@ -527,9 +527,9 @@ impl<'b, 'a> miniserde::ser::Map for FindAllByUuidRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct FindByDatastorePathRequestType<'a> {
-    datacenter: &'a crate::types::structs::ManagedObjectReference,
-    path: &'a str,
+pub(crate) struct FindByDatastorePathRequestType<'a> {
+    pub(crate) datacenter: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) path: &'a str,
 }
 
 impl<'a> miniserde::Serialize for FindByDatastorePathRequestType<'a> {
@@ -555,10 +555,10 @@ impl<'b, 'a> miniserde::ser::Map for FindByDatastorePathRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct FindByDnsNameRequestType<'a> {
-    datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
-    dns_name: &'a str,
-    vm_search: bool,
+pub(crate) struct FindByDnsNameRequestType<'a> {
+    pub(crate) datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) dns_name: &'a str,
+    pub(crate) vm_search: bool,
 }
 
 impl<'a> miniserde::Serialize for FindByDnsNameRequestType<'a> {
@@ -590,8 +590,8 @@ impl<'b, 'a> miniserde::ser::Map for FindByDnsNameRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct FindByInventoryPathRequestType<'a> {
-    inventory_path: &'a str,
+pub(crate) struct FindByInventoryPathRequestType<'a> {
+    pub(crate) inventory_path: &'a str,
 }
 
 impl<'a> miniserde::Serialize for FindByInventoryPathRequestType<'a> {
@@ -616,10 +616,10 @@ impl<'b, 'a> miniserde::ser::Map for FindByInventoryPathRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct FindByIpRequestType<'a> {
-    datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
-    ip: &'a str,
-    vm_search: bool,
+pub(crate) struct FindByIpRequestType<'a> {
+    pub(crate) datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) ip: &'a str,
+    pub(crate) vm_search: bool,
 }
 
 impl<'a> miniserde::Serialize for FindByIpRequestType<'a> {
@@ -651,11 +651,11 @@ impl<'b, 'a> miniserde::ser::Map for FindByIpRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct FindByUuidRequestType<'a> {
-    datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
-    uuid: &'a str,
-    vm_search: bool,
-    instance_uuid: Option<bool>,
+pub(crate) struct FindByUuidRequestType<'a> {
+    pub(crate) datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) uuid: &'a str,
+    pub(crate) vm_search: bool,
+    pub(crate) instance_uuid: Option<bool>,
 }
 
 impl<'a> miniserde::Serialize for FindByUuidRequestType<'a> {
@@ -691,9 +691,9 @@ impl<'b, 'a> miniserde::ser::Map for FindByUuidRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct FindChildRequestType<'a> {
-    entity: &'a crate::types::structs::ManagedObjectReference,
-    name: &'a str,
+pub(crate) struct FindChildRequestType<'a> {
+    pub(crate) entity: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for FindChildRequestType<'a> {
@@ -719,8 +719,8 @@ impl<'b, 'a> miniserde::ser::Map for FindChildRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryRequestType<'a> {
-    query_spec: &'a crate::types::structs::SearchIndexQuerySpec,
+pub(crate) struct QueryRequestType<'a> {
+    pub(crate) query_spec: &'a crate::types::structs::SearchIndexQuerySpec,
 }
 
 impl<'a> miniserde::Serialize for QueryRequestType<'a> {
@@ -745,8 +745,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryNextRequestType<'a> {
-    iteration_spec: &'a crate::types::structs::SearchIndexIterationSpec,
+pub(crate) struct QueryNextRequestType<'a> {
+    pub(crate) iteration_spec: &'a crate::types::structs::SearchIndexIterationSpec,
 }
 
 impl<'a> miniserde::Serialize for QueryNextRequestType<'a> {

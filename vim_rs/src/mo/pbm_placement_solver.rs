@@ -9,7 +9,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct PbmPlacementSolver {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl PbmPlacementSolver {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -254,9 +254,9 @@ impl PbmPlacementSolver {
         }
     }
 }
-struct PbmCheckCompatibilityRequestType<'a> {
-    hubs_to_search: Option<&'a [crate::types::structs::PbmPlacementHub]>,
-    profile: &'a crate::types::structs::PbmProfileId,
+pub(crate) struct PbmCheckCompatibilityRequestType<'a> {
+    pub(crate) hubs_to_search: Option<&'a [crate::types::structs::PbmPlacementHub]>,
+    pub(crate) profile: &'a crate::types::structs::PbmProfileId,
 }
 
 impl<'a> miniserde::Serialize for PbmCheckCompatibilityRequestType<'a> {
@@ -287,9 +287,9 @@ impl<'b, 'a> miniserde::ser::Map for PbmCheckCompatibilityRequestTypeSer<'b, 'a>
         }
     }
 }
-struct PbmCheckCompatibilityWithSpecRequestType<'a> {
-    hubs_to_search: Option<&'a [crate::types::structs::PbmPlacementHub]>,
-    profile_spec: &'a crate::types::structs::PbmCapabilityProfileCreateSpec,
+pub(crate) struct PbmCheckCompatibilityWithSpecRequestType<'a> {
+    pub(crate) hubs_to_search: Option<&'a [crate::types::structs::PbmPlacementHub]>,
+    pub(crate) profile_spec: &'a crate::types::structs::PbmCapabilityProfileCreateSpec,
 }
 
 impl<'a> miniserde::Serialize for PbmCheckCompatibilityWithSpecRequestType<'a> {
@@ -320,10 +320,10 @@ impl<'b, 'a> miniserde::ser::Map for PbmCheckCompatibilityWithSpecRequestTypeSer
         }
     }
 }
-struct PbmCheckRequirementsRequestType<'a> {
-    hubs_to_search: Option<&'a [crate::types::structs::PbmPlacementHub]>,
-    placement_subject_ref: Option<&'a crate::types::structs::PbmServerObjectRef>,
-    placement_subject_requirement: Option<&'a [Box<dyn crate::types::traits::PbmPlacementRequirementTrait>]>,
+pub(crate) struct PbmCheckRequirementsRequestType<'a> {
+    pub(crate) hubs_to_search: Option<&'a [crate::types::structs::PbmPlacementHub]>,
+    pub(crate) placement_subject_ref: Option<&'a crate::types::structs::PbmServerObjectRef>,
+    pub(crate) placement_subject_requirement: Option<&'a [Box<dyn crate::types::traits::PbmPlacementRequirementTrait>]>,
 }
 
 impl<'a> miniserde::Serialize for PbmCheckRequirementsRequestType<'a> {
@@ -361,9 +361,9 @@ impl<'b, 'a> miniserde::ser::Map for PbmCheckRequirementsRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct PbmQueryMatchingHubRequestType<'a> {
-    hubs_to_search: Option<&'a [crate::types::structs::PbmPlacementHub]>,
-    profile: &'a crate::types::structs::PbmProfileId,
+pub(crate) struct PbmQueryMatchingHubRequestType<'a> {
+    pub(crate) hubs_to_search: Option<&'a [crate::types::structs::PbmPlacementHub]>,
+    pub(crate) profile: &'a crate::types::structs::PbmProfileId,
 }
 
 impl<'a> miniserde::Serialize for PbmQueryMatchingHubRequestType<'a> {
@@ -394,9 +394,9 @@ impl<'b, 'a> miniserde::ser::Map for PbmQueryMatchingHubRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct PbmQueryMatchingHubWithSpecRequestType<'a> {
-    hubs_to_search: Option<&'a [crate::types::structs::PbmPlacementHub]>,
-    create_spec: &'a crate::types::structs::PbmCapabilityProfileCreateSpec,
+pub(crate) struct PbmQueryMatchingHubWithSpecRequestType<'a> {
+    pub(crate) hubs_to_search: Option<&'a [crate::types::structs::PbmPlacementHub]>,
+    pub(crate) create_spec: &'a crate::types::structs::PbmCapabilityProfileCreateSpec,
 }
 
 impl<'a> miniserde::Serialize for PbmQueryMatchingHubWithSpecRequestType<'a> {

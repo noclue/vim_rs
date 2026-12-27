@@ -48,7 +48,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct ViewManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl ViewManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -229,10 +229,10 @@ impl ViewManager {
         }
     }
 }
-struct CreateContainerViewRequestType<'a> {
-    container: &'a crate::types::structs::ManagedObjectReference,
-    r#type: Option<&'a [String]>,
-    recursive: bool,
+pub(crate) struct CreateContainerViewRequestType<'a> {
+    pub(crate) container: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) r#type: Option<&'a [String]>,
+    pub(crate) recursive: bool,
 }
 
 impl<'a> miniserde::Serialize for CreateContainerViewRequestType<'a> {
@@ -264,8 +264,8 @@ impl<'b, 'a> miniserde::ser::Map for CreateContainerViewRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CreateListViewRequestType<'a> {
-    obj: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+pub(crate) struct CreateListViewRequestType<'a> {
+    pub(crate) obj: Option<&'a [crate::types::structs::ManagedObjectReference]>,
 }
 
 impl<'a> miniserde::Serialize for CreateListViewRequestType<'a> {
@@ -295,8 +295,8 @@ impl<'b, 'a> miniserde::ser::Map for CreateListViewRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CreateListViewFromViewRequestType<'a> {
-    view: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct CreateListViewFromViewRequestType<'a> {
+    pub(crate) view: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for CreateListViewFromViewRequestType<'a> {

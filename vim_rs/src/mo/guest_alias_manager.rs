@@ -60,7 +60,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct GuestAliasManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl GuestAliasManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -415,13 +415,13 @@ impl GuestAliasManager {
         self.client.invoke_void("", "GuestAliasManager", &self.mo_id, "RemoveGuestAliasByCert", Some(&input)).await
     }
 }
-struct AddGuestAliasRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
-    username: &'a str,
-    map_cert: bool,
-    base_64_cert: &'a str,
-    alias_info: &'a crate::types::structs::GuestAuthAliasInfo,
+pub(crate) struct AddGuestAliasRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
+    pub(crate) username: &'a str,
+    pub(crate) map_cert: bool,
+    pub(crate) base_64_cert: &'a str,
+    pub(crate) alias_info: &'a crate::types::structs::GuestAuthAliasInfo,
 }
 
 impl<'a> miniserde::Serialize for AddGuestAliasRequestType<'a> {
@@ -451,10 +451,10 @@ impl<'b, 'a> miniserde::ser::Map for AddGuestAliasRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ListGuestAliasesRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
-    username: &'a str,
+pub(crate) struct ListGuestAliasesRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
+    pub(crate) username: &'a str,
 }
 
 impl<'a> miniserde::Serialize for ListGuestAliasesRequestType<'a> {
@@ -481,9 +481,9 @@ impl<'b, 'a> miniserde::ser::Map for ListGuestAliasesRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ListGuestMappedAliasesRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
+pub(crate) struct ListGuestMappedAliasesRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
 }
 
 impl<'a> miniserde::Serialize for ListGuestMappedAliasesRequestType<'a> {
@@ -509,12 +509,12 @@ impl<'b, 'a> miniserde::ser::Map for ListGuestMappedAliasesRequestTypeSer<'b, 'a
         }
     }
 }
-struct RemoveGuestAliasRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
-    username: &'a str,
-    base_64_cert: &'a str,
-    subject: &'a dyn crate::types::traits::GuestAuthSubjectTrait,
+pub(crate) struct RemoveGuestAliasRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
+    pub(crate) username: &'a str,
+    pub(crate) base_64_cert: &'a str,
+    pub(crate) subject: &'a dyn crate::types::traits::GuestAuthSubjectTrait,
 }
 
 impl<'a> miniserde::Serialize for RemoveGuestAliasRequestType<'a> {
@@ -543,11 +543,11 @@ impl<'b, 'a> miniserde::ser::Map for RemoveGuestAliasRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RemoveGuestAliasByCertRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
-    username: &'a str,
-    base_64_cert: &'a str,
+pub(crate) struct RemoveGuestAliasByCertRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
+    pub(crate) username: &'a str,
+    pub(crate) base_64_cert: &'a str,
 }
 
 impl<'a> miniserde::Serialize for RemoveGuestAliasByCertRequestType<'a> {

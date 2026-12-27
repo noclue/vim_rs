@@ -40,7 +40,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HistoryCollector {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HistoryCollector {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -96,8 +96,8 @@ impl HistoryCollector {
         Ok(result)
     }
 }
-struct SetCollectorPageSizeRequestType {
-    max_count: i32,
+pub(crate) struct SetCollectorPageSizeRequestType {
+    pub(crate) max_count: i32,
 }
 
 impl miniserde::Serialize for SetCollectorPageSizeRequestType {

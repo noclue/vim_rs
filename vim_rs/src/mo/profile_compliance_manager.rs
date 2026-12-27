@@ -4,7 +4,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct ProfileComplianceManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl ProfileComplianceManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -141,9 +141,9 @@ impl ProfileComplianceManager {
         }
     }
 }
-struct CheckComplianceRequestType<'a> {
-    profile: Option<&'a [crate::types::structs::ManagedObjectReference]>,
-    entity: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+pub(crate) struct CheckComplianceRequestType<'a> {
+    pub(crate) profile: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+    pub(crate) entity: Option<&'a [crate::types::structs::ManagedObjectReference]>,
 }
 
 impl<'a> miniserde::Serialize for CheckComplianceRequestType<'a> {
@@ -177,9 +177,9 @@ impl<'b, 'a> miniserde::ser::Map for CheckComplianceRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ClearComplianceStatusRequestType<'a> {
-    profile: Option<&'a [crate::types::structs::ManagedObjectReference]>,
-    entity: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+pub(crate) struct ClearComplianceStatusRequestType<'a> {
+    pub(crate) profile: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+    pub(crate) entity: Option<&'a [crate::types::structs::ManagedObjectReference]>,
 }
 
 impl<'a> miniserde::Serialize for ClearComplianceStatusRequestType<'a> {
@@ -213,9 +213,9 @@ impl<'b, 'a> miniserde::ser::Map for ClearComplianceStatusRequestTypeSer<'b, 'a>
         }
     }
 }
-struct QueryComplianceStatusRequestType<'a> {
-    profile: Option<&'a [crate::types::structs::ManagedObjectReference]>,
-    entity: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+pub(crate) struct QueryComplianceStatusRequestType<'a> {
+    pub(crate) profile: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+    pub(crate) entity: Option<&'a [crate::types::structs::ManagedObjectReference]>,
 }
 
 impl<'a> miniserde::Serialize for QueryComplianceStatusRequestType<'a> {
@@ -249,9 +249,9 @@ impl<'b, 'a> miniserde::ser::Map for QueryComplianceStatusRequestTypeSer<'b, 'a>
         }
     }
 }
-struct QueryExpressionMetadataRequestType<'a> {
-    expression_name: Option<&'a [String]>,
-    profile: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct QueryExpressionMetadataRequestType<'a> {
+    pub(crate) expression_name: Option<&'a [String]>,
+    pub(crate) profile: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for QueryExpressionMetadataRequestType<'a> {

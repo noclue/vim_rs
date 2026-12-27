@@ -6,7 +6,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VsanClusterHealthSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VsanClusterHealthSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -370,9 +370,9 @@ impl VsanClusterHealthSystem {
         Ok(result)
     }
 }
-struct VsanCheckClusterClomdLivenessRequestType<'a> {
-    hosts: &'a [String],
-    esx_root_password: &'a str,
+pub(crate) struct VsanCheckClusterClomdLivenessRequestType<'a> {
+    pub(crate) hosts: &'a [String],
+    pub(crate) esx_root_password: &'a str,
 }
 
 impl<'a> miniserde::Serialize for VsanCheckClusterClomdLivenessRequestType<'a> {
@@ -398,9 +398,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanCheckClusterClomdLivenessRequestTypeSer
         }
     }
 }
-struct VsanClusterGetHclInfoRequestType<'a> {
-    hosts: &'a [String],
-    esx_root_password: &'a str,
+pub(crate) struct VsanClusterGetHclInfoRequestType<'a> {
+    pub(crate) hosts: &'a [String],
+    pub(crate) esx_root_password: &'a str,
 }
 
 impl<'a> miniserde::Serialize for VsanClusterGetHclInfoRequestType<'a> {
@@ -426,10 +426,10 @@ impl<'b, 'a> miniserde::ser::Map for VsanClusterGetHclInfoRequestTypeSer<'b, 'a>
         }
     }
 }
-struct VsanQueryClusterAdvCfgSyncRequestType<'a> {
-    hosts: &'a [String],
-    esx_root_password: &'a str,
-    options: Option<&'a [String]>,
+pub(crate) struct VsanQueryClusterAdvCfgSyncRequestType<'a> {
+    pub(crate) hosts: &'a [String],
+    pub(crate) esx_root_password: &'a str,
+    pub(crate) options: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for VsanQueryClusterAdvCfgSyncRequestType<'a> {
@@ -461,16 +461,16 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryClusterAdvCfgSyncRequestTypeSer<'b
         }
     }
 }
-struct VsanQueryClusterCaptureVsanPcapRequestType<'a> {
-    hosts: &'a [String],
-    esx_root_password: &'a str,
-    duration: i32,
-    vmknic: Option<&'a [crate::types::structs::VsanClusterHostVmknicMapping]>,
-    include_raw_pcap: Option<bool>,
-    include_igmp: Option<bool>,
-    cmmds_msg_type_filter: Option<&'a [String]>,
-    cmmds_ports: Option<&'a [i32]>,
-    cluster_uuid: Option<&'a str>,
+pub(crate) struct VsanQueryClusterCaptureVsanPcapRequestType<'a> {
+    pub(crate) hosts: &'a [String],
+    pub(crate) esx_root_password: &'a str,
+    pub(crate) duration: i32,
+    pub(crate) vmknic: Option<&'a [crate::types::structs::VsanClusterHostVmknicMapping]>,
+    pub(crate) include_raw_pcap: Option<bool>,
+    pub(crate) include_igmp: Option<bool>,
+    pub(crate) cmmds_msg_type_filter: Option<&'a [String]>,
+    pub(crate) cmmds_ports: Option<&'a [i32]>,
+    pub(crate) cluster_uuid: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for VsanQueryClusterCaptureVsanPcapRequestType<'a> {
@@ -523,9 +523,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryClusterCaptureVsanPcapRequestTypeS
         }
     }
 }
-struct VsanQueryClusterCheckLimitsRequestType<'a> {
-    hosts: &'a [String],
-    esx_root_password: &'a str,
+pub(crate) struct VsanQueryClusterCheckLimitsRequestType<'a> {
+    pub(crate) hosts: &'a [String],
+    pub(crate) esx_root_password: &'a str,
 }
 
 impl<'a> miniserde::Serialize for VsanQueryClusterCheckLimitsRequestType<'a> {
@@ -551,10 +551,10 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryClusterCheckLimitsRequestTypeSer<'
         }
     }
 }
-struct VsanQueryClusterCreateVmHealthTestRequestType<'a> {
-    hosts: &'a [String],
-    esx_root_password: &'a str,
-    timeout: i32,
+pub(crate) struct VsanQueryClusterCreateVmHealthTestRequestType<'a> {
+    pub(crate) hosts: &'a [String],
+    pub(crate) esx_root_password: &'a str,
+    pub(crate) timeout: i32,
 }
 
 impl<'a> miniserde::Serialize for VsanQueryClusterCreateVmHealthTestRequestType<'a> {
@@ -581,9 +581,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryClusterCreateVmHealthTestRequestTy
         }
     }
 }
-struct VsanQueryClusterHealthSystemVersionsRequestType<'a> {
-    hosts: &'a [String],
-    esx_root_password: &'a str,
+pub(crate) struct VsanQueryClusterHealthSystemVersionsRequestType<'a> {
+    pub(crate) hosts: &'a [String],
+    pub(crate) esx_root_password: &'a str,
 }
 
 impl<'a> miniserde::Serialize for VsanQueryClusterHealthSystemVersionsRequestType<'a> {
@@ -609,11 +609,11 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryClusterHealthSystemVersionsRequest
         }
     }
 }
-struct VsanQueryClusterNetworkPerfTestRequestType<'a> {
-    hosts: &'a [String],
-    esx_root_password: &'a str,
-    multicast: bool,
-    duration_sec: Option<i32>,
+pub(crate) struct VsanQueryClusterNetworkPerfTestRequestType<'a> {
+    pub(crate) hosts: &'a [String],
+    pub(crate) esx_root_password: &'a str,
+    pub(crate) multicast: bool,
+    pub(crate) duration_sec: Option<i32>,
 }
 
 impl<'a> miniserde::Serialize for VsanQueryClusterNetworkPerfTestRequestType<'a> {
@@ -646,9 +646,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryClusterNetworkPerfTestRequestTypeS
         }
     }
 }
-struct VsanQueryClusterPhysicalDiskHealthSummaryRequestType<'a> {
-    hosts: &'a [String],
-    esx_root_password: &'a str,
+pub(crate) struct VsanQueryClusterPhysicalDiskHealthSummaryRequestType<'a> {
+    pub(crate) hosts: &'a [String],
+    pub(crate) esx_root_password: &'a str,
 }
 
 impl<'a> miniserde::Serialize for VsanQueryClusterPhysicalDiskHealthSummaryRequestType<'a> {
@@ -674,9 +674,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryClusterPhysicalDiskHealthSummaryRe
         }
     }
 }
-struct VsanQueryVerifyClusterNetworkSettingsRequestType<'a> {
-    hosts: &'a [String],
-    esx_root_password: &'a str,
+pub(crate) struct VsanQueryVerifyClusterNetworkSettingsRequestType<'a> {
+    pub(crate) hosts: &'a [String],
+    pub(crate) esx_root_password: &'a str,
 }
 
 impl<'a> miniserde::Serialize for VsanQueryVerifyClusterNetworkSettingsRequestType<'a> {
@@ -702,10 +702,10 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryVerifyClusterNetworkSettingsReques
         }
     }
 }
-struct VsanRepairClusterImmediateObjectsRequestType<'a> {
-    hosts: &'a [String],
-    esx_root_password: &'a str,
-    uuids: Option<&'a [String]>,
+pub(crate) struct VsanRepairClusterImmediateObjectsRequestType<'a> {
+    pub(crate) hosts: &'a [String],
+    pub(crate) esx_root_password: &'a str,
+    pub(crate) uuids: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for VsanRepairClusterImmediateObjectsRequestType<'a> {

@@ -16,7 +16,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VirtualMachine {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VirtualMachine {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -3575,8 +3575,8 @@ impl VirtualMachine {
         }
     }
 }
-struct AcquireTicketRequestType<'a> {
-    ticket_type: &'a str,
+pub(crate) struct AcquireTicketRequestType<'a> {
+    pub(crate) ticket_type: &'a str,
 }
 
 impl<'a> miniserde::Serialize for AcquireTicketRequestType<'a> {
@@ -3601,9 +3601,9 @@ impl<'b, 'a> miniserde::ser::Map for AcquireTicketRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct AnswerVmRequestType<'a> {
-    question_id: &'a str,
-    answer_choice: &'a str,
+pub(crate) struct AnswerVmRequestType<'a> {
+    pub(crate) question_id: &'a str,
+    pub(crate) answer_choice: &'a str,
 }
 
 impl<'a> miniserde::Serialize for AnswerVmRequestType<'a> {
@@ -3629,9 +3629,9 @@ impl<'b, 'a> miniserde::ser::Map for AnswerVmRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ApplyEvcModeVmRequestType<'a> {
-    mask: Option<&'a [crate::types::structs::HostFeatureMask]>,
-    complete_masks: Option<bool>,
+pub(crate) struct ApplyEvcModeVmRequestType<'a> {
+    pub(crate) mask: Option<&'a [crate::types::structs::HostFeatureMask]>,
+    pub(crate) complete_masks: Option<bool>,
 }
 
 impl<'a> miniserde::Serialize for ApplyEvcModeVmRequestType<'a> {
@@ -3665,11 +3665,11 @@ impl<'b, 'a> miniserde::ser::Map for ApplyEvcModeVmRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct AttachDiskRequestType<'a> {
-    disk_id: &'a crate::types::structs::Id,
-    datastore: &'a crate::types::structs::ManagedObjectReference,
-    controller_key: Option<i32>,
-    unit_number: Option<i32>,
+pub(crate) struct AttachDiskRequestType<'a> {
+    pub(crate) disk_id: &'a crate::types::structs::Id,
+    pub(crate) datastore: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) controller_key: Option<i32>,
+    pub(crate) unit_number: Option<i32>,
 }
 
 impl<'a> miniserde::Serialize for AttachDiskRequestType<'a> {
@@ -3705,8 +3705,8 @@ impl<'b, 'a> miniserde::ser::Map for AttachDiskRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CheckCustomizationSpecRequestType<'a> {
-    spec: &'a crate::types::structs::CustomizationSpec,
+pub(crate) struct CheckCustomizationSpecRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::CustomizationSpec,
 }
 
 impl<'a> miniserde::Serialize for CheckCustomizationSpecRequestType<'a> {
@@ -3731,10 +3731,10 @@ impl<'b, 'a> miniserde::ser::Map for CheckCustomizationSpecRequestTypeSer<'b, 'a
         }
     }
 }
-struct CloneVmRequestType<'a> {
-    folder: &'a crate::types::structs::ManagedObjectReference,
-    name: &'a str,
-    spec: &'a crate::types::structs::VirtualMachineCloneSpec,
+pub(crate) struct CloneVmRequestType<'a> {
+    pub(crate) folder: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) name: &'a str,
+    pub(crate) spec: &'a crate::types::structs::VirtualMachineCloneSpec,
 }
 
 impl<'a> miniserde::Serialize for CloneVmRequestType<'a> {
@@ -3761,8 +3761,8 @@ impl<'b, 'a> miniserde::ser::Map for CloneVmRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CreateSecondaryVmRequestType<'a> {
-    host: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct CreateSecondaryVmRequestType<'a> {
+    pub(crate) host: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for CreateSecondaryVmRequestType<'a> {
@@ -3792,9 +3792,9 @@ impl<'b, 'a> miniserde::ser::Map for CreateSecondaryVmRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CreateSecondaryVmExRequestType<'a> {
-    host: Option<&'a crate::types::structs::ManagedObjectReference>,
-    spec: Option<&'a crate::types::structs::FaultToleranceConfigSpec>,
+pub(crate) struct CreateSecondaryVmExRequestType<'a> {
+    pub(crate) host: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) spec: Option<&'a crate::types::structs::FaultToleranceConfigSpec>,
 }
 
 impl<'a> miniserde::Serialize for CreateSecondaryVmExRequestType<'a> {
@@ -3828,11 +3828,11 @@ impl<'b, 'a> miniserde::ser::Map for CreateSecondaryVmExRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CreateSnapshotRequestType<'a> {
-    name: &'a str,
-    description: Option<&'a str>,
-    memory: bool,
-    quiesce: bool,
+pub(crate) struct CreateSnapshotRequestType<'a> {
+    pub(crate) name: &'a str,
+    pub(crate) description: Option<&'a str>,
+    pub(crate) memory: bool,
+    pub(crate) quiesce: bool,
 }
 
 impl<'a> miniserde::Serialize for CreateSnapshotRequestType<'a> {
@@ -3865,11 +3865,11 @@ impl<'b, 'a> miniserde::ser::Map for CreateSnapshotRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CreateSnapshotExRequestType<'a> {
-    name: &'a str,
-    description: Option<&'a str>,
-    memory: bool,
-    quiesce_spec: Option<&'a dyn crate::types::traits::VirtualMachineGuestQuiesceSpecTrait>,
+pub(crate) struct CreateSnapshotExRequestType<'a> {
+    pub(crate) name: &'a str,
+    pub(crate) description: Option<&'a str>,
+    pub(crate) memory: bool,
+    pub(crate) quiesce_spec: Option<&'a dyn crate::types::traits::VirtualMachineGuestQuiesceSpecTrait>,
 }
 
 impl<'a> miniserde::Serialize for CreateSnapshotExRequestType<'a> {
@@ -3905,8 +3905,8 @@ impl<'b, 'a> miniserde::ser::Map for CreateSnapshotExRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CustomizeVmRequestType<'a> {
-    spec: &'a crate::types::structs::CustomizationSpec,
+pub(crate) struct CustomizeVmRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::CustomizationSpec,
 }
 
 impl<'a> miniserde::Serialize for CustomizeVmRequestType<'a> {
@@ -3931,8 +3931,8 @@ impl<'b, 'a> miniserde::ser::Map for CustomizeVmRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct DetachDiskRequestType<'a> {
-    disk_id: &'a crate::types::structs::Id,
+pub(crate) struct DetachDiskRequestType<'a> {
+    pub(crate) disk_id: &'a crate::types::structs::Id,
 }
 
 impl<'a> miniserde::Serialize for DetachDiskRequestType<'a> {
@@ -3957,8 +3957,8 @@ impl<'b, 'a> miniserde::ser::Map for DetachDiskRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct DisableSecondaryVmRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct DisableSecondaryVmRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for DisableSecondaryVmRequestType<'a> {
@@ -3983,8 +3983,8 @@ impl<'b, 'a> miniserde::ser::Map for DisableSecondaryVmRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct DropConnectionsRequestType<'a> {
-    list_of_connections: Option<&'a [Box<dyn crate::types::traits::VirtualMachineConnectionTrait>]>,
+pub(crate) struct DropConnectionsRequestType<'a> {
+    pub(crate) list_of_connections: Option<&'a [Box<dyn crate::types::traits::VirtualMachineConnectionTrait>]>,
 }
 
 impl<'a> miniserde::Serialize for DropConnectionsRequestType<'a> {
@@ -4014,9 +4014,9 @@ impl<'b, 'a> miniserde::ser::Map for DropConnectionsRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct EnableSecondaryVmRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    host: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct EnableSecondaryVmRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) host: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for EnableSecondaryVmRequestType<'a> {
@@ -4047,8 +4047,8 @@ impl<'b, 'a> miniserde::ser::Map for EnableSecondaryVmRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct InstantCloneRequestType<'a> {
-    spec: &'a crate::types::structs::VirtualMachineInstantCloneSpec,
+pub(crate) struct InstantCloneRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::VirtualMachineInstantCloneSpec,
 }
 
 impl<'a> miniserde::Serialize for InstantCloneRequestType<'a> {
@@ -4073,8 +4073,8 @@ impl<'b, 'a> miniserde::ser::Map for InstantCloneRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct MakePrimaryVmRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct MakePrimaryVmRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for MakePrimaryVmRequestType<'a> {
@@ -4099,9 +4099,9 @@ impl<'b, 'a> miniserde::ser::Map for MakePrimaryVmRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct MarkAsVirtualMachineRequestType<'a> {
-    pool: &'a crate::types::structs::ManagedObjectReference,
-    host: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct MarkAsVirtualMachineRequestType<'a> {
+    pub(crate) pool: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) host: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for MarkAsVirtualMachineRequestType<'a> {
@@ -4132,11 +4132,11 @@ impl<'b, 'a> miniserde::ser::Map for MarkAsVirtualMachineRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct MigrateVmRequestType<'a> {
-    pool: Option<&'a crate::types::structs::ManagedObjectReference>,
-    host: Option<&'a crate::types::structs::ManagedObjectReference>,
-    priority: crate::types::enums::VirtualMachineMovePriorityEnum,
-    state: Option<crate::types::enums::VirtualMachinePowerStateEnum>,
+pub(crate) struct MigrateVmRequestType<'a> {
+    pub(crate) pool: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) host: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) priority: crate::types::enums::VirtualMachineMovePriorityEnum,
+    pub(crate) state: Option<crate::types::enums::VirtualMachinePowerStateEnum>,
 }
 
 impl<'a> miniserde::Serialize for MigrateVmRequestType<'a> {
@@ -4175,8 +4175,8 @@ impl<'b, 'a> miniserde::ser::Map for MigrateVmRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct PowerOnVmRequestType<'a> {
-    host: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct PowerOnVmRequestType<'a> {
+    pub(crate) host: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for PowerOnVmRequestType<'a> {
@@ -4206,9 +4206,9 @@ impl<'b, 'a> miniserde::ser::Map for PowerOnVmRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct PromoteDisksRequestType<'a> {
-    unlink: bool,
-    disks: Option<&'a [crate::types::structs::VirtualDisk]>,
+pub(crate) struct PromoteDisksRequestType<'a> {
+    pub(crate) unlink: bool,
+    pub(crate) disks: Option<&'a [crate::types::structs::VirtualDisk]>,
 }
 
 impl<'a> miniserde::Serialize for PromoteDisksRequestType<'a> {
@@ -4239,8 +4239,8 @@ impl<'b, 'a> miniserde::ser::Map for PromoteDisksRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct PutUsbScanCodesRequestType<'a> {
-    spec: &'a crate::types::structs::UsbScanCodeSpec,
+pub(crate) struct PutUsbScanCodesRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::UsbScanCodeSpec,
 }
 
 impl<'a> miniserde::Serialize for PutUsbScanCodesRequestType<'a> {
@@ -4265,11 +4265,11 @@ impl<'b, 'a> miniserde::ser::Map for PutUsbScanCodesRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryChangedDiskAreasRequestType<'a> {
-    snapshot: Option<&'a crate::types::structs::ManagedObjectReference>,
-    device_key: i32,
-    start_offset: i64,
-    change_id: &'a str,
+pub(crate) struct QueryChangedDiskAreasRequestType<'a> {
+    pub(crate) snapshot: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) device_key: i32,
+    pub(crate) start_offset: i64,
+    pub(crate) change_id: &'a str,
 }
 
 impl<'a> miniserde::Serialize for QueryChangedDiskAreasRequestType<'a> {
@@ -4302,8 +4302,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryChangedDiskAreasRequestTypeSer<'b, 'a>
         }
     }
 }
-struct QueryFaultToleranceCompatibilityExRequestType {
-    for_legacy_ft: Option<bool>,
+pub(crate) struct QueryFaultToleranceCompatibilityExRequestType {
+    pub(crate) for_legacy_ft: Option<bool>,
 }
 
 impl miniserde::Serialize for QueryFaultToleranceCompatibilityExRequestType {
@@ -4333,8 +4333,8 @@ impl<'b> miniserde::ser::Map for QueryFaultToleranceCompatibilityExRequestTypeSe
         }
     }
 }
-struct ReconfigVmRequestType<'a> {
-    spec: &'a crate::types::structs::VirtualMachineConfigSpec,
+pub(crate) struct ReconfigVmRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::VirtualMachineConfigSpec,
 }
 
 impl<'a> miniserde::Serialize for ReconfigVmRequestType<'a> {
@@ -4359,8 +4359,8 @@ impl<'b, 'a> miniserde::ser::Map for ReconfigVmRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ReloadVirtualMachineFromPathRequestType<'a> {
-    configuration_path: &'a str,
+pub(crate) struct ReloadVirtualMachineFromPathRequestType<'a> {
+    pub(crate) configuration_path: &'a str,
 }
 
 impl<'a> miniserde::Serialize for ReloadVirtualMachineFromPathRequestType<'a> {
@@ -4385,9 +4385,9 @@ impl<'b, 'a> miniserde::ser::Map for ReloadVirtualMachineFromPathRequestTypeSer<
         }
     }
 }
-struct RelocateVmRequestType<'a> {
-    spec: &'a crate::types::structs::VirtualMachineRelocateSpec,
-    priority: Option<crate::types::enums::VirtualMachineMovePriorityEnum>,
+pub(crate) struct RelocateVmRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::VirtualMachineRelocateSpec,
+    pub(crate) priority: Option<crate::types::enums::VirtualMachineMovePriorityEnum>,
 }
 
 impl<'a> miniserde::Serialize for RelocateVmRequestType<'a> {
@@ -4418,9 +4418,9 @@ impl<'b, 'a> miniserde::ser::Map for RelocateVmRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RemoveAllSnapshotsRequestType<'a> {
-    consolidate: Option<bool>,
-    spec: Option<&'a crate::types::structs::SnapshotSelectionSpec>,
+pub(crate) struct RemoveAllSnapshotsRequestType<'a> {
+    pub(crate) consolidate: Option<bool>,
+    pub(crate) spec: Option<&'a crate::types::structs::SnapshotSelectionSpec>,
 }
 
 impl<'a> miniserde::Serialize for RemoveAllSnapshotsRequestType<'a> {
@@ -4454,8 +4454,8 @@ impl<'b, 'a> miniserde::ser::Map for RemoveAllSnapshotsRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RenameRequestType<'a> {
-    new_name: &'a str,
+pub(crate) struct RenameRequestType<'a> {
+    pub(crate) new_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for RenameRequestType<'a> {
@@ -4480,9 +4480,9 @@ impl<'b, 'a> miniserde::ser::Map for RenameRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RevertToCurrentSnapshotRequestType<'a> {
-    host: Option<&'a crate::types::structs::ManagedObjectReference>,
-    suppress_power_on: Option<bool>,
+pub(crate) struct RevertToCurrentSnapshotRequestType<'a> {
+    pub(crate) host: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) suppress_power_on: Option<bool>,
 }
 
 impl<'a> miniserde::Serialize for RevertToCurrentSnapshotRequestType<'a> {
@@ -4516,9 +4516,9 @@ impl<'b, 'a> miniserde::ser::Map for RevertToCurrentSnapshotRequestTypeSer<'b, '
         }
     }
 }
-struct SetCustomValueRequestType<'a> {
-    key: &'a str,
-    value: &'a str,
+pub(crate) struct SetCustomValueRequestType<'a> {
+    pub(crate) key: &'a str,
+    pub(crate) value: &'a str,
 }
 
 impl<'a> miniserde::Serialize for SetCustomValueRequestType<'a> {
@@ -4544,8 +4544,8 @@ impl<'b, 'a> miniserde::ser::Map for SetCustomValueRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct SetDisplayTopologyRequestType<'a> {
-    displays: &'a [crate::types::structs::VirtualMachineDisplayTopology],
+pub(crate) struct SetDisplayTopologyRequestType<'a> {
+    pub(crate) displays: &'a [crate::types::structs::VirtualMachineDisplayTopology],
 }
 
 impl<'a> miniserde::Serialize for SetDisplayTopologyRequestType<'a> {
@@ -4570,9 +4570,9 @@ impl<'b, 'a> miniserde::ser::Map for SetDisplayTopologyRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct SetScreenResolutionRequestType {
-    width: i32,
-    height: i32,
+pub(crate) struct SetScreenResolutionRequestType {
+    pub(crate) width: i32,
+    pub(crate) height: i32,
 }
 
 impl miniserde::Serialize for SetScreenResolutionRequestType {
@@ -4598,9 +4598,9 @@ impl<'b> miniserde::ser::Map for SetScreenResolutionRequestTypeSer<'b> {
         }
     }
 }
-struct StartRecordingRequestType<'a> {
-    name: &'a str,
-    description: Option<&'a str>,
+pub(crate) struct StartRecordingRequestType<'a> {
+    pub(crate) name: &'a str,
+    pub(crate) description: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for StartRecordingRequestType<'a> {
@@ -4631,8 +4631,8 @@ impl<'b, 'a> miniserde::ser::Map for StartRecordingRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct StartReplayingRequestType<'a> {
-    replay_snapshot: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct StartReplayingRequestType<'a> {
+    pub(crate) replay_snapshot: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for StartReplayingRequestType<'a> {
@@ -4657,8 +4657,8 @@ impl<'b, 'a> miniserde::ser::Map for StartReplayingRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct TerminateFaultTolerantVmRequestType<'a> {
-    vm: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct TerminateFaultTolerantVmRequestType<'a> {
+    pub(crate) vm: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for TerminateFaultTolerantVmRequestType<'a> {
@@ -4688,8 +4688,8 @@ impl<'b, 'a> miniserde::ser::Map for TerminateFaultTolerantVmRequestTypeSer<'b, 
         }
     }
 }
-struct UpgradeToolsRequestType<'a> {
-    installer_options: Option<&'a str>,
+pub(crate) struct UpgradeToolsRequestType<'a> {
+    pub(crate) installer_options: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for UpgradeToolsRequestType<'a> {
@@ -4719,8 +4719,8 @@ impl<'b, 'a> miniserde::ser::Map for UpgradeToolsRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UpgradeVmRequestType<'a> {
-    version: Option<&'a str>,
+pub(crate) struct UpgradeVmRequestType<'a> {
+    pub(crate) version: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for UpgradeVmRequestType<'a> {

@@ -13,7 +13,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct ComputeResource {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl ComputeResource {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -680,8 +680,8 @@ impl ComputeResource {
         }
     }
 }
-struct EnableNetworkBootRequestType<'a> {
-    network_boot_mode: &'a str,
+pub(crate) struct EnableNetworkBootRequestType<'a> {
+    pub(crate) network_boot_mode: &'a str,
 }
 
 impl<'a> miniserde::Serialize for EnableNetworkBootRequestType<'a> {
@@ -706,9 +706,9 @@ impl<'b, 'a> miniserde::ser::Map for EnableNetworkBootRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ReconfigureComputeResourceRequestType<'a> {
-    spec: &'a dyn crate::types::traits::ComputeResourceConfigSpecTrait,
-    modify: bool,
+pub(crate) struct ReconfigureComputeResourceRequestType<'a> {
+    pub(crate) spec: &'a dyn crate::types::traits::ComputeResourceConfigSpecTrait,
+    pub(crate) modify: bool,
 }
 
 impl<'a> miniserde::Serialize for ReconfigureComputeResourceRequestType<'a> {
@@ -734,8 +734,8 @@ impl<'b, 'a> miniserde::ser::Map for ReconfigureComputeResourceRequestTypeSer<'b
         }
     }
 }
-struct RenameRequestType<'a> {
-    new_name: &'a str,
+pub(crate) struct RenameRequestType<'a> {
+    pub(crate) new_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for RenameRequestType<'a> {
@@ -760,9 +760,9 @@ impl<'b, 'a> miniserde::ser::Map for RenameRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct SetCustomValueRequestType<'a> {
-    key: &'a str,
-    value: &'a str,
+pub(crate) struct SetCustomValueRequestType<'a> {
+    pub(crate) key: &'a str,
+    pub(crate) value: &'a str,
 }
 
 impl<'a> miniserde::Serialize for SetCustomValueRequestType<'a> {

@@ -5,7 +5,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HostPowerSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HostPowerSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -52,8 +52,8 @@ impl HostPowerSystem {
         Ok(result)
     }
 }
-struct ConfigurePowerPolicyRequestType {
-    key: i32,
+pub(crate) struct ConfigurePowerPolicyRequestType {
+    pub(crate) key: i32,
 }
 
 impl miniserde::Serialize for ConfigurePowerPolicyRequestType {

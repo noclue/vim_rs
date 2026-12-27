@@ -9,7 +9,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HostServiceSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HostServiceSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -198,8 +198,8 @@ impl HostServiceSystem {
         }
     }
 }
-struct RestartServiceRequestType<'a> {
-    id: &'a str,
+pub(crate) struct RestartServiceRequestType<'a> {
+    pub(crate) id: &'a str,
 }
 
 impl<'a> miniserde::Serialize for RestartServiceRequestType<'a> {
@@ -224,9 +224,9 @@ impl<'b, 'a> miniserde::ser::Map for RestartServiceRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct SetCustomValueRequestType<'a> {
-    key: &'a str,
-    value: &'a str,
+pub(crate) struct SetCustomValueRequestType<'a> {
+    pub(crate) key: &'a str,
+    pub(crate) value: &'a str,
 }
 
 impl<'a> miniserde::Serialize for SetCustomValueRequestType<'a> {
@@ -252,8 +252,8 @@ impl<'b, 'a> miniserde::ser::Map for SetCustomValueRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct StartServiceRequestType<'a> {
-    id: &'a str,
+pub(crate) struct StartServiceRequestType<'a> {
+    pub(crate) id: &'a str,
 }
 
 impl<'a> miniserde::Serialize for StartServiceRequestType<'a> {
@@ -278,8 +278,8 @@ impl<'b, 'a> miniserde::ser::Map for StartServiceRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct StopServiceRequestType<'a> {
-    id: &'a str,
+pub(crate) struct StopServiceRequestType<'a> {
+    pub(crate) id: &'a str,
 }
 
 impl<'a> miniserde::Serialize for StopServiceRequestType<'a> {
@@ -304,8 +304,8 @@ impl<'b, 'a> miniserde::ser::Map for StopServiceRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UninstallServiceRequestType<'a> {
-    id: &'a str,
+pub(crate) struct UninstallServiceRequestType<'a> {
+    pub(crate) id: &'a str,
 }
 
 impl<'a> miniserde::Serialize for UninstallServiceRequestType<'a> {
@@ -330,9 +330,9 @@ impl<'b, 'a> miniserde::ser::Map for UninstallServiceRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UpdateServicePolicyRequestType<'a> {
-    id: &'a str,
-    policy: &'a str,
+pub(crate) struct UpdateServicePolicyRequestType<'a> {
+    pub(crate) id: &'a str,
+    pub(crate) policy: &'a str,
 }
 
 impl<'a> miniserde::Serialize for UpdateServicePolicyRequestType<'a> {

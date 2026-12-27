@@ -12,7 +12,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VsanObjectSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VsanObjectSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -398,10 +398,10 @@ impl VsanObjectSystem {
         Ok(result)
     }
 }
-struct VsanDeleteObjectsRequestType<'a> {
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
-    obj_uuids: &'a [String],
-    force: Option<bool>,
+pub(crate) struct VsanDeleteObjectsRequestType<'a> {
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) obj_uuids: &'a [String],
+    pub(crate) force: Option<bool>,
 }
 
 impl<'a> miniserde::Serialize for VsanDeleteObjectsRequestType<'a> {
@@ -436,8 +436,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanDeleteObjectsRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct VsanQueryInaccessibleVmSwapObjectsRequestType<'a> {
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct VsanQueryInaccessibleVmSwapObjectsRequestType<'a> {
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for VsanQueryInaccessibleVmSwapObjectsRequestType<'a> {
@@ -467,14 +467,14 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryInaccessibleVmSwapObjectsRequestTy
         }
     }
 }
-struct VsanQueryObjectIdentitiesRequestType<'a> {
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
-    obj_uuids: Option<&'a [String]>,
-    obj_types: Option<&'a [String]>,
-    include_health: Option<bool>,
-    include_obj_identity: Option<bool>,
-    include_space_summary: Option<bool>,
-    extra_query_spec: Option<&'a crate::types::structs::VsanObjIdentityQuerySpec>,
+pub(crate) struct VsanQueryObjectIdentitiesRequestType<'a> {
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) obj_uuids: Option<&'a [String]>,
+    pub(crate) obj_types: Option<&'a [String]>,
+    pub(crate) include_health: Option<bool>,
+    pub(crate) include_obj_identity: Option<bool>,
+    pub(crate) include_space_summary: Option<bool>,
+    pub(crate) extra_query_spec: Option<&'a crate::types::structs::VsanObjIdentityQuerySpec>,
 }
 
 impl<'a> miniserde::Serialize for VsanQueryObjectIdentitiesRequestType<'a> {
@@ -528,9 +528,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryObjectIdentitiesRequestTypeSer<'b,
         }
     }
 }
-struct VsanQueryPhysicalPlacementsRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    specs: Option<&'a crate::types::structs::VsanQueryPhysicalPlacementSpecs>,
+pub(crate) struct VsanQueryPhysicalPlacementsRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) specs: Option<&'a crate::types::structs::VsanQueryPhysicalPlacementSpecs>,
 }
 
 impl<'a> miniserde::Serialize for VsanQueryPhysicalPlacementsRequestType<'a> {
@@ -561,9 +561,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryPhysicalPlacementsRequestTypeSer<'
         }
     }
 }
-struct QuerySyncingVsanObjectsSummaryRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    syncing_object_filter: Option<&'a crate::types::structs::VsanSyncingObjectFilter>,
+pub(crate) struct QuerySyncingVsanObjectsSummaryRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) syncing_object_filter: Option<&'a crate::types::structs::VsanSyncingObjectFilter>,
 }
 
 impl<'a> miniserde::Serialize for QuerySyncingVsanObjectsSummaryRequestType<'a> {
@@ -594,9 +594,9 @@ impl<'b, 'a> miniserde::ser::Map for QuerySyncingVsanObjectsSummaryRequestTypeSe
         }
     }
 }
-struct VosQueryVsanObjectInformationRequestType<'a> {
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
-    vsan_object_query_specs: &'a [crate::types::structs::VsanObjectQuerySpec],
+pub(crate) struct VosQueryVsanObjectInformationRequestType<'a> {
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) vsan_object_query_specs: &'a [crate::types::structs::VsanObjectQuerySpec],
 }
 
 impl<'a> miniserde::Serialize for VosQueryVsanObjectInformationRequestType<'a> {
@@ -627,8 +627,8 @@ impl<'b, 'a> miniserde::ser::Map for VosQueryVsanObjectInformationRequestTypeSer
         }
     }
 }
-struct RelayoutObjectsRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct RelayoutObjectsRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for RelayoutObjectsRequestType<'a> {
@@ -653,10 +653,10 @@ impl<'b, 'a> miniserde::ser::Map for RelayoutObjectsRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct VosSetVsanObjectPolicyRequestType<'a> {
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
-    vsan_object_uuid: &'a str,
-    profile: Option<&'a dyn crate::types::traits::VirtualMachineProfileSpecTrait>,
+pub(crate) struct VosSetVsanObjectPolicyRequestType<'a> {
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) vsan_object_uuid: &'a str,
+    pub(crate) profile: Option<&'a dyn crate::types::traits::VirtualMachineProfileSpecTrait>,
 }
 
 impl<'a> miniserde::Serialize for VosSetVsanObjectPolicyRequestType<'a> {

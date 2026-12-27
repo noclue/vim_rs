@@ -35,7 +35,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VirtualDiskManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VirtualDiskManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -814,13 +814,13 @@ impl VirtualDiskManager {
         Ok(result)
     }
 }
-struct CopyVirtualDiskRequestType<'a> {
-    source_name: &'a str,
-    source_datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
-    dest_name: &'a str,
-    dest_datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
-    dest_spec: Option<&'a dyn crate::types::traits::VirtualDiskSpecTrait>,
-    force: Option<bool>,
+pub(crate) struct CopyVirtualDiskRequestType<'a> {
+    pub(crate) source_name: &'a str,
+    pub(crate) source_datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) dest_name: &'a str,
+    pub(crate) dest_datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) dest_spec: Option<&'a dyn crate::types::traits::VirtualDiskSpecTrait>,
+    pub(crate) force: Option<bool>,
 }
 
 impl<'a> miniserde::Serialize for CopyVirtualDiskRequestType<'a> {
@@ -864,10 +864,10 @@ impl<'b, 'a> miniserde::ser::Map for CopyVirtualDiskRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CreateVirtualDiskRequestType<'a> {
-    name: &'a str,
-    datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
-    spec: &'a dyn crate::types::traits::VirtualDiskSpecTrait,
+pub(crate) struct CreateVirtualDiskRequestType<'a> {
+    pub(crate) name: &'a str,
+    pub(crate) datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) spec: &'a dyn crate::types::traits::VirtualDiskSpecTrait,
 }
 
 impl<'a> miniserde::Serialize for CreateVirtualDiskRequestType<'a> {
@@ -899,9 +899,9 @@ impl<'b, 'a> miniserde::ser::Map for CreateVirtualDiskRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct DefragmentVirtualDiskRequestType<'a> {
-    name: &'a str,
-    datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct DefragmentVirtualDiskRequestType<'a> {
+    pub(crate) name: &'a str,
+    pub(crate) datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for DefragmentVirtualDiskRequestType<'a> {
@@ -932,9 +932,9 @@ impl<'b, 'a> miniserde::ser::Map for DefragmentVirtualDiskRequestTypeSer<'b, 'a>
         }
     }
 }
-struct DeleteVirtualDiskRequestType<'a> {
-    name: &'a str,
-    datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct DeleteVirtualDiskRequestType<'a> {
+    pub(crate) name: &'a str,
+    pub(crate) datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for DeleteVirtualDiskRequestType<'a> {
@@ -965,9 +965,9 @@ impl<'b, 'a> miniserde::ser::Map for DeleteVirtualDiskRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct EagerZeroVirtualDiskRequestType<'a> {
-    name: &'a str,
-    datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct EagerZeroVirtualDiskRequestType<'a> {
+    pub(crate) name: &'a str,
+    pub(crate) datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for EagerZeroVirtualDiskRequestType<'a> {
@@ -998,11 +998,11 @@ impl<'b, 'a> miniserde::ser::Map for EagerZeroVirtualDiskRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct ExtendVirtualDiskRequestType<'a> {
-    name: &'a str,
-    datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
-    new_capacity_kb: i64,
-    eager_zero: Option<bool>,
+pub(crate) struct ExtendVirtualDiskRequestType<'a> {
+    pub(crate) name: &'a str,
+    pub(crate) datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) new_capacity_kb: i64,
+    pub(crate) eager_zero: Option<bool>,
 }
 
 impl<'a> miniserde::Serialize for ExtendVirtualDiskRequestType<'a> {
@@ -1038,10 +1038,10 @@ impl<'b, 'a> miniserde::ser::Map for ExtendVirtualDiskRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ImportUnmanagedSnapshotRequestType<'a> {
-    vdisk: &'a str,
-    datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
-    vvol_id: &'a str,
+pub(crate) struct ImportUnmanagedSnapshotRequestType<'a> {
+    pub(crate) vdisk: &'a str,
+    pub(crate) datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) vvol_id: &'a str,
 }
 
 impl<'a> miniserde::Serialize for ImportUnmanagedSnapshotRequestType<'a> {
@@ -1073,9 +1073,9 @@ impl<'b, 'a> miniserde::ser::Map for ImportUnmanagedSnapshotRequestTypeSer<'b, '
         }
     }
 }
-struct InflateVirtualDiskRequestType<'a> {
-    name: &'a str,
-    datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct InflateVirtualDiskRequestType<'a> {
+    pub(crate) name: &'a str,
+    pub(crate) datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for InflateVirtualDiskRequestType<'a> {
@@ -1106,13 +1106,13 @@ impl<'b, 'a> miniserde::ser::Map for InflateVirtualDiskRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct MoveVirtualDiskRequestType<'a> {
-    source_name: &'a str,
-    source_datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
-    dest_name: &'a str,
-    dest_datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
-    force: Option<bool>,
-    profile: Option<&'a [Box<dyn crate::types::traits::VirtualMachineProfileSpecTrait>]>,
+pub(crate) struct MoveVirtualDiskRequestType<'a> {
+    pub(crate) source_name: &'a str,
+    pub(crate) source_datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) dest_name: &'a str,
+    pub(crate) dest_datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) force: Option<bool>,
+    pub(crate) profile: Option<&'a [Box<dyn crate::types::traits::VirtualMachineProfileSpecTrait>]>,
 }
 
 impl<'a> miniserde::Serialize for MoveVirtualDiskRequestType<'a> {
@@ -1156,9 +1156,9 @@ impl<'b, 'a> miniserde::ser::Map for MoveVirtualDiskRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryVirtualDiskFragmentationRequestType<'a> {
-    name: &'a str,
-    datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct QueryVirtualDiskFragmentationRequestType<'a> {
+    pub(crate) name: &'a str,
+    pub(crate) datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for QueryVirtualDiskFragmentationRequestType<'a> {
@@ -1189,9 +1189,9 @@ impl<'b, 'a> miniserde::ser::Map for QueryVirtualDiskFragmentationRequestTypeSer
         }
     }
 }
-struct QueryVirtualDiskGeometryRequestType<'a> {
-    name: &'a str,
-    datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct QueryVirtualDiskGeometryRequestType<'a> {
+    pub(crate) name: &'a str,
+    pub(crate) datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for QueryVirtualDiskGeometryRequestType<'a> {
@@ -1222,9 +1222,9 @@ impl<'b, 'a> miniserde::ser::Map for QueryVirtualDiskGeometryRequestTypeSer<'b, 
         }
     }
 }
-struct QueryVirtualDiskUuidRequestType<'a> {
-    name: &'a str,
-    datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct QueryVirtualDiskUuidRequestType<'a> {
+    pub(crate) name: &'a str,
+    pub(crate) datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for QueryVirtualDiskUuidRequestType<'a> {
@@ -1255,9 +1255,9 @@ impl<'b, 'a> miniserde::ser::Map for QueryVirtualDiskUuidRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct ReleaseManagedSnapshotRequestType<'a> {
-    vdisk: &'a str,
-    datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct ReleaseManagedSnapshotRequestType<'a> {
+    pub(crate) vdisk: &'a str,
+    pub(crate) datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for ReleaseManagedSnapshotRequestType<'a> {
@@ -1288,10 +1288,10 @@ impl<'b, 'a> miniserde::ser::Map for ReleaseManagedSnapshotRequestTypeSer<'b, 'a
         }
     }
 }
-struct SetVirtualDiskUuidRequestType<'a> {
-    name: &'a str,
-    datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
-    uuid: &'a str,
+pub(crate) struct SetVirtualDiskUuidRequestType<'a> {
+    pub(crate) name: &'a str,
+    pub(crate) datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) uuid: &'a str,
 }
 
 impl<'a> miniserde::Serialize for SetVirtualDiskUuidRequestType<'a> {
@@ -1323,10 +1323,10 @@ impl<'b, 'a> miniserde::ser::Map for SetVirtualDiskUuidRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ShrinkVirtualDiskRequestType<'a> {
-    name: &'a str,
-    datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
-    copy: Option<bool>,
+pub(crate) struct ShrinkVirtualDiskRequestType<'a> {
+    pub(crate) name: &'a str,
+    pub(crate) datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) copy: Option<bool>,
 }
 
 impl<'a> miniserde::Serialize for ShrinkVirtualDiskRequestType<'a> {
@@ -1361,9 +1361,9 @@ impl<'b, 'a> miniserde::ser::Map for ShrinkVirtualDiskRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ZeroFillVirtualDiskRequestType<'a> {
-    name: &'a str,
-    datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct ZeroFillVirtualDiskRequestType<'a> {
+    pub(crate) name: &'a str,
+    pub(crate) datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for ZeroFillVirtualDiskRequestType<'a> {

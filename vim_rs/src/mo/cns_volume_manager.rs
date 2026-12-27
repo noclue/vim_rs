@@ -39,7 +39,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct CnsVolumeManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl CnsVolumeManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -920,8 +920,8 @@ impl CnsVolumeManager {
         Ok(result)
     }
 }
-struct CnsAttachVolumeRequestType<'a> {
-    attach_specs: &'a [crate::types::structs::CnsVolumeAttachDetachSpec],
+pub(crate) struct CnsAttachVolumeRequestType<'a> {
+    pub(crate) attach_specs: &'a [crate::types::structs::CnsVolumeAttachDetachSpec],
 }
 
 impl<'a> miniserde::Serialize for CnsAttachVolumeRequestType<'a> {
@@ -946,8 +946,8 @@ impl<'b, 'a> miniserde::ser::Map for CnsAttachVolumeRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CnsConfigureVolumeAcLsRequestType<'a> {
-    acl_config_specs: &'a [crate::types::structs::CnsVolumeAclConfigureSpec],
+pub(crate) struct CnsConfigureVolumeAcLsRequestType<'a> {
+    pub(crate) acl_config_specs: &'a [crate::types::structs::CnsVolumeAclConfigureSpec],
 }
 
 impl<'a> miniserde::Serialize for CnsConfigureVolumeAcLsRequestType<'a> {
@@ -972,8 +972,8 @@ impl<'b, 'a> miniserde::ser::Map for CnsConfigureVolumeAcLsRequestTypeSer<'b, 'a
         }
     }
 }
-struct CnsCreateVolumeRequestType<'a> {
-    create_specs: &'a [crate::types::structs::CnsVolumeCreateSpec],
+pub(crate) struct CnsCreateVolumeRequestType<'a> {
+    pub(crate) create_specs: &'a [crate::types::structs::CnsVolumeCreateSpec],
 }
 
 impl<'a> miniserde::Serialize for CnsCreateVolumeRequestType<'a> {
@@ -998,8 +998,8 @@ impl<'b, 'a> miniserde::ser::Map for CnsCreateVolumeRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CnsCreateSnapshotsRequestType<'a> {
-    snapshot_specs: &'a [crate::types::structs::CnsSnapshotCreateSpec],
+pub(crate) struct CnsCreateSnapshotsRequestType<'a> {
+    pub(crate) snapshot_specs: &'a [crate::types::structs::CnsSnapshotCreateSpec],
 }
 
 impl<'a> miniserde::Serialize for CnsCreateSnapshotsRequestType<'a> {
@@ -1024,9 +1024,9 @@ impl<'b, 'a> miniserde::ser::Map for CnsCreateSnapshotsRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CnsDeleteVolumeRequestType<'a> {
-    volume_ids: &'a [crate::types::structs::CnsVolumeId],
-    delete_disk: bool,
+pub(crate) struct CnsDeleteVolumeRequestType<'a> {
+    pub(crate) volume_ids: &'a [crate::types::structs::CnsVolumeId],
+    pub(crate) delete_disk: bool,
 }
 
 impl<'a> miniserde::Serialize for CnsDeleteVolumeRequestType<'a> {
@@ -1052,8 +1052,8 @@ impl<'b, 'a> miniserde::ser::Map for CnsDeleteVolumeRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CnsDeleteSnapshotsRequestType<'a> {
-    snapshot_delete_specs: &'a [crate::types::structs::CnsSnapshotDeleteSpec],
+pub(crate) struct CnsDeleteSnapshotsRequestType<'a> {
+    pub(crate) snapshot_delete_specs: &'a [crate::types::structs::CnsSnapshotDeleteSpec],
 }
 
 impl<'a> miniserde::Serialize for CnsDeleteSnapshotsRequestType<'a> {
@@ -1078,8 +1078,8 @@ impl<'b, 'a> miniserde::ser::Map for CnsDeleteSnapshotsRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CnsDetachVolumeRequestType<'a> {
-    detach_specs: &'a [crate::types::structs::CnsVolumeAttachDetachSpec],
+pub(crate) struct CnsDetachVolumeRequestType<'a> {
+    pub(crate) detach_specs: &'a [crate::types::structs::CnsVolumeAttachDetachSpec],
 }
 
 impl<'a> miniserde::Serialize for CnsDetachVolumeRequestType<'a> {
@@ -1104,8 +1104,8 @@ impl<'b, 'a> miniserde::ser::Map for CnsDetachVolumeRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CnsExtendVolumeRequestType<'a> {
-    extend_specs: &'a [crate::types::structs::CnsVolumeExtendSpec],
+pub(crate) struct CnsExtendVolumeRequestType<'a> {
+    pub(crate) extend_specs: &'a [crate::types::structs::CnsVolumeExtendSpec],
 }
 
 impl<'a> miniserde::Serialize for CnsExtendVolumeRequestType<'a> {
@@ -1130,9 +1130,9 @@ impl<'b, 'a> miniserde::ser::Map for CnsExtendVolumeRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CnsQueryVolumeRequestType<'a> {
-    filter: &'a dyn crate::types::traits::CnsQueryFilterTrait,
-    selection: Option<&'a crate::types::structs::CnsQuerySelection>,
+pub(crate) struct CnsQueryVolumeRequestType<'a> {
+    pub(crate) filter: &'a dyn crate::types::traits::CnsQueryFilterTrait,
+    pub(crate) selection: Option<&'a crate::types::structs::CnsQuerySelection>,
 }
 
 impl<'a> miniserde::Serialize for CnsQueryVolumeRequestType<'a> {
@@ -1163,9 +1163,9 @@ impl<'b, 'a> miniserde::ser::Map for CnsQueryVolumeRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CnsQueryAsyncRequestType<'a> {
-    filter: &'a dyn crate::types::traits::CnsQueryFilterTrait,
-    selection: Option<&'a crate::types::structs::CnsQuerySelection>,
+pub(crate) struct CnsQueryAsyncRequestType<'a> {
+    pub(crate) filter: &'a dyn crate::types::traits::CnsQueryFilterTrait,
+    pub(crate) selection: Option<&'a crate::types::structs::CnsQuerySelection>,
 }
 
 impl<'a> miniserde::Serialize for CnsQueryAsyncRequestType<'a> {
@@ -1196,8 +1196,8 @@ impl<'b, 'a> miniserde::ser::Map for CnsQueryAsyncRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CnsReconfigVolumePolicyRequestType<'a> {
-    volume_policy_reconfig_specs: Option<&'a [crate::types::structs::CnsVolumePolicyReconfigSpec]>,
+pub(crate) struct CnsReconfigVolumePolicyRequestType<'a> {
+    pub(crate) volume_policy_reconfig_specs: Option<&'a [crate::types::structs::CnsVolumePolicyReconfigSpec]>,
 }
 
 impl<'a> miniserde::Serialize for CnsReconfigVolumePolicyRequestType<'a> {
@@ -1227,8 +1227,8 @@ impl<'b, 'a> miniserde::ser::Map for CnsReconfigVolumePolicyRequestTypeSer<'b, '
         }
     }
 }
-struct CnsRelocateVolumeRequestType<'a> {
-    relocate_specs: &'a [Box<dyn crate::types::traits::CnsVolumeRelocateSpecTrait>],
+pub(crate) struct CnsRelocateVolumeRequestType<'a> {
+    pub(crate) relocate_specs: &'a [Box<dyn crate::types::traits::CnsVolumeRelocateSpecTrait>],
 }
 
 impl<'a> miniserde::Serialize for CnsRelocateVolumeRequestType<'a> {
@@ -1253,8 +1253,8 @@ impl<'b, 'a> miniserde::ser::Map for CnsRelocateVolumeRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CnsSyncVolumeRequestType<'a> {
-    sync_specs: Option<&'a [crate::types::structs::CnsSyncVolumeSpec]>,
+pub(crate) struct CnsSyncVolumeRequestType<'a> {
+    pub(crate) sync_specs: Option<&'a [crate::types::structs::CnsSyncVolumeSpec]>,
 }
 
 impl<'a> miniserde::Serialize for CnsSyncVolumeRequestType<'a> {
@@ -1284,8 +1284,8 @@ impl<'b, 'a> miniserde::ser::Map for CnsSyncVolumeRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CnsUnregisterVolumeRequestType<'a> {
-    unregister_spec: Option<&'a [crate::types::structs::CnsUnregisterVolumeSpec]>,
+pub(crate) struct CnsUnregisterVolumeRequestType<'a> {
+    pub(crate) unregister_spec: Option<&'a [crate::types::structs::CnsUnregisterVolumeSpec]>,
 }
 
 impl<'a> miniserde::Serialize for CnsUnregisterVolumeRequestType<'a> {
@@ -1315,8 +1315,8 @@ impl<'b, 'a> miniserde::ser::Map for CnsUnregisterVolumeRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CnsUpdateVolumeCryptoRequestType<'a> {
-    update_specs: Option<&'a [crate::types::structs::CnsVolumeCryptoUpdateSpec]>,
+pub(crate) struct CnsUpdateVolumeCryptoRequestType<'a> {
+    pub(crate) update_specs: Option<&'a [crate::types::structs::CnsVolumeCryptoUpdateSpec]>,
 }
 
 impl<'a> miniserde::Serialize for CnsUpdateVolumeCryptoRequestType<'a> {
@@ -1346,8 +1346,8 @@ impl<'b, 'a> miniserde::ser::Map for CnsUpdateVolumeCryptoRequestTypeSer<'b, 'a>
         }
     }
 }
-struct CnsUpdateVolumeMetadataRequestType<'a> {
-    update_specs: &'a [crate::types::structs::CnsVolumeMetadataUpdateSpec],
+pub(crate) struct CnsUpdateVolumeMetadataRequestType<'a> {
+    pub(crate) update_specs: &'a [crate::types::structs::CnsVolumeMetadataUpdateSpec],
 }
 
 impl<'a> miniserde::Serialize for CnsUpdateVolumeMetadataRequestType<'a> {

@@ -5,7 +5,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct OverheadMemoryManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl OverheadMemoryManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -52,9 +52,9 @@ impl OverheadMemoryManager {
         Ok(result)
     }
 }
-struct LookupVmOverheadMemoryRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    host: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct LookupVmOverheadMemoryRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) host: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for LookupVmOverheadMemoryRequestType<'a> {

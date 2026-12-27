@@ -8,7 +8,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct DatastoreNamespaceManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl DatastoreNamespaceManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -250,9 +250,9 @@ impl DatastoreNamespaceManager {
         Ok(result)
     }
 }
-struct ConvertNamespacePathToUuidPathRequestType<'a> {
-    datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
-    namespace_url: &'a str,
+pub(crate) struct ConvertNamespacePathToUuidPathRequestType<'a> {
+    pub(crate) datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) namespace_url: &'a str,
 }
 
 impl<'a> miniserde::Serialize for ConvertNamespacePathToUuidPathRequestType<'a> {
@@ -283,11 +283,11 @@ impl<'b, 'a> miniserde::ser::Map for ConvertNamespacePathToUuidPathRequestTypeSe
         }
     }
 }
-struct CreateDirectoryRequestType<'a> {
-    datastore: &'a crate::types::structs::ManagedObjectReference,
-    display_name: Option<&'a str>,
-    policy: Option<&'a str>,
-    size: Option<i64>,
+pub(crate) struct CreateDirectoryRequestType<'a> {
+    pub(crate) datastore: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) display_name: Option<&'a str>,
+    pub(crate) policy: Option<&'a str>,
+    pub(crate) size: Option<i64>,
 }
 
 impl<'a> miniserde::Serialize for CreateDirectoryRequestType<'a> {
@@ -326,9 +326,9 @@ impl<'b, 'a> miniserde::ser::Map for CreateDirectoryRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct DeleteDirectoryRequestType<'a> {
-    datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
-    datastore_path: &'a str,
+pub(crate) struct DeleteDirectoryRequestType<'a> {
+    pub(crate) datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) datastore_path: &'a str,
 }
 
 impl<'a> miniserde::Serialize for DeleteDirectoryRequestType<'a> {
@@ -359,10 +359,10 @@ impl<'b, 'a> miniserde::ser::Map for DeleteDirectoryRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct IncreaseDirectorySizeRequestType<'a> {
-    datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
-    stable_name: &'a str,
-    size: i64,
+pub(crate) struct IncreaseDirectorySizeRequestType<'a> {
+    pub(crate) datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) stable_name: &'a str,
+    pub(crate) size: i64,
 }
 
 impl<'a> miniserde::Serialize for IncreaseDirectorySizeRequestType<'a> {
@@ -394,9 +394,9 @@ impl<'b, 'a> miniserde::ser::Map for IncreaseDirectorySizeRequestTypeSer<'b, 'a>
         }
     }
 }
-struct QueryDirectoryInfoRequestType<'a> {
-    datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
-    stable_name: &'a str,
+pub(crate) struct QueryDirectoryInfoRequestType<'a> {
+    pub(crate) datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) stable_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for QueryDirectoryInfoRequestType<'a> {

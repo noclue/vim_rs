@@ -515,7 +515,7 @@ pub struct ClientBuilder {
 
 enum Base {
     New(vc_core::ConnectionBuilder),
-    Existing(Connection),
+    Existing { conn: Connection, is_new: bool },
 }
 
 impl ClientBuilder {
@@ -538,7 +538,18 @@ impl ClientBuilder {
     /// HTTP client, TLS, [`Self::app_details`] and [`Self::locale`] belong to the connection.
     /// Setting them here fails with [`Error::InvalidArgument`].
     pub fn from_connection(connection: &Connection) -> Self {
-        Self::on(Base::Existing(connection.clone()))
+        Self::on(Base::Existing {
+            conn: connection.clone(),
+            is_new: false,
+        })
+    }
+
+    /// For the blocking builder, which creates the connection itself.
+    #[cfg(feature = "blocking")]
+    pub(crate) fn on_connection(mut self, conn: &Connection, is_new: bool) -> Self {
+        let conn = conn.clone();
+        self.base = Base::Existing { conn, is_new };
+        self
     }
 
     fn on(base: Base) -> Self {
@@ -562,7 +573,7 @@ impl ClientBuilder {
     ) -> Self {
         match self.base {
             Base::New(builder) => self.base = Base::New(set(builder)),
-            Base::Existing(_) => self.misplaced = Some(name),
+            Base::Existing { .. } => self.misplaced = Some(name),
         }
         self
     }
@@ -680,7 +691,7 @@ impl ClientBuilder {
                 };
                 (builder.build()?, true)
             }
-            Base::Existing(conn) => (conn, false),
+            Base::Existing { conn, is_new } => (conn, is_new),
         };
         let setup = Setup {
             conn,
@@ -724,7 +735,7 @@ impl ClientBuilder {
 /// What the client is built from.
 struct Setup {
     conn: Connection,
-    /// Created by this builder, so it has no session yet.
+    /// Created for this client, so it has no session yet.
     is_new: bool,
     credentials: Option<(String, String)>,
     wire: WireLoggingMode,

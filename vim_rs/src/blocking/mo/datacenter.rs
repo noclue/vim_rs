@@ -1,0 +1,806 @@
+use crate::blocking::Client;
+use crate::core::client::Result;
+/// The *Datacenter* managed object provides the interface to the common container
+/// object for hosts, virtual machines, networks, and datastores.
+/// 
+/// These entities
+/// must be under a distinct datacenter in the inventory, and datacenters may not
+/// be nested under other datacenters.
+/// 
+/// Every *Datacenter* has the following set of dedicated folders. These folders are empty
+/// until you create entities for the Datacenter.
+/// - A folder for *VirtualMachine*, template, and
+///   *VirtualApp* objects.
+/// - A folder for a *ComputeResource* hierarchy.
+/// - A folder for *Network*, *DistributedVirtualSwitch*,
+///   and *DistributedVirtualPortgroup* objects.
+/// - A folder for *Datastore* objects.
+///   
+/// For a visual representation of the organization of objects in a vCenter
+/// hierarchy, see the description of the *ServiceInstance* object.
+#[derive(Clone)]
+pub struct Datacenter {
+    pub(crate) client: Client,
+    pub(crate) mo_id: String,
+}
+impl Datacenter {
+    pub fn new(client: &Client, mo_id: &str) -> Self {
+        Self {
+            client: client.clone(),
+            mo_id: mo_id.to_string(),
+        }
+    }
+    /// This interface returns a list of information about the specified hosts
+    /// without adding them to the vCenter inventory.
+    /// 
+    /// It does so by calling
+    /// *Datacenter.QueryConnectionInfoViaSpec*.
+    /// 
+    /// ***Required privileges:*** System.View
+    ///
+    /// ## Parameters:
+    ///
+    /// ### host_specs
+    /// Information about the set of hosts to query.
+    #[inline]
+    pub fn batch_query_connect_info(&self, host_specs: Option<&[crate::types::structs::HostConnectSpec]>) -> Result<Option<Vec<crate::types::structs::DatacenterBasicConnectInfo>>> {
+        let input = crate::mo::datacenter::BatchQueryConnectInfoRequestType {host_specs, };
+        let bytes_opt = self.client.invoke_optional("", "Datacenter", &self.mo_id, "BatchQueryConnectInfo", Some(&input))?;
+        match bytes_opt {
+            Some(ref b) => Ok(Some(crate::core::client::unmarshal_array(self.client.transport(), b)?)),
+            None => Ok(None),
+        }
+    }
+    /// Destroys this object, deleting its contents and removing it from its parent
+    /// folder (if any).
+    /// 
+    /// NOTE: The appropriate privilege must be held on the parent of the destroyed
+    /// entity as well as the entity itself.
+    /// This method can throw one of several exceptions. The exact set of exceptions
+    /// depends on the kind of entity that is being removed. See comments for
+    /// each entity for more information on destroy behavior.
+    /// 
+    /// ***Required privileges:*** Datacenter.Delete
+    ///
+    /// ## Returns:
+    ///
+    /// This method returns a *Task* object with which to monitor the
+    /// operation.
+    /// 
+    /// Refers instance of *Task*.
+    ///
+    /// ## Errors:
+    ///
+    /// Failure
+    #[inline]
+    pub fn destroy_task(&self) -> Result<crate::types::structs::ManagedObjectReference> {
+        let bytes = self.client.invoke("", "Datacenter", &self.mo_id, "Destroy_Task", None)?;
+        let result: crate::types::structs::ManagedObjectReference = crate::core::client::unmarshal(self.client.transport(), &bytes)?;
+        Ok(result)
+    }
+    /// Powers on multiple virtual machines in a data center.
+    /// 
+    /// If the virtual
+    /// machines are suspended, this method resumes execution from the suspend
+    /// point.
+    /// The virtual machines can belong to different clusters in the data center.
+    /// 
+    /// If any virtual machine in the list is manually managed by DRS, or DRS
+    /// has to migrate any manually managed virtual machine or power on any manually
+    /// managed host in order to power on these virtual machines, a DRS recommendation
+    /// will be generated, and the users need to manually apply the recommendation
+    /// for actually powering on these virtual machines.
+    /// Otherwise, all the virtual machine will be automatically powered on. The
+    /// virtual machines on stand alone hosts or DRS disabled will be powered-on
+    /// on the current host. The DRS automatically managed virtual machines will
+    /// be powered-on on the recommended hosts.
+    /// 
+    /// When powering on a virtual machine in a cluster, the system
+    /// might do an implicit relocation of the virtual machine to
+    /// another host.
+    /// 
+    /// ***Required privileges:*** System.View
+    ///
+    /// ## Parameters:
+    ///
+    /// ### vm
+    /// The virtual machines to power on.
+    /// 
+    /// ***Required privileges:*** VirtualMachine.Interact.PowerOn
+    /// 
+    /// Refers instances of *VirtualMachine*.
+    ///
+    /// ### option
+    /// An array of *OptionValue* options
+    /// for this power-on session. The names and values of the
+    /// options are defined in
+    /// *ClusterPowerOnVmOption_enum*.
+    ///
+    /// ## Returns:
+    ///
+    /// This method returns a *Task* object with which to monitor
+    /// the operation, and also a *ClusterPowerOnVmResult* object.
+    /// 
+    /// Refers instance of *Task*.
+    #[inline]
+    pub fn power_on_multi_vm_task(&self, vm: &[crate::types::structs::ManagedObjectReference], option: Option<&[Box<dyn crate::types::traits::OptionValueTrait>]>) -> Result<crate::types::structs::ManagedObjectReference> {
+        let input = crate::mo::datacenter::PowerOnMultiVmRequestType {vm, option, };
+        let bytes = self.client.invoke("", "Datacenter", &self.mo_id, "PowerOnMultiVM_Task", Some(&input))?;
+        let result: crate::types::structs::ManagedObjectReference = crate::core::client::unmarshal(self.client.transport(), &bytes)?;
+        Ok(result)
+    }
+    /// The list of possible choices for
+    /// *DatacenterConfigSpec.defaultHardwareVersionKey*.
+    /// 
+    /// Descriptors returned by the vCenter implementation do not have
+    /// *VirtualMachineConfigOptionDescriptor.host* field populated.
+    /// 
+    /// ***Required privileges:*** System.View
+    #[inline]
+    pub fn query_datacenter_config_option_descriptor(&self) -> Result<Option<Vec<crate::types::structs::VirtualMachineConfigOptionDescriptor>>> {
+        let bytes_opt = self.client.invoke_optional("", "Datacenter", &self.mo_id, "queryDatacenterConfigOptionDescriptor", None)?;
+        match bytes_opt {
+            Some(ref b) => Ok(Some(crate::core::client::unmarshal_array(self.client.transport(), b)?)),
+            None => Ok(None),
+        }
+    }
+    /// This method provides a way of getting basic information about a host without
+    /// adding it to a datacenter.
+    /// 
+    /// Connection wizards typically use this method to show
+    /// information about a host so a user can confirm a set of changes before applying
+    /// them.
+    /// 
+    /// ***Required privileges:*** System.View
+    ///
+    /// ## Parameters:
+    ///
+    /// ### hostname
+    /// The target of the query.
+    ///
+    /// ### port
+    /// The port number of the target host. For ESX 2.x this is the authd port
+    /// (902 by default). For ESX 3.x and above and for VMware Server hosts
+    /// this is the https port (443 by default). You can specify -1 to have the
+    /// vCenter Server try the default ports.
+    ///
+    /// ### username
+    /// The name of the user.
+    ///
+    /// ### password
+    /// The password of the user.
+    ///
+    /// ### ssl_thumbprint
+    /// The expected SSL thumbprint of the host's certificate.
+    ///
+    /// ### ssl_certificate
+    /// The expected SSL certificate of the host in PEM format.
+    /// This parameter is a fallback to be used when the certificate provided
+    /// by the host can not be verified via a trusted CA. A replacement of
+    /// `sslThumbprint`.
+    /// Note: `sslThumbprint` and `sslCertificate` parameters are
+    /// mutually exclusive, and should never be used simultaneously.
+    /// 
+    /// ***Since:*** vSphere API Release 9.0.0.0
+    ///
+    /// ## Errors:
+    ///
+    /// ***NotSupported***: if called directly on a host.
+    /// 
+    /// ***NoHost***: if unable to contact the host.
+    /// 
+    /// ***InvalidLogin***: if unable to authenticate with the host.
+    /// 
+    /// ***NotSupportedHost***: if the software version on the host is not supported.
+    /// 
+    /// ***AlreadyConnected***: if the host is already being managed by this server.
+    /// 
+    /// ***HostConnectFault***: if an error occurred when querying about a host.
+    /// Typically, a more specific subclass, such as AlreadyBeingManaged,
+    /// is thrown.
+    /// 
+    /// ***SSLDisabledFault***: if the host has SSL access disabled
+    /// 
+    /// ***SSLVerifyFault***: if the host certificate could not be authenticated
+    /// 
+    /// ***InvalidArgument***: if both arguments `sslThumbprint`
+    /// and `sslCertificate` are set, or if only the `sslThumbprint`
+    /// argument is set, but the SHA-1 hashing algorithm is currently disabled
+    /// for computing certificate thumbprints.
+    #[inline]
+    pub fn query_connection_info(&self, hostname: &str, port: i32, username: &str, password: &str, ssl_thumbprint: Option<&str>, ssl_certificate: Option<&str>) -> Result<crate::types::structs::HostConnectInfo> {
+        let input = crate::mo::datacenter::QueryConnectionInfoRequestType {hostname, port, username, password, ssl_thumbprint, ssl_certificate, };
+        let bytes = self.client.invoke("", "Datacenter", &self.mo_id, "QueryConnectionInfo", Some(&input))?;
+        let result: crate::types::structs::HostConnectInfo = crate::core::client::unmarshal(self.client.transport(), &bytes)?;
+        Ok(result)
+    }
+    /// This method provides a way of getting basic information about a host
+    /// without adding it to a datacenter.
+    /// 
+    /// This method is similar to
+    /// *Datacenter.QueryConnectionInfo*, but it takes a *HostConnectSpec*
+    /// as argument, instead of list of parameters.
+    /// 
+    /// ***Required privileges:*** System.View
+    ///
+    /// ## Parameters:
+    ///
+    /// ### spec
+    /// The connection spec for the host to be queried. It must contain
+    /// values for all parameters required by *Datacenter.QueryConnectionInfo*
+    /// See *Datacenter.QueryConnectionInfo* or a list of thrown exceptions.
+    ///
+    /// ## Errors:
+    ///
+    /// ***InvalidArgument***: if the spec argument does not provide values for
+    /// all needed connection parameters.
+    #[inline]
+    pub fn query_connection_info_via_spec(&self, spec: &crate::types::structs::HostConnectSpec) -> Result<crate::types::structs::HostConnectInfo> {
+        let input = crate::mo::datacenter::QueryConnectionInfoViaSpecRequestType {spec, };
+        let bytes = self.client.invoke("", "Datacenter", &self.mo_id, "QueryConnectionInfoViaSpec", Some(&input))?;
+        let result: crate::types::structs::HostConnectInfo = crate::core::client::unmarshal(self.client.transport(), &bytes)?;
+        Ok(result)
+    }
+    /// Change the datacenter configuration.
+    /// 
+    /// ***Required privileges:*** Datacenter.Reconfigure
+    ///
+    /// ## Parameters:
+    ///
+    /// ### spec
+    /// A set of configuration changes to apply to the datacenter.
+    /// The specification can be a complete set of changes or a partial
+    /// set of changes, applied incrementally.
+    ///
+    /// ### modify
+    /// Flag to specify whether the specification ("spec") should
+    /// be applied incrementally. If "modify" is false and the
+    /// operation succeeds, then the configuration of the datacenter
+    /// matches the specification exactly; in this case any unset
+    /// portions of the specification will result in unset or
+    /// default portions of the configuration.
+    ///
+    /// ## Returns:
+    ///
+    /// This method returns a *Task* object with which to monitor
+    /// the operation.
+    /// 
+    /// Refers instance of *Task*.
+    #[inline]
+    pub fn reconfigure_datacenter_task(&self, spec: &crate::types::structs::DatacenterConfigSpec, modify: bool) -> Result<crate::types::structs::ManagedObjectReference> {
+        let input = crate::mo::datacenter::ReconfigureDatacenterRequestType {spec, modify, };
+        let bytes = self.client.invoke("", "Datacenter", &self.mo_id, "ReconfigureDatacenter_Task", Some(&input))?;
+        let result: crate::types::structs::ManagedObjectReference = crate::core::client::unmarshal(self.client.transport(), &bytes)?;
+        Ok(result)
+    }
+    /// Reload the entity state.
+    /// 
+    /// Clients only need to call this method
+    /// if they changed some external state that affects the service
+    /// without using the Web service interface to perform the change.
+    /// For example, hand-editing a virtual machine configuration file
+    /// affects the configuration of the associated virtual machine but
+    /// the service managing the virtual machine might not monitor the
+    /// file for changes. In this case, after such an edit, a client
+    /// would call "reload" on the associated virtual machine to ensure
+    /// the service and its clients have current data for the
+    /// virtual machine.
+    /// 
+    /// ***Required privileges:*** System.Read
+    #[inline]
+    pub fn reload(&self) -> Result<()> {
+        self.client.invoke_void("", "Datacenter", &self.mo_id, "Reload", None)
+    }
+    /// Renames this managed entity.
+    /// 
+    /// Any % (percent) character used in this name parameter
+    /// must be escaped, unless it is used to start an escape
+    /// sequence. Clients may also escape any other characters in
+    /// this name parameter.
+    /// 
+    /// See also *ManagedEntity.name*.
+    /// 
+    /// ***Required privileges:*** Datacenter.Rename
+    ///
+    /// ## Parameters:
+    ///
+    /// ### new_name
+    /// -
+    ///
+    /// ## Returns:
+    ///
+    /// This method returns a *Task* object with which to monitor the
+    /// operation.
+    /// 
+    /// Refers instance of *Task*.
+    ///
+    /// ## Errors:
+    ///
+    /// ***DuplicateName***: If another object in the same folder has the target name.
+    /// 
+    /// ***InvalidName***: If the new name is not a valid entity name.
+    #[inline]
+    pub fn rename_task(&self, new_name: &str) -> Result<crate::types::structs::ManagedObjectReference> {
+        let input = crate::mo::datacenter::RenameRequestType {new_name, };
+        let bytes = self.client.invoke("", "Datacenter", &self.mo_id, "Rename_Task", Some(&input))?;
+        let result: crate::types::structs::ManagedObjectReference = crate::core::client::unmarshal(self.client.transport(), &bytes)?;
+        Ok(result)
+    }
+    /// Assigns a value to a custom field.
+    /// 
+    /// The setCustomValue method requires
+    /// whichever updatePrivilege is defined as one of the
+    /// *CustomFieldDef.fieldInstancePrivileges*
+    /// for the CustomFieldDef whose value is being changed.
+    ///
+    /// ## Parameters:
+    ///
+    /// ### key
+    /// The name of the field whose value is to be updated.
+    ///
+    /// ### value
+    /// Value to be assigned to the custom field.
+    #[inline]
+    pub fn set_custom_value(&self, key: &str, value: &str) -> Result<()> {
+        let input = crate::mo::datacenter::SetCustomValueRequestType {key, value, };
+        self.client.invoke_void("", "Datacenter", &self.mo_id, "setCustomValue", Some(&input))
+    }
+    /// Whether alarm actions are enabled for this entity.
+    /// 
+    /// True if enabled; false otherwise.
+    /// 
+    /// ***Required privileges:*** System.Read
+    #[inline]
+    pub fn alarm_actions_enabled(&self) -> Result<Option<bool>> {
+        let pv_opt = self.client.fetch_property_raw("", "Datacenter", &self.mo_id, "alarmActionsEnabled")?;
+        match pv_opt {
+            Some(pv) => Ok(Some(crate::core::client::extract_property(pv)?)),
+            None => Ok(None),
+        }
+    }
+    /// List of custom field definitions that are valid for the object's type.
+    /// 
+    /// The fields are sorted by *CustomFieldDef.name*.
+    /// 
+    /// ***Required privileges:*** System.View
+    #[inline]
+    pub fn available_field(&self) -> Result<Option<Vec<crate::types::structs::CustomFieldDef>>> {
+        let pv_opt = self.client.fetch_property_raw("", "Datacenter", &self.mo_id, "availableField")?;
+        match pv_opt {
+            Some(pv) => Ok(Some(crate::core::client::extract_property(pv)?)),
+            None => Ok(None),
+        }
+    }
+    /// Current configuration issues that have been detected for this entity.
+    /// 
+    /// Typically,
+    /// these issues have already been logged as events. The entity stores these
+    /// events as long as they are still current. The
+    /// *configStatus* property provides an overall status
+    /// based on these events.
+    #[inline]
+    pub fn config_issue(&self) -> Result<Option<Vec<crate::types::structs::Event>>> {
+        let pv_opt = self.client.fetch_property_raw("", "Datacenter", &self.mo_id, "configIssue")?;
+        match pv_opt {
+            Some(pv) => Ok(Some(crate::core::client::extract_property(pv)?)),
+            None => Ok(None),
+        }
+    }
+    /// The configStatus indicates whether or not the system has detected a configuration
+    /// issue involving this entity.
+    /// 
+    /// For example, it might have detected a
+    /// duplicate IP address or MAC address, or a host in a cluster
+    /// might be out of compliance. The meanings of the configStatus values are:
+    /// - red: A problem has been detected involving the entity.
+    /// - yellow: A problem is about to occur or a transient condition
+    ///   has occurred (For example, reconfigure fail-over policy).
+    /// - green: No configuration issues have been detected.
+    /// - gray: The configuration status of the entity is not being monitored.
+    ///   
+    /// A green status indicates only that a problem has not been detected;
+    /// it is not a guarantee that the entity is problem-free.
+    /// 
+    /// The *configIssue* property contains a list of the
+    /// problems that have been detected.
+    /// In releases after vSphere API 5.0, vSphere Servers might not
+    /// generate property collector update notifications for this property.
+    /// To obtain the latest value of the property, you can use
+    /// PropertyCollector methods RetrievePropertiesEx or WaitForUpdatesEx.
+    /// If you use the PropertyCollector.WaitForUpdatesEx method, specify
+    /// an empty string for the version parameter. Any other version value will not
+    /// produce any property values as no updates are generated.
+    #[inline]
+    pub fn config_status(&self) -> Result<crate::types::enums::ManagedEntityStatusEnum> {
+        let pv_opt = self.client.fetch_property_raw("", "Datacenter", &self.mo_id, "configStatus")?;
+        let pv = pv_opt.ok_or_else(|| crate::core::client::VimError::ParseError("property configStatus was empty".to_string()))?;
+        let result: crate::types::enums::ManagedEntityStatusEnum = crate::core::client::extract_property(pv)?;
+        Ok(result)
+    }
+    /// Configuration of the datacenter.
+    /// 
+    /// ***Required privileges:*** System.View
+    #[inline]
+    pub fn configuration(&self) -> Result<crate::types::structs::DatacenterConfigInfo> {
+        let pv_opt = self.client.fetch_property_raw("", "Datacenter", &self.mo_id, "configuration")?;
+        let pv = pv_opt.ok_or_else(|| crate::core::client::VimError::ParseError("property configuration was empty".to_string()))?;
+        let result: crate::types::structs::DatacenterConfigInfo = crate::core::client::extract_property(pv)?;
+        Ok(result)
+    }
+    /// Custom field values.
+    /// 
+    /// ***Required privileges:*** System.View
+    #[inline]
+    pub fn custom_value(&self) -> Result<Option<Vec<Box<dyn crate::types::traits::CustomFieldValueTrait>>>> {
+        let pv_opt = self.client.fetch_property_raw("", "Datacenter", &self.mo_id, "customValue")?;
+        match pv_opt {
+            Some(pv) => Ok(Some(crate::core::client::extract_property(pv)?)),
+            None => Ok(None),
+        }
+    }
+    /// A collection of references to the datastore objects
+    /// available in this datacenter.
+    ///
+    /// ## Returns:
+    ///
+    /// Refers instances of *Datastore*.
+    #[inline]
+    pub fn datastore(&self) -> Result<Option<Vec<crate::types::structs::ManagedObjectReference>>> {
+        let pv_opt = self.client.fetch_property_raw("", "Datacenter", &self.mo_id, "datastore")?;
+        match pv_opt {
+            Some(pv) => Ok(Some(crate::core::client::extract_property(pv)?)),
+            None => Ok(None),
+        }
+    }
+    /// A reference to the folder hierarchy that contains
+    /// the datastores for this datacenter.
+    /// 
+    /// This folder is guaranteed to exist.
+    /// 
+    /// ***Required privileges:*** System.View
+    ///
+    /// ## Returns:
+    ///
+    /// Refers instance of *Folder*.
+    #[inline]
+    pub fn datastore_folder(&self) -> Result<crate::types::structs::ManagedObjectReference> {
+        let pv_opt = self.client.fetch_property_raw("", "Datacenter", &self.mo_id, "datastoreFolder")?;
+        let pv = pv_opt.ok_or_else(|| crate::core::client::VimError::ParseError("property datastoreFolder was empty".to_string()))?;
+        let result: crate::types::structs::ManagedObjectReference = crate::core::client::extract_property(pv)?;
+        Ok(result)
+    }
+    /// A set of alarm states for alarms that apply to this managed entity.
+    /// 
+    /// The set includes alarms defined on this entity
+    /// and alarms inherited from the parent entity,
+    /// or from any ancestors in the inventory hierarchy.
+    /// 
+    /// Alarms are inherited if they can be triggered by this entity or its descendants.
+    /// This set does not include alarms that are defined on descendants of this entity.
+    /// 
+    /// ***Required privileges:*** System.View
+    #[inline]
+    pub fn declared_alarm_state(&self) -> Result<Option<Vec<crate::types::structs::AlarmState>>> {
+        let pv_opt = self.client.fetch_property_raw("", "Datacenter", &self.mo_id, "declaredAlarmState")?;
+        match pv_opt {
+            Some(pv) => Ok(Some(crate::core::client::extract_property(pv)?)),
+            None => Ok(None),
+        }
+    }
+    /// List of operations that are disabled, given the current runtime
+    /// state of the entity.
+    /// 
+    /// For example, a power-on operation always fails if a
+    /// virtual machine is already powered on. This list can be used by clients to
+    /// enable or disable operations in a graphical user interface.
+    /// 
+    /// Note: This list is determined by the current runtime state of an entity,
+    /// not by its permissions.
+    /// 
+    /// This list may include the following operations for a HostSystem:
+    /// - *HostSystem.EnterMaintenanceMode_Task*
+    /// - *HostSystem.ExitMaintenanceMode_Task*
+    /// - *HostSystem.RebootHost_Task*
+    /// - *HostSystem.ShutdownHost_Task*
+    /// - *HostSystem.ReconnectHost_Task*
+    /// - *HostSystem.DisconnectHost_Task*
+    ///   
+    /// This list may include the following operations for a VirtualMachine:
+    /// - *VirtualMachine.AnswerVM*
+    /// - *ManagedEntity.Rename_Task*
+    /// - *VirtualMachine.CloneVM_Task*
+    /// - *VirtualMachine.PowerOffVM_Task*
+    /// - *VirtualMachine.PowerOnVM_Task*
+    /// - *VirtualMachine.SuspendVM_Task*
+    /// - *VirtualMachine.ResetVM_Task*
+    /// - *VirtualMachine.ReconfigVM_Task*
+    /// - *VirtualMachine.RelocateVM_Task*
+    /// - *VirtualMachine.MigrateVM_Task*
+    /// - *VirtualMachine.CustomizeVM_Task*
+    /// - *VirtualMachine.ShutdownGuest*
+    /// - *VirtualMachine.StandbyGuest*
+    /// - *VirtualMachine.RebootGuest*
+    /// - *VirtualMachine.CreateSnapshot_Task*
+    /// - *VirtualMachine.RemoveAllSnapshots_Task*
+    /// - *VirtualMachine.RevertToCurrentSnapshot_Task*
+    /// - *VirtualMachine.MarkAsTemplate*
+    /// - *VirtualMachine.MarkAsVirtualMachine*
+    /// - *VirtualMachine.ResetGuestInformation*
+    /// - *VirtualMachine.MountToolsInstaller*
+    /// - *VirtualMachine.UnmountToolsInstaller*
+    /// - *ManagedEntity.Destroy_Task*
+    /// - *VirtualMachine.UpgradeVM_Task*
+    /// - *VirtualMachine.ExportVm*
+    ///   
+    /// This list may include the following operations for a ResourcePool:
+    /// - *ResourcePool.ImportVApp*
+    /// - *ResourcePool.CreateChildVM_Task*
+    /// - *ResourcePool.UpdateConfig*
+    /// - *Folder.CreateVM_Task*
+    /// - *ManagedEntity.Destroy_Task*
+    /// - *ManagedEntity.Rename_Task*
+    ///   
+    /// This list may include the following operations for a VirtualApp:
+    /// - *ManagedEntity.Destroy_Task*
+    /// - *VirtualApp.CloneVApp_Task*
+    /// - *VirtualApp.unregisterVApp_Task*
+    /// - *VirtualApp.ExportVApp*
+    /// - *VirtualApp.PowerOnVApp_Task*
+    /// - *VirtualApp.PowerOffVApp_Task*
+    /// - *VirtualApp.UpdateVAppConfig*
+    ///   
+    /// In releases after vSphere API 5.0, vSphere Servers might not
+    /// generate property collector update notifications for this property.
+    /// To obtain the latest value of the property, you can use
+    /// PropertyCollector methods RetrievePropertiesEx or WaitForUpdatesEx.
+    /// If you use the PropertyCollector.WaitForUpdatesEx method, specify
+    /// an empty string for the version parameter. Any other version value will not
+    /// produce any property values as no updates are generated.
+    #[inline]
+    pub fn disabled_method(&self) -> Result<Option<Vec<String>>> {
+        let pv_opt = self.client.fetch_property_raw("", "Datacenter", &self.mo_id, "disabledMethod")?;
+        match pv_opt {
+            Some(pv) => Ok(Some(crate::core::client::extract_property(pv)?)),
+            None => Ok(None),
+        }
+    }
+    /// Access rights the current session has to this entity.
+    /// 
+    /// ***Required privileges:*** System.View
+    #[inline]
+    pub fn effective_role(&self) -> Result<Option<Vec<i32>>> {
+        let pv_opt = self.client.fetch_property_raw("", "Datacenter", &self.mo_id, "effectiveRole")?;
+        match pv_opt {
+            Some(pv) => Ok(Some(crate::core::client::extract_property(pv)?)),
+            None => Ok(None),
+        }
+    }
+    /// A reference to the folder hierarchy that contains
+    /// the compute resources, including hosts and clusters, for this datacenter.
+    /// 
+    /// This folder is guaranteed to exist.
+    /// 
+    /// ***Required privileges:*** System.View
+    ///
+    /// ## Returns:
+    ///
+    /// Refers instance of *Folder*.
+    #[inline]
+    pub fn host_folder(&self) -> Result<crate::types::structs::ManagedObjectReference> {
+        let pv_opt = self.client.fetch_property_raw("", "Datacenter", &self.mo_id, "hostFolder")?;
+        let pv = pv_opt.ok_or_else(|| crate::core::client::VimError::ParseError("property hostFolder was empty".to_string()))?;
+        let result: crate::types::structs::ManagedObjectReference = crate::core::client::extract_property(pv)?;
+        Ok(result)
+    }
+    /// Name of this entity, unique relative to its parent.
+    /// 
+    /// Any / (slash), \\ (backslash), character used in this
+    /// name element will be escaped. Similarly, any % (percent) character used in
+    /// this name element will be escaped, unless it is used to start an escape
+    /// sequence. A slash is escaped as %2F or %2f. A backslash is escaped as %5C or
+    /// %5c, and a percent is escaped as %25.
+    /// 
+    /// ***Required privileges:*** System.View
+    #[inline]
+    pub fn name(&self) -> Result<String> {
+        let pv_opt = self.client.fetch_property_raw("", "Datacenter", &self.mo_id, "name")?;
+        let pv = pv_opt.ok_or_else(|| crate::core::client::VimError::ParseError("property name was empty".to_string()))?;
+        let result: String = crate::core::client::extract_property(pv)?;
+        Ok(result)
+    }
+    /// A collection of references to the network objects
+    /// available in this datacenter.
+    ///
+    /// ## Returns:
+    ///
+    /// Refers instances of *Network*.
+    #[inline]
+    pub fn network(&self) -> Result<Option<Vec<crate::types::structs::ManagedObjectReference>>> {
+        let pv_opt = self.client.fetch_property_raw("", "Datacenter", &self.mo_id, "network")?;
+        match pv_opt {
+            Some(pv) => Ok(Some(crate::core::client::extract_property(pv)?)),
+            None => Ok(None),
+        }
+    }
+    /// A reference to the folder hierarchy that contains the network entities
+    /// for this datacenter.
+    /// 
+    /// The folder can include *Network*,
+    /// *DistributedVirtualSwitch*, and
+    /// *DistributedVirtualPortgroup* objects.
+    /// 
+    /// This folder is guaranteed to exist.
+    /// 
+    /// ***Required privileges:*** System.View
+    ///
+    /// ## Returns:
+    ///
+    /// Refers instance of *Folder*.
+    #[inline]
+    pub fn network_folder(&self) -> Result<crate::types::structs::ManagedObjectReference> {
+        let pv_opt = self.client.fetch_property_raw("", "Datacenter", &self.mo_id, "networkFolder")?;
+        let pv = pv_opt.ok_or_else(|| crate::core::client::VimError::ParseError("property networkFolder was empty".to_string()))?;
+        let result: crate::types::structs::ManagedObjectReference = crate::core::client::extract_property(pv)?;
+        Ok(result)
+    }
+    /// General health of this managed entity.
+    /// 
+    /// The overall status of the managed entity is computed as the worst status
+    /// among its alarms and the configuration issues detected on the entity.
+    /// The status is reported as one of the following values:
+    /// - red: The entity has alarms or configuration issues with a red status.
+    /// - yellow: The entity does not have alarms or configuration issues with a
+    ///   red status, and has at least one with a yellow status.
+    /// - green: The entity does not have alarms or configuration issues with a
+    ///   red or yellow status, and has at least one with a green status.
+    /// - gray: All of the entity's alarms have a gray status and the
+    ///   configuration status of the entity is not being monitored.
+    ///   
+    /// In releases after vSphere API 5.0, vSphere Servers might not
+    /// generate property collector update notifications for this property.
+    /// To obtain the latest value of the property, you can use
+    /// PropertyCollector methods RetrievePropertiesEx or WaitForUpdatesEx.
+    /// If you use the PropertyCollector.WaitForUpdatesEx method, specify
+    /// an empty string for the version parameter. Any other version value will not
+    /// produce any property values as no updates are generated.
+    #[inline]
+    pub fn overall_status(&self) -> Result<crate::types::enums::ManagedEntityStatusEnum> {
+        let pv_opt = self.client.fetch_property_raw("", "Datacenter", &self.mo_id, "overallStatus")?;
+        let pv = pv_opt.ok_or_else(|| crate::core::client::VimError::ParseError("property overallStatus was empty".to_string()))?;
+        let result: crate::types::enums::ManagedEntityStatusEnum = crate::core::client::extract_property(pv)?;
+        Ok(result)
+    }
+    /// Parent of this entity.
+    /// 
+    /// This value is null for the root object and for
+    /// *VirtualMachine* objects that are part of
+    /// a *VirtualApp*.
+    /// 
+    /// ***Required privileges:*** System.View
+    ///
+    /// ## Returns:
+    ///
+    /// Refers instance of *ManagedEntity*.
+    #[inline]
+    pub fn parent(&self) -> Result<Option<crate::types::structs::ManagedObjectReference>> {
+        let pv_opt = self.client.fetch_property_raw("", "Datacenter", &self.mo_id, "parent")?;
+        match pv_opt {
+            Some(pv) => Ok(Some(crate::core::client::extract_property(pv)?)),
+            None => Ok(None),
+        }
+    }
+    /// List of the permissions explicitly defined for this entity.
+    #[inline]
+    pub fn permission(&self) -> Result<Option<Vec<crate::types::structs::Permission>>> {
+        let pv_opt = self.client.fetch_property_raw("", "Datacenter", &self.mo_id, "permission")?;
+        match pv_opt {
+            Some(pv) => Ok(Some(crate::core::client::extract_property(pv)?)),
+            None => Ok(None),
+        }
+    }
+    /// The set of recent tasks operating on this managed entity.
+    /// 
+    /// This is a subset
+    /// of *TaskManager.recentTask* belong to this entity. A task in this
+    /// list could be in one of the four states: pending, running, success or error.
+    /// 
+    /// This property can be used to deduce intermediate power states for
+    /// a virtual machine entity. For example, if the current powerState is "poweredOn"
+    /// and there is a running task performing the "suspend" operation, then the virtual
+    /// machine's intermediate state might be described as "suspending."
+    /// 
+    /// Most tasks (such as power operations) obtain exclusive access to the virtual
+    /// machine, so it is unusual for this list to contain more than one running task.
+    /// One exception, however, is the task of cloning a virtual machine.
+    /// In releases after vSphere API 5.0, vSphere Servers might not
+    /// generate property collector update notifications for this property.
+    /// To obtain the latest value of the property, you can use
+    /// PropertyCollector methods RetrievePropertiesEx or WaitForUpdatesEx.
+    /// If you use the PropertyCollector.WaitForUpdatesEx method, specify
+    /// an empty string for the version parameter. Any other version value will not
+    /// produce any property values as no updates are generated.
+    ///
+    /// ## Returns:
+    ///
+    /// Refers instances of *Task*.
+    #[inline]
+    pub fn recent_task(&self) -> Result<Option<Vec<crate::types::structs::ManagedObjectReference>>> {
+        let pv_opt = self.client.fetch_property_raw("", "Datacenter", &self.mo_id, "recentTask")?;
+        match pv_opt {
+            Some(pv) => Ok(Some(crate::core::client::extract_property(pv)?)),
+            None => Ok(None),
+        }
+    }
+    /// The set of tags associated with this managed entity.
+    /// 
+    /// Experimental. Subject to change.
+    /// 
+    /// ***Required privileges:*** System.View
+    #[inline]
+    pub fn tag(&self) -> Result<Option<Vec<crate::types::structs::Tag>>> {
+        let pv_opt = self.client.fetch_property_raw("", "Datacenter", &self.mo_id, "tag")?;
+        match pv_opt {
+            Some(pv) => Ok(Some(crate::core::client::extract_property(pv)?)),
+            None => Ok(None),
+        }
+    }
+    /// A set of alarm states for alarms triggered by this entity
+    /// or by its descendants.
+    /// 
+    /// Triggered alarms are propagated up the inventory hierarchy
+    /// so that a user can readily tell when a descendant has triggered an alarm.
+    /// In releases after vSphere API 5.0, vSphere Servers might not
+    /// generate property collector update notifications for this property.
+    /// To obtain the latest value of the property, you can use
+    /// PropertyCollector methods RetrievePropertiesEx or WaitForUpdatesEx.
+    /// If you use the PropertyCollector.WaitForUpdatesEx method, specify
+    /// an empty string for the version parameter. Any other version value will not
+    /// produce any property values as no updates are generated.
+    /// 
+    /// ***Required privileges:*** System.View
+    #[inline]
+    pub fn triggered_alarm_state(&self) -> Result<Option<Vec<crate::types::structs::AlarmState>>> {
+        let pv_opt = self.client.fetch_property_raw("", "Datacenter", &self.mo_id, "triggeredAlarmState")?;
+        match pv_opt {
+            Some(pv) => Ok(Some(crate::core::client::extract_property(pv)?)),
+            None => Ok(None),
+        }
+    }
+    /// List of custom field values.
+    /// 
+    /// Each value uses a key to associate
+    /// an instance of a *CustomFieldStringValue* with
+    /// a custom field definition.
+    /// 
+    /// ***Required privileges:*** System.View
+    #[inline]
+    pub fn value(&self) -> Result<Option<Vec<Box<dyn crate::types::traits::CustomFieldValueTrait>>>> {
+        let pv_opt = self.client.fetch_property_raw("", "Datacenter", &self.mo_id, "value")?;
+        match pv_opt {
+            Some(pv) => Ok(Some(crate::core::client::extract_property(pv)?)),
+            None => Ok(None),
+        }
+    }
+    /// A reference to the folder hierarchy that contains *VirtualMachine*
+    /// virtual machine templates (identified by the *VirtualMachineConfigInfo.template*
+    /// property, and *VirtualApp* objects for this datacenter.
+    /// 
+    /// Note that a VirtualApp that is a child of a *ResourcePool*
+    /// may also be visible in this folder. VirtualApp objects can be nested,
+    /// but only the parent VirtualApp can be visible in the folder.
+    /// 
+    /// This folder is guaranteed to exist.
+    /// 
+    /// ***Required privileges:*** System.View
+    ///
+    /// ## Returns:
+    ///
+    /// Refers instance of *Folder*.
+    #[inline]
+    pub fn vm_folder(&self) -> Result<crate::types::structs::ManagedObjectReference> {
+        let pv_opt = self.client.fetch_property_raw("", "Datacenter", &self.mo_id, "vmFolder")?;
+        let pv = pv_opt.ok_or_else(|| crate::core::client::VimError::ParseError("property vmFolder was empty".to_string()))?;
+        let result: crate::types::structs::ManagedObjectReference = crate::core::client::extract_property(pv)?;
+        Ok(result)
+    }
+}

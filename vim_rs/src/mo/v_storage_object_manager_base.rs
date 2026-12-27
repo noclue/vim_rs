@@ -4,7 +4,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VStorageObjectManagerBase {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VStorageObjectManagerBase {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -392,11 +392,11 @@ impl VStorageObjectManagerBase {
         Ok(result)
     }
 }
-struct VStorageObjectCreateSnapshotExRequestType<'a> {
-    id: &'a crate::types::structs::Id,
-    datastore: &'a crate::types::structs::ManagedObjectReference,
-    description: &'a str,
-    snapshot_id: Option<&'a crate::types::structs::Id>,
+pub(crate) struct VStorageObjectCreateSnapshotExRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
+    pub(crate) datastore: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) description: &'a str,
+    pub(crate) snapshot_id: Option<&'a crate::types::structs::Id>,
 }
 
 impl<'a> miniserde::Serialize for VStorageObjectCreateSnapshotExRequestType<'a> {
@@ -429,10 +429,10 @@ impl<'b, 'a> miniserde::ser::Map for VStorageObjectCreateSnapshotExRequestTypeSe
         }
     }
 }
-struct VStorageObjectDeleteSnapshotExRequestType<'a> {
-    id: &'a crate::types::structs::Id,
-    datastore: &'a crate::types::structs::ManagedObjectReference,
-    snapshot_id: &'a crate::types::structs::Id,
+pub(crate) struct VStorageObjectDeleteSnapshotExRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
+    pub(crate) datastore: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) snapshot_id: &'a crate::types::structs::Id,
 }
 
 impl<'a> miniserde::Serialize for VStorageObjectDeleteSnapshotExRequestType<'a> {
@@ -459,10 +459,10 @@ impl<'b, 'a> miniserde::ser::Map for VStorageObjectDeleteSnapshotExRequestTypeSe
         }
     }
 }
-struct VStorageObjectDeleteSnapshotEx2RequestType<'a> {
-    id: &'a crate::types::structs::Id,
-    datastore: &'a crate::types::structs::ManagedObjectReference,
-    snapshot_id: &'a crate::types::structs::Id,
+pub(crate) struct VStorageObjectDeleteSnapshotEx2RequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
+    pub(crate) datastore: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) snapshot_id: &'a crate::types::structs::Id,
 }
 
 impl<'a> miniserde::Serialize for VStorageObjectDeleteSnapshotEx2RequestType<'a> {
@@ -489,10 +489,10 @@ impl<'b, 'a> miniserde::ser::Map for VStorageObjectDeleteSnapshotEx2RequestTypeS
         }
     }
 }
-struct VStorageObjectExtendDiskExRequestType<'a> {
-    id: &'a crate::types::structs::Id,
-    datastore: &'a crate::types::structs::ManagedObjectReference,
-    new_capacity_in_mb: i64,
+pub(crate) struct VStorageObjectExtendDiskExRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
+    pub(crate) datastore: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) new_capacity_in_mb: i64,
 }
 
 impl<'a> miniserde::Serialize for VStorageObjectExtendDiskExRequestType<'a> {
@@ -519,10 +519,10 @@ impl<'b, 'a> miniserde::ser::Map for VStorageObjectExtendDiskExRequestTypeSer<'b
         }
     }
 }
-struct RenameVStorageObjectExRequestType<'a> {
-    id: &'a crate::types::structs::Id,
-    datastore: &'a crate::types::structs::ManagedObjectReference,
-    name: &'a str,
+pub(crate) struct RenameVStorageObjectExRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
+    pub(crate) datastore: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for RenameVStorageObjectExRequestType<'a> {
@@ -549,9 +549,9 @@ impl<'b, 'a> miniserde::ser::Map for RenameVStorageObjectExRequestTypeSer<'b, 'a
         }
     }
 }
-struct RepairVStorageObjectChainRequestType<'a> {
-    id: &'a crate::types::structs::Id,
-    datastore: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct RepairVStorageObjectChainRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
+    pub(crate) datastore: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for RepairVStorageObjectChainRequestType<'a> {
@@ -577,10 +577,10 @@ impl<'b, 'a> miniserde::ser::Map for RepairVStorageObjectChainRequestTypeSer<'b,
         }
     }
 }
-struct RevertVStorageObjectExRequestType<'a> {
-    id: &'a crate::types::structs::Id,
-    datastore: &'a crate::types::structs::ManagedObjectReference,
-    snapshot_id: &'a crate::types::structs::Id,
+pub(crate) struct RevertVStorageObjectExRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
+    pub(crate) datastore: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) snapshot_id: &'a crate::types::structs::Id,
 }
 
 impl<'a> miniserde::Serialize for RevertVStorageObjectExRequestType<'a> {
@@ -607,9 +607,9 @@ impl<'b, 'a> miniserde::ser::Map for RevertVStorageObjectExRequestTypeSer<'b, 'a
         }
     }
 }
-struct UnregisterDiskRequestType<'a> {
-    id: &'a crate::types::structs::Id,
-    datastore: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct UnregisterDiskRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
+    pub(crate) datastore: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for UnregisterDiskRequestType<'a> {

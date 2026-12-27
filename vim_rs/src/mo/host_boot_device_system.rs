@@ -5,7 +5,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HostBootDeviceSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HostBootDeviceSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -47,8 +47,8 @@ impl HostBootDeviceSystem {
         self.client.invoke_void("", "HostBootDeviceSystem", &self.mo_id, "UpdateBootDevice", Some(&input)).await
     }
 }
-struct UpdateBootDeviceRequestType<'a> {
-    key: &'a str,
+pub(crate) struct UpdateBootDeviceRequestType<'a> {
+    pub(crate) key: &'a str,
 }
 
 impl<'a> miniserde::Serialize for UpdateBootDeviceRequestType<'a> {

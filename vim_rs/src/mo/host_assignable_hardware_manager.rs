@@ -4,7 +4,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HostAssignableHardwareManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HostAssignableHardwareManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -95,8 +95,8 @@ impl HostAssignableHardwareManager {
         Ok(result)
     }
 }
-struct UpdateAssignableHardwareConfigRequestType<'a> {
-    config: &'a crate::types::structs::HostAssignableHardwareConfig,
+pub(crate) struct UpdateAssignableHardwareConfigRequestType<'a> {
+    pub(crate) config: &'a crate::types::structs::HostAssignableHardwareConfig,
 }
 
 impl<'a> miniserde::Serialize for UpdateAssignableHardwareConfigRequestType<'a> {

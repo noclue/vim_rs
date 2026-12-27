@@ -8,7 +8,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HostFirmwareSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HostFirmwareSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -97,8 +97,8 @@ impl HostFirmwareSystem {
         self.client.invoke_void("", "HostFirmwareSystem", &self.mo_id, "RestoreFirmwareConfiguration", Some(&input)).await
     }
 }
-struct RestoreFirmwareConfigurationRequestType {
-    force: bool,
+pub(crate) struct RestoreFirmwareConfigurationRequestType {
+    pub(crate) force: bool,
 }
 
 impl miniserde::Serialize for RestoreFirmwareConfigurationRequestType {

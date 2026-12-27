@@ -12,7 +12,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HostSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HostSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -1410,8 +1410,8 @@ impl HostSystem {
         }
     }
 }
-struct ConfigureCryptoKeyRequestType<'a> {
-    key_id: Option<&'a crate::types::structs::CryptoKeyId>,
+pub(crate) struct ConfigureCryptoKeyRequestType<'a> {
+    pub(crate) key_id: Option<&'a crate::types::structs::CryptoKeyId>,
 }
 
 impl<'a> miniserde::Serialize for ConfigureCryptoKeyRequestType<'a> {
@@ -1441,8 +1441,8 @@ impl<'b, 'a> miniserde::ser::Map for ConfigureCryptoKeyRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct EnableCryptoRequestType<'a> {
-    key_plain: &'a crate::types::structs::CryptoKeyPlain,
+pub(crate) struct EnableCryptoRequestType<'a> {
+    pub(crate) key_plain: &'a crate::types::structs::CryptoKeyPlain,
 }
 
 impl<'a> miniserde::Serialize for EnableCryptoRequestType<'a> {
@@ -1467,10 +1467,10 @@ impl<'b, 'a> miniserde::ser::Map for EnableCryptoRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct EnterMaintenanceModeRequestType<'a> {
-    timeout: i32,
-    evacuate_powered_off_vms: Option<bool>,
-    maintenance_spec: Option<&'a crate::types::structs::HostMaintenanceSpec>,
+pub(crate) struct EnterMaintenanceModeRequestType<'a> {
+    pub(crate) timeout: i32,
+    pub(crate) evacuate_powered_off_vms: Option<bool>,
+    pub(crate) maintenance_spec: Option<&'a crate::types::structs::HostMaintenanceSpec>,
 }
 
 impl<'a> miniserde::Serialize for EnterMaintenanceModeRequestType<'a> {
@@ -1505,9 +1505,9 @@ impl<'b, 'a> miniserde::ser::Map for EnterMaintenanceModeRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct PowerDownHostToStandByRequestType {
-    timeout_sec: i32,
-    evacuate_powered_off_vms: Option<bool>,
+pub(crate) struct PowerDownHostToStandByRequestType {
+    pub(crate) timeout_sec: i32,
+    pub(crate) evacuate_powered_off_vms: Option<bool>,
 }
 
 impl miniserde::Serialize for PowerDownHostToStandByRequestType {
@@ -1538,8 +1538,8 @@ impl<'b> miniserde::ser::Map for PowerDownHostToStandByRequestTypeSer<'b> {
         }
     }
 }
-struct ExitMaintenanceModeRequestType {
-    timeout: i32,
+pub(crate) struct ExitMaintenanceModeRequestType {
+    pub(crate) timeout: i32,
 }
 
 impl miniserde::Serialize for ExitMaintenanceModeRequestType {
@@ -1564,8 +1564,8 @@ impl<'b> miniserde::ser::Map for ExitMaintenanceModeRequestTypeSer<'b> {
         }
     }
 }
-struct PowerUpHostFromStandByRequestType {
-    timeout_sec: i32,
+pub(crate) struct PowerUpHostFromStandByRequestType {
+    pub(crate) timeout_sec: i32,
 }
 
 impl miniserde::Serialize for PowerUpHostFromStandByRequestType {
@@ -1590,10 +1590,10 @@ impl<'b> miniserde::ser::Map for PowerUpHostFromStandByRequestTypeSer<'b> {
         }
     }
 }
-struct QueryMemoryOverheadRequestType {
-    memory_size: i64,
-    video_ram_size: Option<i32>,
-    num_vcpus: i32,
+pub(crate) struct QueryMemoryOverheadRequestType {
+    pub(crate) memory_size: i64,
+    pub(crate) video_ram_size: Option<i32>,
+    pub(crate) num_vcpus: i32,
 }
 
 impl miniserde::Serialize for QueryMemoryOverheadRequestType {
@@ -1625,8 +1625,8 @@ impl<'b> miniserde::ser::Map for QueryMemoryOverheadRequestTypeSer<'b> {
         }
     }
 }
-struct QueryMemoryOverheadExRequestType<'a> {
-    vm_config_info: &'a crate::types::structs::VirtualMachineConfigInfo,
+pub(crate) struct QueryMemoryOverheadExRequestType<'a> {
+    pub(crate) vm_config_info: &'a crate::types::structs::VirtualMachineConfigInfo,
 }
 
 impl<'a> miniserde::Serialize for QueryMemoryOverheadExRequestType<'a> {
@@ -1651,8 +1651,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryMemoryOverheadExRequestTypeSer<'b, 'a>
         }
     }
 }
-struct RebootHostRequestType {
-    force: bool,
+pub(crate) struct RebootHostRequestType {
+    pub(crate) force: bool,
 }
 
 impl miniserde::Serialize for RebootHostRequestType {
@@ -1677,9 +1677,9 @@ impl<'b> miniserde::ser::Map for RebootHostRequestTypeSer<'b> {
         }
     }
 }
-struct ReconnectHostRequestType<'a> {
-    cnx_spec: Option<&'a crate::types::structs::HostConnectSpec>,
-    reconnect_spec: Option<&'a crate::types::structs::HostSystemReconnectSpec>,
+pub(crate) struct ReconnectHostRequestType<'a> {
+    pub(crate) cnx_spec: Option<&'a crate::types::structs::HostConnectSpec>,
+    pub(crate) reconnect_spec: Option<&'a crate::types::structs::HostSystemReconnectSpec>,
 }
 
 impl<'a> miniserde::Serialize for ReconnectHostRequestType<'a> {
@@ -1713,8 +1713,8 @@ impl<'b, 'a> miniserde::ser::Map for ReconnectHostRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RenameRequestType<'a> {
-    new_name: &'a str,
+pub(crate) struct RenameRequestType<'a> {
+    pub(crate) new_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for RenameRequestType<'a> {
@@ -1739,9 +1739,9 @@ impl<'b, 'a> miniserde::ser::Map for RenameRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct SetCustomValueRequestType<'a> {
-    key: &'a str,
-    value: &'a str,
+pub(crate) struct SetCustomValueRequestType<'a> {
+    pub(crate) key: &'a str,
+    pub(crate) value: &'a str,
 }
 
 impl<'a> miniserde::Serialize for SetCustomValueRequestType<'a> {
@@ -1767,8 +1767,8 @@ impl<'b, 'a> miniserde::ser::Map for SetCustomValueRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ShutdownHostRequestType {
-    force: bool,
+pub(crate) struct ShutdownHostRequestType {
+    pub(crate) force: bool,
 }
 
 impl miniserde::Serialize for ShutdownHostRequestType {
@@ -1793,8 +1793,8 @@ impl<'b> miniserde::ser::Map for ShutdownHostRequestTypeSer<'b> {
         }
     }
 }
-struct UpdateFlagsRequestType<'a> {
-    flag_info: &'a crate::types::structs::HostFlagInfo,
+pub(crate) struct UpdateFlagsRequestType<'a> {
+    pub(crate) flag_info: &'a crate::types::structs::HostFlagInfo,
 }
 
 impl<'a> miniserde::Serialize for UpdateFlagsRequestType<'a> {
@@ -1819,8 +1819,8 @@ impl<'b, 'a> miniserde::ser::Map for UpdateFlagsRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UpdateIpmiRequestType<'a> {
-    ipmi_info: &'a crate::types::structs::HostIpmiInfo,
+pub(crate) struct UpdateIpmiRequestType<'a> {
+    pub(crate) ipmi_info: &'a crate::types::structs::HostIpmiInfo,
 }
 
 impl<'a> miniserde::Serialize for UpdateIpmiRequestType<'a> {
@@ -1845,8 +1845,8 @@ impl<'b, 'a> miniserde::ser::Map for UpdateIpmiRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UpdateProductLockerLocationRequestType<'a> {
-    path: &'a str,
+pub(crate) struct UpdateProductLockerLocationRequestType<'a> {
+    pub(crate) path: &'a str,
 }
 
 impl<'a> miniserde::Serialize for UpdateProductLockerLocationRequestType<'a> {
@@ -1871,8 +1871,8 @@ impl<'b, 'a> miniserde::ser::Map for UpdateProductLockerLocationRequestTypeSer<'
         }
     }
 }
-struct UpdateSystemResourcesRequestType<'a> {
-    resource_info: &'a crate::types::structs::HostSystemResourceInfo,
+pub(crate) struct UpdateSystemResourcesRequestType<'a> {
+    pub(crate) resource_info: &'a crate::types::structs::HostSystemResourceInfo,
 }
 
 impl<'a> miniserde::Serialize for UpdateSystemResourcesRequestType<'a> {
@@ -1897,8 +1897,8 @@ impl<'b, 'a> miniserde::ser::Map for UpdateSystemResourcesRequestTypeSer<'b, 'a>
         }
     }
 }
-struct UpdateSystemSwapConfigurationRequestType<'a> {
-    sys_swap_config: &'a crate::types::structs::HostSystemSwapConfiguration,
+pub(crate) struct UpdateSystemSwapConfigurationRequestType<'a> {
+    pub(crate) sys_swap_config: &'a crate::types::structs::HostSystemSwapConfiguration,
 }
 
 impl<'a> miniserde::Serialize for UpdateSystemSwapConfigurationRequestType<'a> {

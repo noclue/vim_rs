@@ -8,7 +8,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VirtualMachineSnapshot {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VirtualMachineSnapshot {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -250,9 +250,9 @@ impl VirtualMachineSnapshot {
         Ok(result)
     }
 }
-struct RemoveSnapshotRequestType {
-    remove_children: bool,
-    consolidate: Option<bool>,
+pub(crate) struct RemoveSnapshotRequestType {
+    pub(crate) remove_children: bool,
+    pub(crate) consolidate: Option<bool>,
 }
 
 impl miniserde::Serialize for RemoveSnapshotRequestType {
@@ -283,9 +283,9 @@ impl<'b> miniserde::ser::Map for RemoveSnapshotRequestTypeSer<'b> {
         }
     }
 }
-struct RenameSnapshotRequestType<'a> {
-    name: Option<&'a str>,
-    description: Option<&'a str>,
+pub(crate) struct RenameSnapshotRequestType<'a> {
+    pub(crate) name: Option<&'a str>,
+    pub(crate) description: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for RenameSnapshotRequestType<'a> {
@@ -319,9 +319,9 @@ impl<'b, 'a> miniserde::ser::Map for RenameSnapshotRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RevertToSnapshotRequestType<'a> {
-    host: Option<&'a crate::types::structs::ManagedObjectReference>,
-    suppress_power_on: Option<bool>,
+pub(crate) struct RevertToSnapshotRequestType<'a> {
+    pub(crate) host: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) suppress_power_on: Option<bool>,
 }
 
 impl<'a> miniserde::Serialize for RevertToSnapshotRequestType<'a> {
@@ -355,9 +355,9 @@ impl<'b, 'a> miniserde::ser::Map for RevertToSnapshotRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct SetCustomValueRequestType<'a> {
-    key: &'a str,
-    value: &'a str,
+pub(crate) struct SetCustomValueRequestType<'a> {
+    pub(crate) key: &'a str,
+    pub(crate) value: &'a str,
 }
 
 impl<'a> miniserde::Serialize for SetCustomValueRequestType<'a> {

@@ -5,7 +5,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct Task {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl Task {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -152,8 +152,8 @@ impl Task {
         }
     }
 }
-struct SetTaskDescriptionRequestType<'a> {
-    description: &'a crate::types::structs::LocalizableMessage,
+pub(crate) struct SetTaskDescriptionRequestType<'a> {
+    pub(crate) description: &'a crate::types::structs::LocalizableMessage,
 }
 
 impl<'a> miniserde::Serialize for SetTaskDescriptionRequestType<'a> {
@@ -178,8 +178,8 @@ impl<'b, 'a> miniserde::ser::Map for SetTaskDescriptionRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UpdateProgressRequestType {
-    percent_done: i32,
+pub(crate) struct UpdateProgressRequestType {
+    pub(crate) percent_done: i32,
 }
 
 impl miniserde::Serialize for UpdateProgressRequestType {
@@ -204,9 +204,9 @@ impl<'b> miniserde::ser::Map for UpdateProgressRequestTypeSer<'b> {
         }
     }
 }
-struct SetCustomValueRequestType<'a> {
-    key: &'a str,
-    value: &'a str,
+pub(crate) struct SetCustomValueRequestType<'a> {
+    pub(crate) key: &'a str,
+    pub(crate) value: &'a str,
 }
 
 impl<'a> miniserde::Serialize for SetCustomValueRequestType<'a> {
@@ -232,10 +232,10 @@ impl<'b, 'a> miniserde::ser::Map for SetCustomValueRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct SetTaskStateRequestType<'a> {
-    state: crate::types::enums::TaskInfoStateEnum,
-    result: Option<crate::types::vim_any::VimAny>,
-    fault: Option<&'a crate::types::structs::MethodFault>,
+pub(crate) struct SetTaskStateRequestType<'a> {
+    pub(crate) state: crate::types::enums::TaskInfoStateEnum,
+    pub(crate) result: Option<crate::types::vim_any::VimAny>,
+    pub(crate) fault: Option<&'a crate::types::structs::MethodFault>,
 }
 
 impl<'a> miniserde::Serialize for SetTaskStateRequestType<'a> {

@@ -59,7 +59,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct AuthorizationManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl AuthorizationManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -614,9 +614,9 @@ impl AuthorizationManager {
         }
     }
 }
-struct AddAuthorizationRoleRequestType<'a> {
-    name: &'a str,
-    priv_ids: Option<&'a [String]>,
+pub(crate) struct AddAuthorizationRoleRequestType<'a> {
+    pub(crate) name: &'a str,
+    pub(crate) priv_ids: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for AddAuthorizationRoleRequestType<'a> {
@@ -647,9 +647,9 @@ impl<'b, 'a> miniserde::ser::Map for AddAuthorizationRoleRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct FetchUserPrivilegeOnEntitiesRequestType<'a> {
-    entities: &'a [crate::types::structs::ManagedObjectReference],
-    user_name: &'a str,
+pub(crate) struct FetchUserPrivilegeOnEntitiesRequestType<'a> {
+    pub(crate) entities: &'a [crate::types::structs::ManagedObjectReference],
+    pub(crate) user_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for FetchUserPrivilegeOnEntitiesRequestType<'a> {
@@ -675,10 +675,10 @@ impl<'b, 'a> miniserde::ser::Map for FetchUserPrivilegeOnEntitiesRequestTypeSer<
         }
     }
 }
-struct HasPrivilegeOnEntitiesRequestType<'a> {
-    entity: &'a [crate::types::structs::ManagedObjectReference],
-    session_id: &'a str,
-    priv_id: Option<&'a [String]>,
+pub(crate) struct HasPrivilegeOnEntitiesRequestType<'a> {
+    pub(crate) entity: &'a [crate::types::structs::ManagedObjectReference],
+    pub(crate) session_id: &'a str,
+    pub(crate) priv_id: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for HasPrivilegeOnEntitiesRequestType<'a> {
@@ -710,10 +710,10 @@ impl<'b, 'a> miniserde::ser::Map for HasPrivilegeOnEntitiesRequestTypeSer<'b, 'a
         }
     }
 }
-struct HasPrivilegeOnEntityRequestType<'a> {
-    entity: &'a crate::types::structs::ManagedObjectReference,
-    session_id: &'a str,
-    priv_id: Option<&'a [String]>,
+pub(crate) struct HasPrivilegeOnEntityRequestType<'a> {
+    pub(crate) entity: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) session_id: &'a str,
+    pub(crate) priv_id: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for HasPrivilegeOnEntityRequestType<'a> {
@@ -745,10 +745,10 @@ impl<'b, 'a> miniserde::ser::Map for HasPrivilegeOnEntityRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct HasUserPrivilegeOnEntitiesRequestType<'a> {
-    entities: &'a [crate::types::structs::ManagedObjectReference],
-    user_name: &'a str,
-    priv_id: Option<&'a [String]>,
+pub(crate) struct HasUserPrivilegeOnEntitiesRequestType<'a> {
+    pub(crate) entities: &'a [crate::types::structs::ManagedObjectReference],
+    pub(crate) user_name: &'a str,
+    pub(crate) priv_id: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for HasUserPrivilegeOnEntitiesRequestType<'a> {
@@ -780,9 +780,9 @@ impl<'b, 'a> miniserde::ser::Map for HasUserPrivilegeOnEntitiesRequestTypeSer<'b
         }
     }
 }
-struct MergePermissionsRequestType {
-    src_role_id: i32,
-    dst_role_id: i32,
+pub(crate) struct MergePermissionsRequestType {
+    pub(crate) src_role_id: i32,
+    pub(crate) dst_role_id: i32,
 }
 
 impl miniserde::Serialize for MergePermissionsRequestType {
@@ -808,10 +808,10 @@ impl<'b> miniserde::ser::Map for MergePermissionsRequestTypeSer<'b> {
         }
     }
 }
-struct RemoveEntityPermissionRequestType<'a> {
-    entity: &'a crate::types::structs::ManagedObjectReference,
-    user: &'a str,
-    is_group: bool,
+pub(crate) struct RemoveEntityPermissionRequestType<'a> {
+    pub(crate) entity: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) user: &'a str,
+    pub(crate) is_group: bool,
 }
 
 impl<'a> miniserde::Serialize for RemoveEntityPermissionRequestType<'a> {
@@ -838,9 +838,9 @@ impl<'b, 'a> miniserde::ser::Map for RemoveEntityPermissionRequestTypeSer<'b, 'a
         }
     }
 }
-struct RemoveAuthorizationRoleRequestType {
-    role_id: i32,
-    fail_if_used: bool,
+pub(crate) struct RemoveAuthorizationRoleRequestType {
+    pub(crate) role_id: i32,
+    pub(crate) fail_if_used: bool,
 }
 
 impl miniserde::Serialize for RemoveAuthorizationRoleRequestType {
@@ -866,9 +866,9 @@ impl<'b> miniserde::ser::Map for RemoveAuthorizationRoleRequestTypeSer<'b> {
         }
     }
 }
-struct ResetEntityPermissionsRequestType<'a> {
-    entity: &'a crate::types::structs::ManagedObjectReference,
-    permission: Option<&'a [crate::types::structs::Permission]>,
+pub(crate) struct ResetEntityPermissionsRequestType<'a> {
+    pub(crate) entity: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) permission: Option<&'a [crate::types::structs::Permission]>,
 }
 
 impl<'a> miniserde::Serialize for ResetEntityPermissionsRequestType<'a> {
@@ -899,9 +899,9 @@ impl<'b, 'a> miniserde::ser::Map for ResetEntityPermissionsRequestTypeSer<'b, 'a
         }
     }
 }
-struct RetrieveEntityPermissionsRequestType<'a> {
-    entity: &'a crate::types::structs::ManagedObjectReference,
-    inherited: bool,
+pub(crate) struct RetrieveEntityPermissionsRequestType<'a> {
+    pub(crate) entity: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) inherited: bool,
 }
 
 impl<'a> miniserde::Serialize for RetrieveEntityPermissionsRequestType<'a> {
@@ -927,8 +927,8 @@ impl<'b, 'a> miniserde::ser::Map for RetrieveEntityPermissionsRequestTypeSer<'b,
         }
     }
 }
-struct RetrieveRolePermissionsRequestType {
-    role_id: i32,
+pub(crate) struct RetrieveRolePermissionsRequestType {
+    pub(crate) role_id: i32,
 }
 
 impl miniserde::Serialize for RetrieveRolePermissionsRequestType {
@@ -953,9 +953,9 @@ impl<'b> miniserde::ser::Map for RetrieveRolePermissionsRequestTypeSer<'b> {
         }
     }
 }
-struct SetEntityPermissionsRequestType<'a> {
-    entity: &'a crate::types::structs::ManagedObjectReference,
-    permission: Option<&'a [crate::types::structs::Permission]>,
+pub(crate) struct SetEntityPermissionsRequestType<'a> {
+    pub(crate) entity: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) permission: Option<&'a [crate::types::structs::Permission]>,
 }
 
 impl<'a> miniserde::Serialize for SetEntityPermissionsRequestType<'a> {
@@ -986,10 +986,10 @@ impl<'b, 'a> miniserde::ser::Map for SetEntityPermissionsRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct UpdateAuthorizationRoleRequestType<'a> {
-    role_id: i32,
-    new_name: &'a str,
-    priv_ids: Option<&'a [String]>,
+pub(crate) struct UpdateAuthorizationRoleRequestType<'a> {
+    pub(crate) role_id: i32,
+    pub(crate) new_name: &'a str,
+    pub(crate) priv_ids: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for UpdateAuthorizationRoleRequestType<'a> {

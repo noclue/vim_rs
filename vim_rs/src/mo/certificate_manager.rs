@@ -5,7 +5,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct CertificateManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl CertificateManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -78,8 +78,8 @@ impl CertificateManager {
         Ok(result)
     }
 }
-struct CertMgrRefreshCaCertificatesAndCrLsRequestType<'a> {
-    host: &'a [crate::types::structs::ManagedObjectReference],
+pub(crate) struct CertMgrRefreshCaCertificatesAndCrLsRequestType<'a> {
+    pub(crate) host: &'a [crate::types::structs::ManagedObjectReference],
 }
 
 impl<'a> miniserde::Serialize for CertMgrRefreshCaCertificatesAndCrLsRequestType<'a> {
@@ -104,8 +104,8 @@ impl<'b, 'a> miniserde::ser::Map for CertMgrRefreshCaCertificatesAndCrLsRequestT
         }
     }
 }
-struct CertMgrRefreshCertificatesRequestType<'a> {
-    host: &'a [crate::types::structs::ManagedObjectReference],
+pub(crate) struct CertMgrRefreshCertificatesRequestType<'a> {
+    pub(crate) host: &'a [crate::types::structs::ManagedObjectReference],
 }
 
 impl<'a> miniserde::Serialize for CertMgrRefreshCertificatesRequestType<'a> {
@@ -130,8 +130,8 @@ impl<'b, 'a> miniserde::ser::Map for CertMgrRefreshCertificatesRequestTypeSer<'b
         }
     }
 }
-struct CertMgrRevokeCertificatesRequestType<'a> {
-    host: &'a [crate::types::structs::ManagedObjectReference],
+pub(crate) struct CertMgrRevokeCertificatesRequestType<'a> {
+    pub(crate) host: &'a [crate::types::structs::ManagedObjectReference],
 }
 
 impl<'a> miniserde::Serialize for CertMgrRevokeCertificatesRequestType<'a> {

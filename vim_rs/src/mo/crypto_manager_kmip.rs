@@ -4,7 +4,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct CryptoManagerKmip {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl CryptoManagerKmip {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -708,8 +708,8 @@ impl CryptoManagerKmip {
         }
     }
 }
-struct IsKmsClusterActiveRequestType<'a> {
-    cluster: Option<&'a crate::types::structs::KeyProviderId>,
+pub(crate) struct IsKmsClusterActiveRequestType<'a> {
+    pub(crate) cluster: Option<&'a crate::types::structs::KeyProviderId>,
 }
 
 impl<'a> miniserde::Serialize for IsKmsClusterActiveRequestType<'a> {
@@ -739,8 +739,8 @@ impl<'b, 'a> miniserde::ser::Map for IsKmsClusterActiveRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct AddKeyRequestType<'a> {
-    key: &'a crate::types::structs::CryptoKeyPlain,
+pub(crate) struct AddKeyRequestType<'a> {
+    pub(crate) key: &'a crate::types::structs::CryptoKeyPlain,
 }
 
 impl<'a> miniserde::Serialize for AddKeyRequestType<'a> {
@@ -765,8 +765,8 @@ impl<'b, 'a> miniserde::ser::Map for AddKeyRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct AddKeysRequestType<'a> {
-    keys: Option<&'a [crate::types::structs::CryptoKeyPlain]>,
+pub(crate) struct AddKeysRequestType<'a> {
+    pub(crate) keys: Option<&'a [crate::types::structs::CryptoKeyPlain]>,
 }
 
 impl<'a> miniserde::Serialize for AddKeysRequestType<'a> {
@@ -796,9 +796,9 @@ impl<'b, 'a> miniserde::ser::Map for AddKeysRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct GenerateClientCsrRequestType<'a> {
-    cluster: &'a crate::types::structs::KeyProviderId,
-    request: Option<&'a crate::types::structs::CryptoManagerKmipCertSignRequest>,
+pub(crate) struct GenerateClientCsrRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::KeyProviderId,
+    pub(crate) request: Option<&'a crate::types::structs::CryptoManagerKmipCertSignRequest>,
 }
 
 impl<'a> miniserde::Serialize for GenerateClientCsrRequestType<'a> {
@@ -829,10 +829,10 @@ impl<'b, 'a> miniserde::ser::Map for GenerateClientCsrRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct GenerateKeyRequestType<'a> {
-    key_provider: Option<&'a crate::types::structs::KeyProviderId>,
-    spec: Option<&'a crate::types::structs::CryptoManagerKmipCustomAttributeSpec>,
-    key_spec: Option<&'a crate::types::structs::CryptoManagerKmipGenerateKeySpec>,
+pub(crate) struct GenerateKeyRequestType<'a> {
+    pub(crate) key_provider: Option<&'a crate::types::structs::KeyProviderId>,
+    pub(crate) spec: Option<&'a crate::types::structs::CryptoManagerKmipCustomAttributeSpec>,
+    pub(crate) key_spec: Option<&'a crate::types::structs::CryptoManagerKmipGenerateKeySpec>,
 }
 
 impl<'a> miniserde::Serialize for GenerateKeyRequestType<'a> {
@@ -870,9 +870,9 @@ impl<'b, 'a> miniserde::ser::Map for GenerateKeyRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct GenerateSelfSignedClientCertRequestType<'a> {
-    cluster: &'a crate::types::structs::KeyProviderId,
-    request: Option<&'a crate::types::structs::CryptoManagerKmipCertSignRequest>,
+pub(crate) struct GenerateSelfSignedClientCertRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::KeyProviderId,
+    pub(crate) request: Option<&'a crate::types::structs::CryptoManagerKmipCertSignRequest>,
 }
 
 impl<'a> miniserde::Serialize for GenerateSelfSignedClientCertRequestType<'a> {
@@ -903,9 +903,9 @@ impl<'b, 'a> miniserde::ser::Map for GenerateSelfSignedClientCertRequestTypeSer<
         }
     }
 }
-struct GetDefaultKmsClusterRequestType<'a> {
-    entity: Option<&'a crate::types::structs::ManagedObjectReference>,
-    defaults_to_parent: Option<bool>,
+pub(crate) struct GetDefaultKmsClusterRequestType<'a> {
+    pub(crate) entity: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) defaults_to_parent: Option<bool>,
 }
 
 impl<'a> miniserde::Serialize for GetDefaultKmsClusterRequestType<'a> {
@@ -939,8 +939,8 @@ impl<'b, 'a> miniserde::ser::Map for GetDefaultKmsClusterRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct ListKeysRequestType {
-    limit: Option<i32>,
+pub(crate) struct ListKeysRequestType {
+    pub(crate) limit: Option<i32>,
 }
 
 impl miniserde::Serialize for ListKeysRequestType {
@@ -970,8 +970,8 @@ impl<'b> miniserde::ser::Map for ListKeysRequestTypeSer<'b> {
         }
     }
 }
-struct ListKmipServersRequestType {
-    limit: Option<i32>,
+pub(crate) struct ListKmipServersRequestType {
+    pub(crate) limit: Option<i32>,
 }
 
 impl miniserde::Serialize for ListKmipServersRequestType {
@@ -1001,10 +1001,10 @@ impl<'b> miniserde::ser::Map for ListKmipServersRequestTypeSer<'b> {
         }
     }
 }
-struct ListKmsClustersRequestType {
-    include_kms_servers: Option<bool>,
-    management_type_filter: Option<i32>,
-    status_filter: Option<i32>,
+pub(crate) struct ListKmsClustersRequestType {
+    pub(crate) include_kms_servers: Option<bool>,
+    pub(crate) management_type_filter: Option<i32>,
+    pub(crate) status_filter: Option<i32>,
 }
 
 impl miniserde::Serialize for ListKmsClustersRequestType {
@@ -1042,8 +1042,8 @@ impl<'b> miniserde::ser::Map for ListKmsClustersRequestTypeSer<'b> {
         }
     }
 }
-struct MarkDefaultRequestType<'a> {
-    cluster_id: &'a crate::types::structs::KeyProviderId,
+pub(crate) struct MarkDefaultRequestType<'a> {
+    pub(crate) cluster_id: &'a crate::types::structs::KeyProviderId,
 }
 
 impl<'a> miniserde::Serialize for MarkDefaultRequestType<'a> {
@@ -1068,9 +1068,9 @@ impl<'b, 'a> miniserde::ser::Map for MarkDefaultRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryCryptoKeyStatusRequestType<'a> {
-    key_ids: Option<&'a [crate::types::structs::CryptoKeyId]>,
-    check_key_bit_map: i32,
+pub(crate) struct QueryCryptoKeyStatusRequestType<'a> {
+    pub(crate) key_ids: Option<&'a [crate::types::structs::CryptoKeyId]>,
+    pub(crate) check_key_bit_map: i32,
 }
 
 impl<'a> miniserde::Serialize for QueryCryptoKeyStatusRequestType<'a> {
@@ -1101,8 +1101,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryCryptoKeyStatusRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct RegisterKmipServerRequestType<'a> {
-    server: &'a crate::types::structs::KmipServerSpec,
+pub(crate) struct RegisterKmipServerRequestType<'a> {
+    pub(crate) server: &'a crate::types::structs::KmipServerSpec,
 }
 
 impl<'a> miniserde::Serialize for RegisterKmipServerRequestType<'a> {
@@ -1127,9 +1127,9 @@ impl<'b, 'a> miniserde::ser::Map for RegisterKmipServerRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RegisterKmsClusterRequestType<'a> {
-    cluster_id: &'a crate::types::structs::KeyProviderId,
-    management_type: Option<&'a str>,
+pub(crate) struct RegisterKmsClusterRequestType<'a> {
+    pub(crate) cluster_id: &'a crate::types::structs::KeyProviderId,
+    pub(crate) management_type: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for RegisterKmsClusterRequestType<'a> {
@@ -1160,9 +1160,9 @@ impl<'b, 'a> miniserde::ser::Map for RegisterKmsClusterRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RemoveKeyRequestType<'a> {
-    key: &'a crate::types::structs::CryptoKeyId,
-    force: bool,
+pub(crate) struct RemoveKeyRequestType<'a> {
+    pub(crate) key: &'a crate::types::structs::CryptoKeyId,
+    pub(crate) force: bool,
 }
 
 impl<'a> miniserde::Serialize for RemoveKeyRequestType<'a> {
@@ -1188,9 +1188,9 @@ impl<'b, 'a> miniserde::ser::Map for RemoveKeyRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RemoveKeysRequestType<'a> {
-    keys: Option<&'a [crate::types::structs::CryptoKeyId]>,
-    force: bool,
+pub(crate) struct RemoveKeysRequestType<'a> {
+    pub(crate) keys: Option<&'a [crate::types::structs::CryptoKeyId]>,
+    pub(crate) force: bool,
 }
 
 impl<'a> miniserde::Serialize for RemoveKeysRequestType<'a> {
@@ -1221,9 +1221,9 @@ impl<'b, 'a> miniserde::ser::Map for RemoveKeysRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RemoveKmipServerRequestType<'a> {
-    cluster_id: &'a crate::types::structs::KeyProviderId,
-    server_name: &'a str,
+pub(crate) struct RemoveKmipServerRequestType<'a> {
+    pub(crate) cluster_id: &'a crate::types::structs::KeyProviderId,
+    pub(crate) server_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for RemoveKmipServerRequestType<'a> {
@@ -1249,8 +1249,8 @@ impl<'b, 'a> miniserde::ser::Map for RemoveKmipServerRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RetrieveClientCertRequestType<'a> {
-    cluster: &'a crate::types::structs::KeyProviderId,
+pub(crate) struct RetrieveClientCertRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::KeyProviderId,
 }
 
 impl<'a> miniserde::Serialize for RetrieveClientCertRequestType<'a> {
@@ -1275,8 +1275,8 @@ impl<'b, 'a> miniserde::ser::Map for RetrieveClientCertRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RetrieveClientCsrRequestType<'a> {
-    cluster: &'a crate::types::structs::KeyProviderId,
+pub(crate) struct RetrieveClientCsrRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::KeyProviderId,
 }
 
 impl<'a> miniserde::Serialize for RetrieveClientCsrRequestType<'a> {
@@ -1301,9 +1301,9 @@ impl<'b, 'a> miniserde::ser::Map for RetrieveClientCsrRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RetrieveKmipServerCertRequestType<'a> {
-    key_provider: &'a crate::types::structs::KeyProviderId,
-    server: &'a crate::types::structs::KmipServerInfo,
+pub(crate) struct RetrieveKmipServerCertRequestType<'a> {
+    pub(crate) key_provider: &'a crate::types::structs::KeyProviderId,
+    pub(crate) server: &'a crate::types::structs::KmipServerInfo,
 }
 
 impl<'a> miniserde::Serialize for RetrieveKmipServerCertRequestType<'a> {
@@ -1329,8 +1329,8 @@ impl<'b, 'a> miniserde::ser::Map for RetrieveKmipServerCertRequestTypeSer<'b, 'a
         }
     }
 }
-struct RetrieveKmipServersStatusRequestType<'a> {
-    clusters: Option<&'a [crate::types::structs::KmipClusterInfo]>,
+pub(crate) struct RetrieveKmipServersStatusRequestType<'a> {
+    pub(crate) clusters: Option<&'a [crate::types::structs::KmipClusterInfo]>,
 }
 
 impl<'a> miniserde::Serialize for RetrieveKmipServersStatusRequestType<'a> {
@@ -1360,8 +1360,8 @@ impl<'b, 'a> miniserde::ser::Map for RetrieveKmipServersStatusRequestTypeSer<'b,
         }
     }
 }
-struct RetrieveSelfSignedClientCertRequestType<'a> {
-    cluster: &'a crate::types::structs::KeyProviderId,
+pub(crate) struct RetrieveSelfSignedClientCertRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::KeyProviderId,
 }
 
 impl<'a> miniserde::Serialize for RetrieveSelfSignedClientCertRequestType<'a> {
@@ -1386,9 +1386,9 @@ impl<'b, 'a> miniserde::ser::Map for RetrieveSelfSignedClientCertRequestTypeSer<
         }
     }
 }
-struct SetDefaultKmsClusterRequestType<'a> {
-    entity: Option<&'a crate::types::structs::ManagedObjectReference>,
-    cluster_id: Option<&'a crate::types::structs::KeyProviderId>,
+pub(crate) struct SetDefaultKmsClusterRequestType<'a> {
+    pub(crate) entity: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) cluster_id: Option<&'a crate::types::structs::KeyProviderId>,
 }
 
 impl<'a> miniserde::Serialize for SetDefaultKmsClusterRequestType<'a> {
@@ -1422,9 +1422,9 @@ impl<'b, 'a> miniserde::ser::Map for SetDefaultKmsClusterRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct SetKeyCustomAttributesRequestType<'a> {
-    key_id: &'a crate::types::structs::CryptoKeyId,
-    spec: &'a crate::types::structs::CryptoManagerKmipCustomAttributeSpec,
+pub(crate) struct SetKeyCustomAttributesRequestType<'a> {
+    pub(crate) key_id: &'a crate::types::structs::CryptoKeyId,
+    pub(crate) spec: &'a crate::types::structs::CryptoManagerKmipCustomAttributeSpec,
 }
 
 impl<'a> miniserde::Serialize for SetKeyCustomAttributesRequestType<'a> {
@@ -1450,8 +1450,8 @@ impl<'b, 'a> miniserde::ser::Map for SetKeyCustomAttributesRequestTypeSer<'b, 'a
         }
     }
 }
-struct UnregisterKmsClusterRequestType<'a> {
-    cluster_id: &'a crate::types::structs::KeyProviderId,
+pub(crate) struct UnregisterKmsClusterRequestType<'a> {
+    pub(crate) cluster_id: &'a crate::types::structs::KeyProviderId,
 }
 
 impl<'a> miniserde::Serialize for UnregisterKmsClusterRequestType<'a> {
@@ -1476,8 +1476,8 @@ impl<'b, 'a> miniserde::ser::Map for UnregisterKmsClusterRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct UpdateKmipServerRequestType<'a> {
-    server: &'a crate::types::structs::KmipServerSpec,
+pub(crate) struct UpdateKmipServerRequestType<'a> {
+    pub(crate) server: &'a crate::types::structs::KmipServerSpec,
 }
 
 impl<'a> miniserde::Serialize for UpdateKmipServerRequestType<'a> {
@@ -1502,9 +1502,9 @@ impl<'b, 'a> miniserde::ser::Map for UpdateKmipServerRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UpdateKmsSignedCsrClientCertRequestType<'a> {
-    cluster: &'a crate::types::structs::KeyProviderId,
-    certificate: &'a str,
+pub(crate) struct UpdateKmsSignedCsrClientCertRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::KeyProviderId,
+    pub(crate) certificate: &'a str,
 }
 
 impl<'a> miniserde::Serialize for UpdateKmsSignedCsrClientCertRequestType<'a> {
@@ -1530,9 +1530,9 @@ impl<'b, 'a> miniserde::ser::Map for UpdateKmsSignedCsrClientCertRequestTypeSer<
         }
     }
 }
-struct UpdateSelfSignedClientCertRequestType<'a> {
-    cluster: &'a crate::types::structs::KeyProviderId,
-    certificate: &'a str,
+pub(crate) struct UpdateSelfSignedClientCertRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::KeyProviderId,
+    pub(crate) certificate: &'a str,
 }
 
 impl<'a> miniserde::Serialize for UpdateSelfSignedClientCertRequestType<'a> {
@@ -1558,10 +1558,10 @@ impl<'b, 'a> miniserde::ser::Map for UpdateSelfSignedClientCertRequestTypeSer<'b
         }
     }
 }
-struct UploadClientCertRequestType<'a> {
-    cluster: &'a crate::types::structs::KeyProviderId,
-    certificate: &'a str,
-    private_key: &'a str,
+pub(crate) struct UploadClientCertRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::KeyProviderId,
+    pub(crate) certificate: &'a str,
+    pub(crate) private_key: &'a str,
 }
 
 impl<'a> miniserde::Serialize for UploadClientCertRequestType<'a> {
@@ -1588,9 +1588,9 @@ impl<'b, 'a> miniserde::ser::Map for UploadClientCertRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UploadKmipServerCertRequestType<'a> {
-    cluster: &'a crate::types::structs::KeyProviderId,
-    certificate: &'a str,
+pub(crate) struct UploadKmipServerCertRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::KeyProviderId,
+    pub(crate) certificate: &'a str,
 }
 
 impl<'a> miniserde::Serialize for UploadKmipServerCertRequestType<'a> {

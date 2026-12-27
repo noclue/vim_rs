@@ -27,7 +27,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VirtualApp {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VirtualApp {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -1521,10 +1521,10 @@ impl VirtualApp {
         }
     }
 }
-struct CloneVAppRequestType<'a> {
-    name: &'a str,
-    target: &'a crate::types::structs::ManagedObjectReference,
-    spec: &'a crate::types::structs::VAppCloneSpec,
+pub(crate) struct CloneVAppRequestType<'a> {
+    pub(crate) name: &'a str,
+    pub(crate) target: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) spec: &'a crate::types::structs::VAppCloneSpec,
 }
 
 impl<'a> miniserde::Serialize for CloneVAppRequestType<'a> {
@@ -1551,9 +1551,9 @@ impl<'b, 'a> miniserde::ser::Map for CloneVAppRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CreateResourcePoolRequestType<'a> {
-    name: &'a str,
-    spec: &'a crate::types::structs::ResourceConfigSpec,
+pub(crate) struct CreateResourcePoolRequestType<'a> {
+    pub(crate) name: &'a str,
+    pub(crate) spec: &'a crate::types::structs::ResourceConfigSpec,
 }
 
 impl<'a> miniserde::Serialize for CreateResourcePoolRequestType<'a> {
@@ -1579,11 +1579,11 @@ impl<'b, 'a> miniserde::ser::Map for CreateResourcePoolRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CreateVAppRequestType<'a> {
-    name: &'a str,
-    res_spec: &'a crate::types::structs::ResourceConfigSpec,
-    config_spec: &'a crate::types::structs::VAppConfigSpec,
-    vm_folder: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct CreateVAppRequestType<'a> {
+    pub(crate) name: &'a str,
+    pub(crate) res_spec: &'a crate::types::structs::ResourceConfigSpec,
+    pub(crate) config_spec: &'a crate::types::structs::VAppConfigSpec,
+    pub(crate) vm_folder: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for CreateVAppRequestType<'a> {
@@ -1616,9 +1616,9 @@ impl<'b, 'a> miniserde::ser::Map for CreateVAppRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CreateChildVmRequestType<'a> {
-    config: &'a crate::types::structs::VirtualMachineConfigSpec,
-    host: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct CreateChildVmRequestType<'a> {
+    pub(crate) config: &'a crate::types::structs::VirtualMachineConfigSpec,
+    pub(crate) host: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for CreateChildVmRequestType<'a> {
@@ -1649,10 +1649,10 @@ impl<'b, 'a> miniserde::ser::Map for CreateChildVmRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ImportVAppRequestType<'a> {
-    spec: &'a dyn crate::types::traits::ImportSpecTrait,
-    folder: Option<&'a crate::types::structs::ManagedObjectReference>,
-    host: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct ImportVAppRequestType<'a> {
+    pub(crate) spec: &'a dyn crate::types::traits::ImportSpecTrait,
+    pub(crate) folder: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) host: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for ImportVAppRequestType<'a> {
@@ -1687,8 +1687,8 @@ impl<'b, 'a> miniserde::ser::Map for ImportVAppRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct MoveIntoResourcePoolRequestType<'a> {
-    list: &'a [crate::types::structs::ManagedObjectReference],
+pub(crate) struct MoveIntoResourcePoolRequestType<'a> {
+    pub(crate) list: &'a [crate::types::structs::ManagedObjectReference],
 }
 
 impl<'a> miniserde::Serialize for MoveIntoResourcePoolRequestType<'a> {
@@ -1713,8 +1713,8 @@ impl<'b, 'a> miniserde::ser::Map for MoveIntoResourcePoolRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct PowerOffVAppRequestType {
-    force: bool,
+pub(crate) struct PowerOffVAppRequestType {
+    pub(crate) force: bool,
 }
 
 impl miniserde::Serialize for PowerOffVAppRequestType {
@@ -1739,10 +1739,10 @@ impl<'b> miniserde::ser::Map for PowerOffVAppRequestTypeSer<'b> {
         }
     }
 }
-struct RegisterChildVmRequestType<'a> {
-    path: &'a str,
-    name: Option<&'a str>,
-    host: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct RegisterChildVmRequestType<'a> {
+    pub(crate) path: &'a str,
+    pub(crate) name: Option<&'a str>,
+    pub(crate) host: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for RegisterChildVmRequestType<'a> {
@@ -1777,8 +1777,8 @@ impl<'b, 'a> miniserde::ser::Map for RegisterChildVmRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RenameRequestType<'a> {
-    new_name: &'a str,
+pub(crate) struct RenameRequestType<'a> {
+    pub(crate) new_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for RenameRequestType<'a> {
@@ -1803,9 +1803,9 @@ impl<'b, 'a> miniserde::ser::Map for RenameRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct SetCustomValueRequestType<'a> {
-    key: &'a str,
-    value: &'a str,
+pub(crate) struct SetCustomValueRequestType<'a> {
+    pub(crate) key: &'a str,
+    pub(crate) value: &'a str,
 }
 
 impl<'a> miniserde::Serialize for SetCustomValueRequestType<'a> {
@@ -1831,8 +1831,8 @@ impl<'b, 'a> miniserde::ser::Map for SetCustomValueRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UpdateChildResourceConfigurationRequestType<'a> {
-    spec: &'a [crate::types::structs::ResourceConfigSpec],
+pub(crate) struct UpdateChildResourceConfigurationRequestType<'a> {
+    pub(crate) spec: &'a [crate::types::structs::ResourceConfigSpec],
 }
 
 impl<'a> miniserde::Serialize for UpdateChildResourceConfigurationRequestType<'a> {
@@ -1857,9 +1857,9 @@ impl<'b, 'a> miniserde::ser::Map for UpdateChildResourceConfigurationRequestType
         }
     }
 }
-struct UpdateConfigRequestType<'a> {
-    name: Option<&'a str>,
-    config: Option<&'a crate::types::structs::ResourceConfigSpec>,
+pub(crate) struct UpdateConfigRequestType<'a> {
+    pub(crate) name: Option<&'a str>,
+    pub(crate) config: Option<&'a crate::types::structs::ResourceConfigSpec>,
 }
 
 impl<'a> miniserde::Serialize for UpdateConfigRequestType<'a> {
@@ -1893,9 +1893,9 @@ impl<'b, 'a> miniserde::ser::Map for UpdateConfigRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UpdateLinkedChildrenRequestType<'a> {
-    add_change_set: Option<&'a [crate::types::structs::VirtualAppLinkInfo]>,
-    remove_set: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+pub(crate) struct UpdateLinkedChildrenRequestType<'a> {
+    pub(crate) add_change_set: Option<&'a [crate::types::structs::VirtualAppLinkInfo]>,
+    pub(crate) remove_set: Option<&'a [crate::types::structs::ManagedObjectReference]>,
 }
 
 impl<'a> miniserde::Serialize for UpdateLinkedChildrenRequestType<'a> {
@@ -1929,8 +1929,8 @@ impl<'b, 'a> miniserde::ser::Map for UpdateLinkedChildrenRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct UpdateVAppConfigRequestType<'a> {
-    spec: &'a crate::types::structs::VAppConfigSpec,
+pub(crate) struct UpdateVAppConfigRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::VAppConfigSpec,
 }
 
 impl<'a> miniserde::Serialize for UpdateVAppConfigRequestType<'a> {

@@ -10,7 +10,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HostAutoStartManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HostAutoStartManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -72,8 +72,8 @@ impl HostAutoStartManager {
         Ok(result)
     }
 }
-struct ReconfigureAutostartRequestType<'a> {
-    spec: &'a crate::types::structs::HostAutoStartManagerConfig,
+pub(crate) struct ReconfigureAutostartRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::HostAutoStartManagerConfig,
 }
 
 impl<'a> miniserde::Serialize for ReconfigureAutostartRequestType<'a> {

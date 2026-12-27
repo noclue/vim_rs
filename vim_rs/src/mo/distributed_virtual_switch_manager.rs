@@ -10,7 +10,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct DistributedVirtualSwitchManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl DistributedVirtualSwitchManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -458,10 +458,10 @@ impl DistributedVirtualSwitchManager {
         Ok(result)
     }
 }
-struct QueryDvsCheckCompatibilityRequestType<'a> {
-    host_container: &'a crate::types::structs::DistributedVirtualSwitchManagerHostContainer,
-    dvs_product_spec: Option<&'a crate::types::structs::DistributedVirtualSwitchManagerDvsProductSpec>,
-    host_filter_spec: Option<&'a [Box<dyn crate::types::traits::DistributedVirtualSwitchManagerHostDvsFilterSpecTrait>]>,
+pub(crate) struct QueryDvsCheckCompatibilityRequestType<'a> {
+    pub(crate) host_container: &'a crate::types::structs::DistributedVirtualSwitchManagerHostContainer,
+    pub(crate) dvs_product_spec: Option<&'a crate::types::structs::DistributedVirtualSwitchManagerDvsProductSpec>,
+    pub(crate) host_filter_spec: Option<&'a [Box<dyn crate::types::traits::DistributedVirtualSwitchManagerHostDvsFilterSpecTrait>]>,
 }
 
 impl<'a> miniserde::Serialize for QueryDvsCheckCompatibilityRequestType<'a> {
@@ -496,8 +496,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryDvsCheckCompatibilityRequestTypeSer<'b
         }
     }
 }
-struct DvsManagerExportEntityRequestType<'a> {
-    selection_set: &'a [Box<dyn crate::types::traits::SelectionSetTrait>],
+pub(crate) struct DvsManagerExportEntityRequestType<'a> {
+    pub(crate) selection_set: &'a [Box<dyn crate::types::traits::SelectionSetTrait>],
 }
 
 impl<'a> miniserde::Serialize for DvsManagerExportEntityRequestType<'a> {
@@ -522,8 +522,8 @@ impl<'b, 'a> miniserde::ser::Map for DvsManagerExportEntityRequestTypeSer<'b, 'a
         }
     }
 }
-struct GetVpcNetworkSpanRequestType<'a> {
-    span_id: Option<&'a str>,
+pub(crate) struct GetVpcNetworkSpanRequestType<'a> {
+    pub(crate) span_id: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for GetVpcNetworkSpanRequestType<'a> {
@@ -553,9 +553,9 @@ impl<'b, 'a> miniserde::ser::Map for GetVpcNetworkSpanRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct DvsManagerImportEntityRequestType<'a> {
-    entity_backup: &'a [crate::types::structs::EntityBackupConfig],
-    import_type: &'a str,
+pub(crate) struct DvsManagerImportEntityRequestType<'a> {
+    pub(crate) entity_backup: &'a [crate::types::structs::EntityBackupConfig],
+    pub(crate) import_type: &'a str,
 }
 
 impl<'a> miniserde::Serialize for DvsManagerImportEntityRequestType<'a> {
@@ -581,9 +581,9 @@ impl<'b, 'a> miniserde::ser::Map for DvsManagerImportEntityRequestTypeSer<'b, 'a
         }
     }
 }
-struct DvsManagerLookupDvPortGroupRequestType<'a> {
-    switch_uuid: &'a str,
-    portgroup_key: &'a str,
+pub(crate) struct DvsManagerLookupDvPortGroupRequestType<'a> {
+    pub(crate) switch_uuid: &'a str,
+    pub(crate) portgroup_key: &'a str,
 }
 
 impl<'a> miniserde::Serialize for DvsManagerLookupDvPortGroupRequestType<'a> {
@@ -609,10 +609,10 @@ impl<'b, 'a> miniserde::ser::Map for DvsManagerLookupDvPortGroupRequestTypeSer<'
         }
     }
 }
-struct QueryCompatibleHostForExistingDvsRequestType<'a> {
-    container: &'a crate::types::structs::ManagedObjectReference,
-    recursive: bool,
-    dvs: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct QueryCompatibleHostForExistingDvsRequestType<'a> {
+    pub(crate) container: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) recursive: bool,
+    pub(crate) dvs: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for QueryCompatibleHostForExistingDvsRequestType<'a> {
@@ -639,10 +639,10 @@ impl<'b, 'a> miniserde::ser::Map for QueryCompatibleHostForExistingDvsRequestTyp
         }
     }
 }
-struct QueryCompatibleHostForNewDvsRequestType<'a> {
-    container: &'a crate::types::structs::ManagedObjectReference,
-    recursive: bool,
-    switch_product_spec: Option<&'a crate::types::structs::DistributedVirtualSwitchProductSpec>,
+pub(crate) struct QueryCompatibleHostForNewDvsRequestType<'a> {
+    pub(crate) container: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) recursive: bool,
+    pub(crate) switch_product_spec: Option<&'a crate::types::structs::DistributedVirtualSwitchProductSpec>,
 }
 
 impl<'a> miniserde::Serialize for QueryCompatibleHostForNewDvsRequestType<'a> {
@@ -674,8 +674,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryCompatibleHostForNewDvsRequestTypeSer<
         }
     }
 }
-struct QueryDvsCompatibleHostSpecRequestType<'a> {
-    switch_product_spec: Option<&'a crate::types::structs::DistributedVirtualSwitchProductSpec>,
+pub(crate) struct QueryDvsCompatibleHostSpecRequestType<'a> {
+    pub(crate) switch_product_spec: Option<&'a crate::types::structs::DistributedVirtualSwitchProductSpec>,
 }
 
 impl<'a> miniserde::Serialize for QueryDvsCompatibleHostSpecRequestType<'a> {
@@ -705,9 +705,9 @@ impl<'b, 'a> miniserde::ser::Map for QueryDvsCompatibleHostSpecRequestTypeSer<'b
         }
     }
 }
-struct QueryCompatibleVmnicsFromHostsRequestType<'a> {
-    hosts: Option<&'a [crate::types::structs::ManagedObjectReference]>,
-    dvs: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct QueryCompatibleVmnicsFromHostsRequestType<'a> {
+    pub(crate) hosts: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+    pub(crate) dvs: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for QueryCompatibleVmnicsFromHostsRequestType<'a> {
@@ -738,9 +738,9 @@ impl<'b, 'a> miniserde::ser::Map for QueryCompatibleVmnicsFromHostsRequestTypeSe
         }
     }
 }
-struct QueryDvsConfigTargetRequestType<'a> {
-    host: Option<&'a crate::types::structs::ManagedObjectReference>,
-    dvs: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct QueryDvsConfigTargetRequestType<'a> {
+    pub(crate) host: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) dvs: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for QueryDvsConfigTargetRequestType<'a> {
@@ -774,8 +774,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryDvsConfigTargetRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct QueryDvsFeatureCapabilityRequestType<'a> {
-    switch_product_spec: Option<&'a crate::types::structs::DistributedVirtualSwitchProductSpec>,
+pub(crate) struct QueryDvsFeatureCapabilityRequestType<'a> {
+    pub(crate) switch_product_spec: Option<&'a crate::types::structs::DistributedVirtualSwitchProductSpec>,
 }
 
 impl<'a> miniserde::Serialize for QueryDvsFeatureCapabilityRequestType<'a> {
@@ -805,8 +805,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryDvsFeatureCapabilityRequestTypeSer<'b,
         }
     }
 }
-struct QuerySupportedNetworkOffloadSpecRequestType<'a> {
-    switch_product_spec: &'a crate::types::structs::DistributedVirtualSwitchProductSpec,
+pub(crate) struct QuerySupportedNetworkOffloadSpecRequestType<'a> {
+    pub(crate) switch_product_spec: &'a crate::types::structs::DistributedVirtualSwitchProductSpec,
 }
 
 impl<'a> miniserde::Serialize for QuerySupportedNetworkOffloadSpecRequestType<'a> {
@@ -831,8 +831,8 @@ impl<'b, 'a> miniserde::ser::Map for QuerySupportedNetworkOffloadSpecRequestType
         }
     }
 }
-struct QueryAvailableDvsSpecRequestType {
-    recommended: Option<bool>,
+pub(crate) struct QueryAvailableDvsSpecRequestType {
+    pub(crate) recommended: Option<bool>,
 }
 
 impl miniserde::Serialize for QueryAvailableDvsSpecRequestType {
@@ -862,8 +862,8 @@ impl<'b> miniserde::ser::Map for QueryAvailableDvsSpecRequestTypeSer<'b> {
         }
     }
 }
-struct QueryDvsByUuidRequestType<'a> {
-    uuid: &'a str,
+pub(crate) struct QueryDvsByUuidRequestType<'a> {
+    pub(crate) uuid: &'a str,
 }
 
 impl<'a> miniserde::Serialize for QueryDvsByUuidRequestType<'a> {
@@ -888,8 +888,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryDvsByUuidRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RectifyDvsOnHostRequestType<'a> {
-    hosts: &'a [crate::types::structs::ManagedObjectReference],
+pub(crate) struct RectifyDvsOnHostRequestType<'a> {
+    pub(crate) hosts: &'a [crate::types::structs::ManagedObjectReference],
 }
 
 impl<'a> miniserde::Serialize for RectifyDvsOnHostRequestType<'a> {

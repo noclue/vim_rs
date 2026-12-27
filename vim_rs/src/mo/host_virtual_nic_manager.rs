@@ -5,7 +5,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HostVirtualNicManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HostVirtualNicManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -138,9 +138,9 @@ impl HostVirtualNicManager {
         }
     }
 }
-struct DeselectVnicForNicTypeRequestType<'a> {
-    nic_type: &'a str,
-    device: &'a str,
+pub(crate) struct DeselectVnicForNicTypeRequestType<'a> {
+    pub(crate) nic_type: &'a str,
+    pub(crate) device: &'a str,
 }
 
 impl<'a> miniserde::Serialize for DeselectVnicForNicTypeRequestType<'a> {
@@ -166,8 +166,8 @@ impl<'b, 'a> miniserde::ser::Map for DeselectVnicForNicTypeRequestTypeSer<'b, 'a
         }
     }
 }
-struct QueryNetConfigRequestType<'a> {
-    nic_type: &'a str,
+pub(crate) struct QueryNetConfigRequestType<'a> {
+    pub(crate) nic_type: &'a str,
 }
 
 impl<'a> miniserde::Serialize for QueryNetConfigRequestType<'a> {
@@ -192,9 +192,9 @@ impl<'b, 'a> miniserde::ser::Map for QueryNetConfigRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct SelectVnicForNicTypeRequestType<'a> {
-    nic_type: &'a str,
-    device: &'a str,
+pub(crate) struct SelectVnicForNicTypeRequestType<'a> {
+    pub(crate) nic_type: &'a str,
+    pub(crate) device: &'a str,
 }
 
 impl<'a> miniserde::Serialize for SelectVnicForNicTypeRequestType<'a> {
@@ -220,9 +220,9 @@ impl<'b, 'a> miniserde::ser::Map for SelectVnicForNicTypeRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct SetCustomValueRequestType<'a> {
-    key: &'a str,
-    value: &'a str,
+pub(crate) struct SetCustomValueRequestType<'a> {
+    pub(crate) key: &'a str,
+    pub(crate) value: &'a str,
 }
 
 impl<'a> miniserde::Serialize for SetCustomValueRequestType<'a> {

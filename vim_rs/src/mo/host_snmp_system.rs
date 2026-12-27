@@ -7,7 +7,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HostSnmpSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HostSnmpSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -53,8 +53,8 @@ impl HostSnmpSystem {
         Ok(result)
     }
 }
-struct ReconfigureSnmpAgentRequestType<'a> {
-    spec: &'a crate::types::structs::HostSnmpConfigSpec,
+pub(crate) struct ReconfigureSnmpAgentRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::HostSnmpConfigSpec,
 }
 
 impl<'a> miniserde::Serialize for ReconfigureSnmpAgentRequestType<'a> {

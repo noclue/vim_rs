@@ -70,6 +70,30 @@ For another HTTP library, leave out the feature `reqwest`, implement `vim_rs::vc
 
 To confirm OpenSSL is absent, run `cargo tree -i openssl-sys` from your crate. Cargo then prints `error: package ID specification 'openssl-sys' did not match any packages` and exits 101. That message means the inverse query found nothing. If `openssl-sys` were present, the command would print a tree rooted at that package.
 
+## Without async
+
+With the feature **`ureq`**, `vim_rs::blocking` has the same types and methods without `async`:
+
+```toml
+vim_rs = { version = "0.8", default-features = false, features = ["ureq"] }
+```
+
+```rust
+use vim_rs::blocking::{ClientBuilder, ObjectRetriever, VirtualMachine};
+
+let client = ClientBuilder::new("vcenter.example.com")
+    .app_details(env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION"))
+    .basic_authn(user, password)
+    .build()?;
+println!("{}", VirtualMachine::new(&client, "vm-42").name()?);
+let vms: Vec<Vm> = ObjectRetriever::new(&client)?.retrieve_objects_from_container(&root)?;
+```
+
+- Structs from `vim_retrievable!` and `vim_updatable!` work with both APIs.
+- `ureq` trusts Mozilla's certificates, not the system's. For a private CA, set `root_certs` on your own agent and pass it to `ClientBuilder::agent`.
+- For another HTTP library, use the feature `blocking` and implement `BlockingTransport`.
+- Don't call it inside an `async fn`: it blocks the thread. `TaskTracker` and `vim_rs::perf` have no blocking version yet.
+
 ## One connection for both APIs
 
 `vc_auto`, the client for the vSphere Automation API, can share the connection. From vCenter 8.0 U3 both then use one session, and closing either client closes both.

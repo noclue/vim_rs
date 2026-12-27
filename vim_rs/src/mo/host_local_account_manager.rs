@@ -16,7 +16,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HostLocalAccountManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HostLocalAccountManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -224,9 +224,9 @@ impl HostLocalAccountManager {
         self.client.invoke_void("", "HostLocalAccountManager", &self.mo_id, "UpdateUser", Some(&input)).await
     }
 }
-struct AssignUserToGroupRequestType<'a> {
-    user: &'a str,
-    group: &'a str,
+pub(crate) struct AssignUserToGroupRequestType<'a> {
+    pub(crate) user: &'a str,
+    pub(crate) group: &'a str,
 }
 
 impl<'a> miniserde::Serialize for AssignUserToGroupRequestType<'a> {
@@ -252,10 +252,10 @@ impl<'b, 'a> miniserde::ser::Map for AssignUserToGroupRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ChangePasswordRequestType<'a> {
-    user: &'a str,
-    old_password: &'a str,
-    new_password: &'a str,
+pub(crate) struct ChangePasswordRequestType<'a> {
+    pub(crate) user: &'a str,
+    pub(crate) old_password: &'a str,
+    pub(crate) new_password: &'a str,
 }
 
 impl<'a> miniserde::Serialize for ChangePasswordRequestType<'a> {
@@ -282,8 +282,8 @@ impl<'b, 'a> miniserde::ser::Map for ChangePasswordRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CreateGroupRequestType<'a> {
-    group: &'a dyn crate::types::traits::HostAccountSpecTrait,
+pub(crate) struct CreateGroupRequestType<'a> {
+    pub(crate) group: &'a dyn crate::types::traits::HostAccountSpecTrait,
 }
 
 impl<'a> miniserde::Serialize for CreateGroupRequestType<'a> {
@@ -308,8 +308,8 @@ impl<'b, 'a> miniserde::ser::Map for CreateGroupRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CreateUserRequestType<'a> {
-    user: &'a dyn crate::types::traits::HostAccountSpecTrait,
+pub(crate) struct CreateUserRequestType<'a> {
+    pub(crate) user: &'a dyn crate::types::traits::HostAccountSpecTrait,
 }
 
 impl<'a> miniserde::Serialize for CreateUserRequestType<'a> {
@@ -334,8 +334,8 @@ impl<'b, 'a> miniserde::ser::Map for CreateUserRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RemoveGroupRequestType<'a> {
-    group_name: &'a str,
+pub(crate) struct RemoveGroupRequestType<'a> {
+    pub(crate) group_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for RemoveGroupRequestType<'a> {
@@ -360,8 +360,8 @@ impl<'b, 'a> miniserde::ser::Map for RemoveGroupRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RemoveUserRequestType<'a> {
-    user_name: &'a str,
+pub(crate) struct RemoveUserRequestType<'a> {
+    pub(crate) user_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for RemoveUserRequestType<'a> {
@@ -386,9 +386,9 @@ impl<'b, 'a> miniserde::ser::Map for RemoveUserRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UnassignUserFromGroupRequestType<'a> {
-    user: &'a str,
-    group: &'a str,
+pub(crate) struct UnassignUserFromGroupRequestType<'a> {
+    pub(crate) user: &'a str,
+    pub(crate) group: &'a str,
 }
 
 impl<'a> miniserde::Serialize for UnassignUserFromGroupRequestType<'a> {
@@ -414,8 +414,8 @@ impl<'b, 'a> miniserde::ser::Map for UnassignUserFromGroupRequestTypeSer<'b, 'a>
         }
     }
 }
-struct UpdateUserRequestType<'a> {
-    user: &'a dyn crate::types::traits::HostAccountSpecTrait,
+pub(crate) struct UpdateUserRequestType<'a> {
+    pub(crate) user: &'a dyn crate::types::traits::HostAccountSpecTrait,
 }
 
 impl<'a> miniserde::Serialize for UpdateUserRequestType<'a> {

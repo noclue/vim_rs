@@ -9,7 +9,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VsanSpaceReportSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VsanSpaceReportSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -134,9 +134,9 @@ impl VsanSpaceReportSystem {
         Ok(result)
     }
 }
-struct VsanQueryEntitySpaceUsageRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    query_spec: &'a crate::types::structs::VsanSpaceQuerySpec,
+pub(crate) struct VsanQueryEntitySpaceUsageRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) query_spec: &'a crate::types::structs::VsanSpaceQuerySpec,
 }
 
 impl<'a> miniserde::Serialize for VsanQueryEntitySpaceUsageRequestType<'a> {
@@ -162,10 +162,10 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryEntitySpaceUsageRequestTypeSer<'b,
         }
     }
 }
-struct VsanQuerySpaceUsageRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    storage_policies: Option<&'a [Box<dyn crate::types::traits::VirtualMachineProfileSpecTrait>]>,
-    whatif_capacity_only: Option<bool>,
+pub(crate) struct VsanQuerySpaceUsageRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) storage_policies: Option<&'a [Box<dyn crate::types::traits::VirtualMachineProfileSpecTrait>]>,
+    pub(crate) whatif_capacity_only: Option<bool>,
 }
 
 impl<'a> miniserde::Serialize for VsanQuerySpaceUsageRequestType<'a> {
@@ -200,9 +200,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanQuerySpaceUsageRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryVsanManagedStorageSpaceUsageRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    query_spec: &'a crate::types::structs::QueryVsanManagedStorageSpaceUsageSpec,
+pub(crate) struct QueryVsanManagedStorageSpaceUsageRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) query_spec: &'a crate::types::structs::QueryVsanManagedStorageSpaceUsageSpec,
 }
 
 impl<'a> miniserde::Serialize for QueryVsanManagedStorageSpaceUsageRequestType<'a> {

@@ -4,7 +4,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct ScheduledTaskManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl ScheduledTaskManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -159,9 +159,9 @@ impl ScheduledTaskManager {
         }
     }
 }
-struct CreateScheduledTaskRequestType<'a> {
-    entity: &'a crate::types::structs::ManagedObjectReference,
-    spec: &'a dyn crate::types::traits::ScheduledTaskSpecTrait,
+pub(crate) struct CreateScheduledTaskRequestType<'a> {
+    pub(crate) entity: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) spec: &'a dyn crate::types::traits::ScheduledTaskSpecTrait,
 }
 
 impl<'a> miniserde::Serialize for CreateScheduledTaskRequestType<'a> {
@@ -187,9 +187,9 @@ impl<'b, 'a> miniserde::ser::Map for CreateScheduledTaskRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CreateObjectScheduledTaskRequestType<'a> {
-    obj: &'a crate::types::structs::ManagedObjectReference,
-    spec: &'a dyn crate::types::traits::ScheduledTaskSpecTrait,
+pub(crate) struct CreateObjectScheduledTaskRequestType<'a> {
+    pub(crate) obj: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) spec: &'a dyn crate::types::traits::ScheduledTaskSpecTrait,
 }
 
 impl<'a> miniserde::Serialize for CreateObjectScheduledTaskRequestType<'a> {
@@ -215,8 +215,8 @@ impl<'b, 'a> miniserde::ser::Map for CreateObjectScheduledTaskRequestTypeSer<'b,
         }
     }
 }
-struct RetrieveEntityScheduledTaskRequestType<'a> {
-    entity: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct RetrieveEntityScheduledTaskRequestType<'a> {
+    pub(crate) entity: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for RetrieveEntityScheduledTaskRequestType<'a> {
@@ -246,8 +246,8 @@ impl<'b, 'a> miniserde::ser::Map for RetrieveEntityScheduledTaskRequestTypeSer<'
         }
     }
 }
-struct RetrieveObjectScheduledTaskRequestType<'a> {
-    obj: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct RetrieveObjectScheduledTaskRequestType<'a> {
+    pub(crate) obj: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for RetrieveObjectScheduledTaskRequestType<'a> {

@@ -4,7 +4,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct ScheduledTask {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl ScheduledTask {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -109,8 +109,8 @@ impl ScheduledTask {
         }
     }
 }
-struct ReconfigureScheduledTaskRequestType<'a> {
-    spec: &'a dyn crate::types::traits::ScheduledTaskSpecTrait,
+pub(crate) struct ReconfigureScheduledTaskRequestType<'a> {
+    pub(crate) spec: &'a dyn crate::types::traits::ScheduledTaskSpecTrait,
 }
 
 impl<'a> miniserde::Serialize for ReconfigureScheduledTaskRequestType<'a> {
@@ -135,9 +135,9 @@ impl<'b, 'a> miniserde::ser::Map for ReconfigureScheduledTaskRequestTypeSer<'b, 
         }
     }
 }
-struct SetCustomValueRequestType<'a> {
-    key: &'a str,
-    value: &'a str,
+pub(crate) struct SetCustomValueRequestType<'a> {
+    pub(crate) key: &'a str,
+    pub(crate) value: &'a str,
 }
 
 impl<'a> miniserde::Serialize for SetCustomValueRequestType<'a> {

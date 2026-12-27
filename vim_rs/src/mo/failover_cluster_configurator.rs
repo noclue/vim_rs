@@ -22,7 +22,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct FailoverClusterConfigurator {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl FailoverClusterConfigurator {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -237,8 +237,8 @@ impl FailoverClusterConfigurator {
         }
     }
 }
-struct ConfigureVchaRequestType<'a> {
-    config_spec: &'a crate::types::structs::VchaClusterConfigSpec,
+pub(crate) struct ConfigureVchaRequestType<'a> {
+    pub(crate) config_spec: &'a crate::types::structs::VchaClusterConfigSpec,
 }
 
 impl<'a> miniserde::Serialize for ConfigureVchaRequestType<'a> {
@@ -263,9 +263,9 @@ impl<'b, 'a> miniserde::ser::Map for ConfigureVchaRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CreatePassiveNodeRequestType<'a> {
-    passive_deployment_spec: &'a crate::types::structs::PassiveNodeDeploymentSpec,
-    source_vc_spec: &'a crate::types::structs::SourceNodeSpec,
+pub(crate) struct CreatePassiveNodeRequestType<'a> {
+    pub(crate) passive_deployment_spec: &'a crate::types::structs::PassiveNodeDeploymentSpec,
+    pub(crate) source_vc_spec: &'a crate::types::structs::SourceNodeSpec,
 }
 
 impl<'a> miniserde::Serialize for CreatePassiveNodeRequestType<'a> {
@@ -291,9 +291,9 @@ impl<'b, 'a> miniserde::ser::Map for CreatePassiveNodeRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CreateWitnessNodeRequestType<'a> {
-    witness_deployment_spec: &'a dyn crate::types::traits::NodeDeploymentSpecTrait,
-    source_vc_spec: &'a crate::types::structs::SourceNodeSpec,
+pub(crate) struct CreateWitnessNodeRequestType<'a> {
+    pub(crate) witness_deployment_spec: &'a dyn crate::types::traits::NodeDeploymentSpecTrait,
+    pub(crate) source_vc_spec: &'a crate::types::structs::SourceNodeSpec,
 }
 
 impl<'a> miniserde::Serialize for CreateWitnessNodeRequestType<'a> {
@@ -319,8 +319,8 @@ impl<'b, 'a> miniserde::ser::Map for CreateWitnessNodeRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct DeployVchaRequestType<'a> {
-    deployment_spec: &'a crate::types::structs::VchaClusterDeploymentSpec,
+pub(crate) struct DeployVchaRequestType<'a> {
+    pub(crate) deployment_spec: &'a crate::types::structs::VchaClusterDeploymentSpec,
 }
 
 impl<'a> miniserde::Serialize for DeployVchaRequestType<'a> {
@@ -345,8 +345,8 @@ impl<'b, 'a> miniserde::ser::Map for DeployVchaRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct PrepareVchaRequestType<'a> {
-    network_spec: &'a crate::types::structs::VchaClusterNetworkSpec,
+pub(crate) struct PrepareVchaRequestType<'a> {
+    pub(crate) network_spec: &'a crate::types::structs::VchaClusterNetworkSpec,
 }
 
 impl<'a> miniserde::Serialize for PrepareVchaRequestType<'a> {

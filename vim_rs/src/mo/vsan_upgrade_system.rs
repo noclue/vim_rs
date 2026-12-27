@@ -7,7 +7,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VsanUpgradeSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VsanUpgradeSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -158,12 +158,12 @@ impl VsanUpgradeSystem {
         Ok(result)
     }
 }
-struct PerformVsanUpgradeRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    perform_object_upgrade: Option<bool>,
-    downgrade_format: Option<bool>,
-    allow_reduced_redundancy: Option<bool>,
-    exclude_hosts: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+pub(crate) struct PerformVsanUpgradeRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) perform_object_upgrade: Option<bool>,
+    pub(crate) downgrade_format: Option<bool>,
+    pub(crate) allow_reduced_redundancy: Option<bool>,
+    pub(crate) exclude_hosts: Option<&'a [crate::types::structs::ManagedObjectReference]>,
 }
 
 impl<'a> miniserde::Serialize for PerformVsanUpgradeRequestType<'a> {
@@ -206,9 +206,9 @@ impl<'b, 'a> miniserde::ser::Map for PerformVsanUpgradeRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct PerformVsanUpgradePreflightCheckRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    downgrade_format: Option<bool>,
+pub(crate) struct PerformVsanUpgradePreflightCheckRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) downgrade_format: Option<bool>,
 }
 
 impl<'a> miniserde::Serialize for PerformVsanUpgradePreflightCheckRequestType<'a> {
@@ -239,8 +239,8 @@ impl<'b, 'a> miniserde::ser::Map for PerformVsanUpgradePreflightCheckRequestType
         }
     }
 }
-struct QueryVsanUpgradeStatusRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct QueryVsanUpgradeStatusRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for QueryVsanUpgradeStatusRequestType<'a> {

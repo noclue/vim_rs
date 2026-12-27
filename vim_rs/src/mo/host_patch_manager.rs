@@ -9,7 +9,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HostPatchManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HostPatchManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -422,10 +422,10 @@ impl HostPatchManager {
         Ok(result)
     }
 }
-struct CheckHostPatchRequestType<'a> {
-    meta_urls: Option<&'a [String]>,
-    bundle_urls: Option<&'a [String]>,
-    spec: Option<&'a crate::types::structs::HostPatchManagerPatchManagerOperationSpec>,
+pub(crate) struct CheckHostPatchRequestType<'a> {
+    pub(crate) meta_urls: Option<&'a [String]>,
+    pub(crate) bundle_urls: Option<&'a [String]>,
+    pub(crate) spec: Option<&'a crate::types::structs::HostPatchManagerPatchManagerOperationSpec>,
 }
 
 impl<'a> miniserde::Serialize for CheckHostPatchRequestType<'a> {
@@ -463,10 +463,10 @@ impl<'b, 'a> miniserde::ser::Map for CheckHostPatchRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct InstallHostPatchRequestType<'a> {
-    repository: &'a crate::types::structs::HostPatchManagerLocator,
-    update_id: &'a str,
-    force: Option<bool>,
+pub(crate) struct InstallHostPatchRequestType<'a> {
+    pub(crate) repository: &'a crate::types::structs::HostPatchManagerLocator,
+    pub(crate) update_id: &'a str,
+    pub(crate) force: Option<bool>,
 }
 
 impl<'a> miniserde::Serialize for InstallHostPatchRequestType<'a> {
@@ -498,11 +498,11 @@ impl<'b, 'a> miniserde::ser::Map for InstallHostPatchRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct InstallHostPatchV2RequestType<'a> {
-    meta_urls: Option<&'a [String]>,
-    bundle_urls: Option<&'a [String]>,
-    vib_urls: Option<&'a [String]>,
-    spec: Option<&'a crate::types::structs::HostPatchManagerPatchManagerOperationSpec>,
+pub(crate) struct InstallHostPatchV2RequestType<'a> {
+    pub(crate) meta_urls: Option<&'a [String]>,
+    pub(crate) bundle_urls: Option<&'a [String]>,
+    pub(crate) vib_urls: Option<&'a [String]>,
+    pub(crate) spec: Option<&'a crate::types::structs::HostPatchManagerPatchManagerOperationSpec>,
 }
 
 impl<'a> miniserde::Serialize for InstallHostPatchV2RequestType<'a> {
@@ -544,8 +544,8 @@ impl<'b, 'a> miniserde::ser::Map for InstallHostPatchV2RequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryHostPatchRequestType<'a> {
-    spec: Option<&'a crate::types::structs::HostPatchManagerPatchManagerOperationSpec>,
+pub(crate) struct QueryHostPatchRequestType<'a> {
+    pub(crate) spec: Option<&'a crate::types::structs::HostPatchManagerPatchManagerOperationSpec>,
 }
 
 impl<'a> miniserde::Serialize for QueryHostPatchRequestType<'a> {
@@ -575,9 +575,9 @@ impl<'b, 'a> miniserde::ser::Map for QueryHostPatchRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ScanHostPatchRequestType<'a> {
-    repository: &'a crate::types::structs::HostPatchManagerLocator,
-    update_id: Option<&'a [String]>,
+pub(crate) struct ScanHostPatchRequestType<'a> {
+    pub(crate) repository: &'a crate::types::structs::HostPatchManagerLocator,
+    pub(crate) update_id: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for ScanHostPatchRequestType<'a> {
@@ -608,10 +608,10 @@ impl<'b, 'a> miniserde::ser::Map for ScanHostPatchRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ScanHostPatchV2RequestType<'a> {
-    meta_urls: Option<&'a [String]>,
-    bundle_urls: Option<&'a [String]>,
-    spec: Option<&'a crate::types::structs::HostPatchManagerPatchManagerOperationSpec>,
+pub(crate) struct ScanHostPatchV2RequestType<'a> {
+    pub(crate) meta_urls: Option<&'a [String]>,
+    pub(crate) bundle_urls: Option<&'a [String]>,
+    pub(crate) spec: Option<&'a crate::types::structs::HostPatchManagerPatchManagerOperationSpec>,
 }
 
 impl<'a> miniserde::Serialize for ScanHostPatchV2RequestType<'a> {
@@ -649,11 +649,11 @@ impl<'b, 'a> miniserde::ser::Map for ScanHostPatchV2RequestTypeSer<'b, 'a> {
         }
     }
 }
-struct StageHostPatchRequestType<'a> {
-    meta_urls: Option<&'a [String]>,
-    bundle_urls: Option<&'a [String]>,
-    vib_urls: Option<&'a [String]>,
-    spec: Option<&'a crate::types::structs::HostPatchManagerPatchManagerOperationSpec>,
+pub(crate) struct StageHostPatchRequestType<'a> {
+    pub(crate) meta_urls: Option<&'a [String]>,
+    pub(crate) bundle_urls: Option<&'a [String]>,
+    pub(crate) vib_urls: Option<&'a [String]>,
+    pub(crate) spec: Option<&'a crate::types::structs::HostPatchManagerPatchManagerOperationSpec>,
 }
 
 impl<'a> miniserde::Serialize for StageHostPatchRequestType<'a> {
@@ -695,9 +695,9 @@ impl<'b, 'a> miniserde::ser::Map for StageHostPatchRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UninstallHostPatchRequestType<'a> {
-    bulletin_ids: Option<&'a [String]>,
-    spec: Option<&'a crate::types::structs::HostPatchManagerPatchManagerOperationSpec>,
+pub(crate) struct UninstallHostPatchRequestType<'a> {
+    pub(crate) bulletin_ids: Option<&'a [String]>,
+    pub(crate) spec: Option<&'a crate::types::structs::HostPatchManagerPatchManagerOperationSpec>,
 }
 
 impl<'a> miniserde::Serialize for UninstallHostPatchRequestType<'a> {

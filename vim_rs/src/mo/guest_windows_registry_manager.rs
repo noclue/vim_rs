@@ -5,7 +5,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct GuestWindowsRegistryManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl GuestWindowsRegistryManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -415,12 +415,12 @@ impl GuestWindowsRegistryManager {
         self.client.invoke_void("", "GuestWindowsRegistryManager", &self.mo_id, "SetRegistryValueInGuest", Some(&input)).await
     }
 }
-struct CreateRegistryKeyInGuestRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
-    key_name: &'a crate::types::structs::GuestRegKeyNameSpec,
-    is_volatile: bool,
-    class_type: Option<&'a str>,
+pub(crate) struct CreateRegistryKeyInGuestRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
+    pub(crate) key_name: &'a crate::types::structs::GuestRegKeyNameSpec,
+    pub(crate) is_volatile: bool,
+    pub(crate) class_type: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for CreateRegistryKeyInGuestRequestType<'a> {
@@ -454,11 +454,11 @@ impl<'b, 'a> miniserde::ser::Map for CreateRegistryKeyInGuestRequestTypeSer<'b, 
         }
     }
 }
-struct DeleteRegistryKeyInGuestRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
-    key_name: &'a crate::types::structs::GuestRegKeyNameSpec,
-    recursive: bool,
+pub(crate) struct DeleteRegistryKeyInGuestRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
+    pub(crate) key_name: &'a crate::types::structs::GuestRegKeyNameSpec,
+    pub(crate) recursive: bool,
 }
 
 impl<'a> miniserde::Serialize for DeleteRegistryKeyInGuestRequestType<'a> {
@@ -486,10 +486,10 @@ impl<'b, 'a> miniserde::ser::Map for DeleteRegistryKeyInGuestRequestTypeSer<'b, 
         }
     }
 }
-struct DeleteRegistryValueInGuestRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
-    value_name: &'a crate::types::structs::GuestRegValueNameSpec,
+pub(crate) struct DeleteRegistryValueInGuestRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
+    pub(crate) value_name: &'a crate::types::structs::GuestRegValueNameSpec,
 }
 
 impl<'a> miniserde::Serialize for DeleteRegistryValueInGuestRequestType<'a> {
@@ -516,12 +516,12 @@ impl<'b, 'a> miniserde::ser::Map for DeleteRegistryValueInGuestRequestTypeSer<'b
         }
     }
 }
-struct ListRegistryKeysInGuestRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
-    key_name: &'a crate::types::structs::GuestRegKeyNameSpec,
-    recursive: bool,
-    match_pattern: Option<&'a str>,
+pub(crate) struct ListRegistryKeysInGuestRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
+    pub(crate) key_name: &'a crate::types::structs::GuestRegKeyNameSpec,
+    pub(crate) recursive: bool,
+    pub(crate) match_pattern: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for ListRegistryKeysInGuestRequestType<'a> {
@@ -555,12 +555,12 @@ impl<'b, 'a> miniserde::ser::Map for ListRegistryKeysInGuestRequestTypeSer<'b, '
         }
     }
 }
-struct ListRegistryValuesInGuestRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
-    key_name: &'a crate::types::structs::GuestRegKeyNameSpec,
-    expand_strings: bool,
-    match_pattern: Option<&'a str>,
+pub(crate) struct ListRegistryValuesInGuestRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
+    pub(crate) key_name: &'a crate::types::structs::GuestRegKeyNameSpec,
+    pub(crate) expand_strings: bool,
+    pub(crate) match_pattern: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for ListRegistryValuesInGuestRequestType<'a> {
@@ -594,10 +594,10 @@ impl<'b, 'a> miniserde::ser::Map for ListRegistryValuesInGuestRequestTypeSer<'b,
         }
     }
 }
-struct SetRegistryValueInGuestRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
-    value: &'a crate::types::structs::GuestRegValueSpec,
+pub(crate) struct SetRegistryValueInGuestRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
+    pub(crate) value: &'a crate::types::structs::GuestRegValueSpec,
 }
 
 impl<'a> miniserde::Serialize for SetRegistryValueInGuestRequestType<'a> {

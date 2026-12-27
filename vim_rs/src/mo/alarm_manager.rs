@@ -5,7 +5,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct AlarmManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl AlarmManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -240,9 +240,9 @@ impl AlarmManager {
         Ok(result)
     }
 }
-struct AcknowledgeAlarmRequestType<'a> {
-    alarm: &'a crate::types::structs::ManagedObjectReference,
-    entity: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct AcknowledgeAlarmRequestType<'a> {
+    pub(crate) alarm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) entity: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for AcknowledgeAlarmRequestType<'a> {
@@ -268,8 +268,8 @@ impl<'b, 'a> miniserde::ser::Map for AcknowledgeAlarmRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ClearTriggeredAlarmsRequestType<'a> {
-    filter: &'a crate::types::structs::AlarmFilterSpec,
+pub(crate) struct ClearTriggeredAlarmsRequestType<'a> {
+    pub(crate) filter: &'a crate::types::structs::AlarmFilterSpec,
 }
 
 impl<'a> miniserde::Serialize for ClearTriggeredAlarmsRequestType<'a> {
@@ -294,9 +294,9 @@ impl<'b, 'a> miniserde::ser::Map for ClearTriggeredAlarmsRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct CreateAlarmRequestType<'a> {
-    entity: &'a crate::types::structs::ManagedObjectReference,
-    spec: &'a dyn crate::types::traits::AlarmSpecTrait,
+pub(crate) struct CreateAlarmRequestType<'a> {
+    pub(crate) entity: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) spec: &'a dyn crate::types::traits::AlarmSpecTrait,
 }
 
 impl<'a> miniserde::Serialize for CreateAlarmRequestType<'a> {
@@ -322,9 +322,9 @@ impl<'b, 'a> miniserde::ser::Map for CreateAlarmRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct DisableAlarmRequestType<'a> {
-    alarm: &'a crate::types::structs::ManagedObjectReference,
-    entity: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct DisableAlarmRequestType<'a> {
+    pub(crate) alarm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) entity: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for DisableAlarmRequestType<'a> {
@@ -350,9 +350,9 @@ impl<'b, 'a> miniserde::ser::Map for DisableAlarmRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct EnableAlarmRequestType<'a> {
-    alarm: &'a crate::types::structs::ManagedObjectReference,
-    entity: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct EnableAlarmRequestType<'a> {
+    pub(crate) alarm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) entity: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for EnableAlarmRequestType<'a> {
@@ -378,8 +378,8 @@ impl<'b, 'a> miniserde::ser::Map for EnableAlarmRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct GetAlarmRequestType<'a> {
-    entity: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct GetAlarmRequestType<'a> {
+    pub(crate) entity: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for GetAlarmRequestType<'a> {
@@ -409,8 +409,8 @@ impl<'b, 'a> miniserde::ser::Map for GetAlarmRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct AreAlarmActionsEnabledRequestType<'a> {
-    entity: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct AreAlarmActionsEnabledRequestType<'a> {
+    pub(crate) entity: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for AreAlarmActionsEnabledRequestType<'a> {
@@ -435,8 +435,8 @@ impl<'b, 'a> miniserde::ser::Map for AreAlarmActionsEnabledRequestTypeSer<'b, 'a
         }
     }
 }
-struct GetAlarmStateRequestType<'a> {
-    entity: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct GetAlarmStateRequestType<'a> {
+    pub(crate) entity: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for GetAlarmStateRequestType<'a> {
@@ -461,9 +461,9 @@ impl<'b, 'a> miniserde::ser::Map for GetAlarmStateRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct EnableAlarmActionsRequestType<'a> {
-    entity: &'a crate::types::structs::ManagedObjectReference,
-    enabled: bool,
+pub(crate) struct EnableAlarmActionsRequestType<'a> {
+    pub(crate) entity: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) enabled: bool,
 }
 
 impl<'a> miniserde::Serialize for EnableAlarmActionsRequestType<'a> {

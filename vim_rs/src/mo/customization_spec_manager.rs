@@ -5,7 +5,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct CustomizationSpecManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl CustomizationSpecManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -246,8 +246,8 @@ impl CustomizationSpecManager {
         }
     }
 }
-struct CheckCustomizationResourcesRequestType<'a> {
-    guest_os: &'a str,
+pub(crate) struct CheckCustomizationResourcesRequestType<'a> {
+    pub(crate) guest_os: &'a str,
 }
 
 impl<'a> miniserde::Serialize for CheckCustomizationResourcesRequestType<'a> {
@@ -272,8 +272,8 @@ impl<'b, 'a> miniserde::ser::Map for CheckCustomizationResourcesRequestTypeSer<'
         }
     }
 }
-struct CreateCustomizationSpecRequestType<'a> {
-    item: &'a crate::types::structs::CustomizationSpecItem,
+pub(crate) struct CreateCustomizationSpecRequestType<'a> {
+    pub(crate) item: &'a crate::types::structs::CustomizationSpecItem,
 }
 
 impl<'a> miniserde::Serialize for CreateCustomizationSpecRequestType<'a> {
@@ -298,8 +298,8 @@ impl<'b, 'a> miniserde::ser::Map for CreateCustomizationSpecRequestTypeSer<'b, '
         }
     }
 }
-struct DeleteCustomizationSpecRequestType<'a> {
-    name: &'a str,
+pub(crate) struct DeleteCustomizationSpecRequestType<'a> {
+    pub(crate) name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for DeleteCustomizationSpecRequestType<'a> {
@@ -324,9 +324,9 @@ impl<'b, 'a> miniserde::ser::Map for DeleteCustomizationSpecRequestTypeSer<'b, '
         }
     }
 }
-struct DuplicateCustomizationSpecRequestType<'a> {
-    name: &'a str,
-    new_name: &'a str,
+pub(crate) struct DuplicateCustomizationSpecRequestType<'a> {
+    pub(crate) name: &'a str,
+    pub(crate) new_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for DuplicateCustomizationSpecRequestType<'a> {
@@ -352,8 +352,8 @@ impl<'b, 'a> miniserde::ser::Map for DuplicateCustomizationSpecRequestTypeSer<'b
         }
     }
 }
-struct DoesCustomizationSpecExistRequestType<'a> {
-    name: &'a str,
+pub(crate) struct DoesCustomizationSpecExistRequestType<'a> {
+    pub(crate) name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for DoesCustomizationSpecExistRequestType<'a> {
@@ -378,8 +378,8 @@ impl<'b, 'a> miniserde::ser::Map for DoesCustomizationSpecExistRequestTypeSer<'b
         }
     }
 }
-struct GetCustomizationSpecRequestType<'a> {
-    name: &'a str,
+pub(crate) struct GetCustomizationSpecRequestType<'a> {
+    pub(crate) name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for GetCustomizationSpecRequestType<'a> {
@@ -404,8 +404,8 @@ impl<'b, 'a> miniserde::ser::Map for GetCustomizationSpecRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct IsGuestOsCustomizableRequestType<'a> {
-    guest_id: &'a str,
+pub(crate) struct IsGuestOsCustomizableRequestType<'a> {
+    pub(crate) guest_id: &'a str,
 }
 
 impl<'a> miniserde::Serialize for IsGuestOsCustomizableRequestType<'a> {
@@ -430,8 +430,8 @@ impl<'b, 'a> miniserde::ser::Map for IsGuestOsCustomizableRequestTypeSer<'b, 'a>
         }
     }
 }
-struct OverwriteCustomizationSpecRequestType<'a> {
-    item: &'a crate::types::structs::CustomizationSpecItem,
+pub(crate) struct OverwriteCustomizationSpecRequestType<'a> {
+    pub(crate) item: &'a crate::types::structs::CustomizationSpecItem,
 }
 
 impl<'a> miniserde::Serialize for OverwriteCustomizationSpecRequestType<'a> {
@@ -456,9 +456,9 @@ impl<'b, 'a> miniserde::ser::Map for OverwriteCustomizationSpecRequestTypeSer<'b
         }
     }
 }
-struct RenameCustomizationSpecRequestType<'a> {
-    name: &'a str,
-    new_name: &'a str,
+pub(crate) struct RenameCustomizationSpecRequestType<'a> {
+    pub(crate) name: &'a str,
+    pub(crate) new_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for RenameCustomizationSpecRequestType<'a> {
@@ -484,8 +484,8 @@ impl<'b, 'a> miniserde::ser::Map for RenameCustomizationSpecRequestTypeSer<'b, '
         }
     }
 }
-struct CustomizationSpecItemToXmlRequestType<'a> {
-    item: &'a crate::types::structs::CustomizationSpecItem,
+pub(crate) struct CustomizationSpecItemToXmlRequestType<'a> {
+    pub(crate) item: &'a crate::types::structs::CustomizationSpecItem,
 }
 
 impl<'a> miniserde::Serialize for CustomizationSpecItemToXmlRequestType<'a> {
@@ -510,8 +510,8 @@ impl<'b, 'a> miniserde::ser::Map for CustomizationSpecItemToXmlRequestTypeSer<'b
         }
     }
 }
-struct XmlToCustomizationSpecItemRequestType<'a> {
-    spec_item_xml: &'a str,
+pub(crate) struct XmlToCustomizationSpecItemRequestType<'a> {
+    pub(crate) spec_item_xml: &'a str,
 }
 
 impl<'a> miniserde::Serialize for XmlToCustomizationSpecItemRequestType<'a> {

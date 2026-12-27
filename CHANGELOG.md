@@ -31,6 +31,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `vim_rs::blocking`: all managed objects, `ObjectRetriever`, `CacheManager` and `RootObjects` without `async`. The feature `ureq` brings an HTTP client, `blocking` is for your own. Neither needs a tokio runtime.
 - `Client::from_connection`, `ClientBuilder::from_connection` and `Client::connection`: one connection for `vim_rs` and `vc_auto`. From vCenter 8.0 U3 they share one session, and closing either client closes both.
 - `vc_core::ConnectionBuilder::separate_sessions`, to test the two sessions of older vCenters on a newer one.
 - `ClientBuilder::http_transport`, for an HTTP stack of your own.

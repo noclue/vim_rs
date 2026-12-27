@@ -3050,6 +3050,7 @@ dependencies = [
  "reqwest",
  "thiserror 2.0.21",
  "tokio",
+ "ureq",
  "vc_core",
  "vim_macros",
 ]

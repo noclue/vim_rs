@@ -6,7 +6,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HostEsxAgentHostManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HostEsxAgentHostManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -44,8 +44,8 @@ impl HostEsxAgentHostManager {
         Ok(result)
     }
 }
-struct EsxAgentHostManagerUpdateConfigRequestType<'a> {
-    config_info: &'a crate::types::structs::HostEsxAgentHostManagerConfigInfo,
+pub(crate) struct EsxAgentHostManagerUpdateConfigRequestType<'a> {
+    pub(crate) config_info: &'a crate::types::structs::HostEsxAgentHostManagerConfigInfo,
 }
 
 impl<'a> miniserde::Serialize for EsxAgentHostManagerUpdateConfigRequestType<'a> {

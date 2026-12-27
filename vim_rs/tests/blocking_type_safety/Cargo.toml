@@ -1,0 +1,26 @@
+[package]
+name = "blocking_type_safety"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+vim_rs = { path = "../..", features = ["ureq"] }
+
+[[bin]]
+name = "matching"
+path = "matching.rs"
+
+[[bin]]
+name = "async_client_in_blocking"
+path = "async_client_in_blocking.rs"
+
+[[bin]]
+name = "blocking_client_in_async"
+path = "blocking_client_in_async.rs"
+
+[[bin]]
+name = "ureq_in_async_builder"
+path = "ureq_in_async_builder.rs"

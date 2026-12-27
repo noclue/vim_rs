@@ -10,7 +10,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct TaskManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl TaskManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -226,10 +226,10 @@ impl TaskManager {
         }
     }
 }
-struct ReadNextTasksByViewSpecRequestType<'a> {
-    view_spec: &'a dyn crate::types::traits::TaskManagerTaskViewSpecTrait,
-    filter_spec: &'a crate::types::structs::TaskFilterSpec,
-    info_filter_spec: Option<&'a crate::types::structs::TaskInfoFilterSpec>,
+pub(crate) struct ReadNextTasksByViewSpecRequestType<'a> {
+    pub(crate) view_spec: &'a dyn crate::types::traits::TaskManagerTaskViewSpecTrait,
+    pub(crate) filter_spec: &'a crate::types::structs::TaskFilterSpec,
+    pub(crate) info_filter_spec: Option<&'a crate::types::structs::TaskInfoFilterSpec>,
 }
 
 impl<'a> miniserde::Serialize for ReadNextTasksByViewSpecRequestType<'a> {
@@ -261,8 +261,8 @@ impl<'b, 'a> miniserde::ser::Map for ReadNextTasksByViewSpecRequestTypeSer<'b, '
         }
     }
 }
-struct CreateCollectorForTasksRequestType<'a> {
-    filter: &'a crate::types::structs::TaskFilterSpec,
+pub(crate) struct CreateCollectorForTasksRequestType<'a> {
+    pub(crate) filter: &'a crate::types::structs::TaskFilterSpec,
 }
 
 impl<'a> miniserde::Serialize for CreateCollectorForTasksRequestType<'a> {
@@ -287,9 +287,9 @@ impl<'b, 'a> miniserde::ser::Map for CreateCollectorForTasksRequestTypeSer<'b, '
         }
     }
 }
-struct CreateCollectorWithInfoFilterForTasksRequestType<'a> {
-    filter: &'a crate::types::structs::TaskFilterSpec,
-    info_filter: Option<&'a crate::types::structs::TaskInfoFilterSpec>,
+pub(crate) struct CreateCollectorWithInfoFilterForTasksRequestType<'a> {
+    pub(crate) filter: &'a crate::types::structs::TaskFilterSpec,
+    pub(crate) info_filter: Option<&'a crate::types::structs::TaskInfoFilterSpec>,
 }
 
 impl<'a> miniserde::Serialize for CreateCollectorWithInfoFilterForTasksRequestType<'a> {
@@ -320,13 +320,13 @@ impl<'b, 'a> miniserde::ser::Map for CreateCollectorWithInfoFilterForTasksReques
         }
     }
 }
-struct CreateTaskRequestType<'a> {
-    obj: &'a crate::types::structs::ManagedObjectReference,
-    task_type_id: &'a str,
-    initiated_by: Option<&'a str>,
-    cancelable: bool,
-    parent_task_key: Option<&'a str>,
-    activation_id: Option<&'a str>,
+pub(crate) struct CreateTaskRequestType<'a> {
+    pub(crate) obj: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) task_type_id: &'a str,
+    pub(crate) initiated_by: Option<&'a str>,
+    pub(crate) cancelable: bool,
+    pub(crate) parent_task_key: Option<&'a str>,
+    pub(crate) activation_id: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for CreateTaskRequestType<'a> {

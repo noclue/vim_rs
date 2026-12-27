@@ -43,7 +43,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HttpNfcLease {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HttpNfcLease {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -265,8 +265,8 @@ impl HttpNfcLease {
         Ok(result)
     }
 }
-struct HttpNfcLeaseAbortRequestType<'a> {
-    fault: Option<&'a crate::types::structs::MethodFault>,
+pub(crate) struct HttpNfcLeaseAbortRequestType<'a> {
+    pub(crate) fault: Option<&'a crate::types::structs::MethodFault>,
 }
 
 impl<'a> miniserde::Serialize for HttpNfcLeaseAbortRequestType<'a> {
@@ -296,9 +296,9 @@ impl<'b, 'a> miniserde::ser::Map for HttpNfcLeaseAbortRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct HttpNfcLeaseProbeUrlsRequestType<'a> {
-    files: Option<&'a [crate::types::structs::HttpNfcLeaseSourceFile]>,
-    timeout: Option<i32>,
+pub(crate) struct HttpNfcLeaseProbeUrlsRequestType<'a> {
+    pub(crate) files: Option<&'a [crate::types::structs::HttpNfcLeaseSourceFile]>,
+    pub(crate) timeout: Option<i32>,
 }
 
 impl<'a> miniserde::Serialize for HttpNfcLeaseProbeUrlsRequestType<'a> {
@@ -332,8 +332,8 @@ impl<'b, 'a> miniserde::ser::Map for HttpNfcLeaseProbeUrlsRequestTypeSer<'b, 'a>
         }
     }
 }
-struct HttpNfcLeaseProgressRequestType {
-    percent: i32,
+pub(crate) struct HttpNfcLeaseProgressRequestType {
+    pub(crate) percent: i32,
 }
 
 impl miniserde::Serialize for HttpNfcLeaseProgressRequestType {
@@ -358,8 +358,8 @@ impl<'b> miniserde::ser::Map for HttpNfcLeaseProgressRequestTypeSer<'b> {
         }
     }
 }
-struct HttpNfcLeasePullFromUrlsRequestType<'a> {
-    files: Option<&'a [crate::types::structs::HttpNfcLeaseSourceFile]>,
+pub(crate) struct HttpNfcLeasePullFromUrlsRequestType<'a> {
+    pub(crate) files: Option<&'a [crate::types::structs::HttpNfcLeaseSourceFile]>,
 }
 
 impl<'a> miniserde::Serialize for HttpNfcLeasePullFromUrlsRequestType<'a> {
@@ -389,8 +389,8 @@ impl<'b, 'a> miniserde::ser::Map for HttpNfcLeasePullFromUrlsRequestTypeSer<'b, 
         }
     }
 }
-struct HttpNfcLeaseSetManifestChecksumTypeRequestType<'a> {
-    device_urls_to_checksum_types: Option<&'a [crate::types::structs::KeyValue]>,
+pub(crate) struct HttpNfcLeaseSetManifestChecksumTypeRequestType<'a> {
+    pub(crate) device_urls_to_checksum_types: Option<&'a [crate::types::structs::KeyValue]>,
 }
 
 impl<'a> miniserde::Serialize for HttpNfcLeaseSetManifestChecksumTypeRequestType<'a> {

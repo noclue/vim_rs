@@ -13,7 +13,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VsanIscsiTargetSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VsanIscsiTargetSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -779,9 +779,9 @@ impl VsanIscsiTargetSystem {
         self.client.invoke_void("vsan", "VsanIscsiTargetSystem", &self.mo_id, "VsanVitRemoveIscsiTargetFromGroup", Some(&input)).await
     }
 }
-struct VsanVitAddIscsiInitiatorGroupRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    initiator_group_name: &'a str,
+pub(crate) struct VsanVitAddIscsiInitiatorGroupRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) initiator_group_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for VsanVitAddIscsiInitiatorGroupRequestType<'a> {
@@ -807,10 +807,10 @@ impl<'b, 'a> miniserde::ser::Map for VsanVitAddIscsiInitiatorGroupRequestTypeSer
         }
     }
 }
-struct VsanVitAddIscsiInitiatorsToGroupRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    initiator_group_name: &'a str,
-    initiator_names: &'a [String],
+pub(crate) struct VsanVitAddIscsiInitiatorsToGroupRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) initiator_group_name: &'a str,
+    pub(crate) initiator_names: &'a [String],
 }
 
 impl<'a> miniserde::Serialize for VsanVitAddIscsiInitiatorsToGroupRequestType<'a> {
@@ -837,10 +837,10 @@ impl<'b, 'a> miniserde::ser::Map for VsanVitAddIscsiInitiatorsToGroupRequestType
         }
     }
 }
-struct VsanVitAddIscsiInitiatorsToTargetRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    target_alias: &'a str,
-    initiator_names: &'a [String],
+pub(crate) struct VsanVitAddIscsiInitiatorsToTargetRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) target_alias: &'a str,
+    pub(crate) initiator_names: &'a [String],
 }
 
 impl<'a> miniserde::Serialize for VsanVitAddIscsiInitiatorsToTargetRequestType<'a> {
@@ -867,10 +867,10 @@ impl<'b, 'a> miniserde::ser::Map for VsanVitAddIscsiInitiatorsToTargetRequestTyp
         }
     }
 }
-struct VsanVitAddIscsiLunRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    target_alias: &'a str,
-    lun_spec: &'a crate::types::structs::VsanIscsiLunSpec,
+pub(crate) struct VsanVitAddIscsiLunRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) target_alias: &'a str,
+    pub(crate) lun_spec: &'a crate::types::structs::VsanIscsiLunSpec,
 }
 
 impl<'a> miniserde::Serialize for VsanVitAddIscsiLunRequestType<'a> {
@@ -897,9 +897,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanVitAddIscsiLunRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct VsanVitAddIscsiTargetRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    target_spec: &'a crate::types::structs::VsanIscsiTargetSpec,
+pub(crate) struct VsanVitAddIscsiTargetRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) target_spec: &'a crate::types::structs::VsanIscsiTargetSpec,
 }
 
 impl<'a> miniserde::Serialize for VsanVitAddIscsiTargetRequestType<'a> {
@@ -925,10 +925,10 @@ impl<'b, 'a> miniserde::ser::Map for VsanVitAddIscsiTargetRequestTypeSer<'b, 'a>
         }
     }
 }
-struct VsanVitAddIscsiTargetToGroupRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    initiator_group_name: &'a str,
-    target_alias: &'a str,
+pub(crate) struct VsanVitAddIscsiTargetToGroupRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) initiator_group_name: &'a str,
+    pub(crate) target_alias: &'a str,
 }
 
 impl<'a> miniserde::Serialize for VsanVitAddIscsiTargetToGroupRequestType<'a> {
@@ -955,10 +955,10 @@ impl<'b, 'a> miniserde::ser::Map for VsanVitAddIscsiTargetToGroupRequestTypeSer<
         }
     }
 }
-struct VsanVitEditIscsiLunRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    target_alias: &'a str,
-    lun_spec: &'a crate::types::structs::VsanIscsiLunSpec,
+pub(crate) struct VsanVitEditIscsiLunRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) target_alias: &'a str,
+    pub(crate) lun_spec: &'a crate::types::structs::VsanIscsiLunSpec,
 }
 
 impl<'a> miniserde::Serialize for VsanVitEditIscsiLunRequestType<'a> {
@@ -985,9 +985,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanVitEditIscsiLunRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct VsanVitEditIscsiTargetRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    target_spec: &'a crate::types::structs::VsanIscsiTargetSpec,
+pub(crate) struct VsanVitEditIscsiTargetRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) target_spec: &'a crate::types::structs::VsanIscsiTargetSpec,
 }
 
 impl<'a> miniserde::Serialize for VsanVitEditIscsiTargetRequestType<'a> {
@@ -1013,8 +1013,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanVitEditIscsiTargetRequestTypeSer<'b, 'a
         }
     }
 }
-struct VsanVitGetHomeObjectRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct VsanVitGetHomeObjectRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for VsanVitGetHomeObjectRequestType<'a> {
@@ -1039,9 +1039,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanVitGetHomeObjectRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct VsanVitGetIscsiInitiatorGroupRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    initiator_group_name: &'a str,
+pub(crate) struct VsanVitGetIscsiInitiatorGroupRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) initiator_group_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for VsanVitGetIscsiInitiatorGroupRequestType<'a> {
@@ -1067,8 +1067,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanVitGetIscsiInitiatorGroupRequestTypeSer
         }
     }
 }
-struct VsanVitGetIscsiInitiatorGroupsRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct VsanVitGetIscsiInitiatorGroupsRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for VsanVitGetIscsiInitiatorGroupsRequestType<'a> {
@@ -1093,10 +1093,10 @@ impl<'b, 'a> miniserde::ser::Map for VsanVitGetIscsiInitiatorGroupsRequestTypeSe
         }
     }
 }
-struct VsanVitGetIscsiLunRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    target_alias: &'a str,
-    lun_id: i32,
+pub(crate) struct VsanVitGetIscsiLunRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) target_alias: &'a str,
+    pub(crate) lun_id: i32,
 }
 
 impl<'a> miniserde::Serialize for VsanVitGetIscsiLunRequestType<'a> {
@@ -1123,9 +1123,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanVitGetIscsiLunRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct VsanVitGetIscsiLuNsRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    target_aliases: Option<&'a [String]>,
+pub(crate) struct VsanVitGetIscsiLuNsRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) target_aliases: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for VsanVitGetIscsiLuNsRequestType<'a> {
@@ -1156,9 +1156,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanVitGetIscsiLuNsRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct VsanVitGetIscsiTargetRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    target_alias: &'a str,
+pub(crate) struct VsanVitGetIscsiTargetRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) target_alias: &'a str,
 }
 
 impl<'a> miniserde::Serialize for VsanVitGetIscsiTargetRequestType<'a> {
@@ -1184,8 +1184,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanVitGetIscsiTargetRequestTypeSer<'b, 'a>
         }
     }
 }
-struct VsanVitGetIscsiTargetsRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct VsanVitGetIscsiTargetsRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for VsanVitGetIscsiTargetsRequestType<'a> {
@@ -1210,8 +1210,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanVitGetIscsiTargetsRequestTypeSer<'b, 'a
         }
     }
 }
-struct VsanRemediateIscsiLunsRuntimeStatusRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct VsanRemediateIscsiLunsRuntimeStatusRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for VsanRemediateIscsiLunsRuntimeStatusRequestType<'a> {
@@ -1236,9 +1236,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanRemediateIscsiLunsRuntimeStatusRequestT
         }
     }
 }
-struct VsanVitRemoveIscsiInitiatorGroupRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    initiator_group_name: &'a str,
+pub(crate) struct VsanVitRemoveIscsiInitiatorGroupRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) initiator_group_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for VsanVitRemoveIscsiInitiatorGroupRequestType<'a> {
@@ -1264,10 +1264,10 @@ impl<'b, 'a> miniserde::ser::Map for VsanVitRemoveIscsiInitiatorGroupRequestType
         }
     }
 }
-struct VsanVitRemoveIscsiInitiatorsFromGroupRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    initiator_group_name: &'a str,
-    initiator_names: &'a [String],
+pub(crate) struct VsanVitRemoveIscsiInitiatorsFromGroupRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) initiator_group_name: &'a str,
+    pub(crate) initiator_names: &'a [String],
 }
 
 impl<'a> miniserde::Serialize for VsanVitRemoveIscsiInitiatorsFromGroupRequestType<'a> {
@@ -1294,10 +1294,10 @@ impl<'b, 'a> miniserde::ser::Map for VsanVitRemoveIscsiInitiatorsFromGroupReques
         }
     }
 }
-struct VsanVitRemoveIscsiInitiatorsFromTargetRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    target_alias: &'a str,
-    initiator_names: &'a [String],
+pub(crate) struct VsanVitRemoveIscsiInitiatorsFromTargetRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) target_alias: &'a str,
+    pub(crate) initiator_names: &'a [String],
 }
 
 impl<'a> miniserde::Serialize for VsanVitRemoveIscsiInitiatorsFromTargetRequestType<'a> {
@@ -1324,10 +1324,10 @@ impl<'b, 'a> miniserde::ser::Map for VsanVitRemoveIscsiInitiatorsFromTargetReque
         }
     }
 }
-struct VsanVitRemoveIscsiLunRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    target_alias: &'a str,
-    lun_id: i32,
+pub(crate) struct VsanVitRemoveIscsiLunRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) target_alias: &'a str,
+    pub(crate) lun_id: i32,
 }
 
 impl<'a> miniserde::Serialize for VsanVitRemoveIscsiLunRequestType<'a> {
@@ -1354,9 +1354,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanVitRemoveIscsiLunRequestTypeSer<'b, 'a>
         }
     }
 }
-struct VsanVitRemoveIscsiTargetRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    target_alias: &'a str,
+pub(crate) struct VsanVitRemoveIscsiTargetRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) target_alias: &'a str,
 }
 
 impl<'a> miniserde::Serialize for VsanVitRemoveIscsiTargetRequestType<'a> {
@@ -1382,10 +1382,10 @@ impl<'b, 'a> miniserde::ser::Map for VsanVitRemoveIscsiTargetRequestTypeSer<'b, 
         }
     }
 }
-struct VsanVitRemoveIscsiTargetFromGroupRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    initiator_group_name: &'a str,
-    target_alias: &'a str,
+pub(crate) struct VsanVitRemoveIscsiTargetFromGroupRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) initiator_group_name: &'a str,
+    pub(crate) target_alias: &'a str,
 }
 
 impl<'a> miniserde::Serialize for VsanVitRemoveIscsiTargetFromGroupRequestType<'a> {

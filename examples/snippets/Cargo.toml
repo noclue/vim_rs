@@ -64,6 +64,10 @@ name = "dynamic_property_fetch"
 path = "src/dynamic_property_fetch.rs"
 
 [[bin]]
+name = "blocking_vms"
+path = "src/blocking_vms.rs"
+
+[[bin]]
 name = "root_objects"
 path = "src/root_objects.rs"
 
@@ -133,7 +137,7 @@ chrono = "0.4"
 env_logger = "0.11"
 log = "0.4"
 tokio = { version = "1.44", features = ["macros", "rt-multi-thread", "time"] }
-vim_rs = { version = "0.8.0", path = "../../vim_rs", features = ["defaults", "xml", "perf"] }
+vim_rs = { version = "0.8.0", path = "../../vim_rs", features = ["defaults", "xml", "perf", "ureq"] }
 vc_auto = { version = "0.8.0", path = "../../vc_auto", features = ["ureq"] }
 reqwest = { version = "0.13", default-features = false }
 miniserde = "0.1"

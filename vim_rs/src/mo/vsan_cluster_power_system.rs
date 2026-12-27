@@ -13,7 +13,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VsanClusterPowerSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VsanClusterPowerSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -115,9 +115,9 @@ impl VsanClusterPowerSystem {
         Ok(result)
     }
 }
-struct PerformClusterPowerActionRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    spec: &'a crate::types::structs::PerformClusterPowerActionSpec,
+pub(crate) struct PerformClusterPowerActionRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) spec: &'a crate::types::structs::PerformClusterPowerActionSpec,
 }
 
 impl<'a> miniserde::Serialize for PerformClusterPowerActionRequestType<'a> {
@@ -143,8 +143,8 @@ impl<'b, 'a> miniserde::ser::Map for PerformClusterPowerActionRequestTypeSer<'b,
         }
     }
 }
-struct QueryClusterPowerContextRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct QueryClusterPowerContextRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for QueryClusterPowerContextRequestType<'a> {
@@ -169,9 +169,9 @@ impl<'b, 'a> miniserde::ser::Map for QueryClusterPowerContextRequestTypeSer<'b, 
         }
     }
 }
-struct UpdateClusterPowerStatusRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    status: &'a str,
+pub(crate) struct UpdateClusterPowerStatusRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) status: &'a str,
 }
 
 impl<'a> miniserde::Serialize for UpdateClusterPowerStatusRequestType<'a> {

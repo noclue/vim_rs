@@ -11,7 +11,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct ServiceManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl ServiceManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -56,9 +56,9 @@ impl ServiceManager {
         }
     }
 }
-struct QueryServiceListRequestType<'a> {
-    service_name: Option<&'a str>,
-    location: Option<&'a [String]>,
+pub(crate) struct QueryServiceListRequestType<'a> {
+    pub(crate) service_name: Option<&'a str>,
+    pub(crate) location: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for QueryServiceListRequestType<'a> {

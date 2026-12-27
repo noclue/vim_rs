@@ -5,7 +5,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct GuestProcessManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl GuestProcessManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -273,10 +273,10 @@ impl GuestProcessManager {
         self.client.invoke_void("", "GuestProcessManager", &self.mo_id, "TerminateProcessInGuest", Some(&input)).await
     }
 }
-struct ListProcessesInGuestRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
-    pids: Option<&'a [i64]>,
+pub(crate) struct ListProcessesInGuestRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
+    pub(crate) pids: Option<&'a [i64]>,
 }
 
 impl<'a> miniserde::Serialize for ListProcessesInGuestRequestType<'a> {
@@ -308,10 +308,10 @@ impl<'b, 'a> miniserde::ser::Map for ListProcessesInGuestRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct ReadEnvironmentVariableInGuestRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
-    names: Option<&'a [String]>,
+pub(crate) struct ReadEnvironmentVariableInGuestRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
+    pub(crate) names: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for ReadEnvironmentVariableInGuestRequestType<'a> {
@@ -343,10 +343,10 @@ impl<'b, 'a> miniserde::ser::Map for ReadEnvironmentVariableInGuestRequestTypeSe
         }
     }
 }
-struct StartProgramInGuestRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
-    spec: &'a dyn crate::types::traits::GuestProgramSpecTrait,
+pub(crate) struct StartProgramInGuestRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
+    pub(crate) spec: &'a dyn crate::types::traits::GuestProgramSpecTrait,
 }
 
 impl<'a> miniserde::Serialize for StartProgramInGuestRequestType<'a> {
@@ -373,10 +373,10 @@ impl<'b, 'a> miniserde::ser::Map for StartProgramInGuestRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct TerminateProcessInGuestRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
-    pid: i64,
+pub(crate) struct TerminateProcessInGuestRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
+    pub(crate) pid: i64,
 }
 
 impl<'a> miniserde::Serialize for TerminateProcessInGuestRequestType<'a> {

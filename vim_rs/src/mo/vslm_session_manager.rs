@@ -8,7 +8,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VslmSessionManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VslmSessionManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -55,8 +55,8 @@ impl VslmSessionManager {
         self.client.invoke_void("vslm", "VslmSessionManager", &self.mo_id, "VslmLogout", None).await
     }
 }
-struct VslmLoginByTokenRequestType<'a> {
-    delegated_token_xml: &'a str,
+pub(crate) struct VslmLoginByTokenRequestType<'a> {
+    pub(crate) delegated_token_xml: &'a str,
 }
 
 impl<'a> miniserde::Serialize for VslmLoginByTokenRequestType<'a> {

@@ -37,7 +37,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct InventoryView {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl InventoryView {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -130,8 +130,8 @@ impl InventoryView {
         }
     }
 }
-struct CloseInventoryViewFolderRequestType<'a> {
-    entity: &'a [crate::types::structs::ManagedObjectReference],
+pub(crate) struct CloseInventoryViewFolderRequestType<'a> {
+    pub(crate) entity: &'a [crate::types::structs::ManagedObjectReference],
 }
 
 impl<'a> miniserde::Serialize for CloseInventoryViewFolderRequestType<'a> {
@@ -156,8 +156,8 @@ impl<'b, 'a> miniserde::ser::Map for CloseInventoryViewFolderRequestTypeSer<'b, 
         }
     }
 }
-struct OpenInventoryViewFolderRequestType<'a> {
-    entity: &'a [crate::types::structs::ManagedObjectReference],
+pub(crate) struct OpenInventoryViewFolderRequestType<'a> {
+    pub(crate) entity: &'a [crate::types::structs::ManagedObjectReference],
 }
 
 impl<'a> miniserde::Serialize for OpenInventoryViewFolderRequestType<'a> {

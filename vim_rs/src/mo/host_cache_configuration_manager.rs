@@ -11,7 +11,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HostCacheConfigurationManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HostCacheConfigurationManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -55,8 +55,8 @@ impl HostCacheConfigurationManager {
         }
     }
 }
-struct ConfigureHostCacheRequestType<'a> {
-    spec: &'a crate::types::structs::HostCacheConfigurationSpec,
+pub(crate) struct ConfigureHostCacheRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::HostCacheConfigurationSpec,
 }
 
 impl<'a> miniserde::Serialize for ConfigureHostCacheRequestType<'a> {

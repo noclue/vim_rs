@@ -6,7 +6,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct TaskHistoryCollector {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl TaskHistoryCollector {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -115,8 +115,8 @@ impl TaskHistoryCollector {
         }
     }
 }
-struct ReadNextTasksRequestType {
-    max_count: i32,
+pub(crate) struct ReadNextTasksRequestType {
+    pub(crate) max_count: i32,
 }
 
 impl miniserde::Serialize for ReadNextTasksRequestType {
@@ -141,8 +141,8 @@ impl<'b> miniserde::ser::Map for ReadNextTasksRequestTypeSer<'b> {
         }
     }
 }
-struct ReadPreviousTasksRequestType {
-    max_count: i32,
+pub(crate) struct ReadPreviousTasksRequestType {
+    pub(crate) max_count: i32,
 }
 
 impl miniserde::Serialize for ReadPreviousTasksRequestType {
@@ -167,8 +167,8 @@ impl<'b> miniserde::ser::Map for ReadPreviousTasksRequestTypeSer<'b> {
         }
     }
 }
-struct SetCollectorPageSizeRequestType {
-    max_count: i32,
+pub(crate) struct SetCollectorPageSizeRequestType {
+    pub(crate) max_count: i32,
 }
 
 impl miniserde::Serialize for SetCollectorPageSizeRequestType {

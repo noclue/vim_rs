@@ -87,7 +87,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct PerformanceManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl PerformanceManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -544,8 +544,8 @@ impl PerformanceManager {
         }
     }
 }
-struct CreatePerfIntervalRequestType<'a> {
-    interval_id: &'a crate::types::structs::PerfInterval,
+pub(crate) struct CreatePerfIntervalRequestType<'a> {
+    pub(crate) interval_id: &'a crate::types::structs::PerfInterval,
 }
 
 impl<'a> miniserde::Serialize for CreatePerfIntervalRequestType<'a> {
@@ -570,11 +570,11 @@ impl<'b, 'a> miniserde::ser::Map for CreatePerfIntervalRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryAvailablePerfMetricRequestType<'a> {
-    entity: &'a crate::types::structs::ManagedObjectReference,
-    begin_time: Option<&'a str>,
-    end_time: Option<&'a str>,
-    interval_id: Option<i32>,
+pub(crate) struct QueryAvailablePerfMetricRequestType<'a> {
+    pub(crate) entity: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) begin_time: Option<&'a str>,
+    pub(crate) end_time: Option<&'a str>,
+    pub(crate) interval_id: Option<i32>,
 }
 
 impl<'a> miniserde::Serialize for QueryAvailablePerfMetricRequestType<'a> {
@@ -613,8 +613,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryAvailablePerfMetricRequestTypeSer<'b, 
         }
     }
 }
-struct QueryPerfCompositeRequestType<'a> {
-    query_spec: &'a crate::types::structs::PerfQuerySpec,
+pub(crate) struct QueryPerfCompositeRequestType<'a> {
+    pub(crate) query_spec: &'a crate::types::structs::PerfQuerySpec,
 }
 
 impl<'a> miniserde::Serialize for QueryPerfCompositeRequestType<'a> {
@@ -639,8 +639,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryPerfCompositeRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryPerfCounterRequestType<'a> {
-    counter_id: &'a [i32],
+pub(crate) struct QueryPerfCounterRequestType<'a> {
+    pub(crate) counter_id: &'a [i32],
 }
 
 impl<'a> miniserde::Serialize for QueryPerfCounterRequestType<'a> {
@@ -665,8 +665,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryPerfCounterRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryPerfCounterByLevelRequestType {
-    level: i32,
+pub(crate) struct QueryPerfCounterByLevelRequestType {
+    pub(crate) level: i32,
 }
 
 impl miniserde::Serialize for QueryPerfCounterByLevelRequestType {
@@ -691,8 +691,8 @@ impl<'b> miniserde::ser::Map for QueryPerfCounterByLevelRequestTypeSer<'b> {
         }
     }
 }
-struct QueryPerfProviderSummaryRequestType<'a> {
-    entity: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct QueryPerfProviderSummaryRequestType<'a> {
+    pub(crate) entity: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for QueryPerfProviderSummaryRequestType<'a> {
@@ -717,8 +717,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryPerfProviderSummaryRequestTypeSer<'b, 
         }
     }
 }
-struct QueryPerfRequestType<'a> {
-    query_spec: &'a [crate::types::structs::PerfQuerySpec],
+pub(crate) struct QueryPerfRequestType<'a> {
+    pub(crate) query_spec: &'a [crate::types::structs::PerfQuerySpec],
 }
 
 impl<'a> miniserde::Serialize for QueryPerfRequestType<'a> {
@@ -743,8 +743,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryPerfRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RemovePerfIntervalRequestType {
-    sample_period: i32,
+pub(crate) struct RemovePerfIntervalRequestType {
+    pub(crate) sample_period: i32,
 }
 
 impl miniserde::Serialize for RemovePerfIntervalRequestType {
@@ -769,8 +769,8 @@ impl<'b> miniserde::ser::Map for RemovePerfIntervalRequestTypeSer<'b> {
         }
     }
 }
-struct ResetCounterLevelMappingRequestType<'a> {
-    counters: &'a [i32],
+pub(crate) struct ResetCounterLevelMappingRequestType<'a> {
+    pub(crate) counters: &'a [i32],
 }
 
 impl<'a> miniserde::Serialize for ResetCounterLevelMappingRequestType<'a> {
@@ -795,8 +795,8 @@ impl<'b, 'a> miniserde::ser::Map for ResetCounterLevelMappingRequestTypeSer<'b, 
         }
     }
 }
-struct UpdateCounterLevelMappingRequestType<'a> {
-    counter_level_map: &'a [crate::types::structs::PerformanceManagerCounterLevelMapping],
+pub(crate) struct UpdateCounterLevelMappingRequestType<'a> {
+    pub(crate) counter_level_map: &'a [crate::types::structs::PerformanceManagerCounterLevelMapping],
 }
 
 impl<'a> miniserde::Serialize for UpdateCounterLevelMappingRequestType<'a> {
@@ -821,8 +821,8 @@ impl<'b, 'a> miniserde::ser::Map for UpdateCounterLevelMappingRequestTypeSer<'b,
         }
     }
 }
-struct UpdatePerfIntervalRequestType<'a> {
-    interval: &'a crate::types::structs::PerfInterval,
+pub(crate) struct UpdatePerfIntervalRequestType<'a> {
+    pub(crate) interval: &'a crate::types::structs::PerfInterval,
 }
 
 impl<'a> miniserde::Serialize for UpdatePerfIntervalRequestType<'a> {

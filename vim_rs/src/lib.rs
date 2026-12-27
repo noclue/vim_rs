@@ -98,6 +98,8 @@
 //! |---------|---------|--------|
 //! | `default-client` | on | `reqwest` client with rustls. Enables `reqwest`. |
 //! | `reqwest` | on | `ClientBuilder::http_client` for your own `reqwest` client, and `TaskTracker`. |
+//! | `blocking` | off | `vim_rs::blocking`: the API without `async`, for an HTTP stack of your own. |
+//! | `ureq` | off | `vim_rs::blocking` with [ureq](https://docs.rs/ureq) and rustls. |
 //! | `xml` | off | Experimental SOAP/XML. About +500 KB release binary size and +30–40% debug build time. Core VIM only. |
 //! | `defaults` | off | `Default` for generated types. Large extra generated source and compile time. |
 //! | `vcsim_compat` | off | Tolerant SOAP parsing for govc vcsim. Requires `xml`. |
@@ -126,6 +128,8 @@ pub use vc_core;
 pub use vim_macros::vim_retrievable;
 pub use vim_macros::vim_updatable;
 
+#[cfg(feature = "blocking")]
+pub mod blocking;
 pub mod core;
 pub use core::WireLoggingMode;
 pub mod types;

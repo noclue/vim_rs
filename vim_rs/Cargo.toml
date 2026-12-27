@@ -22,6 +22,10 @@ default-client = ["reqwest", "vc_core/default-client"]
 # reqwest without choosing a TLS library, and tokio's runtime for `TaskTracker`. Without it, set
 # an HTTP stack of your own with `ClientBuilder::http_transport`.
 reqwest = ["dep:reqwest", "vc_core/reqwest", "tokio/rt-multi-thread"]
+# `vim_rs::blocking`, for an HTTP stack of your own.
+blocking = ["vc_core/blocking"]
+# `vim_rs::blocking` with ureq and rustls. Needs no async runtime.
+ureq = ["blocking", "dep:ureq", "vc_core/ureq"]
 xml = ["dep:quick-xml"]
 # Compatibility layer for producers that emit malformed SOAP payloads
 # (notably `govc vcsim`, which omits required fields such as
@@ -54,6 +58,7 @@ miniserde = "0.1"
 quick-xml = { version = "0.42", optional = true }
 reqwest = { version = "0.13", default-features = false, optional = true }
 thiserror = "2.0"
+ureq = { version = "3", default-features = false, optional = true }
 tokio = { version = "1.44", features = ["macros", "sync"] }
 # Exactly this version, because it uses hidden functions of vc_core.
 vc_core = { version = "=0.8.0", path = "../vc_core", default-features = false }
@@ -80,7 +85,7 @@ required-features = ["perf"]
 
 # docs.rs builds default features only. `perf` is off by default, so the
 # reference omits `vim_rs::perf` unless the build is told to enable it.
-# `perf-chrono` and `perf-polars` stay off: chrono conversions and the
+# `ureq` adds `vim_rs::blocking`. `perf-chrono` and `perf-polars` stay off: chrono conversions and the
 # dataframe helper are small extras, and polars makes the docs build large.
 [package.metadata.docs.rs]
-features = ["perf"]
+features = ["perf", "ureq"]

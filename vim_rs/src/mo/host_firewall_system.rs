@@ -8,7 +8,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HostFirewallSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HostFirewallSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -155,8 +155,8 @@ impl HostFirewallSystem {
         }
     }
 }
-struct DisableRulesetRequestType<'a> {
-    id: &'a str,
+pub(crate) struct DisableRulesetRequestType<'a> {
+    pub(crate) id: &'a str,
 }
 
 impl<'a> miniserde::Serialize for DisableRulesetRequestType<'a> {
@@ -181,8 +181,8 @@ impl<'b, 'a> miniserde::ser::Map for DisableRulesetRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct EnableRulesetRequestType<'a> {
-    id: &'a str,
+pub(crate) struct EnableRulesetRequestType<'a> {
+    pub(crate) id: &'a str,
 }
 
 impl<'a> miniserde::Serialize for EnableRulesetRequestType<'a> {
@@ -207,9 +207,9 @@ impl<'b, 'a> miniserde::ser::Map for EnableRulesetRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct SetCustomValueRequestType<'a> {
-    key: &'a str,
-    value: &'a str,
+pub(crate) struct SetCustomValueRequestType<'a> {
+    pub(crate) key: &'a str,
+    pub(crate) value: &'a str,
 }
 
 impl<'a> miniserde::Serialize for SetCustomValueRequestType<'a> {
@@ -235,8 +235,8 @@ impl<'b, 'a> miniserde::ser::Map for SetCustomValueRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UpdateDefaultPolicyRequestType<'a> {
-    default_policy: &'a crate::types::structs::HostFirewallDefaultPolicy,
+pub(crate) struct UpdateDefaultPolicyRequestType<'a> {
+    pub(crate) default_policy: &'a crate::types::structs::HostFirewallDefaultPolicy,
 }
 
 impl<'a> miniserde::Serialize for UpdateDefaultPolicyRequestType<'a> {
@@ -261,9 +261,9 @@ impl<'b, 'a> miniserde::ser::Map for UpdateDefaultPolicyRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UpdateRulesetRequestType<'a> {
-    id: &'a str,
-    spec: &'a crate::types::structs::HostFirewallRulesetRulesetSpec,
+pub(crate) struct UpdateRulesetRequestType<'a> {
+    pub(crate) id: &'a str,
+    pub(crate) spec: &'a crate::types::structs::HostFirewallRulesetRulesetSpec,
 }
 
 impl<'a> miniserde::Serialize for UpdateRulesetRequestType<'a> {

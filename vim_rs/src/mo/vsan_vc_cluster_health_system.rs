@@ -9,7 +9,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VsanVcClusterHealthSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VsanVcClusterHealthSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -1638,9 +1638,9 @@ impl VsanVcClusterHealthSystem {
         Ok(result)
     }
 }
-struct VsanAttachVsanSupportBundleToSrRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    sr_number: &'a str,
+pub(crate) struct VsanAttachVsanSupportBundleToSrRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) sr_number: &'a str,
 }
 
 impl<'a> miniserde::Serialize for VsanAttachVsanSupportBundleToSrRequestType<'a> {
@@ -1666,8 +1666,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanAttachVsanSupportBundleToSrRequestTypeS
         }
     }
 }
-struct VsanDownloadAndInstallVendorToolRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct VsanDownloadAndInstallVendorToolRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for VsanDownloadAndInstallVendorToolRequestType<'a> {
@@ -1692,8 +1692,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanDownloadAndInstallVendorToolRequestType
         }
     }
 }
-struct VsanDownloadHclFileRequestType<'a> {
-    sha_1_sums: &'a [String],
+pub(crate) struct VsanDownloadHclFileRequestType<'a> {
+    pub(crate) sha_1_sums: &'a [String],
 }
 
 impl<'a> miniserde::Serialize for VsanDownloadHclFileRequestType<'a> {
@@ -1718,9 +1718,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanDownloadHclFileRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct VsanGetHclConstraintsRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    release: &'a str,
+pub(crate) struct VsanGetHclConstraintsRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) release: &'a str,
 }
 
 impl<'a> miniserde::Serialize for VsanGetHclConstraintsRequestType<'a> {
@@ -1746,12 +1746,12 @@ impl<'b, 'a> miniserde::ser::Map for VsanGetHclConstraintsRequestTypeSer<'b, 'a>
         }
     }
 }
-struct VsanVcClusterGetHclInfoRequestType<'a> {
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
-    include_hosts_result: Option<bool>,
-    include_vendor_info: Option<bool>,
-    esx_release: Option<&'a str>,
-    query_spec: Option<&'a crate::types::structs::VsanHclQuerySpec>,
+pub(crate) struct VsanVcClusterGetHclInfoRequestType<'a> {
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) include_hosts_result: Option<bool>,
+    pub(crate) include_vendor_info: Option<bool>,
+    pub(crate) esx_release: Option<&'a str>,
+    pub(crate) query_spec: Option<&'a crate::types::structs::VsanHclQuerySpec>,
 }
 
 impl<'a> miniserde::Serialize for VsanVcClusterGetHclInfoRequestType<'a> {
@@ -1797,10 +1797,10 @@ impl<'b, 'a> miniserde::ser::Map for VsanVcClusterGetHclInfoRequestTypeSer<'b, '
         }
     }
 }
-struct VsanGetReleaseRecommendationRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    minor: &'a [String],
-    major: &'a [String],
+pub(crate) struct VsanGetReleaseRecommendationRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) minor: &'a [String],
+    pub(crate) major: &'a [String],
 }
 
 impl<'a> miniserde::Serialize for VsanGetReleaseRecommendationRequestType<'a> {
@@ -1827,9 +1827,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanGetReleaseRecommendationRequestTypeSer<
         }
     }
 }
-struct VsanGetDiskHclConstraintsRequestType<'a> {
-    release: Option<&'a str>,
-    disk_models: Option<&'a [crate::types::structs::VsanDiskModelInfo]>,
+pub(crate) struct VsanGetDiskHclConstraintsRequestType<'a> {
+    pub(crate) release: Option<&'a str>,
+    pub(crate) disk_models: Option<&'a [crate::types::structs::VsanDiskModelInfo]>,
 }
 
 impl<'a> miniserde::Serialize for VsanGetDiskHclConstraintsRequestType<'a> {
@@ -1863,8 +1863,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanGetDiskHclConstraintsRequestTypeSer<'b,
         }
     }
 }
-struct VsanGetHclInfoForEligibleDisksRequestType<'a> {
-    query_spec: &'a crate::types::structs::VsanHclQuerySpec,
+pub(crate) struct VsanGetHclInfoForEligibleDisksRequestType<'a> {
+    pub(crate) query_spec: &'a crate::types::structs::VsanHclQuerySpec,
 }
 
 impl<'a> miniserde::Serialize for VsanGetHclInfoForEligibleDisksRequestType<'a> {
@@ -1889,8 +1889,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanGetHclInfoForEligibleDisksRequestTypeSe
         }
     }
 }
-struct VsanHealthGetVsanClusterSilentChecksRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct VsanHealthGetVsanClusterSilentChecksRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for VsanHealthGetVsanClusterSilentChecksRequestType<'a> {
@@ -1915,9 +1915,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanHealthGetVsanClusterSilentChecksRequest
         }
     }
 }
-struct VsanHealthIsRebalanceRunningRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    target_hosts: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+pub(crate) struct VsanHealthIsRebalanceRunningRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) target_hosts: Option<&'a [crate::types::structs::ManagedObjectReference]>,
 }
 
 impl<'a> miniserde::Serialize for VsanHealthIsRebalanceRunningRequestType<'a> {
@@ -1948,8 +1948,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanHealthIsRebalanceRunningRequestTypeSer<
         }
     }
 }
-struct VsanPurgeHclFilesRequestType<'a> {
-    sha_1_sums: &'a [String],
+pub(crate) struct VsanPurgeHclFilesRequestType<'a> {
+    pub(crate) sha_1_sums: &'a [String],
 }
 
 impl<'a> miniserde::Serialize for VsanPurgeHclFilesRequestType<'a> {
@@ -1974,10 +1974,10 @@ impl<'b, 'a> miniserde::ser::Map for VsanPurgeHclFilesRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct VsanQueryAttachToSrHistoryRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    count: Option<i32>,
-    task_id: Option<&'a str>,
+pub(crate) struct VsanQueryAttachToSrHistoryRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) count: Option<i32>,
+    pub(crate) task_id: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for VsanQueryAttachToSrHistoryRequestType<'a> {
@@ -2012,10 +2012,10 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryAttachToSrHistoryRequestTypeSer<'b
         }
     }
 }
-struct VsanQueryVcClusterCreateVmHealthHistoryTestRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    count: Option<i32>,
-    datastore: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct VsanQueryVcClusterCreateVmHealthHistoryTestRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) count: Option<i32>,
+    pub(crate) datastore: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for VsanQueryVcClusterCreateVmHealthHistoryTestRequestType<'a> {
@@ -2050,10 +2050,10 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryVcClusterCreateVmHealthHistoryTest
         }
     }
 }
-struct VsanQueryVcClusterCreateVmHealthTestRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    timeout: i32,
-    datastore: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct VsanQueryVcClusterCreateVmHealthTestRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) timeout: i32,
+    pub(crate) datastore: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for VsanQueryVcClusterCreateVmHealthTestRequestType<'a> {
@@ -2085,16 +2085,16 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryVcClusterCreateVmHealthTestRequest
         }
     }
 }
-struct VsanQueryVcClusterHealthSummaryRequestType<'a> {
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
-    vm_create_timeout: Option<i32>,
-    obj_uuids: Option<&'a [String]>,
-    include_obj_uuids: Option<bool>,
-    fields: Option<&'a [String]>,
-    fetch_from_cache: Option<bool>,
-    perspective: Option<&'a str>,
-    hosts: Option<&'a [crate::types::structs::ManagedObjectReference]>,
-    spec: Option<&'a crate::types::structs::VsanClusterHealthQuerySpec>,
+pub(crate) struct VsanQueryVcClusterHealthSummaryRequestType<'a> {
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) vm_create_timeout: Option<i32>,
+    pub(crate) obj_uuids: Option<&'a [String]>,
+    pub(crate) include_obj_uuids: Option<bool>,
+    pub(crate) fields: Option<&'a [String]>,
+    pub(crate) fetch_from_cache: Option<bool>,
+    pub(crate) perspective: Option<&'a str>,
+    pub(crate) hosts: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+    pub(crate) spec: Option<&'a crate::types::structs::VsanClusterHealthQuerySpec>,
 }
 
 impl<'a> miniserde::Serialize for VsanQueryVcClusterHealthSummaryRequestType<'a> {
@@ -2156,11 +2156,11 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryVcClusterHealthSummaryRequestTypeS
         }
     }
 }
-struct VsanQueryVcClusterHealthSummaryTaskRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    hosts: Option<&'a [crate::types::structs::ManagedObjectReference]>,
-    include_data_protection_health: Option<bool>,
-    include_online_health: Option<bool>,
+pub(crate) struct VsanQueryVcClusterHealthSummaryTaskRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) hosts: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+    pub(crate) include_data_protection_health: Option<bool>,
+    pub(crate) include_online_health: Option<bool>,
 }
 
 impl<'a> miniserde::Serialize for VsanQueryVcClusterHealthSummaryTaskRequestType<'a> {
@@ -2199,8 +2199,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryVcClusterHealthSummaryTaskRequestT
         }
     }
 }
-struct VsanQueryClusterHistoricalHealthRequestType<'a> {
-    spec: &'a crate::types::structs::VsanHistoricalHealthQuerySpec,
+pub(crate) struct VsanQueryClusterHistoricalHealthRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::VsanHistoricalHealthQuerySpec,
 }
 
 impl<'a> miniserde::Serialize for VsanQueryClusterHistoricalHealthRequestType<'a> {
@@ -2225,10 +2225,10 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryClusterHistoricalHealthRequestType
         }
     }
 }
-struct VsanQueryVcClusterNetworkPerfHistoryTestRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    count: Option<i32>,
-    spec: Option<&'a crate::types::structs::VsanClusterNetworkPerfTaskSpec>,
+pub(crate) struct VsanQueryVcClusterNetworkPerfHistoryTestRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) count: Option<i32>,
+    pub(crate) spec: Option<&'a crate::types::structs::VsanClusterNetworkPerfTaskSpec>,
 }
 
 impl<'a> miniserde::Serialize for VsanQueryVcClusterNetworkPerfHistoryTestRequestType<'a> {
@@ -2263,9 +2263,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryVcClusterNetworkPerfHistoryTestReq
         }
     }
 }
-struct VsanQueryVcClusterNetworkPerfTaskRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    spec: Option<&'a crate::types::structs::VsanClusterNetworkPerfTaskSpec>,
+pub(crate) struct VsanQueryVcClusterNetworkPerfTaskRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) spec: Option<&'a crate::types::structs::VsanClusterNetworkPerfTaskSpec>,
 }
 
 impl<'a> miniserde::Serialize for VsanQueryVcClusterNetworkPerfTaskRequestType<'a> {
@@ -2296,10 +2296,10 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryVcClusterNetworkPerfTaskRequestTyp
         }
     }
 }
-struct VsanQueryVcClusterNetworkPerfTestRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    multicast: bool,
-    duration_sec: Option<i32>,
+pub(crate) struct VsanQueryVcClusterNetworkPerfTestRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) multicast: bool,
+    pub(crate) duration_sec: Option<i32>,
 }
 
 impl<'a> miniserde::Serialize for VsanQueryVcClusterNetworkPerfTestRequestType<'a> {
@@ -2331,10 +2331,10 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryVcClusterNetworkPerfTestRequestTyp
         }
     }
 }
-struct VsanQueryVcClusterVmdkLoadHistoryTestRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    count: Option<i32>,
-    task_id: Option<&'a str>,
+pub(crate) struct VsanQueryVcClusterVmdkLoadHistoryTestRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) count: Option<i32>,
+    pub(crate) task_id: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for VsanQueryVcClusterVmdkLoadHistoryTestRequestType<'a> {
@@ -2369,10 +2369,10 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryVcClusterVmdkLoadHistoryTestReques
         }
     }
 }
-struct VsanClusterQueryFileServiceHealthSummaryRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    include_file_server_health: Option<bool>,
-    include_file_share_health: Option<bool>,
+pub(crate) struct VsanClusterQueryFileServiceHealthSummaryRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) include_file_server_health: Option<bool>,
+    pub(crate) include_file_share_health: Option<bool>,
 }
 
 impl<'a> miniserde::Serialize for VsanClusterQueryFileServiceHealthSummaryRequestType<'a> {
@@ -2407,8 +2407,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanClusterQueryFileServiceHealthSummaryReq
         }
     }
 }
-struct VsanQueryVcClusterSmartStatsSummaryRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct VsanQueryVcClusterSmartStatsSummaryRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for VsanQueryVcClusterSmartStatsSummaryRequestType<'a> {
@@ -2433,8 +2433,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryVcClusterSmartStatsSummaryRequestT
         }
     }
 }
-struct VsanVcClusterQueryVerifyHealthSystemVersionsRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct VsanVcClusterQueryVerifyHealthSystemVersionsRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for VsanVcClusterQueryVerifyHealthSystemVersionsRequestType<'a> {
@@ -2459,8 +2459,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanVcClusterQueryVerifyHealthSystemVersion
         }
     }
 }
-struct VsanHealthQueryVsanClusterHealthCheckIntervalRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct VsanHealthQueryVsanClusterHealthCheckIntervalRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for VsanHealthQueryVsanClusterHealthCheckIntervalRequestType<'a> {
@@ -2485,8 +2485,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanHealthQueryVsanClusterHealthCheckInterv
         }
     }
 }
-struct VsanHealthQueryVsanClusterHealthConfigRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct VsanHealthQueryVsanClusterHealthConfigRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for VsanHealthQueryVsanClusterHealthConfigRequestType<'a> {
@@ -2511,9 +2511,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanHealthQueryVsanClusterHealthConfigReque
         }
     }
 }
-struct VsanQueryVcClusterObjExtAttrsRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    uuids: &'a [String],
+pub(crate) struct VsanQueryVcClusterObjExtAttrsRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) uuids: &'a [String],
 }
 
 impl<'a> miniserde::Serialize for VsanQueryVcClusterObjExtAttrsRequestType<'a> {
@@ -2539,9 +2539,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryVcClusterObjExtAttrsRequestTypeSer
         }
     }
 }
-struct VsanRebalanceClusterRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    target_hosts: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+pub(crate) struct VsanRebalanceClusterRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) target_hosts: Option<&'a [crate::types::structs::ManagedObjectReference]>,
 }
 
 impl<'a> miniserde::Serialize for VsanRebalanceClusterRequestType<'a> {
@@ -2572,9 +2572,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanRebalanceClusterRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct VsanHealthRepairClusterObjectsImmediateRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    uuids: Option<&'a [String]>,
+pub(crate) struct VsanHealthRepairClusterObjectsImmediateRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) uuids: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for VsanHealthRepairClusterObjectsImmediateRequestType<'a> {
@@ -2605,12 +2605,12 @@ impl<'b, 'a> miniserde::ser::Map for VsanHealthRepairClusterObjectsImmediateRequ
         }
     }
 }
-struct VsanVcClusterRunVmdkLoadTestRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    runname: &'a str,
-    duration_sec: Option<i32>,
-    specs: Option<&'a [crate::types::structs::VsanVmdkLoadTestSpec]>,
-    action: Option<&'a str>,
+pub(crate) struct VsanVcClusterRunVmdkLoadTestRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) runname: &'a str,
+    pub(crate) duration_sec: Option<i32>,
+    pub(crate) specs: Option<&'a [crate::types::structs::VsanVmdkLoadTestSpec]>,
+    pub(crate) action: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for VsanVcClusterRunVmdkLoadTestRequestType<'a> {
@@ -2650,8 +2650,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanVcClusterRunVmdkLoadTestRequestTypeSer<
         }
     }
 }
-struct VsanHealthSendVsanTelemetryRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct VsanHealthSendVsanTelemetryRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for VsanHealthSendVsanTelemetryRequestType<'a> {
@@ -2676,8 +2676,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanHealthSendVsanTelemetryRequestTypeSer<'
         }
     }
 }
-struct VsanHealthSetLogLevelRequestType<'a> {
-    level: Option<&'a str>,
+pub(crate) struct VsanHealthSetLogLevelRequestType<'a> {
+    pub(crate) level: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for VsanHealthSetLogLevelRequestType<'a> {
@@ -2707,9 +2707,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanHealthSetLogLevelRequestTypeSer<'b, 'a>
         }
     }
 }
-struct VsanHealthSetVsanClusterHealthCheckIntervalRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    vsan_cluster_health_check_interval: i32,
+pub(crate) struct VsanHealthSetVsanClusterHealthCheckIntervalRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) vsan_cluster_health_check_interval: i32,
 }
 
 impl<'a> miniserde::Serialize for VsanHealthSetVsanClusterHealthCheckIntervalRequestType<'a> {
@@ -2735,10 +2735,10 @@ impl<'b, 'a> miniserde::ser::Map for VsanHealthSetVsanClusterHealthCheckInterval
         }
     }
 }
-struct VsanHealthSetVsanClusterSilentChecksRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    add_silent_checks: Option<&'a [String]>,
-    remove_silent_checks: Option<&'a [String]>,
+pub(crate) struct VsanHealthSetVsanClusterSilentChecksRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) add_silent_checks: Option<&'a [String]>,
+    pub(crate) remove_silent_checks: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for VsanHealthSetVsanClusterSilentChecksRequestType<'a> {
@@ -2773,9 +2773,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanHealthSetVsanClusterSilentChecksRequest
         }
     }
 }
-struct VsanHealthSetVsanClusterTelemetryConfigRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    vsan_cluster_health_config: &'a crate::types::structs::VsanClusterHealthConfigs,
+pub(crate) struct VsanHealthSetVsanClusterTelemetryConfigRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) vsan_cluster_health_config: &'a crate::types::structs::VsanClusterHealthConfigs,
 }
 
 impl<'a> miniserde::Serialize for VsanHealthSetVsanClusterTelemetryConfigRequestType<'a> {
@@ -2801,8 +2801,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanHealthSetVsanClusterTelemetryConfigRequ
         }
     }
 }
-struct SetVsanVcgMappingForHwDevicesRequestType<'a> {
-    spec: &'a crate::types::structs::VsanHwToVcgInfoMappingSpec,
+pub(crate) struct SetVsanVcgMappingForHwDevicesRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::VsanHwToVcgInfoMappingSpec,
 }
 
 impl<'a> miniserde::Serialize for SetVsanVcgMappingForHwDevicesRequestType<'a> {
@@ -2827,9 +2827,9 @@ impl<'b, 'a> miniserde::ser::Map for SetVsanVcgMappingForHwDevicesRequestTypeSer
         }
     }
 }
-struct VsanStopRebalanceClusterRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    target_hosts: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+pub(crate) struct VsanStopRebalanceClusterRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) target_hosts: Option<&'a [crate::types::structs::ManagedObjectReference]>,
 }
 
 impl<'a> miniserde::Serialize for VsanStopRebalanceClusterRequestType<'a> {
@@ -2860,8 +2860,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanStopRebalanceClusterRequestTypeSer<'b, 
         }
     }
 }
-struct VsanHealthTestVsanClusterTelemetryProxyRequestType<'a> {
-    proxy_config: &'a crate::types::structs::VsanClusterTelemetryProxyConfig,
+pub(crate) struct VsanHealthTestVsanClusterTelemetryProxyRequestType<'a> {
+    pub(crate) proxy_config: &'a crate::types::structs::VsanClusterTelemetryProxyConfig,
 }
 
 impl<'a> miniserde::Serialize for VsanHealthTestVsanClusterTelemetryProxyRequestType<'a> {
@@ -2886,8 +2886,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanHealthTestVsanClusterTelemetryProxyRequ
         }
     }
 }
-struct VsanHealthUpdateDefaultDsPolicyRecommendationRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct VsanHealthUpdateDefaultDsPolicyRecommendationRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for VsanHealthUpdateDefaultDsPolicyRecommendationRequestType<'a> {
@@ -2912,8 +2912,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanHealthUpdateDefaultDsPolicyRecommendati
         }
     }
 }
-struct VsanVcUpdateHclDbFromWebRequestType<'a> {
-    url: Option<&'a str>,
+pub(crate) struct VsanVcUpdateHclDbFromWebRequestType<'a> {
+    pub(crate) url: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for VsanVcUpdateHclDbFromWebRequestType<'a> {
@@ -2943,8 +2943,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanVcUpdateHclDbFromWebRequestTypeSer<'b, 
         }
     }
 }
-struct VsanVcUploadHclDbRequestType<'a> {
-    db: &'a str,
+pub(crate) struct VsanVcUploadHclDbRequestType<'a> {
+    pub(crate) db: &'a str,
 }
 
 impl<'a> miniserde::Serialize for VsanVcUploadHclDbRequestType<'a> {

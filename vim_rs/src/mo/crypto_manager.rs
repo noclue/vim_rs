@@ -4,7 +4,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct CryptoManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl CryptoManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -137,8 +137,8 @@ impl CryptoManager {
         Ok(result)
     }
 }
-struct AddKeyRequestType<'a> {
-    key: &'a crate::types::structs::CryptoKeyPlain,
+pub(crate) struct AddKeyRequestType<'a> {
+    pub(crate) key: &'a crate::types::structs::CryptoKeyPlain,
 }
 
 impl<'a> miniserde::Serialize for AddKeyRequestType<'a> {
@@ -163,8 +163,8 @@ impl<'b, 'a> miniserde::ser::Map for AddKeyRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct AddKeysRequestType<'a> {
-    keys: Option<&'a [crate::types::structs::CryptoKeyPlain]>,
+pub(crate) struct AddKeysRequestType<'a> {
+    pub(crate) keys: Option<&'a [crate::types::structs::CryptoKeyPlain]>,
 }
 
 impl<'a> miniserde::Serialize for AddKeysRequestType<'a> {
@@ -194,8 +194,8 @@ impl<'b, 'a> miniserde::ser::Map for AddKeysRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ListKeysRequestType {
-    limit: Option<i32>,
+pub(crate) struct ListKeysRequestType {
+    pub(crate) limit: Option<i32>,
 }
 
 impl miniserde::Serialize for ListKeysRequestType {
@@ -225,9 +225,9 @@ impl<'b> miniserde::ser::Map for ListKeysRequestTypeSer<'b> {
         }
     }
 }
-struct RemoveKeyRequestType<'a> {
-    key: &'a crate::types::structs::CryptoKeyId,
-    force: bool,
+pub(crate) struct RemoveKeyRequestType<'a> {
+    pub(crate) key: &'a crate::types::structs::CryptoKeyId,
+    pub(crate) force: bool,
 }
 
 impl<'a> miniserde::Serialize for RemoveKeyRequestType<'a> {
@@ -253,9 +253,9 @@ impl<'b, 'a> miniserde::ser::Map for RemoveKeyRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RemoveKeysRequestType<'a> {
-    keys: Option<&'a [crate::types::structs::CryptoKeyId]>,
-    force: bool,
+pub(crate) struct RemoveKeysRequestType<'a> {
+    pub(crate) keys: Option<&'a [crate::types::structs::CryptoKeyId]>,
+    pub(crate) force: bool,
 }
 
 impl<'a> miniserde::Serialize for RemoveKeysRequestType<'a> {

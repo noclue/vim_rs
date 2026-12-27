@@ -9,7 +9,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct SimpleCommand {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl SimpleCommand {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -50,8 +50,8 @@ impl SimpleCommand {
         Ok(result)
     }
 }
-struct ExecuteSimpleCommandRequestType<'a> {
-    arguments: Option<&'a [String]>,
+pub(crate) struct ExecuteSimpleCommandRequestType<'a> {
+    pub(crate) arguments: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for ExecuteSimpleCommandRequestType<'a> {

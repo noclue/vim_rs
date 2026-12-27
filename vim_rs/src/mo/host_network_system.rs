@@ -6,7 +6,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HostNetworkSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HostNetworkSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -865,8 +865,8 @@ impl HostNetworkSystem {
         }
     }
 }
-struct AddPortGroupRequestType<'a> {
-    portgrp: &'a crate::types::structs::HostPortGroupSpec,
+pub(crate) struct AddPortGroupRequestType<'a> {
+    pub(crate) portgrp: &'a crate::types::structs::HostPortGroupSpec,
 }
 
 impl<'a> miniserde::Serialize for AddPortGroupRequestType<'a> {
@@ -891,9 +891,9 @@ impl<'b, 'a> miniserde::ser::Map for AddPortGroupRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct AddServiceConsoleVirtualNicRequestType<'a> {
-    portgroup: &'a str,
-    nic: &'a crate::types::structs::HostVirtualNicSpec,
+pub(crate) struct AddServiceConsoleVirtualNicRequestType<'a> {
+    pub(crate) portgroup: &'a str,
+    pub(crate) nic: &'a crate::types::structs::HostVirtualNicSpec,
 }
 
 impl<'a> miniserde::Serialize for AddServiceConsoleVirtualNicRequestType<'a> {
@@ -919,9 +919,9 @@ impl<'b, 'a> miniserde::ser::Map for AddServiceConsoleVirtualNicRequestTypeSer<'
         }
     }
 }
-struct AddVirtualNicRequestType<'a> {
-    portgroup: &'a str,
-    nic: &'a crate::types::structs::HostVirtualNicSpec,
+pub(crate) struct AddVirtualNicRequestType<'a> {
+    pub(crate) portgroup: &'a str,
+    pub(crate) nic: &'a crate::types::structs::HostVirtualNicSpec,
 }
 
 impl<'a> miniserde::Serialize for AddVirtualNicRequestType<'a> {
@@ -947,9 +947,9 @@ impl<'b, 'a> miniserde::ser::Map for AddVirtualNicRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct AddVirtualSwitchRequestType<'a> {
-    vswitch_name: &'a str,
-    spec: Option<&'a crate::types::structs::HostVirtualSwitchSpec>,
+pub(crate) struct AddVirtualSwitchRequestType<'a> {
+    pub(crate) vswitch_name: &'a str,
+    pub(crate) spec: Option<&'a crate::types::structs::HostVirtualSwitchSpec>,
 }
 
 impl<'a> miniserde::Serialize for AddVirtualSwitchRequestType<'a> {
@@ -980,8 +980,8 @@ impl<'b, 'a> miniserde::ser::Map for AddVirtualSwitchRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryNetworkHintRequestType<'a> {
-    device: Option<&'a [String]>,
+pub(crate) struct QueryNetworkHintRequestType<'a> {
+    pub(crate) device: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for QueryNetworkHintRequestType<'a> {
@@ -1011,8 +1011,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryNetworkHintRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RemovePortGroupRequestType<'a> {
-    pg_name: &'a str,
+pub(crate) struct RemovePortGroupRequestType<'a> {
+    pub(crate) pg_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for RemovePortGroupRequestType<'a> {
@@ -1037,8 +1037,8 @@ impl<'b, 'a> miniserde::ser::Map for RemovePortGroupRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RemoveServiceConsoleVirtualNicRequestType<'a> {
-    device: &'a str,
+pub(crate) struct RemoveServiceConsoleVirtualNicRequestType<'a> {
+    pub(crate) device: &'a str,
 }
 
 impl<'a> miniserde::Serialize for RemoveServiceConsoleVirtualNicRequestType<'a> {
@@ -1063,8 +1063,8 @@ impl<'b, 'a> miniserde::ser::Map for RemoveServiceConsoleVirtualNicRequestTypeSe
         }
     }
 }
-struct RemoveVirtualNicRequestType<'a> {
-    device: &'a str,
+pub(crate) struct RemoveVirtualNicRequestType<'a> {
+    pub(crate) device: &'a str,
 }
 
 impl<'a> miniserde::Serialize for RemoveVirtualNicRequestType<'a> {
@@ -1089,8 +1089,8 @@ impl<'b, 'a> miniserde::ser::Map for RemoveVirtualNicRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RemoveVirtualSwitchRequestType<'a> {
-    vswitch_name: &'a str,
+pub(crate) struct RemoveVirtualSwitchRequestType<'a> {
+    pub(crate) vswitch_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for RemoveVirtualSwitchRequestType<'a> {
@@ -1115,8 +1115,8 @@ impl<'b, 'a> miniserde::ser::Map for RemoveVirtualSwitchRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RestartServiceConsoleVirtualNicRequestType<'a> {
-    device: &'a str,
+pub(crate) struct RestartServiceConsoleVirtualNicRequestType<'a> {
+    pub(crate) device: &'a str,
 }
 
 impl<'a> miniserde::Serialize for RestartServiceConsoleVirtualNicRequestType<'a> {
@@ -1141,9 +1141,9 @@ impl<'b, 'a> miniserde::ser::Map for RestartServiceConsoleVirtualNicRequestTypeS
         }
     }
 }
-struct SetCustomValueRequestType<'a> {
-    key: &'a str,
-    value: &'a str,
+pub(crate) struct SetCustomValueRequestType<'a> {
+    pub(crate) key: &'a str,
+    pub(crate) value: &'a str,
 }
 
 impl<'a> miniserde::Serialize for SetCustomValueRequestType<'a> {
@@ -1169,9 +1169,9 @@ impl<'b, 'a> miniserde::ser::Map for SetCustomValueRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct StartDpuFailoverRequestType<'a> {
-    dvs_name: &'a str,
-    target_dpu_alias: Option<&'a str>,
+pub(crate) struct StartDpuFailoverRequestType<'a> {
+    pub(crate) dvs_name: &'a str,
+    pub(crate) target_dpu_alias: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for StartDpuFailoverRequestType<'a> {
@@ -1202,8 +1202,8 @@ impl<'b, 'a> miniserde::ser::Map for StartDpuFailoverRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UpdateConsoleIpRouteConfigRequestType<'a> {
-    config: &'a dyn crate::types::traits::HostIpRouteConfigTrait,
+pub(crate) struct UpdateConsoleIpRouteConfigRequestType<'a> {
+    pub(crate) config: &'a dyn crate::types::traits::HostIpRouteConfigTrait,
 }
 
 impl<'a> miniserde::Serialize for UpdateConsoleIpRouteConfigRequestType<'a> {
@@ -1228,8 +1228,8 @@ impl<'b, 'a> miniserde::ser::Map for UpdateConsoleIpRouteConfigRequestTypeSer<'b
         }
     }
 }
-struct UpdateDnsConfigRequestType<'a> {
-    config: &'a dyn crate::types::traits::HostDnsConfigTrait,
+pub(crate) struct UpdateDnsConfigRequestType<'a> {
+    pub(crate) config: &'a dyn crate::types::traits::HostDnsConfigTrait,
 }
 
 impl<'a> miniserde::Serialize for UpdateDnsConfigRequestType<'a> {
@@ -1254,8 +1254,8 @@ impl<'b, 'a> miniserde::ser::Map for UpdateDnsConfigRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UpdateIpRouteConfigRequestType<'a> {
-    config: &'a dyn crate::types::traits::HostIpRouteConfigTrait,
+pub(crate) struct UpdateIpRouteConfigRequestType<'a> {
+    pub(crate) config: &'a dyn crate::types::traits::HostIpRouteConfigTrait,
 }
 
 impl<'a> miniserde::Serialize for UpdateIpRouteConfigRequestType<'a> {
@@ -1280,8 +1280,8 @@ impl<'b, 'a> miniserde::ser::Map for UpdateIpRouteConfigRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UpdateIpRouteTableConfigRequestType<'a> {
-    config: &'a crate::types::structs::HostIpRouteTableConfig,
+pub(crate) struct UpdateIpRouteTableConfigRequestType<'a> {
+    pub(crate) config: &'a crate::types::structs::HostIpRouteTableConfig,
 }
 
 impl<'a> miniserde::Serialize for UpdateIpRouteTableConfigRequestType<'a> {
@@ -1306,9 +1306,9 @@ impl<'b, 'a> miniserde::ser::Map for UpdateIpRouteTableConfigRequestTypeSer<'b, 
         }
     }
 }
-struct UpdateNetworkConfigRequestType<'a> {
-    config: &'a crate::types::structs::HostNetworkConfig,
-    change_mode: &'a str,
+pub(crate) struct UpdateNetworkConfigRequestType<'a> {
+    pub(crate) config: &'a crate::types::structs::HostNetworkConfig,
+    pub(crate) change_mode: &'a str,
 }
 
 impl<'a> miniserde::Serialize for UpdateNetworkConfigRequestType<'a> {
@@ -1334,9 +1334,9 @@ impl<'b, 'a> miniserde::ser::Map for UpdateNetworkConfigRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UpdatePhysicalNicLinkSpeedRequestType<'a> {
-    device: &'a str,
-    link_speed: Option<&'a crate::types::structs::PhysicalNicLinkInfo>,
+pub(crate) struct UpdatePhysicalNicLinkSpeedRequestType<'a> {
+    pub(crate) device: &'a str,
+    pub(crate) link_speed: Option<&'a crate::types::structs::PhysicalNicLinkInfo>,
 }
 
 impl<'a> miniserde::Serialize for UpdatePhysicalNicLinkSpeedRequestType<'a> {
@@ -1367,9 +1367,9 @@ impl<'b, 'a> miniserde::ser::Map for UpdatePhysicalNicLinkSpeedRequestTypeSer<'b
         }
     }
 }
-struct UpdatePortGroupRequestType<'a> {
-    pg_name: &'a str,
-    portgrp: &'a crate::types::structs::HostPortGroupSpec,
+pub(crate) struct UpdatePortGroupRequestType<'a> {
+    pub(crate) pg_name: &'a str,
+    pub(crate) portgrp: &'a crate::types::structs::HostPortGroupSpec,
 }
 
 impl<'a> miniserde::Serialize for UpdatePortGroupRequestType<'a> {
@@ -1395,9 +1395,9 @@ impl<'b, 'a> miniserde::ser::Map for UpdatePortGroupRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UpdateServiceConsoleVirtualNicRequestType<'a> {
-    device: &'a str,
-    nic: &'a crate::types::structs::HostVirtualNicSpec,
+pub(crate) struct UpdateServiceConsoleVirtualNicRequestType<'a> {
+    pub(crate) device: &'a str,
+    pub(crate) nic: &'a crate::types::structs::HostVirtualNicSpec,
 }
 
 impl<'a> miniserde::Serialize for UpdateServiceConsoleVirtualNicRequestType<'a> {
@@ -1423,9 +1423,9 @@ impl<'b, 'a> miniserde::ser::Map for UpdateServiceConsoleVirtualNicRequestTypeSe
         }
     }
 }
-struct UpdateVirtualNicRequestType<'a> {
-    device: &'a str,
-    nic: &'a crate::types::structs::HostVirtualNicSpec,
+pub(crate) struct UpdateVirtualNicRequestType<'a> {
+    pub(crate) device: &'a str,
+    pub(crate) nic: &'a crate::types::structs::HostVirtualNicSpec,
 }
 
 impl<'a> miniserde::Serialize for UpdateVirtualNicRequestType<'a> {
@@ -1451,9 +1451,9 @@ impl<'b, 'a> miniserde::ser::Map for UpdateVirtualNicRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UpdateVirtualSwitchRequestType<'a> {
-    vswitch_name: &'a str,
-    spec: &'a crate::types::structs::HostVirtualSwitchSpec,
+pub(crate) struct UpdateVirtualSwitchRequestType<'a> {
+    pub(crate) vswitch_name: &'a str,
+    pub(crate) spec: &'a crate::types::structs::HostVirtualSwitchSpec,
 }
 
 impl<'a> miniserde::Serialize for UpdateVirtualSwitchRequestType<'a> {

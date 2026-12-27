@@ -33,7 +33,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct EsxAgentManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl EsxAgentManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -278,9 +278,9 @@ impl EsxAgentManager {
         }
     }
 }
-struct CreateAgencyRequestType<'a> {
-    agency_config_info: &'a crate::types::structs::AgencyConfigInfo,
-    initial_goal_state: &'a str,
+pub(crate) struct CreateAgencyRequestType<'a> {
+    pub(crate) agency_config_info: &'a crate::types::structs::AgencyConfigInfo,
+    pub(crate) initial_goal_state: &'a str,
 }
 
 impl<'a> miniserde::Serialize for CreateAgencyRequestType<'a> {
@@ -306,8 +306,8 @@ impl<'b, 'a> miniserde::ser::Map for CreateAgencyRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryIssueRequestType<'a> {
-    issue_key: Option<&'a [i32]>,
+pub(crate) struct QueryIssueRequestType<'a> {
+    pub(crate) issue_key: Option<&'a [i32]>,
 }
 
 impl<'a> miniserde::Serialize for QueryIssueRequestType<'a> {
@@ -337,8 +337,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryIssueRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ResolveRequestType<'a> {
-    issue_key: &'a [i32],
+pub(crate) struct ResolveRequestType<'a> {
+    pub(crate) issue_key: &'a [i32],
 }
 
 impl<'a> miniserde::Serialize for ResolveRequestType<'a> {
@@ -363,8 +363,8 @@ impl<'b, 'a> miniserde::ser::Map for ResolveRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct SetMaintenanceModePolicyRequestType<'a> {
-    policy: &'a str,
+pub(crate) struct SetMaintenanceModePolicyRequestType<'a> {
+    pub(crate) policy: &'a str,
 }
 
 impl<'a> miniserde::Serialize for SetMaintenanceModePolicyRequestType<'a> {

@@ -20,7 +20,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VsanPerformanceManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VsanPerformanceManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -1432,9 +1432,9 @@ impl VsanPerformanceManager {
         Ok(result)
     }
 }
-struct VsanPerfCreateStatsObjectRequestType<'a> {
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
-    profile: Option<&'a dyn crate::types::traits::VirtualMachineProfileSpecTrait>,
+pub(crate) struct VsanPerfCreateStatsObjectRequestType<'a> {
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) profile: Option<&'a dyn crate::types::traits::VirtualMachineProfileSpecTrait>,
 }
 
 impl<'a> miniserde::Serialize for VsanPerfCreateStatsObjectRequestType<'a> {
@@ -1468,9 +1468,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanPerfCreateStatsObjectRequestTypeSer<'b,
         }
     }
 }
-struct VsanPerfCreateStatsObjectTaskRequestType<'a> {
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
-    profile: Option<&'a dyn crate::types::traits::VirtualMachineProfileSpecTrait>,
+pub(crate) struct VsanPerfCreateStatsObjectTaskRequestType<'a> {
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) profile: Option<&'a dyn crate::types::traits::VirtualMachineProfileSpecTrait>,
 }
 
 impl<'a> miniserde::Serialize for VsanPerfCreateStatsObjectTaskRequestType<'a> {
@@ -1504,8 +1504,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanPerfCreateStatsObjectTaskRequestTypeSer
         }
     }
 }
-struct VsanPerfDeleteStatsObjectRequestType<'a> {
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct VsanPerfDeleteStatsObjectRequestType<'a> {
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for VsanPerfDeleteStatsObjectRequestType<'a> {
@@ -1535,8 +1535,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanPerfDeleteStatsObjectRequestTypeSer<'b,
         }
     }
 }
-struct VsanPerfDeleteStatsObjectTaskRequestType<'a> {
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct VsanPerfDeleteStatsObjectTaskRequestType<'a> {
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for VsanPerfDeleteStatsObjectTaskRequestType<'a> {
@@ -1566,9 +1566,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanPerfDeleteStatsObjectTaskRequestTypeSer
         }
     }
 }
-struct VsanPerfDeleteTimeRangeRequestType<'a> {
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
-    name: &'a str,
+pub(crate) struct VsanPerfDeleteTimeRangeRequestType<'a> {
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for VsanPerfDeleteTimeRangeRequestType<'a> {
@@ -1599,8 +1599,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanPerfDeleteTimeRangeRequestTypeSer<'b, '
         }
     }
 }
-struct VsanPerfGetSupportedEntityTypesRequestType<'a> {
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct VsanPerfGetSupportedEntityTypesRequestType<'a> {
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for VsanPerfGetSupportedEntityTypesRequestType<'a> {
@@ -1630,8 +1630,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanPerfGetSupportedEntityTypesRequestTypeS
         }
     }
 }
-struct VsanPerfGetSupportedHotspotEntityTypesRequestType<'a> {
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct VsanPerfGetSupportedHotspotEntityTypesRequestType<'a> {
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for VsanPerfGetSupportedHotspotEntityTypesRequestType<'a> {
@@ -1661,9 +1661,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanPerfGetSupportedHotspotEntityTypesReque
         }
     }
 }
-struct GetVsanPerfDiagnosisResultRequestType<'a> {
-    task: &'a crate::types::structs::ManagedObjectReference,
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct GetVsanPerfDiagnosisResultRequestType<'a> {
+    pub(crate) task: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for GetVsanPerfDiagnosisResultRequestType<'a> {
@@ -1694,8 +1694,8 @@ impl<'b, 'a> miniserde::ser::Map for GetVsanPerfDiagnosisResultRequestTypeSer<'b
         }
     }
 }
-struct VsanPerfQueryClusterHealthRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct VsanPerfQueryClusterHealthRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for VsanPerfQueryClusterHealthRequestType<'a> {
@@ -1720,8 +1720,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanPerfQueryClusterHealthRequestTypeSer<'b
         }
     }
 }
-struct VsanPerfQueryNodeInformationRequestType<'a> {
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct VsanPerfQueryNodeInformationRequestType<'a> {
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for VsanPerfQueryNodeInformationRequestType<'a> {
@@ -1751,9 +1751,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanPerfQueryNodeInformationRequestTypeSer<
         }
     }
 }
-struct QueryRemoteServerClustersRequestType<'a> {
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
-    query_spec: Option<&'a crate::types::structs::VsanRemoteClusterQuerySpec>,
+pub(crate) struct QueryRemoteServerClustersRequestType<'a> {
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) query_spec: Option<&'a crate::types::structs::VsanRemoteClusterQuerySpec>,
 }
 
 impl<'a> miniserde::Serialize for QueryRemoteServerClustersRequestType<'a> {
@@ -1787,8 +1787,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryRemoteServerClustersRequestTypeSer<'b,
         }
     }
 }
-struct VsanPerfQueryStatsObjectInformationRequestType<'a> {
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct VsanPerfQueryStatsObjectInformationRequestType<'a> {
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for VsanPerfQueryStatsObjectInformationRequestType<'a> {
@@ -1818,9 +1818,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanPerfQueryStatsObjectInformationRequestT
         }
     }
 }
-struct VsanPerfQueryTimeRangesRequestType<'a> {
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
-    query_spec: &'a crate::types::structs::VsanPerfTimeRangeQuerySpec,
+pub(crate) struct VsanPerfQueryTimeRangesRequestType<'a> {
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) query_spec: &'a crate::types::structs::VsanPerfTimeRangeQuerySpec,
 }
 
 impl<'a> miniserde::Serialize for VsanPerfQueryTimeRangesRequestType<'a> {
@@ -1851,9 +1851,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanPerfQueryTimeRangesRequestTypeSer<'b, '
         }
     }
 }
-struct VsanPerfQueryPerfRequestType<'a> {
-    query_specs: &'a [crate::types::structs::VsanPerfQuerySpec],
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct VsanPerfQueryPerfRequestType<'a> {
+    pub(crate) query_specs: &'a [crate::types::structs::VsanPerfQuerySpec],
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for VsanPerfQueryPerfRequestType<'a> {
@@ -1884,9 +1884,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanPerfQueryPerfRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryVsanPerfHotspotEntitiesRequestType<'a> {
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
-    query_spec: &'a crate::types::structs::VsanPerfHotspotQuerySpec,
+pub(crate) struct QueryVsanPerfHotspotEntitiesRequestType<'a> {
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) query_spec: &'a crate::types::structs::VsanPerfHotspotQuerySpec,
 }
 
 impl<'a> miniserde::Serialize for QueryVsanPerfHotspotEntitiesRequestType<'a> {
@@ -1917,9 +1917,9 @@ impl<'b, 'a> miniserde::ser::Map for QueryVsanPerfHotspotEntitiesRequestTypeSer<
         }
     }
 }
-struct QueryVsanPerfTopEntitiesRequestType<'a> {
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
-    query_spec: &'a crate::types::structs::VsanPerfTopQuerySpec,
+pub(crate) struct QueryVsanPerfTopEntitiesRequestType<'a> {
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) query_spec: &'a crate::types::structs::VsanPerfTopQuerySpec,
 }
 
 impl<'a> miniserde::Serialize for QueryVsanPerfTopEntitiesRequestType<'a> {
@@ -1950,9 +1950,9 @@ impl<'b, 'a> miniserde::ser::Map for QueryVsanPerfTopEntitiesRequestTypeSer<'b, 
         }
     }
 }
-struct VsanPerfSaveTimeRangesRequestType<'a> {
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
-    time_ranges: &'a [crate::types::structs::VsanPerfTimeRange],
+pub(crate) struct VsanPerfSaveTimeRangesRequestType<'a> {
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) time_ranges: &'a [crate::types::structs::VsanPerfTimeRange],
 }
 
 impl<'a> miniserde::Serialize for VsanPerfSaveTimeRangesRequestType<'a> {
@@ -1983,9 +1983,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanPerfSaveTimeRangesRequestTypeSer<'b, 'a
         }
     }
 }
-struct VsanPerfSetStatsObjectPolicyRequestType<'a> {
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
-    profile: Option<&'a dyn crate::types::traits::VirtualMachineProfileSpecTrait>,
+pub(crate) struct VsanPerfSetStatsObjectPolicyRequestType<'a> {
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) profile: Option<&'a dyn crate::types::traits::VirtualMachineProfileSpecTrait>,
 }
 
 impl<'a> miniserde::Serialize for VsanPerfSetStatsObjectPolicyRequestType<'a> {
@@ -2019,9 +2019,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanPerfSetStatsObjectPolicyRequestTypeSer<
         }
     }
 }
-struct VsanPerfToggleVerboseModeRequestType<'a> {
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
-    verbose_mode: bool,
+pub(crate) struct VsanPerfToggleVerboseModeRequestType<'a> {
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) verbose_mode: bool,
 }
 
 impl<'a> miniserde::Serialize for VsanPerfToggleVerboseModeRequestType<'a> {
@@ -2052,9 +2052,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanPerfToggleVerboseModeRequestTypeSer<'b,
         }
     }
 }
-struct VsanPerfDiagnoseRequestType<'a> {
-    perf_diagnose_query: &'a crate::types::structs::VsanPerfDiagnoseQuerySpec,
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct VsanPerfDiagnoseRequestType<'a> {
+    pub(crate) perf_diagnose_query: &'a crate::types::structs::VsanPerfDiagnoseQuerySpec,
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for VsanPerfDiagnoseRequestType<'a> {
@@ -2085,9 +2085,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanPerfDiagnoseRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct VsanPerfDiagnoseTaskRequestType<'a> {
-    perf_diagnose_query: &'a crate::types::structs::VsanPerfDiagnoseQuerySpec,
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct VsanPerfDiagnoseTaskRequestType<'a> {
+    pub(crate) perf_diagnose_query: &'a crate::types::structs::VsanPerfDiagnoseQuerySpec,
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for VsanPerfDiagnoseTaskRequestType<'a> {

@@ -6,7 +6,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct SessionManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl SessionManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -673,8 +673,8 @@ impl SessionManager {
         }
     }
 }
-struct AcquireGenericServiceTicketRequestType<'a> {
-    spec: &'a dyn crate::types::traits::SessionManagerServiceRequestSpecTrait,
+pub(crate) struct AcquireGenericServiceTicketRequestType<'a> {
+    pub(crate) spec: &'a dyn crate::types::traits::SessionManagerServiceRequestSpecTrait,
 }
 
 impl<'a> miniserde::Serialize for AcquireGenericServiceTicketRequestType<'a> {
@@ -699,8 +699,8 @@ impl<'b, 'a> miniserde::ser::Map for AcquireGenericServiceTicketRequestTypeSer<'
         }
     }
 }
-struct AcquireLocalTicketRequestType<'a> {
-    user_name: &'a str,
+pub(crate) struct AcquireLocalTicketRequestType<'a> {
+    pub(crate) user_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for AcquireLocalTicketRequestType<'a> {
@@ -725,8 +725,8 @@ impl<'b, 'a> miniserde::ser::Map for AcquireLocalTicketRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CloneSessionRequestType<'a> {
-    clone_ticket: &'a str,
+pub(crate) struct CloneSessionRequestType<'a> {
+    pub(crate) clone_ticket: &'a str,
 }
 
 impl<'a> miniserde::Serialize for CloneSessionRequestType<'a> {
@@ -751,9 +751,9 @@ impl<'b, 'a> miniserde::ser::Map for CloneSessionRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ImpersonateUserRequestType<'a> {
-    user_name: &'a str,
-    locale: Option<&'a str>,
+pub(crate) struct ImpersonateUserRequestType<'a> {
+    pub(crate) user_name: &'a str,
+    pub(crate) locale: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for ImpersonateUserRequestType<'a> {
@@ -784,10 +784,10 @@ impl<'b, 'a> miniserde::ser::Map for ImpersonateUserRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct LoginRequestType<'a> {
-    user_name: &'a str,
-    password: &'a str,
-    locale: Option<&'a str>,
+pub(crate) struct LoginRequestType<'a> {
+    pub(crate) user_name: &'a str,
+    pub(crate) password: &'a str,
+    pub(crate) locale: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for LoginRequestType<'a> {
@@ -819,9 +819,9 @@ impl<'b, 'a> miniserde::ser::Map for LoginRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct LoginBySspiRequestType<'a> {
-    base_64_token: &'a str,
-    locale: Option<&'a str>,
+pub(crate) struct LoginBySspiRequestType<'a> {
+    pub(crate) base_64_token: &'a str,
+    pub(crate) locale: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for LoginBySspiRequestType<'a> {
@@ -852,8 +852,8 @@ impl<'b, 'a> miniserde::ser::Map for LoginBySspiRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct LoginByTokenRequestType<'a> {
-    locale: Option<&'a str>,
+pub(crate) struct LoginByTokenRequestType<'a> {
+    pub(crate) locale: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for LoginByTokenRequestType<'a> {
@@ -883,10 +883,10 @@ impl<'b, 'a> miniserde::ser::Map for LoginByTokenRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct LoginExtensionRequestType<'a> {
-    extension_key: &'a str,
-    base_64_signed_credentials: &'a str,
-    locale: Option<&'a str>,
+pub(crate) struct LoginExtensionRequestType<'a> {
+    pub(crate) extension_key: &'a str,
+    pub(crate) base_64_signed_credentials: &'a str,
+    pub(crate) locale: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for LoginExtensionRequestType<'a> {
@@ -918,9 +918,9 @@ impl<'b, 'a> miniserde::ser::Map for LoginExtensionRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct LoginExtensionByCertificateRequestType<'a> {
-    extension_key: &'a str,
-    locale: Option<&'a str>,
+pub(crate) struct LoginExtensionByCertificateRequestType<'a> {
+    pub(crate) extension_key: &'a str,
+    pub(crate) locale: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for LoginExtensionByCertificateRequestType<'a> {
@@ -951,9 +951,9 @@ impl<'b, 'a> miniserde::ser::Map for LoginExtensionByCertificateRequestTypeSer<'
         }
     }
 }
-struct LoginExtensionBySubjectNameRequestType<'a> {
-    extension_key: &'a str,
-    locale: Option<&'a str>,
+pub(crate) struct LoginExtensionBySubjectNameRequestType<'a> {
+    pub(crate) extension_key: &'a str,
+    pub(crate) locale: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for LoginExtensionBySubjectNameRequestType<'a> {
@@ -984,9 +984,9 @@ impl<'b, 'a> miniserde::ser::Map for LoginExtensionBySubjectNameRequestTypeSer<'
         }
     }
 }
-struct SessionIsActiveRequestType<'a> {
-    session_id: &'a str,
-    user_name: &'a str,
+pub(crate) struct SessionIsActiveRequestType<'a> {
+    pub(crate) session_id: &'a str,
+    pub(crate) user_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for SessionIsActiveRequestType<'a> {
@@ -1012,8 +1012,8 @@ impl<'b, 'a> miniserde::ser::Map for SessionIsActiveRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct SetLocaleRequestType<'a> {
-    locale: &'a str,
+pub(crate) struct SetLocaleRequestType<'a> {
+    pub(crate) locale: &'a str,
 }
 
 impl<'a> miniserde::Serialize for SetLocaleRequestType<'a> {
@@ -1038,8 +1038,8 @@ impl<'b, 'a> miniserde::ser::Map for SetLocaleRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct TerminateSessionRequestType<'a> {
-    session_id: &'a [String],
+pub(crate) struct TerminateSessionRequestType<'a> {
+    pub(crate) session_id: &'a [String],
 }
 
 impl<'a> miniserde::Serialize for TerminateSessionRequestType<'a> {
@@ -1064,8 +1064,8 @@ impl<'b, 'a> miniserde::ser::Map for TerminateSessionRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UpdateServiceMessageRequestType<'a> {
-    message: &'a str,
+pub(crate) struct UpdateServiceMessageRequestType<'a> {
+    pub(crate) message: &'a str,
 }
 
 impl<'a> miniserde::Serialize for UpdateServiceMessageRequestType<'a> {

@@ -4,7 +4,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HostPciPassthruSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HostPciPassthruSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -101,9 +101,9 @@ impl HostPciPassthruSystem {
         }
     }
 }
-struct SetCustomValueRequestType<'a> {
-    key: &'a str,
-    value: &'a str,
+pub(crate) struct SetCustomValueRequestType<'a> {
+    pub(crate) key: &'a str,
+    pub(crate) value: &'a str,
 }
 
 impl<'a> miniserde::Serialize for SetCustomValueRequestType<'a> {
@@ -129,8 +129,8 @@ impl<'b, 'a> miniserde::ser::Map for SetCustomValueRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UpdatePassthruConfigRequestType<'a> {
-    config: &'a [Box<dyn crate::types::traits::HostPciPassthruConfigTrait>],
+pub(crate) struct UpdatePassthruConfigRequestType<'a> {
+    pub(crate) config: &'a [Box<dyn crate::types::traits::HostPciPassthruConfigTrait>],
 }
 
 impl<'a> miniserde::Serialize for UpdatePassthruConfigRequestType<'a> {

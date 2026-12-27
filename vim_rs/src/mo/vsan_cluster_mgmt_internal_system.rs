@@ -7,7 +7,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VsanClusterMgmtInternalSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VsanClusterMgmtInternalSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -75,8 +75,8 @@ impl VsanClusterMgmtInternalSystem {
         Ok(result)
     }
 }
-struct VsanRemediateVsanClusterRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct VsanRemediateVsanClusterRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for VsanRemediateVsanClusterRequestType<'a> {
@@ -101,8 +101,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanRemediateVsanClusterRequestTypeSer<'b, 
         }
     }
 }
-struct VsanRemediateVsanHostRequestType<'a> {
-    host: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct VsanRemediateVsanHostRequestType<'a> {
+    pub(crate) host: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for VsanRemediateVsanHostRequestType<'a> {

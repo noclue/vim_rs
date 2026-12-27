@@ -38,7 +38,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VimClusterVsanVcStretchedClusterSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VimClusterVsanVcStretchedClusterSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -707,13 +707,13 @@ impl VimClusterVsanVcStretchedClusterSystem {
         Ok(result)
     }
 }
-struct VsanVcAddWitnessHostRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    witness_host: &'a crate::types::structs::ManagedObjectReference,
-    preferred_fd: &'a str,
-    disk_mapping: Option<&'a crate::types::structs::VsanHostDiskMapping>,
-    metadata_mode: Option<bool>,
-    storage_pool_spec: Option<&'a crate::types::structs::VsanAddStoragePoolDiskSpec>,
+pub(crate) struct VsanVcAddWitnessHostRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) witness_host: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) preferred_fd: &'a str,
+    pub(crate) disk_mapping: Option<&'a crate::types::structs::VsanHostDiskMapping>,
+    pub(crate) metadata_mode: Option<bool>,
+    pub(crate) storage_pool_spec: Option<&'a crate::types::structs::VsanAddStoragePoolDiskSpec>,
 }
 
 impl<'a> miniserde::Serialize for VsanVcAddWitnessHostRequestType<'a> {
@@ -754,8 +754,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanVcAddWitnessHostRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct VsanVcAddWitnessHostForClustersRequestType<'a> {
-    config_spec: &'a crate::types::structs::VsanVcStretchedClusterConfigSpec,
+pub(crate) struct VsanVcAddWitnessHostForClustersRequestType<'a> {
+    pub(crate) config_spec: &'a crate::types::structs::VsanVcStretchedClusterConfigSpec,
 }
 
 impl<'a> miniserde::Serialize for VsanVcAddWitnessHostForClustersRequestType<'a> {
@@ -780,13 +780,13 @@ impl<'b, 'a> miniserde::ser::Map for VsanVcAddWitnessHostForClustersRequestTypeS
         }
     }
 }
-struct VsanVcConvertToStretchedClusterRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    fault_domain_config: &'a crate::types::structs::VimClusterVsanStretchedClusterFaultDomainConfig,
-    witness_host: &'a crate::types::structs::ManagedObjectReference,
-    preferred_fd: &'a str,
-    disk_mapping: Option<&'a crate::types::structs::VsanHostDiskMapping>,
-    storage_pool_spec: Option<&'a crate::types::structs::VsanAddStoragePoolDiskSpec>,
+pub(crate) struct VsanVcConvertToStretchedClusterRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) fault_domain_config: &'a crate::types::structs::VimClusterVsanStretchedClusterFaultDomainConfig,
+    pub(crate) witness_host: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) preferred_fd: &'a str,
+    pub(crate) disk_mapping: Option<&'a crate::types::structs::VsanHostDiskMapping>,
+    pub(crate) storage_pool_spec: Option<&'a crate::types::structs::VsanAddStoragePoolDiskSpec>,
 }
 
 impl<'a> miniserde::Serialize for VsanVcConvertToStretchedClusterRequestType<'a> {
@@ -824,8 +824,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanVcConvertToStretchedClusterRequestTypeS
         }
     }
 }
-struct VsanVcGetPreferredFaultDomainRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct VsanVcGetPreferredFaultDomainRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for VsanVcGetPreferredFaultDomainRequestType<'a> {
@@ -850,8 +850,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanVcGetPreferredFaultDomainRequestTypeSer
         }
     }
 }
-struct VsanVcGetWitnessHostsRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct VsanVcGetWitnessHostsRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for VsanVcGetWitnessHostsRequestType<'a> {
@@ -876,8 +876,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanVcGetWitnessHostsRequestTypeSer<'b, 'a>
         }
     }
 }
-struct VsanVcIsWitnessHostRequestType<'a> {
-    host: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct VsanVcIsWitnessHostRequestType<'a> {
+    pub(crate) host: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for VsanVcIsWitnessHostRequestType<'a> {
@@ -902,8 +902,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanVcIsWitnessHostRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct VsanIsWitnessVirtualApplianceRequestType<'a> {
-    hosts: &'a [crate::types::structs::ManagedObjectReference],
+pub(crate) struct VsanIsWitnessVirtualApplianceRequestType<'a> {
+    pub(crate) hosts: &'a [crate::types::structs::ManagedObjectReference],
 }
 
 impl<'a> miniserde::Serialize for VsanIsWitnessVirtualApplianceRequestType<'a> {
@@ -928,9 +928,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanIsWitnessVirtualApplianceRequestTypeSer
         }
     }
 }
-struct QuerySharedWitnessCompatibilityRequestType<'a> {
-    shared_witness_host: &'a crate::types::structs::ManagedObjectReference,
-    robo_clusters: &'a [crate::types::structs::ManagedObjectReference],
+pub(crate) struct QuerySharedWitnessCompatibilityRequestType<'a> {
+    pub(crate) shared_witness_host: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) robo_clusters: &'a [crate::types::structs::ManagedObjectReference],
 }
 
 impl<'a> miniserde::Serialize for QuerySharedWitnessCompatibilityRequestType<'a> {
@@ -956,9 +956,9 @@ impl<'b, 'a> miniserde::ser::Map for QuerySharedWitnessCompatibilityRequestTypeS
         }
     }
 }
-struct QuerySharedWitnessClusterInfoRequestType<'a> {
-    witness_host: &'a crate::types::structs::ManagedObjectReference,
-    skip_components_count: Option<bool>,
+pub(crate) struct QuerySharedWitnessClusterInfoRequestType<'a> {
+    pub(crate) witness_host: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) skip_components_count: Option<bool>,
 }
 
 impl<'a> miniserde::Serialize for QuerySharedWitnessClusterInfoRequestType<'a> {
@@ -989,10 +989,10 @@ impl<'b, 'a> miniserde::ser::Map for QuerySharedWitnessClusterInfoRequestTypeSer
         }
     }
 }
-struct VsanVcRemoveWitnessHostRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    witness_host: Option<&'a crate::types::structs::ManagedObjectReference>,
-    witness_address: Option<&'a str>,
+pub(crate) struct VsanVcRemoveWitnessHostRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) witness_host: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) witness_address: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for VsanVcRemoveWitnessHostRequestType<'a> {
@@ -1027,8 +1027,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanVcRemoveWitnessHostRequestTypeSer<'b, '
         }
     }
 }
-struct VsanVcReplaceWitnessHostForClustersRequestType<'a> {
-    config_spec: &'a crate::types::structs::VsanVcStretchedClusterConfigSpec,
+pub(crate) struct VsanVcReplaceWitnessHostForClustersRequestType<'a> {
+    pub(crate) config_spec: &'a crate::types::structs::VsanVcStretchedClusterConfigSpec,
 }
 
 impl<'a> miniserde::Serialize for VsanVcReplaceWitnessHostForClustersRequestType<'a> {
@@ -1053,9 +1053,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanVcReplaceWitnessHostForClustersRequestT
         }
     }
 }
-struct VsanVcRetrieveStretchedClusterVcCapabilityRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    verify_all_connected: Option<bool>,
+pub(crate) struct VsanVcRetrieveStretchedClusterVcCapabilityRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) verify_all_connected: Option<bool>,
 }
 
 impl<'a> miniserde::Serialize for VsanVcRetrieveStretchedClusterVcCapabilityRequestType<'a> {
@@ -1086,10 +1086,10 @@ impl<'b, 'a> miniserde::ser::Map for VsanVcRetrieveStretchedClusterVcCapabilityR
         }
     }
 }
-struct VsanVcSetPreferredFaultDomainRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    preferred_fd: &'a str,
-    witness_host: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct VsanVcSetPreferredFaultDomainRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) preferred_fd: &'a str,
+    pub(crate) witness_host: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for VsanVcSetPreferredFaultDomainRequestType<'a> {

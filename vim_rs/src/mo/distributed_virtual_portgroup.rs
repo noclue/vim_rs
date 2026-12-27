@@ -17,7 +17,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct DistributedVirtualPortgroup {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl DistributedVirtualPortgroup {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -618,8 +618,8 @@ impl DistributedVirtualPortgroup {
         }
     }
 }
-struct ReconfigureDvPortgroupRequestType<'a> {
-    spec: &'a crate::types::structs::DvPortgroupConfigSpec,
+pub(crate) struct ReconfigureDvPortgroupRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::DvPortgroupConfigSpec,
 }
 
 impl<'a> miniserde::Serialize for ReconfigureDvPortgroupRequestType<'a> {
@@ -644,8 +644,8 @@ impl<'b, 'a> miniserde::ser::Map for ReconfigureDvPortgroupRequestTypeSer<'b, 'a
         }
     }
 }
-struct RenameRequestType<'a> {
-    new_name: &'a str,
+pub(crate) struct RenameRequestType<'a> {
+    pub(crate) new_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for RenameRequestType<'a> {
@@ -670,8 +670,8 @@ impl<'b, 'a> miniserde::ser::Map for RenameRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct DvPortgroupRollbackRequestType<'a> {
-    entity_backup: Option<&'a crate::types::structs::EntityBackupConfig>,
+pub(crate) struct DvPortgroupRollbackRequestType<'a> {
+    pub(crate) entity_backup: Option<&'a crate::types::structs::EntityBackupConfig>,
 }
 
 impl<'a> miniserde::Serialize for DvPortgroupRollbackRequestType<'a> {
@@ -701,9 +701,9 @@ impl<'b, 'a> miniserde::ser::Map for DvPortgroupRollbackRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct SetCustomValueRequestType<'a> {
-    key: &'a str,
-    value: &'a str,
+pub(crate) struct SetCustomValueRequestType<'a> {
+    pub(crate) key: &'a str,
+    pub(crate) value: &'a str,
 }
 
 impl<'a> miniserde::Serialize for SetCustomValueRequestType<'a> {

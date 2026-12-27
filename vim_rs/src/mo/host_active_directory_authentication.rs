@@ -6,7 +6,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HostActiveDirectoryAuthentication {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HostActiveDirectoryAuthentication {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -363,9 +363,9 @@ impl HostActiveDirectoryAuthentication {
         Ok(result)
     }
 }
-struct ImportCertificateForCamRequestType<'a> {
-    cert_path: &'a str,
-    cam_server: &'a str,
+pub(crate) struct ImportCertificateForCamRequestType<'a> {
+    pub(crate) cert_path: &'a str,
+    pub(crate) cam_server: &'a str,
 }
 
 impl<'a> miniserde::Serialize for ImportCertificateForCamRequestType<'a> {
@@ -391,8 +391,8 @@ impl<'b, 'a> miniserde::ser::Map for ImportCertificateForCamRequestTypeSer<'b, '
         }
     }
 }
-struct InstallSmartCardTrustAnchorRequestType<'a> {
-    cert: &'a str,
+pub(crate) struct InstallSmartCardTrustAnchorRequestType<'a> {
+    pub(crate) cert: &'a str,
 }
 
 impl<'a> miniserde::Serialize for InstallSmartCardTrustAnchorRequestType<'a> {
@@ -417,10 +417,10 @@ impl<'b, 'a> miniserde::ser::Map for InstallSmartCardTrustAnchorRequestTypeSer<'
         }
     }
 }
-struct JoinDomainRequestType<'a> {
-    domain_name: &'a str,
-    user_name: &'a str,
-    password: &'a str,
+pub(crate) struct JoinDomainRequestType<'a> {
+    pub(crate) domain_name: &'a str,
+    pub(crate) user_name: &'a str,
+    pub(crate) password: &'a str,
 }
 
 impl<'a> miniserde::Serialize for JoinDomainRequestType<'a> {
@@ -447,9 +447,9 @@ impl<'b, 'a> miniserde::ser::Map for JoinDomainRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct JoinDomainWithCamRequestType<'a> {
-    domain_name: &'a str,
-    cam_server: &'a str,
+pub(crate) struct JoinDomainWithCamRequestType<'a> {
+    pub(crate) domain_name: &'a str,
+    pub(crate) cam_server: &'a str,
 }
 
 impl<'a> miniserde::Serialize for JoinDomainWithCamRequestType<'a> {
@@ -475,8 +475,8 @@ impl<'b, 'a> miniserde::ser::Map for JoinDomainWithCamRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct LeaveCurrentDomainRequestType {
-    force: bool,
+pub(crate) struct LeaveCurrentDomainRequestType {
+    pub(crate) force: bool,
 }
 
 impl miniserde::Serialize for LeaveCurrentDomainRequestType {
@@ -501,9 +501,9 @@ impl<'b> miniserde::ser::Map for LeaveCurrentDomainRequestTypeSer<'b> {
         }
     }
 }
-struct RemoveSmartCardTrustAnchorRequestType<'a> {
-    issuer: &'a str,
-    serial: &'a str,
+pub(crate) struct RemoveSmartCardTrustAnchorRequestType<'a> {
+    pub(crate) issuer: &'a str,
+    pub(crate) serial: &'a str,
 }
 
 impl<'a> miniserde::Serialize for RemoveSmartCardTrustAnchorRequestType<'a> {
@@ -529,9 +529,9 @@ impl<'b, 'a> miniserde::ser::Map for RemoveSmartCardTrustAnchorRequestTypeSer<'b
         }
     }
 }
-struct RemoveSmartCardTrustAnchorByFingerprintRequestType<'a> {
-    fingerprint: &'a str,
-    digest: &'a str,
+pub(crate) struct RemoveSmartCardTrustAnchorByFingerprintRequestType<'a> {
+    pub(crate) fingerprint: &'a str,
+    pub(crate) digest: &'a str,
 }
 
 impl<'a> miniserde::Serialize for RemoveSmartCardTrustAnchorByFingerprintRequestType<'a> {
@@ -557,8 +557,8 @@ impl<'b, 'a> miniserde::ser::Map for RemoveSmartCardTrustAnchorByFingerprintRequ
         }
     }
 }
-struct RemoveSmartCardTrustAnchorCertificateRequestType<'a> {
-    certificate: &'a str,
+pub(crate) struct RemoveSmartCardTrustAnchorCertificateRequestType<'a> {
+    pub(crate) certificate: &'a str,
 }
 
 impl<'a> miniserde::Serialize for RemoveSmartCardTrustAnchorCertificateRequestType<'a> {
@@ -583,8 +583,8 @@ impl<'b, 'a> miniserde::ser::Map for RemoveSmartCardTrustAnchorCertificateReques
         }
     }
 }
-struct ReplaceSmartCardTrustAnchorsRequestType<'a> {
-    certs: Option<&'a [String]>,
+pub(crate) struct ReplaceSmartCardTrustAnchorsRequestType<'a> {
+    pub(crate) certs: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for ReplaceSmartCardTrustAnchorsRequestType<'a> {

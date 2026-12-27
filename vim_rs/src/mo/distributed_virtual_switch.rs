@@ -170,7 +170,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct DistributedVirtualSwitch {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl DistributedVirtualSwitch {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -1385,8 +1385,8 @@ impl DistributedVirtualSwitch {
         }
     }
 }
-struct AddNetworkResourcePoolRequestType<'a> {
-    config_spec: &'a [crate::types::structs::DvsNetworkResourcePoolConfigSpec],
+pub(crate) struct AddNetworkResourcePoolRequestType<'a> {
+    pub(crate) config_spec: &'a [crate::types::structs::DvsNetworkResourcePoolConfigSpec],
 }
 
 impl<'a> miniserde::Serialize for AddNetworkResourcePoolRequestType<'a> {
@@ -1411,8 +1411,8 @@ impl<'b, 'a> miniserde::ser::Map for AddNetworkResourcePoolRequestTypeSer<'b, 'a
         }
     }
 }
-struct CreateDvPortgroupRequestType<'a> {
-    spec: &'a crate::types::structs::DvPortgroupConfigSpec,
+pub(crate) struct CreateDvPortgroupRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::DvPortgroupConfigSpec,
 }
 
 impl<'a> miniserde::Serialize for CreateDvPortgroupRequestType<'a> {
@@ -1437,8 +1437,8 @@ impl<'b, 'a> miniserde::ser::Map for CreateDvPortgroupRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct AddDvPortgroupRequestType<'a> {
-    spec: &'a [crate::types::structs::DvPortgroupConfigSpec],
+pub(crate) struct AddDvPortgroupRequestType<'a> {
+    pub(crate) spec: &'a [crate::types::structs::DvPortgroupConfigSpec],
 }
 
 impl<'a> miniserde::Serialize for AddDvPortgroupRequestType<'a> {
@@ -1463,8 +1463,8 @@ impl<'b, 'a> miniserde::ser::Map for AddDvPortgroupRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct EnableNetworkResourceManagementRequestType {
-    enable: bool,
+pub(crate) struct EnableNetworkResourceManagementRequestType {
+    pub(crate) enable: bool,
 }
 
 impl miniserde::Serialize for EnableNetworkResourceManagementRequestType {
@@ -1489,8 +1489,8 @@ impl<'b> miniserde::ser::Map for EnableNetworkResourceManagementRequestTypeSer<'
         }
     }
 }
-struct FetchDvPortKeysRequestType<'a> {
-    criteria: Option<&'a crate::types::structs::DistributedVirtualSwitchPortCriteria>,
+pub(crate) struct FetchDvPortKeysRequestType<'a> {
+    pub(crate) criteria: Option<&'a crate::types::structs::DistributedVirtualSwitchPortCriteria>,
 }
 
 impl<'a> miniserde::Serialize for FetchDvPortKeysRequestType<'a> {
@@ -1520,8 +1520,8 @@ impl<'b, 'a> miniserde::ser::Map for FetchDvPortKeysRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct FetchDvPortsRequestType<'a> {
-    criteria: Option<&'a crate::types::structs::DistributedVirtualSwitchPortCriteria>,
+pub(crate) struct FetchDvPortsRequestType<'a> {
+    pub(crate) criteria: Option<&'a crate::types::structs::DistributedVirtualSwitchPortCriteria>,
 }
 
 impl<'a> miniserde::Serialize for FetchDvPortsRequestType<'a> {
@@ -1551,8 +1551,8 @@ impl<'b, 'a> miniserde::ser::Map for FetchDvPortsRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct LookupDvPortGroupRequestType<'a> {
-    portgroup_key: &'a str,
+pub(crate) struct LookupDvPortGroupRequestType<'a> {
+    pub(crate) portgroup_key: &'a str,
 }
 
 impl<'a> miniserde::Serialize for LookupDvPortGroupRequestType<'a> {
@@ -1577,8 +1577,8 @@ impl<'b, 'a> miniserde::ser::Map for LookupDvPortGroupRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct MergeDvsRequestType<'a> {
-    dvs: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct MergeDvsRequestType<'a> {
+    pub(crate) dvs: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for MergeDvsRequestType<'a> {
@@ -1603,9 +1603,9 @@ impl<'b, 'a> miniserde::ser::Map for MergeDvsRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct MoveDvPortRequestType<'a> {
-    port_key: &'a [String],
-    destination_portgroup_key: Option<&'a str>,
+pub(crate) struct MoveDvPortRequestType<'a> {
+    pub(crate) port_key: &'a [String],
+    pub(crate) destination_portgroup_key: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for MoveDvPortRequestType<'a> {
@@ -1636,9 +1636,9 @@ impl<'b, 'a> miniserde::ser::Map for MoveDvPortRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct PerformDvsProductSpecOperationRequestType<'a> {
-    operation: &'a str,
-    product_spec: Option<&'a crate::types::structs::DistributedVirtualSwitchProductSpec>,
+pub(crate) struct PerformDvsProductSpecOperationRequestType<'a> {
+    pub(crate) operation: &'a str,
+    pub(crate) product_spec: Option<&'a crate::types::structs::DistributedVirtualSwitchProductSpec>,
 }
 
 impl<'a> miniserde::Serialize for PerformDvsProductSpecOperationRequestType<'a> {
@@ -1669,8 +1669,8 @@ impl<'b, 'a> miniserde::ser::Map for PerformDvsProductSpecOperationRequestTypeSe
         }
     }
 }
-struct ReconfigureDvsRequestType<'a> {
-    spec: &'a dyn crate::types::traits::DvsConfigSpecTrait,
+pub(crate) struct ReconfigureDvsRequestType<'a> {
+    pub(crate) spec: &'a dyn crate::types::traits::DvsConfigSpecTrait,
 }
 
 impl<'a> miniserde::Serialize for ReconfigureDvsRequestType<'a> {
@@ -1695,8 +1695,8 @@ impl<'b, 'a> miniserde::ser::Map for ReconfigureDvsRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ReconfigureDvPortRequestType<'a> {
-    port: &'a [crate::types::structs::DvPortConfigSpec],
+pub(crate) struct ReconfigureDvPortRequestType<'a> {
+    pub(crate) port: &'a [crate::types::structs::DvPortConfigSpec],
 }
 
 impl<'a> miniserde::Serialize for ReconfigureDvPortRequestType<'a> {
@@ -1721,8 +1721,8 @@ impl<'b, 'a> miniserde::ser::Map for ReconfigureDvPortRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct DvsReconfigureVmVnicNetworkResourcePoolRequestType<'a> {
-    config_spec: &'a [crate::types::structs::DvsVmVnicResourcePoolConfigSpec],
+pub(crate) struct DvsReconfigureVmVnicNetworkResourcePoolRequestType<'a> {
+    pub(crate) config_spec: &'a [crate::types::structs::DvsVmVnicResourcePoolConfigSpec],
 }
 
 impl<'a> miniserde::Serialize for DvsReconfigureVmVnicNetworkResourcePoolRequestType<'a> {
@@ -1747,8 +1747,8 @@ impl<'b, 'a> miniserde::ser::Map for DvsReconfigureVmVnicNetworkResourcePoolRequ
         }
     }
 }
-struct RectifyDvsHostRequestType<'a> {
-    hosts: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+pub(crate) struct RectifyDvsHostRequestType<'a> {
+    pub(crate) hosts: Option<&'a [crate::types::structs::ManagedObjectReference]>,
 }
 
 impl<'a> miniserde::Serialize for RectifyDvsHostRequestType<'a> {
@@ -1778,8 +1778,8 @@ impl<'b, 'a> miniserde::ser::Map for RectifyDvsHostRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RefreshDvPortStateRequestType<'a> {
-    port_keys: Option<&'a [String]>,
+pub(crate) struct RefreshDvPortStateRequestType<'a> {
+    pub(crate) port_keys: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for RefreshDvPortStateRequestType<'a> {
@@ -1809,8 +1809,8 @@ impl<'b, 'a> miniserde::ser::Map for RefreshDvPortStateRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RemoveNetworkResourcePoolRequestType<'a> {
-    key: &'a [String],
+pub(crate) struct RemoveNetworkResourcePoolRequestType<'a> {
+    pub(crate) key: &'a [String],
 }
 
 impl<'a> miniserde::Serialize for RemoveNetworkResourcePoolRequestType<'a> {
@@ -1835,8 +1835,8 @@ impl<'b, 'a> miniserde::ser::Map for RemoveNetworkResourcePoolRequestTypeSer<'b,
         }
     }
 }
-struct RenameRequestType<'a> {
-    new_name: &'a str,
+pub(crate) struct RenameRequestType<'a> {
+    pub(crate) new_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for RenameRequestType<'a> {
@@ -1861,8 +1861,8 @@ impl<'b, 'a> miniserde::ser::Map for RenameRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct DvsRollbackRequestType<'a> {
-    entity_backup: Option<&'a crate::types::structs::EntityBackupConfig>,
+pub(crate) struct DvsRollbackRequestType<'a> {
+    pub(crate) entity_backup: Option<&'a crate::types::structs::EntityBackupConfig>,
 }
 
 impl<'a> miniserde::Serialize for DvsRollbackRequestType<'a> {
@@ -1892,9 +1892,9 @@ impl<'b, 'a> miniserde::ser::Map for DvsRollbackRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct SetCustomValueRequestType<'a> {
-    key: &'a str,
-    value: &'a str,
+pub(crate) struct SetCustomValueRequestType<'a> {
+    pub(crate) key: &'a str,
+    pub(crate) value: &'a str,
 }
 
 impl<'a> miniserde::Serialize for SetCustomValueRequestType<'a> {
@@ -1920,8 +1920,8 @@ impl<'b, 'a> miniserde::ser::Map for SetCustomValueRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UpdateDvsCapabilityRequestType<'a> {
-    capability: &'a crate::types::structs::DvsCapability,
+pub(crate) struct UpdateDvsCapabilityRequestType<'a> {
+    pub(crate) capability: &'a crate::types::structs::DvsCapability,
 }
 
 impl<'a> miniserde::Serialize for UpdateDvsCapabilityRequestType<'a> {
@@ -1946,8 +1946,8 @@ impl<'b, 'a> miniserde::ser::Map for UpdateDvsCapabilityRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UpdateDvsHealthCheckConfigRequestType<'a> {
-    health_check_config: &'a [Box<dyn crate::types::traits::DvsHealthCheckConfigTrait>],
+pub(crate) struct UpdateDvsHealthCheckConfigRequestType<'a> {
+    pub(crate) health_check_config: &'a [Box<dyn crate::types::traits::DvsHealthCheckConfigTrait>],
 }
 
 impl<'a> miniserde::Serialize for UpdateDvsHealthCheckConfigRequestType<'a> {
@@ -1972,8 +1972,8 @@ impl<'b, 'a> miniserde::ser::Map for UpdateDvsHealthCheckConfigRequestTypeSer<'b
         }
     }
 }
-struct UpdateNetworkResourcePoolRequestType<'a> {
-    config_spec: &'a [crate::types::structs::DvsNetworkResourcePoolConfigSpec],
+pub(crate) struct UpdateNetworkResourcePoolRequestType<'a> {
+    pub(crate) config_spec: &'a [crate::types::structs::DvsNetworkResourcePoolConfigSpec],
 }
 
 impl<'a> miniserde::Serialize for UpdateNetworkResourcePoolRequestType<'a> {

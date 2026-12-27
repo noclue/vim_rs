@@ -6,7 +6,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct Alarm {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl Alarm {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -102,8 +102,8 @@ impl Alarm {
         }
     }
 }
-struct ReconfigureAlarmRequestType<'a> {
-    spec: &'a dyn crate::types::traits::AlarmSpecTrait,
+pub(crate) struct ReconfigureAlarmRequestType<'a> {
+    pub(crate) spec: &'a dyn crate::types::traits::AlarmSpecTrait,
 }
 
 impl<'a> miniserde::Serialize for ReconfigureAlarmRequestType<'a> {
@@ -128,9 +128,9 @@ impl<'b, 'a> miniserde::ser::Map for ReconfigureAlarmRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct SetCustomValueRequestType<'a> {
-    key: &'a str,
-    value: &'a str,
+pub(crate) struct SetCustomValueRequestType<'a> {
+    pub(crate) key: &'a str,
+    pub(crate) value: &'a str,
 }
 
 impl<'a> miniserde::Serialize for SetCustomValueRequestType<'a> {

@@ -13,7 +13,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct ClusterEvcManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl ClusterEvcManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -194,8 +194,8 @@ impl ClusterEvcManager {
         }
     }
 }
-struct CheckAddHostEvcRequestType<'a> {
-    cnx_spec: &'a crate::types::structs::HostConnectSpec,
+pub(crate) struct CheckAddHostEvcRequestType<'a> {
+    pub(crate) cnx_spec: &'a crate::types::structs::HostConnectSpec,
 }
 
 impl<'a> miniserde::Serialize for CheckAddHostEvcRequestType<'a> {
@@ -220,9 +220,9 @@ impl<'b, 'a> miniserde::ser::Map for CheckAddHostEvcRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CheckConfigureEvcModeRequestType<'a> {
-    evc_mode_key: &'a str,
-    evc_graphics_mode_key: Option<&'a str>,
+pub(crate) struct CheckConfigureEvcModeRequestType<'a> {
+    pub(crate) evc_mode_key: &'a str,
+    pub(crate) evc_graphics_mode_key: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for CheckConfigureEvcModeRequestType<'a> {
@@ -253,9 +253,9 @@ impl<'b, 'a> miniserde::ser::Map for CheckConfigureEvcModeRequestTypeSer<'b, 'a>
         }
     }
 }
-struct ConfigureEvcModeRequestType<'a> {
-    evc_mode_key: &'a str,
-    evc_graphics_mode_key: Option<&'a str>,
+pub(crate) struct ConfigureEvcModeRequestType<'a> {
+    pub(crate) evc_mode_key: &'a str,
+    pub(crate) evc_graphics_mode_key: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for ConfigureEvcModeRequestType<'a> {
@@ -286,9 +286,9 @@ impl<'b, 'a> miniserde::ser::Map for ConfigureEvcModeRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct SetCustomValueRequestType<'a> {
-    key: &'a str,
-    value: &'a str,
+pub(crate) struct SetCustomValueRequestType<'a> {
+    pub(crate) key: &'a str,
+    pub(crate) value: &'a str,
 }
 
 impl<'a> miniserde::Serialize for SetCustomValueRequestType<'a> {

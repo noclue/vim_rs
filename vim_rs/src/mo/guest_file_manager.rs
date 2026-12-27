@@ -5,7 +5,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct GuestFileManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl GuestFileManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -776,11 +776,11 @@ impl GuestFileManager {
         self.client.invoke_void("", "GuestFileManager", &self.mo_id, "MoveFileInGuest", Some(&input)).await
     }
 }
-struct ChangeFileAttributesInGuestRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
-    guest_file_path: &'a str,
-    file_attributes: &'a dyn crate::types::traits::GuestFileAttributesTrait,
+pub(crate) struct ChangeFileAttributesInGuestRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
+    pub(crate) guest_file_path: &'a str,
+    pub(crate) file_attributes: &'a dyn crate::types::traits::GuestFileAttributesTrait,
 }
 
 impl<'a> miniserde::Serialize for ChangeFileAttributesInGuestRequestType<'a> {
@@ -808,12 +808,12 @@ impl<'b, 'a> miniserde::ser::Map for ChangeFileAttributesInGuestRequestTypeSer<'
         }
     }
 }
-struct CreateTemporaryDirectoryInGuestRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
-    prefix: &'a str,
-    suffix: &'a str,
-    directory_path: Option<&'a str>,
+pub(crate) struct CreateTemporaryDirectoryInGuestRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
+    pub(crate) prefix: &'a str,
+    pub(crate) suffix: &'a str,
+    pub(crate) directory_path: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for CreateTemporaryDirectoryInGuestRequestType<'a> {
@@ -847,12 +847,12 @@ impl<'b, 'a> miniserde::ser::Map for CreateTemporaryDirectoryInGuestRequestTypeS
         }
     }
 }
-struct CreateTemporaryFileInGuestRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
-    prefix: &'a str,
-    suffix: &'a str,
-    directory_path: Option<&'a str>,
+pub(crate) struct CreateTemporaryFileInGuestRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
+    pub(crate) prefix: &'a str,
+    pub(crate) suffix: &'a str,
+    pub(crate) directory_path: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for CreateTemporaryFileInGuestRequestType<'a> {
@@ -886,11 +886,11 @@ impl<'b, 'a> miniserde::ser::Map for CreateTemporaryFileInGuestRequestTypeSer<'b
         }
     }
 }
-struct DeleteDirectoryInGuestRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
-    directory_path: &'a str,
-    recursive: bool,
+pub(crate) struct DeleteDirectoryInGuestRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
+    pub(crate) directory_path: &'a str,
+    pub(crate) recursive: bool,
 }
 
 impl<'a> miniserde::Serialize for DeleteDirectoryInGuestRequestType<'a> {
@@ -918,10 +918,10 @@ impl<'b, 'a> miniserde::ser::Map for DeleteDirectoryInGuestRequestTypeSer<'b, 'a
         }
     }
 }
-struct DeleteFileInGuestRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
-    file_path: &'a str,
+pub(crate) struct DeleteFileInGuestRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
+    pub(crate) file_path: &'a str,
 }
 
 impl<'a> miniserde::Serialize for DeleteFileInGuestRequestType<'a> {
@@ -948,10 +948,10 @@ impl<'b, 'a> miniserde::ser::Map for DeleteFileInGuestRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct InitiateFileTransferFromGuestRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
-    guest_file_path: &'a str,
+pub(crate) struct InitiateFileTransferFromGuestRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
+    pub(crate) guest_file_path: &'a str,
 }
 
 impl<'a> miniserde::Serialize for InitiateFileTransferFromGuestRequestType<'a> {
@@ -978,13 +978,13 @@ impl<'b, 'a> miniserde::ser::Map for InitiateFileTransferFromGuestRequestTypeSer
         }
     }
 }
-struct InitiateFileTransferToGuestRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
-    guest_file_path: &'a str,
-    file_attributes: &'a dyn crate::types::traits::GuestFileAttributesTrait,
-    file_size: i64,
-    overwrite: bool,
+pub(crate) struct InitiateFileTransferToGuestRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
+    pub(crate) guest_file_path: &'a str,
+    pub(crate) file_attributes: &'a dyn crate::types::traits::GuestFileAttributesTrait,
+    pub(crate) file_size: i64,
+    pub(crate) overwrite: bool,
 }
 
 impl<'a> miniserde::Serialize for InitiateFileTransferToGuestRequestType<'a> {
@@ -1014,13 +1014,13 @@ impl<'b, 'a> miniserde::ser::Map for InitiateFileTransferToGuestRequestTypeSer<'
         }
     }
 }
-struct ListFilesInGuestRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
-    file_path: &'a str,
-    index: Option<i32>,
-    max_results: Option<i32>,
-    match_pattern: Option<&'a str>,
+pub(crate) struct ListFilesInGuestRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
+    pub(crate) file_path: &'a str,
+    pub(crate) index: Option<i32>,
+    pub(crate) max_results: Option<i32>,
+    pub(crate) match_pattern: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for ListFilesInGuestRequestType<'a> {
@@ -1061,11 +1061,11 @@ impl<'b, 'a> miniserde::ser::Map for ListFilesInGuestRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct MakeDirectoryInGuestRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
-    directory_path: &'a str,
-    create_parent_directories: bool,
+pub(crate) struct MakeDirectoryInGuestRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
+    pub(crate) directory_path: &'a str,
+    pub(crate) create_parent_directories: bool,
 }
 
 impl<'a> miniserde::Serialize for MakeDirectoryInGuestRequestType<'a> {
@@ -1093,11 +1093,11 @@ impl<'b, 'a> miniserde::ser::Map for MakeDirectoryInGuestRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct MoveDirectoryInGuestRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
-    src_directory_path: &'a str,
-    dst_directory_path: &'a str,
+pub(crate) struct MoveDirectoryInGuestRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
+    pub(crate) src_directory_path: &'a str,
+    pub(crate) dst_directory_path: &'a str,
 }
 
 impl<'a> miniserde::Serialize for MoveDirectoryInGuestRequestType<'a> {
@@ -1125,12 +1125,12 @@ impl<'b, 'a> miniserde::ser::Map for MoveDirectoryInGuestRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct MoveFileInGuestRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
-    src_file_path: &'a str,
-    dst_file_path: &'a str,
-    overwrite: bool,
+pub(crate) struct MoveFileInGuestRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
+    pub(crate) src_file_path: &'a str,
+    pub(crate) dst_file_path: &'a str,
+    pub(crate) overwrite: bool,
 }
 
 impl<'a> miniserde::Serialize for MoveFileInGuestRequestType<'a> {

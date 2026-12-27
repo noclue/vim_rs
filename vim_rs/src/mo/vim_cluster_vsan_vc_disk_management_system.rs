@@ -20,7 +20,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VimClusterVsanVcDiskManagementSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VimClusterVsanVcDiskManagementSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -523,8 +523,8 @@ impl VimClusterVsanVcDiskManagementSystem {
         Ok(result)
     }
 }
-struct VsanAddStoragePoolDiskRequestType<'a> {
-    specs: Option<&'a [crate::types::structs::VsanAddStoragePoolDiskSpec]>,
+pub(crate) struct VsanAddStoragePoolDiskRequestType<'a> {
+    pub(crate) specs: Option<&'a [crate::types::structs::VsanAddStoragePoolDiskSpec]>,
 }
 
 impl<'a> miniserde::Serialize for VsanAddStoragePoolDiskRequestType<'a> {
@@ -554,9 +554,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanAddStoragePoolDiskRequestTypeSer<'b, 'a
         }
     }
 }
-struct VsanDeleteStoragePoolDiskRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    spec: &'a crate::types::structs::VsanDeleteStoragePoolDiskSpec,
+pub(crate) struct VsanDeleteStoragePoolDiskRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) spec: &'a crate::types::structs::VsanDeleteStoragePoolDiskSpec,
 }
 
 impl<'a> miniserde::Serialize for VsanDeleteStoragePoolDiskRequestType<'a> {
@@ -582,8 +582,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanDeleteStoragePoolDiskRequestTypeSer<'b,
         }
     }
 }
-struct InitializeDiskMappingsRequestType<'a> {
-    spec: &'a crate::types::structs::VimVsanHostDiskMappingCreationSpec,
+pub(crate) struct InitializeDiskMappingsRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::VimVsanHostDiskMappingCreationSpec,
 }
 
 impl<'a> miniserde::Serialize for InitializeDiskMappingsRequestType<'a> {
@@ -608,8 +608,8 @@ impl<'b, 'a> miniserde::ser::Map for InitializeDiskMappingsRequestTypeSer<'b, 'a
         }
     }
 }
-struct QueryClusterDataEfficiencyCapacityStateRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct QueryClusterDataEfficiencyCapacityStateRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for QueryClusterDataEfficiencyCapacityStateRequestType<'a> {
@@ -634,8 +634,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryClusterDataEfficiencyCapacityStateRequ
         }
     }
 }
-struct QueryDiskMappingsRequestType<'a> {
-    host: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct QueryDiskMappingsRequestType<'a> {
+    pub(crate) host: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for QueryDiskMappingsRequestType<'a> {
@@ -660,9 +660,9 @@ impl<'b, 'a> miniserde::ser::Map for QueryDiskMappingsRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryVsanManagedDisksRequestType<'a> {
-    host: &'a crate::types::structs::ManagedObjectReference,
-    filter_spec: Option<&'a crate::types::structs::VimVsanHostQueryVsanDisksSpec>,
+pub(crate) struct QueryVsanManagedDisksRequestType<'a> {
+    pub(crate) host: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) filter_spec: Option<&'a crate::types::structs::VimVsanHostQueryVsanDisksSpec>,
 }
 
 impl<'a> miniserde::Serialize for QueryVsanManagedDisksRequestType<'a> {
@@ -693,10 +693,10 @@ impl<'b, 'a> miniserde::ser::Map for QueryVsanManagedDisksRequestTypeSer<'b, 'a>
         }
     }
 }
-struct RebuildDiskMappingRequestType<'a> {
-    host: &'a crate::types::structs::ManagedObjectReference,
-    mapping: &'a crate::types::structs::VsanHostDiskMapping,
-    maintenance_spec: &'a crate::types::structs::HostMaintenanceSpec,
+pub(crate) struct RebuildDiskMappingRequestType<'a> {
+    pub(crate) host: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) mapping: &'a crate::types::structs::VsanHostDiskMapping,
+    pub(crate) maintenance_spec: &'a crate::types::structs::HostMaintenanceSpec,
 }
 
 impl<'a> miniserde::Serialize for RebuildDiskMappingRequestType<'a> {
@@ -723,10 +723,10 @@ impl<'b, 'a> miniserde::ser::Map for RebuildDiskMappingRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RemoveDiskExRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    disks: &'a [crate::types::structs::HostScsiDisk],
-    maintenance_spec: &'a crate::types::structs::HostMaintenanceSpec,
+pub(crate) struct RemoveDiskExRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) disks: &'a [crate::types::structs::HostScsiDisk],
+    pub(crate) maintenance_spec: &'a crate::types::structs::HostMaintenanceSpec,
 }
 
 impl<'a> miniserde::Serialize for RemoveDiskExRequestType<'a> {
@@ -753,10 +753,10 @@ impl<'b, 'a> miniserde::ser::Map for RemoveDiskExRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RemoveDiskMappingExRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    mappings: &'a [crate::types::structs::VsanHostDiskMapping],
-    maintenance_spec: &'a crate::types::structs::HostMaintenanceSpec,
+pub(crate) struct RemoveDiskMappingExRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) mappings: &'a [crate::types::structs::VsanHostDiskMapping],
+    pub(crate) maintenance_spec: &'a crate::types::structs::HostMaintenanceSpec,
 }
 
 impl<'a> miniserde::Serialize for RemoveDiskMappingExRequestType<'a> {
@@ -783,8 +783,8 @@ impl<'b, 'a> miniserde::ser::Map for RemoveDiskMappingExRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RetrieveAllFlashCapabilitiesRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct RetrieveAllFlashCapabilitiesRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for RetrieveAllFlashCapabilitiesRequestType<'a> {
@@ -809,10 +809,10 @@ impl<'b, 'a> miniserde::ser::Map for RetrieveAllFlashCapabilitiesRequestTypeSer<
         }
     }
 }
-struct UnmountDiskMappingExRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    mappings: &'a [crate::types::structs::VsanHostDiskMapping],
-    maintenance_spec: &'a crate::types::structs::HostMaintenanceSpec,
+pub(crate) struct UnmountDiskMappingExRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) mappings: &'a [crate::types::structs::VsanHostDiskMapping],
+    pub(crate) maintenance_spec: &'a crate::types::structs::HostMaintenanceSpec,
 }
 
 impl<'a> miniserde::Serialize for UnmountDiskMappingExRequestType<'a> {
@@ -839,9 +839,9 @@ impl<'b, 'a> miniserde::ser::Map for UnmountDiskMappingExRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct VsanUnmountStoragePoolDisksRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    spec: &'a crate::types::structs::VsanDeleteStoragePoolDiskSpec,
+pub(crate) struct VsanUnmountStoragePoolDisksRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) spec: &'a crate::types::structs::VsanDeleteStoragePoolDiskSpec,
 }
 
 impl<'a> miniserde::Serialize for VsanUnmountStoragePoolDisksRequestType<'a> {

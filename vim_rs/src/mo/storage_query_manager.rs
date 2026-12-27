@@ -5,7 +5,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct StorageQueryManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl StorageQueryManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -42,8 +42,8 @@ impl StorageQueryManager {
         }
     }
 }
-struct QueryHostsWithAttachedLunRequestType<'a> {
-    lun_uuid: &'a str,
+pub(crate) struct QueryHostsWithAttachedLunRequestType<'a> {
+    pub(crate) lun_uuid: &'a str,
 }
 
 impl<'a> miniserde::Serialize for QueryHostsWithAttachedLunRequestType<'a> {

@@ -45,7 +45,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct LicenseManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl LicenseManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -514,9 +514,9 @@ impl LicenseManager {
         Ok(result)
     }
 }
-struct AddLicenseRequestType<'a> {
-    license_key: &'a str,
-    labels: Option<&'a [crate::types::structs::KeyValue]>,
+pub(crate) struct AddLicenseRequestType<'a> {
+    pub(crate) license_key: &'a str,
+    pub(crate) labels: Option<&'a [crate::types::structs::KeyValue]>,
 }
 
 impl<'a> miniserde::Serialize for AddLicenseRequestType<'a> {
@@ -547,9 +547,9 @@ impl<'b, 'a> miniserde::ser::Map for AddLicenseRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CheckLicenseFeatureRequestType<'a> {
-    host: Option<&'a crate::types::structs::ManagedObjectReference>,
-    feature_key: &'a str,
+pub(crate) struct CheckLicenseFeatureRequestType<'a> {
+    pub(crate) host: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) feature_key: &'a str,
 }
 
 impl<'a> miniserde::Serialize for CheckLicenseFeatureRequestType<'a> {
@@ -580,9 +580,9 @@ impl<'b, 'a> miniserde::ser::Map for CheckLicenseFeatureRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ConfigureLicenseSourceRequestType<'a> {
-    host: Option<&'a crate::types::structs::ManagedObjectReference>,
-    license_source: &'a dyn crate::types::traits::LicenseSourceTrait,
+pub(crate) struct ConfigureLicenseSourceRequestType<'a> {
+    pub(crate) host: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) license_source: &'a dyn crate::types::traits::LicenseSourceTrait,
 }
 
 impl<'a> miniserde::Serialize for ConfigureLicenseSourceRequestType<'a> {
@@ -613,8 +613,8 @@ impl<'b, 'a> miniserde::ser::Map for ConfigureLicenseSourceRequestTypeSer<'b, 'a
         }
     }
 }
-struct DecodeLicenseRequestType<'a> {
-    license_key: &'a str,
+pub(crate) struct DecodeLicenseRequestType<'a> {
+    pub(crate) license_key: &'a str,
 }
 
 impl<'a> miniserde::Serialize for DecodeLicenseRequestType<'a> {
@@ -639,9 +639,9 @@ impl<'b, 'a> miniserde::ser::Map for DecodeLicenseRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct DisableFeatureRequestType<'a> {
-    host: Option<&'a crate::types::structs::ManagedObjectReference>,
-    feature_key: &'a str,
+pub(crate) struct DisableFeatureRequestType<'a> {
+    pub(crate) host: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) feature_key: &'a str,
 }
 
 impl<'a> miniserde::Serialize for DisableFeatureRequestType<'a> {
@@ -672,9 +672,9 @@ impl<'b, 'a> miniserde::ser::Map for DisableFeatureRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct EnableFeatureRequestType<'a> {
-    host: Option<&'a crate::types::structs::ManagedObjectReference>,
-    feature_key: &'a str,
+pub(crate) struct EnableFeatureRequestType<'a> {
+    pub(crate) host: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) feature_key: &'a str,
 }
 
 impl<'a> miniserde::Serialize for EnableFeatureRequestType<'a> {
@@ -705,8 +705,8 @@ impl<'b, 'a> miniserde::ser::Map for EnableFeatureRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryLicenseSourceAvailabilityRequestType<'a> {
-    host: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct QueryLicenseSourceAvailabilityRequestType<'a> {
+    pub(crate) host: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for QueryLicenseSourceAvailabilityRequestType<'a> {
@@ -736,8 +736,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryLicenseSourceAvailabilityRequestTypeSe
         }
     }
 }
-struct QuerySupportedFeaturesRequestType<'a> {
-    host: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct QuerySupportedFeaturesRequestType<'a> {
+    pub(crate) host: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for QuerySupportedFeaturesRequestType<'a> {
@@ -767,8 +767,8 @@ impl<'b, 'a> miniserde::ser::Map for QuerySupportedFeaturesRequestTypeSer<'b, 'a
         }
     }
 }
-struct QueryLicenseUsageRequestType<'a> {
-    host: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct QueryLicenseUsageRequestType<'a> {
+    pub(crate) host: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for QueryLicenseUsageRequestType<'a> {
@@ -798,9 +798,9 @@ impl<'b, 'a> miniserde::ser::Map for QueryLicenseUsageRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RemoveLicenseLabelRequestType<'a> {
-    license_key: &'a str,
-    label_key: &'a str,
+pub(crate) struct RemoveLicenseLabelRequestType<'a> {
+    pub(crate) license_key: &'a str,
+    pub(crate) label_key: &'a str,
 }
 
 impl<'a> miniserde::Serialize for RemoveLicenseLabelRequestType<'a> {
@@ -826,8 +826,8 @@ impl<'b, 'a> miniserde::ser::Map for RemoveLicenseLabelRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RemoveLicenseRequestType<'a> {
-    license_key: &'a str,
+pub(crate) struct RemoveLicenseRequestType<'a> {
+    pub(crate) license_key: &'a str,
 }
 
 impl<'a> miniserde::Serialize for RemoveLicenseRequestType<'a> {
@@ -852,9 +852,9 @@ impl<'b, 'a> miniserde::ser::Map for RemoveLicenseRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct SetLicenseEditionRequestType<'a> {
-    host: Option<&'a crate::types::structs::ManagedObjectReference>,
-    feature_key: Option<&'a str>,
+pub(crate) struct SetLicenseEditionRequestType<'a> {
+    pub(crate) host: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) feature_key: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for SetLicenseEditionRequestType<'a> {
@@ -888,10 +888,10 @@ impl<'b, 'a> miniserde::ser::Map for SetLicenseEditionRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UpdateLicenseLabelRequestType<'a> {
-    license_key: &'a str,
-    label_key: &'a str,
-    label_value: &'a str,
+pub(crate) struct UpdateLicenseLabelRequestType<'a> {
+    pub(crate) license_key: &'a str,
+    pub(crate) label_key: &'a str,
+    pub(crate) label_value: &'a str,
 }
 
 impl<'a> miniserde::Serialize for UpdateLicenseLabelRequestType<'a> {
@@ -918,9 +918,9 @@ impl<'b, 'a> miniserde::ser::Map for UpdateLicenseLabelRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UpdateLicenseRequestType<'a> {
-    license_key: &'a str,
-    labels: Option<&'a [crate::types::structs::KeyValue]>,
+pub(crate) struct UpdateLicenseRequestType<'a> {
+    pub(crate) license_key: &'a str,
+    pub(crate) labels: Option<&'a [crate::types::structs::KeyValue]>,
 }
 
 impl<'a> miniserde::Serialize for UpdateLicenseRequestType<'a> {

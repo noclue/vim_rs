@@ -11,7 +11,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct IoFilterManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl IoFilterManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -373,8 +373,8 @@ impl IoFilterManager {
         Ok(result)
     }
 }
-struct InitiateTransitionToVlcmRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct InitiateTransitionToVlcmRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for InitiateTransitionToVlcmRequestType<'a> {
@@ -399,10 +399,10 @@ impl<'b, 'a> miniserde::ser::Map for InitiateTransitionToVlcmRequestTypeSer<'b, 
         }
     }
 }
-struct InstallIoFilterRequestType<'a> {
-    vib_url: &'a str,
-    comp_res: &'a crate::types::structs::ManagedObjectReference,
-    vib_ssl_trust: Option<&'a dyn crate::types::traits::IoFilterManagerSslTrustTrait>,
+pub(crate) struct InstallIoFilterRequestType<'a> {
+    pub(crate) vib_url: &'a str,
+    pub(crate) comp_res: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) vib_ssl_trust: Option<&'a dyn crate::types::traits::IoFilterManagerSslTrustTrait>,
 }
 
 impl<'a> miniserde::Serialize for InstallIoFilterRequestType<'a> {
@@ -434,9 +434,9 @@ impl<'b, 'a> miniserde::ser::Map for InstallIoFilterRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryDisksUsingFilterRequestType<'a> {
-    filter_id: &'a str,
-    comp_res: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct QueryDisksUsingFilterRequestType<'a> {
+    pub(crate) filter_id: &'a str,
+    pub(crate) comp_res: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for QueryDisksUsingFilterRequestType<'a> {
@@ -462,8 +462,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryDisksUsingFilterRequestTypeSer<'b, 'a>
         }
     }
 }
-struct QueryIoFilterInfoRequestType<'a> {
-    comp_res: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct QueryIoFilterInfoRequestType<'a> {
+    pub(crate) comp_res: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for QueryIoFilterInfoRequestType<'a> {
@@ -488,9 +488,9 @@ impl<'b, 'a> miniserde::ser::Map for QueryIoFilterInfoRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryIoFilterIssuesRequestType<'a> {
-    filter_id: &'a str,
-    comp_res: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct QueryIoFilterIssuesRequestType<'a> {
+    pub(crate) filter_id: &'a str,
+    pub(crate) comp_res: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for QueryIoFilterIssuesRequestType<'a> {
@@ -516,9 +516,9 @@ impl<'b, 'a> miniserde::ser::Map for QueryIoFilterIssuesRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ResolveInstallationErrorsOnClusterRequestType<'a> {
-    filter_id: &'a str,
-    cluster: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct ResolveInstallationErrorsOnClusterRequestType<'a> {
+    pub(crate) filter_id: &'a str,
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for ResolveInstallationErrorsOnClusterRequestType<'a> {
@@ -544,9 +544,9 @@ impl<'b, 'a> miniserde::ser::Map for ResolveInstallationErrorsOnClusterRequestTy
         }
     }
 }
-struct ResolveInstallationErrorsOnHostRequestType<'a> {
-    filter_id: &'a str,
-    host: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct ResolveInstallationErrorsOnHostRequestType<'a> {
+    pub(crate) filter_id: &'a str,
+    pub(crate) host: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for ResolveInstallationErrorsOnHostRequestType<'a> {
@@ -572,9 +572,9 @@ impl<'b, 'a> miniserde::ser::Map for ResolveInstallationErrorsOnHostRequestTypeS
         }
     }
 }
-struct UninstallIoFilterRequestType<'a> {
-    filter_id: &'a str,
-    comp_res: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct UninstallIoFilterRequestType<'a> {
+    pub(crate) filter_id: &'a str,
+    pub(crate) comp_res: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for UninstallIoFilterRequestType<'a> {
@@ -600,11 +600,11 @@ impl<'b, 'a> miniserde::ser::Map for UninstallIoFilterRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UpgradeIoFilterRequestType<'a> {
-    filter_id: &'a str,
-    comp_res: &'a crate::types::structs::ManagedObjectReference,
-    vib_url: &'a str,
-    vib_ssl_trust: Option<&'a dyn crate::types::traits::IoFilterManagerSslTrustTrait>,
+pub(crate) struct UpgradeIoFilterRequestType<'a> {
+    pub(crate) filter_id: &'a str,
+    pub(crate) comp_res: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) vib_url: &'a str,
+    pub(crate) vib_ssl_trust: Option<&'a dyn crate::types::traits::IoFilterManagerSslTrustTrait>,
 }
 
 impl<'a> miniserde::Serialize for UpgradeIoFilterRequestType<'a> {

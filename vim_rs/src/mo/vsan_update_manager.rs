@@ -10,7 +10,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VsanUpdateManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VsanUpdateManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -138,14 +138,14 @@ impl VsanUpdateManager {
         }
     }
 }
-struct VsanVibInstallRequestType<'a> {
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
-    vib_specs: Option<&'a [crate::types::structs::VsanVibSpec]>,
-    scan_results: Option<&'a [crate::types::structs::VsanVibScanResult]>,
-    firmware_specs: Option<&'a [crate::types::structs::VsanHclFirmwareUpdateSpec]>,
-    maintenance_spec: Option<&'a crate::types::structs::HostMaintenanceSpec>,
-    rolling: Option<bool>,
-    no_sig_check: Option<bool>,
+pub(crate) struct VsanVibInstallRequestType<'a> {
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) vib_specs: Option<&'a [crate::types::structs::VsanVibSpec]>,
+    pub(crate) scan_results: Option<&'a [crate::types::structs::VsanVibScanResult]>,
+    pub(crate) firmware_specs: Option<&'a [crate::types::structs::VsanHclFirmwareUpdateSpec]>,
+    pub(crate) maintenance_spec: Option<&'a crate::types::structs::HostMaintenanceSpec>,
+    pub(crate) rolling: Option<bool>,
+    pub(crate) no_sig_check: Option<bool>,
 }
 
 impl<'a> miniserde::Serialize for VsanVibInstallRequestType<'a> {
@@ -199,8 +199,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanVibInstallRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct VsanVibInstallPreflightCheckRequestType<'a> {
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct VsanVibInstallPreflightCheckRequestType<'a> {
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for VsanVibInstallPreflightCheckRequestType<'a> {
@@ -230,9 +230,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanVibInstallPreflightCheckRequestTypeSer<
         }
     }
 }
-struct VsanVibScanRequestType<'a> {
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
-    vib_specs: &'a [crate::types::structs::VsanVibSpec],
+pub(crate) struct VsanVibScanRequestType<'a> {
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) vib_specs: &'a [crate::types::structs::VsanVibSpec],
 }
 
 impl<'a> miniserde::Serialize for VsanVibScanRequestType<'a> {

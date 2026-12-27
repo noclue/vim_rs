@@ -13,7 +13,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct SmsStorageManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl SmsStorageManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -798,8 +798,8 @@ impl SmsStorageManager {
         Ok(result)
     }
 }
-struct QueryArrayRequestType<'a> {
-    provider_id: Option<&'a [String]>,
+pub(crate) struct QueryArrayRequestType<'a> {
+    pub(crate) provider_id: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for QueryArrayRequestType<'a> {
@@ -829,8 +829,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryArrayRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryArrayAssociatedWithLunRequestType<'a> {
-    canonical_name: &'a str,
+pub(crate) struct QueryArrayAssociatedWithLunRequestType<'a> {
+    pub(crate) canonical_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for QueryArrayAssociatedWithLunRequestType<'a> {
@@ -855,9 +855,9 @@ impl<'b, 'a> miniserde::ser::Map for QueryArrayAssociatedWithLunRequestTypeSer<'
         }
     }
 }
-struct QueryAssociatedBackingStoragePoolRequestType<'a> {
-    entity_id: Option<&'a str>,
-    entity_type: Option<&'a str>,
+pub(crate) struct QueryAssociatedBackingStoragePoolRequestType<'a> {
+    pub(crate) entity_id: Option<&'a str>,
+    pub(crate) entity_type: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for QueryAssociatedBackingStoragePoolRequestType<'a> {
@@ -891,8 +891,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryAssociatedBackingStoragePoolRequestTyp
         }
     }
 }
-struct QueryDatastoreBackingPoolMappingRequestType<'a> {
-    datastore: &'a [crate::types::structs::ManagedObjectReference],
+pub(crate) struct QueryDatastoreBackingPoolMappingRequestType<'a> {
+    pub(crate) datastore: &'a [crate::types::structs::ManagedObjectReference],
 }
 
 impl<'a> miniserde::Serialize for QueryDatastoreBackingPoolMappingRequestType<'a> {
@@ -917,8 +917,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryDatastoreBackingPoolMappingRequestType
         }
     }
 }
-struct QueryDatastoreCapabilityRequestType<'a> {
-    datastore: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct QueryDatastoreCapabilityRequestType<'a> {
+    pub(crate) datastore: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for QueryDatastoreCapabilityRequestType<'a> {
@@ -943,9 +943,9 @@ impl<'b, 'a> miniserde::ser::Map for QueryDatastoreCapabilityRequestTypeSer<'b, 
         }
     }
 }
-struct QueryDrsMigrationCapabilityForPerformanceRequestType<'a> {
-    src_datastore: &'a crate::types::structs::ManagedObjectReference,
-    dst_datastore: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct QueryDrsMigrationCapabilityForPerformanceRequestType<'a> {
+    pub(crate) src_datastore: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) dst_datastore: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for QueryDrsMigrationCapabilityForPerformanceRequestType<'a> {
@@ -971,8 +971,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryDrsMigrationCapabilityForPerformanceRe
         }
     }
 }
-struct QueryDrsMigrationCapabilityForPerformanceExRequestType<'a> {
-    datastore: &'a [crate::types::structs::ManagedObjectReference],
+pub(crate) struct QueryDrsMigrationCapabilityForPerformanceExRequestType<'a> {
+    pub(crate) datastore: &'a [crate::types::structs::ManagedObjectReference],
 }
 
 impl<'a> miniserde::Serialize for QueryDrsMigrationCapabilityForPerformanceExRequestType<'a> {
@@ -997,8 +997,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryDrsMigrationCapabilityForPerformanceEx
         }
     }
 }
-struct QueryFaultDomainRequestType<'a> {
-    filter: Option<&'a crate::types::structs::FaultDomainFilter>,
+pub(crate) struct QueryFaultDomainRequestType<'a> {
+    pub(crate) filter: Option<&'a crate::types::structs::FaultDomainFilter>,
 }
 
 impl<'a> miniserde::Serialize for QueryFaultDomainRequestType<'a> {
@@ -1028,8 +1028,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryFaultDomainRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryFileSystemAssociatedWithArrayRequestType<'a> {
-    array_id: &'a str,
+pub(crate) struct QueryFileSystemAssociatedWithArrayRequestType<'a> {
+    pub(crate) array_id: &'a str,
 }
 
 impl<'a> miniserde::Serialize for QueryFileSystemAssociatedWithArrayRequestType<'a> {
@@ -1054,9 +1054,9 @@ impl<'b, 'a> miniserde::ser::Map for QueryFileSystemAssociatedWithArrayRequestTy
         }
     }
 }
-struct QueryHostAssociatedWithLunRequestType<'a> {
-    scsi_3_id: &'a str,
-    array_id: &'a str,
+pub(crate) struct QueryHostAssociatedWithLunRequestType<'a> {
+    pub(crate) scsi_3_id: &'a str,
+    pub(crate) array_id: &'a str,
 }
 
 impl<'a> miniserde::Serialize for QueryHostAssociatedWithLunRequestType<'a> {
@@ -1082,8 +1082,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryHostAssociatedWithLunRequestTypeSer<'b
         }
     }
 }
-struct QueryLunAssociatedWithArrayRequestType<'a> {
-    array_id: &'a str,
+pub(crate) struct QueryLunAssociatedWithArrayRequestType<'a> {
+    pub(crate) array_id: &'a str,
 }
 
 impl<'a> miniserde::Serialize for QueryLunAssociatedWithArrayRequestType<'a> {
@@ -1108,9 +1108,9 @@ impl<'b, 'a> miniserde::ser::Map for QueryLunAssociatedWithArrayRequestTypeSer<'
         }
     }
 }
-struct QueryLunAssociatedWithPortRequestType<'a> {
-    port_id: &'a str,
-    array_id: &'a str,
+pub(crate) struct QueryLunAssociatedWithPortRequestType<'a> {
+    pub(crate) port_id: &'a str,
+    pub(crate) array_id: &'a str,
 }
 
 impl<'a> miniserde::Serialize for QueryLunAssociatedWithPortRequestType<'a> {
@@ -1136,9 +1136,9 @@ impl<'b, 'a> miniserde::ser::Map for QueryLunAssociatedWithPortRequestTypeSer<'b
         }
     }
 }
-struct QueryNfsDatastoreAssociatedWithFileSystemRequestType<'a> {
-    file_system_id: &'a str,
-    array_id: &'a str,
+pub(crate) struct QueryNfsDatastoreAssociatedWithFileSystemRequestType<'a> {
+    pub(crate) file_system_id: &'a str,
+    pub(crate) array_id: &'a str,
 }
 
 impl<'a> miniserde::Serialize for QueryNfsDatastoreAssociatedWithFileSystemRequestType<'a> {
@@ -1164,8 +1164,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryNfsDatastoreAssociatedWithFileSystemRe
         }
     }
 }
-struct QueryPortAssociatedWithArrayRequestType<'a> {
-    array_id: &'a str,
+pub(crate) struct QueryPortAssociatedWithArrayRequestType<'a> {
+    pub(crate) array_id: &'a str,
 }
 
 impl<'a> miniserde::Serialize for QueryPortAssociatedWithArrayRequestType<'a> {
@@ -1190,9 +1190,9 @@ impl<'b, 'a> miniserde::ser::Map for QueryPortAssociatedWithArrayRequestTypeSer<
         }
     }
 }
-struct QueryPortAssociatedWithLunRequestType<'a> {
-    scsi_3_id: &'a str,
-    array_id: &'a str,
+pub(crate) struct QueryPortAssociatedWithLunRequestType<'a> {
+    pub(crate) scsi_3_id: &'a str,
+    pub(crate) array_id: &'a str,
 }
 
 impl<'a> miniserde::Serialize for QueryPortAssociatedWithLunRequestType<'a> {
@@ -1218,9 +1218,9 @@ impl<'b, 'a> miniserde::ser::Map for QueryPortAssociatedWithLunRequestTypeSer<'b
         }
     }
 }
-struct QueryPortAssociatedWithProcessorRequestType<'a> {
-    processor_id: &'a str,
-    array_id: &'a str,
+pub(crate) struct QueryPortAssociatedWithProcessorRequestType<'a> {
+    pub(crate) processor_id: &'a str,
+    pub(crate) array_id: &'a str,
 }
 
 impl<'a> miniserde::Serialize for QueryPortAssociatedWithProcessorRequestType<'a> {
@@ -1246,8 +1246,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryPortAssociatedWithProcessorRequestType
         }
     }
 }
-struct QueryProcessorAssociatedWithArrayRequestType<'a> {
-    array_id: &'a str,
+pub(crate) struct QueryProcessorAssociatedWithArrayRequestType<'a> {
+    pub(crate) array_id: &'a str,
 }
 
 impl<'a> miniserde::Serialize for QueryProcessorAssociatedWithArrayRequestType<'a> {
@@ -1272,8 +1272,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryProcessorAssociatedWithArrayRequestTyp
         }
     }
 }
-struct QueryReplicationGroupInfoRequestType<'a> {
-    rg_filter: &'a crate::types::structs::ReplicationGroupFilter,
+pub(crate) struct QueryReplicationGroupInfoRequestType<'a> {
+    pub(crate) rg_filter: &'a crate::types::structs::ReplicationGroupFilter,
 }
 
 impl<'a> miniserde::Serialize for QueryReplicationGroupInfoRequestType<'a> {
@@ -1298,8 +1298,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryReplicationGroupInfoRequestTypeSer<'b,
         }
     }
 }
-struct QueryStorageContainerRequestType<'a> {
-    container_spec: Option<&'a crate::types::structs::StorageContainerSpec>,
+pub(crate) struct QueryStorageContainerRequestType<'a> {
+    pub(crate) container_spec: Option<&'a crate::types::structs::StorageContainerSpec>,
 }
 
 impl<'a> miniserde::Serialize for QueryStorageContainerRequestType<'a> {
@@ -1329,9 +1329,9 @@ impl<'b, 'a> miniserde::ser::Map for QueryStorageContainerRequestTypeSer<'b, 'a>
         }
     }
 }
-struct QueryVmfsDatastoreAssociatedWithLunRequestType<'a> {
-    scsi_3_id: &'a str,
-    array_id: &'a str,
+pub(crate) struct QueryVmfsDatastoreAssociatedWithLunRequestType<'a> {
+    pub(crate) scsi_3_id: &'a str,
+    pub(crate) array_id: &'a str,
 }
 
 impl<'a> miniserde::Serialize for QueryVmfsDatastoreAssociatedWithLunRequestType<'a> {
@@ -1357,8 +1357,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryVmfsDatastoreAssociatedWithLunRequestT
         }
     }
 }
-struct SmsRefreshCaCertificatesAndCrLsRequestType<'a> {
-    provider_id: Option<&'a [String]>,
+pub(crate) struct SmsRefreshCaCertificatesAndCrLsRequestType<'a> {
+    pub(crate) provider_id: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for SmsRefreshCaCertificatesAndCrLsRequestType<'a> {
@@ -1388,8 +1388,8 @@ impl<'b, 'a> miniserde::ser::Map for SmsRefreshCaCertificatesAndCrLsRequestTypeS
         }
     }
 }
-struct RegisterProviderRequestType<'a> {
-    provider_spec: &'a dyn crate::types::traits::SmsProviderSpecTrait,
+pub(crate) struct RegisterProviderRequestType<'a> {
+    pub(crate) provider_spec: &'a dyn crate::types::traits::SmsProviderSpecTrait,
 }
 
 impl<'a> miniserde::Serialize for RegisterProviderRequestType<'a> {
@@ -1414,8 +1414,8 @@ impl<'b, 'a> miniserde::ser::Map for RegisterProviderRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UnregisterProviderRequestType<'a> {
-    provider_id: &'a str,
+pub(crate) struct UnregisterProviderRequestType<'a> {
+    pub(crate) provider_id: &'a str,
 }
 
 impl<'a> miniserde::Serialize for UnregisterProviderRequestType<'a> {
@@ -1440,8 +1440,8 @@ impl<'b, 'a> miniserde::ser::Map for UnregisterProviderRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UpgradeVasaProviderRequestType<'a> {
-    upgrade_spec: &'a crate::types::structs::VasaProviderUpgradeSpec,
+pub(crate) struct UpgradeVasaProviderRequestType<'a> {
+    pub(crate) upgrade_spec: &'a crate::types::structs::VasaProviderUpgradeSpec,
 }
 
 impl<'a> miniserde::Serialize for UpgradeVasaProviderRequestType<'a> {

@@ -14,7 +14,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct ExtensionManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl ExtensionManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -284,8 +284,8 @@ impl ExtensionManager {
         }
     }
 }
-struct FindExtensionRequestType<'a> {
-    extension_key: &'a str,
+pub(crate) struct FindExtensionRequestType<'a> {
+    pub(crate) extension_key: &'a str,
 }
 
 impl<'a> miniserde::Serialize for FindExtensionRequestType<'a> {
@@ -310,8 +310,8 @@ impl<'b, 'a> miniserde::ser::Map for FindExtensionRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryExtensionIpAllocationUsageRequestType<'a> {
-    extension_keys: Option<&'a [String]>,
+pub(crate) struct QueryExtensionIpAllocationUsageRequestType<'a> {
+    pub(crate) extension_keys: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for QueryExtensionIpAllocationUsageRequestType<'a> {
@@ -341,8 +341,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryExtensionIpAllocationUsageRequestTypeS
         }
     }
 }
-struct QueryManagedByRequestType<'a> {
-    extension_key: &'a str,
+pub(crate) struct QueryManagedByRequestType<'a> {
+    pub(crate) extension_key: &'a str,
 }
 
 impl<'a> miniserde::Serialize for QueryManagedByRequestType<'a> {
@@ -367,8 +367,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryManagedByRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RegisterExtensionRequestType<'a> {
-    extension: &'a crate::types::structs::Extension,
+pub(crate) struct RegisterExtensionRequestType<'a> {
+    pub(crate) extension: &'a crate::types::structs::Extension,
 }
 
 impl<'a> miniserde::Serialize for RegisterExtensionRequestType<'a> {
@@ -393,9 +393,9 @@ impl<'b, 'a> miniserde::ser::Map for RegisterExtensionRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct SetExtensionCertificateRequestType<'a> {
-    extension_key: &'a str,
-    certificate_pem: Option<&'a str>,
+pub(crate) struct SetExtensionCertificateRequestType<'a> {
+    pub(crate) extension_key: &'a str,
+    pub(crate) certificate_pem: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for SetExtensionCertificateRequestType<'a> {
@@ -426,9 +426,9 @@ impl<'b, 'a> miniserde::ser::Map for SetExtensionCertificateRequestTypeSer<'b, '
         }
     }
 }
-struct SetPublicKeyRequestType<'a> {
-    extension_key: &'a str,
-    public_key: &'a str,
+pub(crate) struct SetPublicKeyRequestType<'a> {
+    pub(crate) extension_key: &'a str,
+    pub(crate) public_key: &'a str,
 }
 
 impl<'a> miniserde::Serialize for SetPublicKeyRequestType<'a> {
@@ -454,9 +454,9 @@ impl<'b, 'a> miniserde::ser::Map for SetPublicKeyRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct SetServiceAccountRequestType<'a> {
-    extension_key: &'a str,
-    service_account: &'a str,
+pub(crate) struct SetServiceAccountRequestType<'a> {
+    pub(crate) extension_key: &'a str,
+    pub(crate) service_account: &'a str,
 }
 
 impl<'a> miniserde::Serialize for SetServiceAccountRequestType<'a> {
@@ -482,8 +482,8 @@ impl<'b, 'a> miniserde::ser::Map for SetServiceAccountRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UnregisterExtensionRequestType<'a> {
-    extension_key: &'a str,
+pub(crate) struct UnregisterExtensionRequestType<'a> {
+    pub(crate) extension_key: &'a str,
 }
 
 impl<'a> miniserde::Serialize for UnregisterExtensionRequestType<'a> {
@@ -508,8 +508,8 @@ impl<'b, 'a> miniserde::ser::Map for UnregisterExtensionRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UpdateExtensionRequestType<'a> {
-    extension: &'a crate::types::structs::Extension,
+pub(crate) struct UpdateExtensionRequestType<'a> {
+    pub(crate) extension: &'a crate::types::structs::Extension,
 }
 
 impl<'a> miniserde::Serialize for UpdateExtensionRequestType<'a> {

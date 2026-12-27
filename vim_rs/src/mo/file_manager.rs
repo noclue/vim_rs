@@ -33,7 +33,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct FileManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl FileManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -433,10 +433,10 @@ impl FileManager {
         Ok(result)
     }
 }
-struct ChangeOwnerRequestType<'a> {
-    name: &'a str,
-    datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
-    owner: &'a str,
+pub(crate) struct ChangeOwnerRequestType<'a> {
+    pub(crate) name: &'a str,
+    pub(crate) datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) owner: &'a str,
 }
 
 impl<'a> miniserde::Serialize for ChangeOwnerRequestType<'a> {
@@ -468,12 +468,12 @@ impl<'b, 'a> miniserde::ser::Map for ChangeOwnerRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CopyDatastoreFileRequestType<'a> {
-    source_name: &'a str,
-    source_datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
-    destination_name: &'a str,
-    destination_datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
-    force: Option<bool>,
+pub(crate) struct CopyDatastoreFileRequestType<'a> {
+    pub(crate) source_name: &'a str,
+    pub(crate) source_datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) destination_name: &'a str,
+    pub(crate) destination_datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) force: Option<bool>,
 }
 
 impl<'a> miniserde::Serialize for CopyDatastoreFileRequestType<'a> {
@@ -513,9 +513,9 @@ impl<'b, 'a> miniserde::ser::Map for CopyDatastoreFileRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct DeleteDatastoreFileRequestType<'a> {
-    name: &'a str,
-    datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct DeleteDatastoreFileRequestType<'a> {
+    pub(crate) name: &'a str,
+    pub(crate) datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for DeleteDatastoreFileRequestType<'a> {
@@ -546,10 +546,10 @@ impl<'b, 'a> miniserde::ser::Map for DeleteDatastoreFileRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct MakeDirectoryRequestType<'a> {
-    name: &'a str,
-    datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
-    create_parent_directories: Option<bool>,
+pub(crate) struct MakeDirectoryRequestType<'a> {
+    pub(crate) name: &'a str,
+    pub(crate) datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) create_parent_directories: Option<bool>,
 }
 
 impl<'a> miniserde::Serialize for MakeDirectoryRequestType<'a> {
@@ -584,12 +584,12 @@ impl<'b, 'a> miniserde::ser::Map for MakeDirectoryRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct MoveDatastoreFileRequestType<'a> {
-    source_name: &'a str,
-    source_datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
-    destination_name: &'a str,
-    destination_datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
-    force: Option<bool>,
+pub(crate) struct MoveDatastoreFileRequestType<'a> {
+    pub(crate) source_name: &'a str,
+    pub(crate) source_datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) destination_name: &'a str,
+    pub(crate) destination_datacenter: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) force: Option<bool>,
 }
 
 impl<'a> miniserde::Serialize for MoveDatastoreFileRequestType<'a> {
@@ -629,9 +629,9 @@ impl<'b, 'a> miniserde::ser::Map for MoveDatastoreFileRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryFileLockInfoRequestType<'a> {
-    path: &'a str,
-    host: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct QueryFileLockInfoRequestType<'a> {
+    pub(crate) path: &'a str,
+    pub(crate) host: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for QueryFileLockInfoRequestType<'a> {

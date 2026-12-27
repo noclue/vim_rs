@@ -37,7 +37,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct FailoverClusterManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl FailoverClusterManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -152,8 +152,8 @@ impl FailoverClusterManager {
         }
     }
 }
-struct InitiateFailoverRequestType {
-    planned: bool,
+pub(crate) struct InitiateFailoverRequestType {
+    pub(crate) planned: bool,
 }
 
 impl miniserde::Serialize for InitiateFailoverRequestType {
@@ -178,8 +178,8 @@ impl<'b> miniserde::ser::Map for InitiateFailoverRequestTypeSer<'b> {
         }
     }
 }
-struct SetClusterModeRequestType<'a> {
-    mode: &'a str,
+pub(crate) struct SetClusterModeRequestType<'a> {
+    pub(crate) mode: &'a str,
 }
 
 impl<'a> miniserde::Serialize for SetClusterModeRequestType<'a> {

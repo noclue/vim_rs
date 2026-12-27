@@ -70,7 +70,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct PbmProfileProfileManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl PbmProfileProfileManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -657,9 +657,9 @@ impl PbmProfileProfileManager {
         self.client.invoke_void("pbm", "PbmProfileProfileManager", &self.mo_id, "PbmUpdate", Some(&input)).await
     }
 }
-struct PbmAssignDefaultRequirementProfileRequestType<'a> {
-    profile: &'a crate::types::structs::PbmProfileId,
-    datastores: &'a [crate::types::structs::PbmPlacementHub],
+pub(crate) struct PbmAssignDefaultRequirementProfileRequestType<'a> {
+    pub(crate) profile: &'a crate::types::structs::PbmProfileId,
+    pub(crate) datastores: &'a [crate::types::structs::PbmPlacementHub],
 }
 
 impl<'a> miniserde::Serialize for PbmAssignDefaultRequirementProfileRequestType<'a> {
@@ -685,8 +685,8 @@ impl<'b, 'a> miniserde::ser::Map for PbmAssignDefaultRequirementProfileRequestTy
         }
     }
 }
-struct PbmCreateRequestType<'a> {
-    create_spec: &'a crate::types::structs::PbmCapabilityProfileCreateSpec,
+pub(crate) struct PbmCreateRequestType<'a> {
+    pub(crate) create_spec: &'a crate::types::structs::PbmCapabilityProfileCreateSpec,
 }
 
 impl<'a> miniserde::Serialize for PbmCreateRequestType<'a> {
@@ -711,8 +711,8 @@ impl<'b, 'a> miniserde::ser::Map for PbmCreateRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct PbmDeleteRequestType<'a> {
-    profile_id: &'a [crate::types::structs::PbmProfileId],
+pub(crate) struct PbmDeleteRequestType<'a> {
+    pub(crate) profile_id: &'a [crate::types::structs::PbmProfileId],
 }
 
 impl<'a> miniserde::Serialize for PbmDeleteRequestType<'a> {
@@ -737,9 +737,9 @@ impl<'b, 'a> miniserde::ser::Map for PbmDeleteRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct PbmFetchCapabilityMetadataRequestType<'a> {
-    resource_type: Option<&'a crate::types::structs::PbmProfileResourceType>,
-    vendor_uuid: Option<&'a str>,
+pub(crate) struct PbmFetchCapabilityMetadataRequestType<'a> {
+    pub(crate) resource_type: Option<&'a crate::types::structs::PbmProfileResourceType>,
+    pub(crate) vendor_uuid: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for PbmFetchCapabilityMetadataRequestType<'a> {
@@ -773,9 +773,9 @@ impl<'b, 'a> miniserde::ser::Map for PbmFetchCapabilityMetadataRequestTypeSer<'b
         }
     }
 }
-struct PbmFetchCapabilitySchemaRequestType<'a> {
-    vendor_uuid: Option<&'a str>,
-    line_of_service: Option<&'a [String]>,
+pub(crate) struct PbmFetchCapabilitySchemaRequestType<'a> {
+    pub(crate) vendor_uuid: Option<&'a str>,
+    pub(crate) line_of_service: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for PbmFetchCapabilitySchemaRequestType<'a> {
@@ -809,8 +809,8 @@ impl<'b, 'a> miniserde::ser::Map for PbmFetchCapabilitySchemaRequestTypeSer<'b, 
         }
     }
 }
-struct PbmFetchVendorInfoRequestType<'a> {
-    resource_type: Option<&'a crate::types::structs::PbmProfileResourceType>,
+pub(crate) struct PbmFetchVendorInfoRequestType<'a> {
+    pub(crate) resource_type: Option<&'a crate::types::structs::PbmProfileResourceType>,
 }
 
 impl<'a> miniserde::Serialize for PbmFetchVendorInfoRequestType<'a> {
@@ -840,8 +840,8 @@ impl<'b, 'a> miniserde::ser::Map for PbmFetchVendorInfoRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct PbmFindApplicableDefaultProfileRequestType<'a> {
-    datastores: &'a [crate::types::structs::PbmPlacementHub],
+pub(crate) struct PbmFindApplicableDefaultProfileRequestType<'a> {
+    pub(crate) datastores: &'a [crate::types::structs::PbmPlacementHub],
 }
 
 impl<'a> miniserde::Serialize for PbmFindApplicableDefaultProfileRequestType<'a> {
@@ -866,8 +866,8 @@ impl<'b, 'a> miniserde::ser::Map for PbmFindApplicableDefaultProfileRequestTypeS
         }
     }
 }
-struct PbmQueryAssociatedEntitiesRequestType<'a> {
-    profiles: Option<&'a [crate::types::structs::PbmProfileId]>,
+pub(crate) struct PbmQueryAssociatedEntitiesRequestType<'a> {
+    pub(crate) profiles: Option<&'a [crate::types::structs::PbmProfileId]>,
 }
 
 impl<'a> miniserde::Serialize for PbmQueryAssociatedEntitiesRequestType<'a> {
@@ -897,9 +897,9 @@ impl<'b, 'a> miniserde::ser::Map for PbmQueryAssociatedEntitiesRequestTypeSer<'b
         }
     }
 }
-struct PbmQueryAssociatedEntityRequestType<'a> {
-    profile: &'a crate::types::structs::PbmProfileId,
-    entity_type: Option<&'a str>,
+pub(crate) struct PbmQueryAssociatedEntityRequestType<'a> {
+    pub(crate) profile: &'a crate::types::structs::PbmProfileId,
+    pub(crate) entity_type: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for PbmQueryAssociatedEntityRequestType<'a> {
@@ -930,8 +930,8 @@ impl<'b, 'a> miniserde::ser::Map for PbmQueryAssociatedEntityRequestTypeSer<'b, 
         }
     }
 }
-struct PbmQueryAssociatedProfileRequestType<'a> {
-    entity: &'a crate::types::structs::PbmServerObjectRef,
+pub(crate) struct PbmQueryAssociatedProfileRequestType<'a> {
+    pub(crate) entity: &'a crate::types::structs::PbmServerObjectRef,
 }
 
 impl<'a> miniserde::Serialize for PbmQueryAssociatedProfileRequestType<'a> {
@@ -956,8 +956,8 @@ impl<'b, 'a> miniserde::ser::Map for PbmQueryAssociatedProfileRequestTypeSer<'b,
         }
     }
 }
-struct PbmQueryAssociatedProfilesRequestType<'a> {
-    entities: &'a [crate::types::structs::PbmServerObjectRef],
+pub(crate) struct PbmQueryAssociatedProfilesRequestType<'a> {
+    pub(crate) entities: &'a [crate::types::structs::PbmServerObjectRef],
 }
 
 impl<'a> miniserde::Serialize for PbmQueryAssociatedProfilesRequestType<'a> {
@@ -982,8 +982,8 @@ impl<'b, 'a> miniserde::ser::Map for PbmQueryAssociatedProfilesRequestTypeSer<'b
         }
     }
 }
-struct PbmQueryDefaultRequirementProfileRequestType<'a> {
-    hub: &'a crate::types::structs::PbmPlacementHub,
+pub(crate) struct PbmQueryDefaultRequirementProfileRequestType<'a> {
+    pub(crate) hub: &'a crate::types::structs::PbmPlacementHub,
 }
 
 impl<'a> miniserde::Serialize for PbmQueryDefaultRequirementProfileRequestType<'a> {
@@ -1008,8 +1008,8 @@ impl<'b, 'a> miniserde::ser::Map for PbmQueryDefaultRequirementProfileRequestTyp
         }
     }
 }
-struct PbmQueryDefaultRequirementProfilesRequestType<'a> {
-    datastores: &'a [crate::types::structs::PbmPlacementHub],
+pub(crate) struct PbmQueryDefaultRequirementProfilesRequestType<'a> {
+    pub(crate) datastores: &'a [crate::types::structs::PbmPlacementHub],
 }
 
 impl<'a> miniserde::Serialize for PbmQueryDefaultRequirementProfilesRequestType<'a> {
@@ -1034,9 +1034,9 @@ impl<'b, 'a> miniserde::ser::Map for PbmQueryDefaultRequirementProfilesRequestTy
         }
     }
 }
-struct PbmQueryProfileRequestType<'a> {
-    resource_type: &'a crate::types::structs::PbmProfileResourceType,
-    profile_category: Option<&'a str>,
+pub(crate) struct PbmQueryProfileRequestType<'a> {
+    pub(crate) resource_type: &'a crate::types::structs::PbmProfileResourceType,
+    pub(crate) profile_category: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for PbmQueryProfileRequestType<'a> {
@@ -1067,9 +1067,9 @@ impl<'b, 'a> miniserde::ser::Map for PbmQueryProfileRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct PbmQuerySpaceStatsForStorageContainerRequestType<'a> {
-    datastore: &'a crate::types::structs::PbmServerObjectRef,
-    capability_profile_id: Option<&'a [crate::types::structs::PbmProfileId]>,
+pub(crate) struct PbmQuerySpaceStatsForStorageContainerRequestType<'a> {
+    pub(crate) datastore: &'a crate::types::structs::PbmServerObjectRef,
+    pub(crate) capability_profile_id: Option<&'a [crate::types::structs::PbmProfileId]>,
 }
 
 impl<'a> miniserde::Serialize for PbmQuerySpaceStatsForStorageContainerRequestType<'a> {
@@ -1100,8 +1100,8 @@ impl<'b, 'a> miniserde::ser::Map for PbmQuerySpaceStatsForStorageContainerReques
         }
     }
 }
-struct PbmResetDefaultRequirementProfileRequestType<'a> {
-    profile: Option<&'a crate::types::structs::PbmProfileId>,
+pub(crate) struct PbmResetDefaultRequirementProfileRequestType<'a> {
+    pub(crate) profile: Option<&'a crate::types::structs::PbmProfileId>,
 }
 
 impl<'a> miniserde::Serialize for PbmResetDefaultRequirementProfileRequestType<'a> {
@@ -1131,8 +1131,8 @@ impl<'b, 'a> miniserde::ser::Map for PbmResetDefaultRequirementProfileRequestTyp
         }
     }
 }
-struct PbmRetrieveContentRequestType<'a> {
-    profile_ids: &'a [crate::types::structs::PbmProfileId],
+pub(crate) struct PbmRetrieveContentRequestType<'a> {
+    pub(crate) profile_ids: &'a [crate::types::structs::PbmProfileId],
 }
 
 impl<'a> miniserde::Serialize for PbmRetrieveContentRequestType<'a> {
@@ -1157,9 +1157,9 @@ impl<'b, 'a> miniserde::ser::Map for PbmRetrieveContentRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct PbmUpdateRequestType<'a> {
-    profile_id: &'a crate::types::structs::PbmProfileId,
-    update_spec: &'a crate::types::structs::PbmCapabilityProfileUpdateSpec,
+pub(crate) struct PbmUpdateRequestType<'a> {
+    pub(crate) profile_id: &'a crate::types::structs::PbmProfileId,
+    pub(crate) update_spec: &'a crate::types::structs::PbmCapabilityProfileUpdateSpec,
 }
 
 impl<'a> miniserde::Serialize for PbmUpdateRequestType<'a> {

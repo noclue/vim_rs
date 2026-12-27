@@ -14,7 +14,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct ClusterComputeResource {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl ClusterComputeResource {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -1585,11 +1585,11 @@ impl ClusterComputeResource {
         }
     }
 }
-struct AddHostRequestType<'a> {
-    spec: &'a crate::types::structs::HostConnectSpec,
-    as_connected: bool,
-    resource_pool: Option<&'a crate::types::structs::ManagedObjectReference>,
-    license: Option<&'a str>,
+pub(crate) struct AddHostRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::HostConnectSpec,
+    pub(crate) as_connected: bool,
+    pub(crate) resource_pool: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) license: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for AddHostRequestType<'a> {
@@ -1625,8 +1625,8 @@ impl<'b, 'a> miniserde::ser::Map for AddHostRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ApplyRecommendationRequestType<'a> {
-    key: &'a str,
+pub(crate) struct ApplyRecommendationRequestType<'a> {
+    pub(crate) key: &'a str,
 }
 
 impl<'a> miniserde::Serialize for ApplyRecommendationRequestType<'a> {
@@ -1651,8 +1651,8 @@ impl<'b, 'a> miniserde::ser::Map for ApplyRecommendationRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CancelRecommendationRequestType<'a> {
-    key: &'a str,
+pub(crate) struct CancelRecommendationRequestType<'a> {
+    pub(crate) key: &'a str,
 }
 
 impl<'a> miniserde::Serialize for CancelRecommendationRequestType<'a> {
@@ -1677,9 +1677,9 @@ impl<'b, 'a> miniserde::ser::Map for CancelRecommendationRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct ConfigureHciRequestType<'a> {
-    cluster_spec: &'a crate::types::structs::ClusterComputeResourceHciConfigSpec,
-    host_inputs: Option<&'a [crate::types::structs::ClusterComputeResourceHostConfigurationInput]>,
+pub(crate) struct ConfigureHciRequestType<'a> {
+    pub(crate) cluster_spec: &'a crate::types::structs::ClusterComputeResourceHciConfigSpec,
+    pub(crate) host_inputs: Option<&'a [crate::types::structs::ClusterComputeResourceHostConfigurationInput]>,
 }
 
 impl<'a> miniserde::Serialize for ConfigureHciRequestType<'a> {
@@ -1710,8 +1710,8 @@ impl<'b, 'a> miniserde::ser::Map for ConfigureHciRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct EnableNetworkBootRequestType<'a> {
-    network_boot_mode: &'a str,
+pub(crate) struct EnableNetworkBootRequestType<'a> {
+    pub(crate) network_boot_mode: &'a str,
 }
 
 impl<'a> miniserde::Serialize for EnableNetworkBootRequestType<'a> {
@@ -1736,10 +1736,10 @@ impl<'b, 'a> miniserde::ser::Map for EnableNetworkBootRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ClusterEnterMaintenanceModeRequestType<'a> {
-    host: &'a [crate::types::structs::ManagedObjectReference],
-    option: Option<&'a [Box<dyn crate::types::traits::OptionValueTrait>]>,
-    info: Option<&'a crate::types::structs::ClusterComputeResourceMaintenanceInfo>,
+pub(crate) struct ClusterEnterMaintenanceModeRequestType<'a> {
+    pub(crate) host: &'a [crate::types::structs::ManagedObjectReference],
+    pub(crate) option: Option<&'a [Box<dyn crate::types::traits::OptionValueTrait>]>,
+    pub(crate) info: Option<&'a crate::types::structs::ClusterComputeResourceMaintenanceInfo>,
 }
 
 impl<'a> miniserde::Serialize for ClusterEnterMaintenanceModeRequestType<'a> {
@@ -1774,9 +1774,9 @@ impl<'b, 'a> miniserde::ser::Map for ClusterEnterMaintenanceModeRequestTypeSer<'
         }
     }
 }
-struct ExtendHciRequestType<'a> {
-    host_inputs: Option<&'a [crate::types::structs::ClusterComputeResourceHostConfigurationInput]>,
-    v_san_config_spec: Option<&'a dyn crate::types::traits::SddcBaseTrait>,
+pub(crate) struct ExtendHciRequestType<'a> {
+    pub(crate) host_inputs: Option<&'a [crate::types::structs::ClusterComputeResourceHostConfigurationInput]>,
+    pub(crate) v_san_config_spec: Option<&'a dyn crate::types::traits::SddcBaseTrait>,
 }
 
 impl<'a> miniserde::Serialize for ExtendHciRequestType<'a> {
@@ -1810,8 +1810,8 @@ impl<'b, 'a> miniserde::ser::Map for ExtendHciRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct FindRulesForVmRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct FindRulesForVmRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for FindRulesForVmRequestType<'a> {
@@ -1836,9 +1836,9 @@ impl<'b, 'a> miniserde::ser::Map for FindRulesForVmRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct MoveHostIntoRequestType<'a> {
-    host: &'a crate::types::structs::ManagedObjectReference,
-    resource_pool: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct MoveHostIntoRequestType<'a> {
+    pub(crate) host: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) resource_pool: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for MoveHostIntoRequestType<'a> {
@@ -1869,8 +1869,8 @@ impl<'b, 'a> miniserde::ser::Map for MoveHostIntoRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct MoveIntoRequestType<'a> {
-    host: &'a [crate::types::structs::ManagedObjectReference],
+pub(crate) struct MoveIntoRequestType<'a> {
+    pub(crate) host: &'a [crate::types::structs::ManagedObjectReference],
 }
 
 impl<'a> miniserde::Serialize for MoveIntoRequestType<'a> {
@@ -1895,8 +1895,8 @@ impl<'b, 'a> miniserde::ser::Map for MoveIntoRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct PlaceVmRequestType<'a> {
-    placement_spec: &'a crate::types::structs::PlacementSpec,
+pub(crate) struct PlaceVmRequestType<'a> {
+    pub(crate) placement_spec: &'a crate::types::structs::PlacementSpec,
 }
 
 impl<'a> miniserde::Serialize for PlaceVmRequestType<'a> {
@@ -1921,9 +1921,9 @@ impl<'b, 'a> miniserde::ser::Map for PlaceVmRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RecommendHostsForVmRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    pool: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct RecommendHostsForVmRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) pool: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for RecommendHostsForVmRequestType<'a> {
@@ -1954,9 +1954,9 @@ impl<'b, 'a> miniserde::ser::Map for RecommendHostsForVmRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ReconfigureClusterRequestType<'a> {
-    spec: &'a crate::types::structs::ClusterConfigSpec,
-    modify: bool,
+pub(crate) struct ReconfigureClusterRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::ClusterConfigSpec,
+    pub(crate) modify: bool,
 }
 
 impl<'a> miniserde::Serialize for ReconfigureClusterRequestType<'a> {
@@ -1982,9 +1982,9 @@ impl<'b, 'a> miniserde::ser::Map for ReconfigureClusterRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ReconfigureComputeResourceRequestType<'a> {
-    spec: &'a dyn crate::types::traits::ComputeResourceConfigSpecTrait,
-    modify: bool,
+pub(crate) struct ReconfigureComputeResourceRequestType<'a> {
+    pub(crate) spec: &'a dyn crate::types::traits::ComputeResourceConfigSpecTrait,
+    pub(crate) modify: bool,
 }
 
 impl<'a> miniserde::Serialize for ReconfigureComputeResourceRequestType<'a> {
@@ -2010,8 +2010,8 @@ impl<'b, 'a> miniserde::ser::Map for ReconfigureComputeResourceRequestTypeSer<'b
         }
     }
 }
-struct RenameRequestType<'a> {
-    new_name: &'a str,
+pub(crate) struct RenameRequestType<'a> {
+    pub(crate) new_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for RenameRequestType<'a> {
@@ -2036,9 +2036,9 @@ impl<'b, 'a> miniserde::ser::Map for RenameRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct SetCryptoModeRequestType<'a> {
-    crypto_mode: &'a str,
-    policy: Option<&'a crate::types::structs::ClusterComputeResourceCryptoModePolicy>,
+pub(crate) struct SetCryptoModeRequestType<'a> {
+    pub(crate) crypto_mode: &'a str,
+    pub(crate) policy: Option<&'a crate::types::structs::ClusterComputeResourceCryptoModePolicy>,
 }
 
 impl<'a> miniserde::Serialize for SetCryptoModeRequestType<'a> {
@@ -2069,9 +2069,9 @@ impl<'b, 'a> miniserde::ser::Map for SetCryptoModeRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct SetCustomValueRequestType<'a> {
-    key: &'a str,
-    value: &'a str,
+pub(crate) struct SetCustomValueRequestType<'a> {
+    pub(crate) key: &'a str,
+    pub(crate) value: &'a str,
 }
 
 impl<'a> miniserde::Serialize for SetCustomValueRequestType<'a> {
@@ -2097,9 +2097,9 @@ impl<'b, 'a> miniserde::ser::Map for SetCustomValueRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ValidateHciConfigurationRequestType<'a> {
-    hci_config_spec: Option<&'a crate::types::structs::ClusterComputeResourceHciConfigSpec>,
-    hosts: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+pub(crate) struct ValidateHciConfigurationRequestType<'a> {
+    pub(crate) hci_config_spec: Option<&'a crate::types::structs::ClusterComputeResourceHciConfigSpec>,
+    pub(crate) hosts: Option<&'a [crate::types::structs::ManagedObjectReference]>,
 }
 
 impl<'a> miniserde::Serialize for ValidateHciConfigurationRequestType<'a> {

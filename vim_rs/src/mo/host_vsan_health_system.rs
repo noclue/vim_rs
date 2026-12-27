@@ -14,7 +14,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HostVsanHealthSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HostVsanHealthSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -705,9 +705,9 @@ impl HostVsanHealthSystem {
         Ok(result)
     }
 }
-struct VsanHostCleanupVmdkLoadTestRequestType<'a> {
-    runname: &'a str,
-    specs: Option<&'a [crate::types::structs::VsanVmdkLoadTestSpec]>,
+pub(crate) struct VsanHostCleanupVmdkLoadTestRequestType<'a> {
+    pub(crate) runname: &'a str,
+    pub(crate) specs: Option<&'a [crate::types::structs::VsanVmdkLoadTestSpec]>,
 }
 
 impl<'a> miniserde::Serialize for VsanHostCleanupVmdkLoadTestRequestType<'a> {
@@ -738,8 +738,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanHostCleanupVmdkLoadTestRequestTypeSer<'
         }
     }
 }
-struct VsanHostCreateVmHealthTestRequestType {
-    timeout: i32,
+pub(crate) struct VsanHostCreateVmHealthTestRequestType {
+    pub(crate) timeout: i32,
 }
 
 impl miniserde::Serialize for VsanHostCreateVmHealthTestRequestType {
@@ -764,8 +764,8 @@ impl<'b> miniserde::ser::Map for VsanHostCreateVmHealthTestRequestTypeSer<'b> {
         }
     }
 }
-struct VsanFlashScsiControllerFirmwareRequestType<'a> {
-    spec: &'a crate::types::structs::VsanHclFirmwareUpdateSpec,
+pub(crate) struct VsanFlashScsiControllerFirmwareRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::VsanHclFirmwareUpdateSpec,
 }
 
 impl<'a> miniserde::Serialize for VsanFlashScsiControllerFirmwareRequestType<'a> {
@@ -790,9 +790,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanFlashScsiControllerFirmwareRequestTypeS
         }
     }
 }
-struct VsanGetHclInfoRequestType {
-    include_vendor_info: Option<bool>,
-    vsan_esa_eligible_disks_only: Option<bool>,
+pub(crate) struct VsanGetHclInfoRequestType {
+    pub(crate) include_vendor_info: Option<bool>,
+    pub(crate) vsan_esa_eligible_disks_only: Option<bool>,
 }
 
 impl miniserde::Serialize for VsanGetHclInfoRequestType {
@@ -826,9 +826,9 @@ impl<'b> miniserde::ser::Map for VsanGetHclInfoRequestTypeSer<'b> {
         }
     }
 }
-struct VsanHostPrepareVmdkLoadTestRequestType<'a> {
-    runname: &'a str,
-    specs: &'a [crate::types::structs::VsanVmdkLoadTestSpec],
+pub(crate) struct VsanHostPrepareVmdkLoadTestRequestType<'a> {
+    pub(crate) runname: &'a str,
+    pub(crate) specs: &'a [crate::types::structs::VsanVmdkLoadTestSpec],
 }
 
 impl<'a> miniserde::Serialize for VsanHostPrepareVmdkLoadTestRequestType<'a> {
@@ -854,10 +854,10 @@ impl<'b, 'a> miniserde::ser::Map for VsanHostPrepareVmdkLoadTestRequestTypeSer<'
         }
     }
 }
-struct VsanHostQueryAdvCfgRequestType<'a> {
-    options: &'a [String],
-    include_all_adv_options: Option<bool>,
-    non_default_only: Option<bool>,
+pub(crate) struct VsanHostQueryAdvCfgRequestType<'a> {
+    pub(crate) options: &'a [String],
+    pub(crate) include_all_adv_options: Option<bool>,
+    pub(crate) non_default_only: Option<bool>,
 }
 
 impl<'a> miniserde::Serialize for VsanHostQueryAdvCfgRequestType<'a> {
@@ -892,8 +892,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanHostQueryAdvCfgRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct VsanHostQueryCheckLimitsRequestType<'a> {
-    spec: Option<&'a crate::types::structs::VsanHostQueryCheckLimitsSpec>,
+pub(crate) struct VsanHostQueryCheckLimitsRequestType<'a> {
+    pub(crate) spec: Option<&'a crate::types::structs::VsanHostQueryCheckLimitsSpec>,
 }
 
 impl<'a> miniserde::Serialize for VsanHostQueryCheckLimitsRequestType<'a> {
@@ -923,8 +923,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanHostQueryCheckLimitsRequestTypeSer<'b, 
         }
     }
 }
-struct VsanHostQueryHostInfoByUuidsRequestType<'a> {
-    uuids: &'a [String],
+pub(crate) struct VsanHostQueryHostInfoByUuidsRequestType<'a> {
+    pub(crate) uuids: &'a [String],
 }
 
 impl<'a> miniserde::Serialize for VsanHostQueryHostInfoByUuidsRequestType<'a> {
@@ -949,12 +949,12 @@ impl<'b, 'a> miniserde::ser::Map for VsanHostQueryHostInfoByUuidsRequestTypeSer<
         }
     }
 }
-struct VsanHostQueryObjectHealthSummaryRequestType<'a> {
-    obj_uuids: Option<&'a [String]>,
-    include_obj_uuids: Option<bool>,
-    local_host_only: Option<bool>,
-    include_non_compliance_obj_detail: Option<bool>,
-    spec: Option<&'a crate::types::structs::VsanHealthQuerySpec>,
+pub(crate) struct VsanHostQueryObjectHealthSummaryRequestType<'a> {
+    pub(crate) obj_uuids: Option<&'a [String]>,
+    pub(crate) include_obj_uuids: Option<bool>,
+    pub(crate) local_host_only: Option<bool>,
+    pub(crate) include_non_compliance_obj_detail: Option<bool>,
+    pub(crate) spec: Option<&'a crate::types::structs::VsanHealthQuerySpec>,
 }
 
 impl<'a> miniserde::Serialize for VsanHostQueryObjectHealthSummaryRequestType<'a> {
@@ -1000,11 +1000,11 @@ impl<'b, 'a> miniserde::ser::Map for VsanHostQueryObjectHealthSummaryRequestType
         }
     }
 }
-struct VsanHostQueryRunIperfClientRequestType<'a> {
-    multicast: bool,
-    server_ip: &'a str,
-    duration_sec: Option<i32>,
-    spec: Option<&'a crate::types::structs::VsanIperfClientSpec>,
+pub(crate) struct VsanHostQueryRunIperfClientRequestType<'a> {
+    pub(crate) multicast: bool,
+    pub(crate) server_ip: &'a str,
+    pub(crate) duration_sec: Option<i32>,
+    pub(crate) spec: Option<&'a crate::types::structs::VsanIperfClientSpec>,
 }
 
 impl<'a> miniserde::Serialize for VsanHostQueryRunIperfClientRequestType<'a> {
@@ -1040,10 +1040,10 @@ impl<'b, 'a> miniserde::ser::Map for VsanHostQueryRunIperfClientRequestTypeSer<'
         }
     }
 }
-struct VsanHostQueryRunIperfServerRequestType<'a> {
-    multicast: bool,
-    server_ip: Option<&'a str>,
-    duration_sec: Option<i32>,
+pub(crate) struct VsanHostQueryRunIperfServerRequestType<'a> {
+    pub(crate) multicast: bool,
+    pub(crate) server_ip: Option<&'a str>,
+    pub(crate) duration_sec: Option<i32>,
 }
 
 impl<'a> miniserde::Serialize for VsanHostQueryRunIperfServerRequestType<'a> {
@@ -1078,9 +1078,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanHostQueryRunIperfServerRequestTypeSer<'
         }
     }
 }
-struct VsanHostQuerySmartStatsRequestType<'a> {
-    disks: Option<&'a [String]>,
-    include_all_disks: Option<bool>,
+pub(crate) struct VsanHostQuerySmartStatsRequestType<'a> {
+    pub(crate) disks: Option<&'a [String]>,
+    pub(crate) include_all_disks: Option<bool>,
 }
 
 impl<'a> miniserde::Serialize for VsanHostQuerySmartStatsRequestType<'a> {
@@ -1114,11 +1114,11 @@ impl<'b, 'a> miniserde::ser::Map for VsanHostQuerySmartStatsRequestTypeSer<'b, '
         }
     }
 }
-struct VsanHostQueryVerifyNetworkSettingsRequestType<'a> {
-    peers: Option<&'a [String]>,
-    robo_stretched_cluster_witnesses: Option<&'a [String]>,
-    v_motion_peers: Option<&'a [String]>,
-    spec: Option<&'a crate::types::structs::VsanHealthQuerySpec>,
+pub(crate) struct VsanHostQueryVerifyNetworkSettingsRequestType<'a> {
+    pub(crate) peers: Option<&'a [String]>,
+    pub(crate) robo_stretched_cluster_witnesses: Option<&'a [String]>,
+    pub(crate) v_motion_peers: Option<&'a [String]>,
+    pub(crate) spec: Option<&'a crate::types::structs::VsanHealthQuerySpec>,
 }
 
 impl<'a> miniserde::Serialize for VsanHostQueryVerifyNetworkSettingsRequestType<'a> {
@@ -1160,8 +1160,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanHostQueryVerifyNetworkSettingsRequestTy
         }
     }
 }
-struct VsanHostQueryHealthSystemVersionRequestType {
-    display_version: Option<bool>,
+pub(crate) struct VsanHostQueryHealthSystemVersionRequestType {
+    pub(crate) display_version: Option<bool>,
 }
 
 impl miniserde::Serialize for VsanHostQueryHealthSystemVersionRequestType {
@@ -1191,9 +1191,9 @@ impl<'b> miniserde::ser::Map for VsanHostQueryHealthSystemVersionRequestTypeSer<
         }
     }
 }
-struct VsanHostRepairImmediateObjectsRequestType<'a> {
-    uuids: Option<&'a [String]>,
-    repair_type: Option<&'a str>,
+pub(crate) struct VsanHostRepairImmediateObjectsRequestType<'a> {
+    pub(crate) uuids: Option<&'a [String]>,
+    pub(crate) repair_type: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for VsanHostRepairImmediateObjectsRequestType<'a> {
@@ -1227,10 +1227,10 @@ impl<'b, 'a> miniserde::ser::Map for VsanHostRepairImmediateObjectsRequestTypeSe
         }
     }
 }
-struct VsanHostRunVmdkLoadTestRequestType<'a> {
-    runname: &'a str,
-    duration_sec: i32,
-    specs: &'a [crate::types::structs::VsanVmdkLoadTestSpec],
+pub(crate) struct VsanHostRunVmdkLoadTestRequestType<'a> {
+    pub(crate) runname: &'a str,
+    pub(crate) duration_sec: i32,
+    pub(crate) specs: &'a [crate::types::structs::VsanVmdkLoadTestSpec],
 }
 
 impl<'a> miniserde::Serialize for VsanHostRunVmdkLoadTestRequestType<'a> {
@@ -1257,11 +1257,11 @@ impl<'b, 'a> miniserde::ser::Map for VsanHostRunVmdkLoadTestRequestTypeSer<'b, '
         }
     }
 }
-struct VsanStartProactiveRebalanceRequestType {
-    time_span: Option<i32>,
-    variance_threshold: Option<f32>,
-    time_threshold: Option<i32>,
-    rate_threshold: Option<i32>,
+pub(crate) struct VsanStartProactiveRebalanceRequestType {
+    pub(crate) time_span: Option<i32>,
+    pub(crate) variance_threshold: Option<f32>,
+    pub(crate) time_threshold: Option<i32>,
+    pub(crate) rate_threshold: Option<i32>,
 }
 
 impl miniserde::Serialize for VsanStartProactiveRebalanceRequestType {
@@ -1303,8 +1303,8 @@ impl<'b> miniserde::ser::Map for VsanStartProactiveRebalanceRequestTypeSer<'b> {
         }
     }
 }
-struct VsanWaitForVsanHealthGenerationIdChangeRequestType {
-    timeout: i32,
+pub(crate) struct VsanWaitForVsanHealthGenerationIdChangeRequestType {
+    pub(crate) timeout: i32,
 }
 
 impl miniserde::Serialize for VsanWaitForVsanHealthGenerationIdChangeRequestType {
