@@ -30,13 +30,15 @@ Everything else on the old type that was **only** `pub(crate)` in 0.4.0 (`get_re
 
 ### `JsonClient`
 
-The former concrete `Client` struct: VI JSON base URL, Hello negotiation, `vmware-api-session-id`, JSON faults, JSON logout in `Drop`.
-
-Built only from `ClientBuilder::build` (or the JSON branch of **Auto**). Wrapped as `Arc::new(Client { inner: arc_json })` for the handle users store.
+VI JSON API: release negotiation, JSON calls and faults. Built only from `ClientBuilder::build` (or the JSON branch of **Auto**).
 
 ### `SoapClient`
 
-Defined under the crate-private `xml::client` module. Cookie-based SOAP to `/sdk`, built only from `ClientBuilder::build` with `TransportMode::Soap` or **Auto** (when the `xml` feature is enabled).
+Defined under the crate-private `xml::client` module. SOAP to `/sdk`, built only from `ClientBuilder::build` with `TransportMode::Soap` or **Auto** (when the `xml` feature is enabled).
+
+### `vc_core::Connection`
+
+Both send through a connection, which owns the HTTP stack, the user agent and the sessions. `Client::connection` returns it, and `ClientBuilder::from_connection` starts with one that already exists.
 
 ---
 
@@ -65,14 +67,11 @@ The public `Client` **also** implements `VimClient` by delegating to its `inner:
 
 Call **`client.close().await`** to end the vSphere session. `close` is non-consuming and idempotent: live `Arc` clones of the handle are fine; a second `close` is `Ok` and does not send another Logout.
 
-The **facade** `Client` has **no** `Drop` implementation. Logout from the destructor is a compatibility fallback:
+The session belongs to the connection, so `close` ends it for every client on it, also those for the Automation API. If `close` was never called, dropping the last clone of the connection logs out.
 
-- **JSON client (`JsonClient`, crate-private)**: `SessionManager.Logout` over the VI JSON API.
-- **SOAP client (`SoapClient`, crate-private)**: SOAP `Logout`.
+That fallback runs only on a **multi-thread** Tokio runtime (with the reqwest transport). On a `current_thread` runtime (or with no Tokio handle), Drop **warns** and does not panic. Call `close` at shutdown.
 
-That fallback runs only on a **multi-thread** Tokio runtime when `close` was never called and the last inner `Arc` is dropped. On a `current_thread` runtime (or with no Tokio handle), Drop **warns** and does not panic. Call `close` at shutdown.
-
-Dropping `Arc<Client>` only drops the facade shell; the inner `Arc<dyn VimClient>` is decremented. When that count hits zero, the concrete type’s `Drop` runs (the fallback above).
+A clone of the connection that you keep, or a second client on it, keeps the session alive when a client is dropped.
 
 Stop PropertyCollector waiters (`Monitor::cancel_wait`, `TaskTracker::shutdown`) and `CacheManager::destroy().await` **before** `close`.
 

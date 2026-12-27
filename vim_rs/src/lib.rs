@@ -36,11 +36,20 @@
 //!
 //! The **`default-client`** feature (on by default) builds a `reqwest` client
 //! that uses **rustls**. To supply your own TLS stack, set
-//! `default-features = false` and call `ClientBuilder::new(server, http_client)`.
+//! `default-features = false, features = ["reqwest"]` and pass a client to
+//! `ClientBuilder::http_client`. For another HTTP library, leave out `reqwest` and use
+//! `ClientBuilder::http_transport`.
 //!
 //! Call [`Client::close`](core::client::Client::close) at shutdown. If `close`
-//! was never called, dropping the last inner handle still logs out on a
+//! was never called, dropping the last user of the connection still logs out on a
 //! multi-thread Tokio runtime and warns on `current_thread`.
+//!
+//! ## One connection for both APIs
+//!
+//! `vc_auto`, the client for the vSphere Automation API, can use the same connection. From
+//! vCenter 8.0 U3 it also uses the same session: pass
+//! [`Client::connection`](core::client::Client::connection) to it, or start with a
+//! [`vc_core::Connection`] and [`Client::from_connection`](core::client::Client::from_connection).
 //!
 //! ## Managed objects
 //!
@@ -87,7 +96,8 @@
 //!
 //! | Feature | Default | Effect |
 //! |---------|---------|--------|
-//! | `default-client` | on | `reqwest` client with rustls. |
+//! | `default-client` | on | `reqwest` client with rustls. Enables `reqwest`. |
+//! | `reqwest` | on | `ClientBuilder::http_client` for your own `reqwest` client, and `TaskTracker`. |
 //! | `xml` | off | Experimental SOAP/XML. About +500 KB release binary size and +30–40% debug build time. Core VIM only. |
 //! | `defaults` | off | `Default` for generated types. Large extra generated source and compile time. |
 //! | `vcsim_compat` | off | Tolerant SOAP parsing for govc vcsim. Requires `xml`. |
@@ -111,6 +121,8 @@
 // (Without this, `vim_rs::` resolves only as an external crate path.)
 extern crate self as vim_rs;
 
+/// Connection and HTTP types, shared with the client for the Automation API.
+pub use vc_core;
 pub use vim_macros::vim_retrievable;
 pub use vim_macros::vim_updatable;
 

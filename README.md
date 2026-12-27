@@ -43,6 +43,7 @@ The [crate guide](vim_rs/README.md) is the developer walkthrough: your own TLS s
 | Feature | Default | Cost |
 |---------|---------|------|
 | `default-client` | on | Builds a `reqwest` client with **rustls** (reqwest 0.13). Turn it off to bring your own TLS stack. |
+| `reqwest` | on | `ClientBuilder::http_client` for your own `reqwest` client, and `TaskTracker`. |
 | `xml` | off | Experimental SOAP/XML transport. About **+500 KB** on a release binary and about **+30–40%** debug build time. |
 | `defaults` | off | `Default` for generated types, so struct-update syntax works. Adds a large amount of generated code and compile time. |
 | `vcsim_compat` | off | Tolerant SOAP parsing for [govc vcsim](https://github.com/vmware/govmomi). Requires `xml`. |

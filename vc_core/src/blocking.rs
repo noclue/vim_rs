@@ -69,6 +69,11 @@ impl ConnectionBuilder {
         Self(self.0.locale(locale))
     }
 
+    /// See [`crate::ConnectionBuilder::separate_sessions`].
+    pub fn separate_sessions(self, separate: bool) -> Self {
+        Self(self.0.separate_sessions(separate))
+    }
+
     /// See [`crate::ConnectionBuilder::session`].
     pub fn session(self, api: Api, id: &str) -> Self {
         Self(self.0.session(api, id))

@@ -8,7 +8,7 @@
 //!
 //! Requires GOVC_URL, GOVC_USERNAME, GOVC_PASSWORD env vars.
 
-#![cfg(feature = "xml")]
+#![cfg(all(feature = "xml", feature = "default-client"))]
 
 use vim_rs::core::client::{ClientBuilder, TransportMode, VimClient};
 use vim_rs::mo::{PropertyCollector, SessionManager};

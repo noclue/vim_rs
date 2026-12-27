@@ -1,6 +1,6 @@
 # One connection, any HTTP stack: `vc_core`, sans-I/O and `ureq` for `vim_rs`
 
-**Revised 26 December 2026.** Covers phases 5–7 of the [master plan](vc_automation-spec.md) and wins where the two differ. Work orders A1, A2, B1 and B2 are implemented.
+**Revised 26 December 2026.** Covers phases 5–7 of the [master plan](vc_automation-spec.md) and wins where the two differ. Work orders A1, A2, B1, B2 and C1 are implemented.
 
 **If you implement this:** take one work order from §10 at a time. The decisions in §2 are final. Signatures shown in Rust are binding; names marked *internal* may change. If the code contradicts a decision or a binding signature, stop and report it. For smaller gaps, choose the simplest behavior that keeps today's, and mention it in the review.
 
@@ -176,6 +176,8 @@ impl ConnectionBuilder {
     pub fn app_details(self, name: &str, version: &str) -> Self;
     /// `en`, `en_US` or `en-US`. Default: `en_US`. For both APIs.
     pub fn locale(self, locale: &str) -> Self;
+    /// Never share a session, whatever the server can do. For testing the case before 8.0 U3.
+    pub fn separate_sessions(self, separate: bool) -> Self;
     /// A session opened elsewhere. Never logged out by us.
     pub fn session(self, api: Api, id: &str) -> Self;
     pub fn build(self) -> Result<Connection, Error>;                  // no network traffic
@@ -265,7 +267,7 @@ pub const RELEASES: &[&str] = &["9.1.0.0", "9.0.0.0", "8.0.3.1", "8.0.3.0", "8.0
 - The generator fails if the list is missing or empty, its first entry isn't `info.version`, or 8.0.3.0 or 8.0.1.0 isn't in it.
 
 **Replacing a session** (`__start_session`):
-- If both slots hold the same `Arc<Session>` and the new session is a `Header` one, both get it. A `SoapCookie` session only ever goes into the VIM slot. A new login through either API then serves the clients of both.
+- If both slots hold the same `Arc<Session>` and the new session is a `Header` one, both get it. The other slot also gets it if the server is known to share sessions and that slot has no session ID: a VIM client that lost its session is then served by `conn.login`, even if no Automation client was attached before. A `SoapCookie` session only ever goes into the VIM slot. A new login through either API then serves the clients of both.
 - The new session has its own logout request. So a lost injected session can be followed by one that we own.
 - There is one VIM slot. If it holds an active session of the other kind, JSON or SOAP, the result is `Error::Argument`: use a second connection for the other protocol.
 
@@ -281,7 +283,7 @@ A server newer than our list, such as a future 9.1.2.1, needs no update here: it
 | 200 with an empty release, or 4xx | separate (`hello` itself exists only since 8.0.2) |
 | 5xx or a transport error | returned as an error and not remembered |
 
-A single-API application never sends this request.
+A single-API application never sends this request. With `separate_sessions(true)` the answer is always "separate", nothing is asked, and `__note_release` doesn't change it.
 
 **`__attach(api, kind)`** runs when a client is created on a connection:
 1. The slot has a session ID of this kind: done.
@@ -825,7 +827,7 @@ One order, one review, one local commit, with all tests passing. Start the next 
 ### C1. `vim_rs` JSON on `Connection`
 - **Files:** `vim_rs/src/core/{client,wire_log,error}.rs`, `perf/client.rs` (`is_fatal`), `lib.rs`, `Cargo.toml`, `tls_rustls_only/`, `README.md`, `CHANGELOG.md`.
 - **Also build:** `examples/` (`snippets`, `vtui`, `perf-catalog`) and `mcp/evals/scaffold`, which use `vim_rs` by path. Add the new feature combinations to `cargo-deny.yml` and `vim-rs-tests.yml`.
-- **Do:** `JsonClient`, `ClientBuilder`, `from_connection`, errors and features as in §4, §5 and §9. SOAP may stay on `reqwest` until D1, behind `all(feature = "xml", feature = "reqwest")`.
+- **Do:** `JsonClient`, `ClientBuilder`, `from_connection`, errors and features as in §4, §5 and §9. `SoapClient` moves too, because keeping it on `reqwest` until D1 would need a second HTTP client and error mapping.
 - **Done when:** existing tests pass with only the changes of §9, including those that check the `kind=logout` lines after `close` and drop. New tests with a fake transport cover: negotiation; login with the default and a given locale; `InvalidLocale` for the default and for a given locale; an HTML 503 as `Http`; both orders of attaching; a new session after `NotAuthenticated`; logout on drop on a multi-thread runtime, and the warning on a `current_thread` one.
 - **Checks:** the CI matrix, plus `--no-default-features` and `--no-default-features --features reqwest`. `tls_rustls_only` builds.
 
@@ -842,7 +844,7 @@ One order, one review, one local commit, with all tests passing. Start the next 
 
 ### D1. SOAP on `Transport`
 - **Files:** `vim_rs/src/xml/client.rs`, `core/client.rs` (`Soap` and `Auto`), `Cargo.toml`.
-- **Do:** `SoapClient` on `Connection` with a `SoapCookie` session, on both stacks.
+- **Do:** SOAP over `ureq`. `SoapClient` on `Connection` is part of C1 already, with tests for the cookie, logout and `Auto` after a 404.
 - **Done when:** the SOAP tests pass. New tests cover the cookie on later calls, a cookie change, logout, and `Auto` falling back after a 404 and after a transport error. A `ureq` snippet runs against `vcsim -esx`.
 - **Owner:** live check 3.
 

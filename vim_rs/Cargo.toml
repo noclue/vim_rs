@@ -1,6 +1,6 @@
 [package]
 name = "vim_rs"
-version = "0.7.0"
+version = "0.8.0"
 edition = "2021"
 # quick-xml 0.42 (`xml` feature) requires Rust 1.86.
 rust-version = "1.86"
@@ -17,8 +17,12 @@ exclude = ["target/*", "**/*.rs.bk"]
 [features]
 default = ["default-client"]
 defaults = []
-default-client = ["reqwest/default"]
-xml = ["dep:quick-xml", "reqwest/cookies"]
+# reqwest with its default TLS, created by `ClientBuilder`.
+default-client = ["reqwest", "vc_core/default-client"]
+# reqwest without choosing a TLS library, and tokio's runtime for `TaskTracker`. Without it, set
+# an HTTP stack of your own with `ClientBuilder::http_transport`.
+reqwest = ["dep:reqwest", "vc_core/reqwest", "tokio/rt-multi-thread"]
+xml = ["dep:quick-xml"]
 # Compatibility layer for producers that emit malformed SOAP payloads
 # (notably `govc vcsim`, which omits required fields such as
 # `OptionDef.optionType` inside `HostConfigInfo.optionDef`).
@@ -48,22 +52,22 @@ indexmap = "2.9"
 log = "0.4"
 miniserde = "0.1"
 quick-xml = { version = "0.42", optional = true }
-reqwest = { version = "0.13", default-features = false }
+reqwest = { version = "0.13", default-features = false, optional = true }
 thiserror = "2.0"
-tokio = { version = "1.44", features = ["rt-multi-thread", "macros", "sync"] }
+tokio = { version = "1.44", features = ["macros", "sync"] }
+# Exactly this version, because it uses hidden functions of vc_core.
+vc_core = { version = "=0.8.0", path = "../vc_core", default-features = false }
 vim_macros = { version = "0.7.0", path = "../vim_macros" }
 phf = "0.14"
 chrono = { version = "0.4", optional = true, default-features = false, features = ["std"] }
 polars = { version = "0.55", optional = true, default-features = false }
-
-[build-dependencies]
-rustc_version = "0.4"
 
 [lib]
 doctest = false
 
 [dev-dependencies]
 criterion = { version = "0.8", features = ["html_reports"] }
+tokio = { version = "1.44", features = ["rt-multi-thread", "time"] }
 
 [[bench]]
 name = "miniserde_bench"

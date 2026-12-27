@@ -19,24 +19,45 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Breaking
+
+- `client::Error::ReqwestError` is now `client::Error::Transport`. Use `kind()` and `may_have_been_sent()`, or downcast its `source()`. `From<reqwest::Error>` is gone.
+- `client::Error` is `#[non_exhaustive]`: add a `_` arm. New variants are `Http`, `LoginRequired` and `InvalidArgument`.
+- An HTTP error without a fault in it, such as the 503 page of a proxy, is `Error::Http` with its status. It was `ParseError`.
+- `ClientBuilder::new` takes only the server, also with `default-features = false`. Enable the feature `reqwest` and call `.http_client(client)`.
+- Without a locale, messages come in English (`en_US`). Before, the server used its own default language. A locale must look like `de`, `de_DE` or `de-DE`.
+- `COMPATIBLE_API_RELEASES` is a slice and generated from the specification. It now includes 8.0.3.1.
+- HTTP redirects are not followed, because they could carry the session to another host. Your own `reqwest::Client` keeps its policy.
+
 ### Added
+
+- `Client::from_connection`, `ClientBuilder::from_connection` and `Client::connection`: one connection for `vim_rs` and `vc_auto`. From vCenter 8.0 U3 they share one session, and closing either client closes both.
+- `vc_core::ConnectionBuilder::separate_sessions`, to test the two sessions of older vCenters on a newer one.
+- `ClientBuilder::http_transport`, for an HTTP stack of your own.
+- `is_not_authenticated()` on both error types. After a lost session the application can log in again on the same connection.
 
 - `core::error::Error` is `Clone`. Clones share one source, so several consumers can each keep the error.
 - `ErrorKind::TaskNotFound`, for a task that the server doesn't know or no longer knows.
-
-- New crate `vc_core`: one connection with its sessions for the VIM API and the Automation API, over reqwest, ureq or your own HTTP stack. `vc_auto` runs on it, `vim_rs` doesn't yet.
+- New crate `vc_core`: one connection with its sessions for the VIM API and the Automation API, over reqwest, ureq or your own HTTP stack. Both clients run on it.
 - `vc_auto`, the client for the vSphere Automation API, async and as `vc_auto::blocking`. It isn't published yet.
 
 ### Changed
 
+- SOAP no longer needs a cookie store in your `reqwest::Client`.
+- With wire logging, a call that returns nothing now also has a response line.
 - `vim_rs::perf` fetches no longer need a tokio runtime. Without one, or on a current-thread runtime, the calling thread decodes all replies. On a multi-thread runtime they are decoded in parallel, as before.
 - When the `TaskTracker` loop fails, waiters get the original error with its kind and `client_error()`, instead of an `Internal` error that says "TaskTracker loop terminated."
 
 ### Fixed
 
+- `vim_rs::perf` treats subtypes of a fault like the fault itself. A login that fails with `PasswordExpired` now ends the fetch, as `InvalidLogin` does.
 - `TaskTracker`: several callers can wait for the same task. Before, a second caller made the first one fail with "TaskTracker channel closed".
 - `TaskTracker`: waiting for a task that the server can't resolve fails with `TaskNotFound`. Before, it never returned.
 - `TaskTracker`: a `wait_any` future that is dropped while its task is being added no longer keeps the background loop running.
+
+### Security
+
+- At log level `trace`, without wire logging, the log contained the login request with the password. Bodies of `SessionManager` calls are no longer logged there.
 
 ## [0.7.0] - 2026-10-31
 

@@ -1,3 +1,6 @@
+//! The tracker runs on tokio, which the feature `reqwest` brings.
+#![cfg(feature = "reqwest")]
+
 use std::sync::Arc;
 
 use bytes::Bytes;

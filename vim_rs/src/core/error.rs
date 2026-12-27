@@ -184,6 +184,13 @@ impl Error {
         }
     }
 
+    /// The session has ended, or there is none. See
+    /// [`client::Error::is_not_authenticated`].
+    pub fn is_not_authenticated(&self) -> bool {
+        self.client_error()
+            .is_some_and(client::Error::is_not_authenticated)
+    }
+
     // Private constructor
     fn new(kind: ErrorKind, source: ErrorSource) -> Self {
         Self {

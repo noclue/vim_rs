@@ -36,20 +36,16 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 Call `client.close().await` when the session should end. `close` is non-consuming and idempotent: other `Arc` clones may still exist, and a second `close` returns `Ok` without sending another Logout.
 
-If `close` was never called, dropping the last inner handle still logs out on a multi-thread Tokio runtime. On a `current_thread` runtime it logs a warning and does not log out. Stop PropertyCollector waiters and destroy caches before `close`. Details: [CLIENT.md](https://github.com/noclue/vim_rs/blob/main/vim_rs/docs/CLIENT.md).
+If `close` was never called, dropping the last user of the connection still logs out on a multi-thread Tokio runtime. On a `current_thread` runtime it logs a warning and does not log out. Stop PropertyCollector waiters and destroy caches before `close`. Details: [CLIENT.md](https://github.com/noclue/vim_rs/blob/main/vim_rs/docs/CLIENT.md).
 
 ## TLS and your own HTTP client
 
 By default the **`default-client`** feature is on. It enables `reqwest/default`, which on reqwest 0.13 means **rustls** (not OpenSSL), plus `charset`, `http2`, and `system-proxy`.
 
-To pick a TLS stack yourself — native-tls / OpenSSL, or rustls with the **ring** provider — disable default features and pass a `reqwest::Client` into `ClientBuilder::new`.
-
-With **`default-features = false`**, `ClientBuilder::new` takes `(server, reqwest::Client)`. `insecure()` and `http_client()` are not on the builder; configure TLS and proxies on the `reqwest` client. For self-signed certificates, set `danger_accept_invalid_certs` and `danger_accept_invalid_hostnames` on the reqwest builder (the same effect as `.insecure(true)`).
-
-**VI/JSON only** (vCenter; the session is the `vmware-api-session-id` header, no HTTP cookies):
+To pick a TLS stack yourself — native-tls / OpenSSL, or rustls with the **ring** provider — disable default features, enable **`reqwest`**, and pass a `reqwest::Client` to `ClientBuilder::http_client`. `insecure()` isn't available then. For self-signed certificates, set `danger_accept_invalid_certs` and `danger_accept_invalid_hostnames` on the reqwest builder (the same effect as `.insecure(true)`).
 
 ```toml
-vim_rs = { version = "0.7", default-features = false }
+vim_rs = { version = "0.8", default-features = false, features = ["reqwest"] }
 reqwest = { version = "0.13", default-features = false, features = ["rustls"] }
 # Often useful, and present when default-client is on: "charset", "http2", "system-proxy"
 ```
@@ -58,40 +54,37 @@ reqwest = { version = "0.13", default-features = false, features = ["rustls"] }
 use vim_rs::core::ClientBuilder;
 
 let http = reqwest::Client::builder().build()?;
-let client = ClientBuilder::new("vcenter.example.com", http)
+let client = ClientBuilder::new("vcenter.example.com")
+    .http_client(http)
     .basic_authn("administrator@vsphere.local", "password")
     .app_details(env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION"))
     .build()
     .await?;
 ```
 
-**SOAP/XML** needs the `vim_rs` **`xml`** feature, reqwest **`cookies`**, and `.cookie_store(true)`:
+The same client works for SOAP/XML, with the `vim_rs` feature **`xml`** and `.transport(TransportMode::Soap)`. It needs no cookie store.
 
-```toml
-vim_rs = { version = "0.7", default-features = false, features = ["xml"] }
-reqwest = { version = "0.13", default-features = false, features = ["rustls", "cookies", "charset", "http2", "system-proxy"] }
-```
-
-```rust
-use vim_rs::core::ClientBuilder;
-use vim_rs::core::client::TransportMode;
-
-let http = reqwest::Client::builder().cookie_store(true).build()?;
-let client = ClientBuilder::new("esxi.example.com", http)
-    .basic_authn("root", "password")
-    .app_details(env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION"))
-    .transport(TransportMode::Soap)
-    .build()
-    .await?;
-```
+For another HTTP library, leave out the feature `reqwest`, implement `vim_rs::vc_core::Transport`, and pass it to `ClientBuilder::http_transport`. `TaskTracker` needs the feature `reqwest`.
 
 [`tls_rustls_only`](https://github.com/noclue/vim_rs/tree/main/tls_rustls_only) is an OpenSSL-free graph: `rustls-no-provider` plus a separate `rustls` crate with the **ring** provider, instead of `features = ["rustls"]` alone.
 
 To confirm OpenSSL is absent, run `cargo tree -i openssl-sys` from your crate. Cargo then prints `error: package ID specification 'openssl-sys' did not match any packages` and exits 101. That message means the inverse query found nothing. If `openssl-sys` were present, the command would print a tree rooted at that package.
 
-### ESXi login
+## One connection for both APIs
 
-VI/JSON against vCenter does not use HTTP cookies. SOAP/XML against ESXi does. Enable the `xml` feature, enable reqwest's `cookies` feature, and call `.cookie_store(true)` on `reqwest::Client::builder()` before `build()`. If you opted out of `default-client`, pass that configured client to `ClientBuilder::new(server, http_client)`.
+`vc_auto`, the client for the vSphere Automation API, can share the connection. From vCenter 8.0 U3 both then use one session, and closing either client closes both.
+
+```rust
+// VIM first
+let auto = vc_auto::Client::from_connection(&client.connection()).await?;
+
+// Automation first
+let conn = vim_rs::vc_core::Connection::builder("vcenter.example.com").build()?;
+conn.login(&credentials).await?;
+let client = vim_rs::core::Client::from_connection(&conn).await?;
+```
+
+Older servers need a second session: `ClientBuilder::from_connection(&conn).basic_authn(user, password)` logs in only if needed.
 
 ## Wire logging
 
@@ -303,7 +296,7 @@ A full program: [`examples/snippets/src/vm_rename.rs`](https://github.com/noclue
 The default transport is VI JSON. XML is off unless you enable it and select it on the builder.
 
 ```toml
-vim_rs = { version = "0.7", features = ["xml"] }
+vim_rs = { version = "0.8", features = ["xml"] }
 ```
 
 `TransportMode::Auto` probes and works for either vCenter or ESXi:
@@ -364,7 +357,7 @@ The SOAP client and the schema-guided deserializer are described in [CLIENT.md](
 1. **`vcsim_compat`** (requires `xml`) drops malformed or incomplete elements during client SOAP unmarshalling instead of failing the whole response — for example `HostConfigInfo.optionDef` without `optionType`. For a single parse, `vim_rs::xml::de::from_xml_with` and the helpers next to it do the same without the feature.
 
    ```toml
-   vim_rs = { version = "0.7", features = ["xml", "vcsim_compat"] }
+   vim_rs = { version = "0.8", features = ["xml", "vcsim_compat"] }
    ```
 
 2. **Path suffix `?`** on `vim_retrievable!` / `vim_updatable!` forces `Option<T>` for a property the spec marks required. See [one-shot retrieval](#one-shot-retrieval).
@@ -374,7 +367,7 @@ The SOAP client and the schema-guided deserializer are described in [CLIENT.md](
 ## `defaults`
 
 ```toml
-vim_rs = { version = "0.7", features = ["defaults"] }
+vim_rs = { version = "0.8", features = ["defaults"] }
 ```
 
 This generates `Default` for structs, enums, and trait objects, which makes update specs writable with struct-update syntax:
@@ -391,7 +384,7 @@ The feature adds a large amount of generated code and compile time. A full examp
 ## Performance metrics (`perf`)
 
 ```toml
-vim_rs = { version = "0.7", features = ["perf"] }
+vim_rs = { version = "0.8", features = ["perf"] }
 ```
 
 `vim_rs::perf` queries `PerformanceManager` by counter name instead of numeric counter id, which differs between vCenter and ESXi. Values come back scaled to typed units such as `Percent`, `Bytes`, and `Frequency`. Generated constants in [`vim_rs::perf::metrics`](https://docs.rs/vim_rs/latest/vim_rs/perf/metrics/index.html) cover the vCenter 8.0.3 and ESXi 8.0.3 catalogs. `metrics::by_entity` lists only the counters that apply to one managed-object type.

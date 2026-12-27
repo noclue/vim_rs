@@ -85,6 +85,7 @@ impl Connection {
             insecure: None,
             app: None,
             locale: None,
+            separate_sessions: false,
             sessions: Vec::new(),
         }
     }
@@ -120,25 +121,16 @@ impl Connection {
 
     /// Whether the server accepts one session for VI JSON and Automation, as vCenter does
     /// from 8.0 U3. Asks the server at most once. SOAP sessions are never shared.
+    ///
+    /// Always `false` with [`ConnectionBuilder::separate_sessions`].
     pub async fn shares_session(&self) -> Result<bool, Error> {
         if let Some(shares) = self.0.shares.get() {
             return Ok(*shares);
         }
         let offer = &RELEASES[..=position(FIRST_SHARED).unwrap_or(0)];
-        let mut hello = request(Method::Post, "/api/vcenter/system?action=hello");
-        hello
-            .headers
-            .push(("content-type", "application/json".into()));
         // Only digits and dots, so nothing needs escaping.
         let body = format!(r#"{{"api_releases":["{}"]}}"#, offer.join(r#"",""#));
-        hello.body = Some(body.into_bytes());
-        // Without a session: an expired one could cause a 401, which looks like an old server.
-        self.0.dress(&mut hello, Api::Automation);
-        let response = self
-            .0
-            .transport
-            .send(&self.0.origin, hello, Limits::default())
-            .await?;
+        let response = self.__hello(body).await?;
         let shares = match response.status() {
             200 => match parse::<Hello>(&response).map(|hello| hello.api_release) {
                 Some(Some(release)) if offer.contains(&release.as_str()) => Some(true),
@@ -192,8 +184,12 @@ impl Connection {
             return Err(OTHER_PROTOCOL);
         }
         let new = Session::new(kind, None);
+        let server_shares = self.0.shares.get() == Some(&true);
         for slot in [Api::Automation, Api::Vim] {
-            let shared = kind == SessionKind::Header && Arc::ptr_eq(&self.0.session(slot), &old);
+            let current = self.0.session(slot);
+            // Also a client of the other API that has lost its session, or never had one.
+            let joins = server_shares && current.kind == kind && !current.is_active();
+            let shared = kind == SessionKind::Header && (joins || Arc::ptr_eq(&current, &old));
             if slot == api || shared {
                 self.0.set_session(slot, new.clone());
             }
@@ -270,6 +266,24 @@ impl Connection {
             );
         }
         Ok(())
+    }
+
+    /// Asks which of the offered releases the server speaks. Without a session: an expired one
+    /// could cause a 401, which looks like an old server.
+    pub async fn __hello(&self, body: String) -> Result<Response, TransportError> {
+        let mut hello = request(Method::Post, "/api/vcenter/system?action=hello");
+        hello
+            .headers
+            .push(("content-type", "application/json".into()));
+        hello.body = Some(body.into_bytes());
+        self.0.dress(&mut hello, Api::Automation);
+        let limits = Limits::default();
+        self.0.transport.send(&self.0.origin, hello, limits).await
+    }
+
+    /// `https://vc.example.com`, for log lines.
+    pub fn __origin(&self) -> &str {
+        &self.0.origin
     }
 
     /// The locale as VIM writes it, and whether the application set it.
@@ -450,6 +464,7 @@ pub struct ConnectionBuilder {
     insecure: Option<bool>,
     app: Option<(String, String)>,
     locale: Option<String>,
+    separate_sessions: bool,
     sessions: Vec<(Api, String)>,
 }
 
@@ -492,6 +507,15 @@ impl ConnectionBuilder {
     /// answers, mostly those about lifecycle management.
     pub fn locale(mut self, locale: &str) -> Self {
         self.locale = Some(locale.to_string());
+        self
+    }
+
+    /// Gives each API a session of its own, even if the server could share one. Default: `false`.
+    ///
+    /// vCenter before 8.0 U3 always works like this. Use it to test that case on a newer one:
+    /// each API then needs its own login, and the sessions end independently.
+    pub fn separate_sessions(mut self, separate: bool) -> Self {
+        self.separate_sessions = separate;
         self
     }
 
@@ -542,6 +566,11 @@ impl ConnectionBuilder {
             (Some(transport), None) => transport,
             (None, insecure) => default(&origin, insecure.unwrap_or(false))?,
         };
+        let shares = OnceLock::new();
+        if self.separate_sessions {
+            // As if the server had said so. It is never asked, and nothing changes this later.
+            let _ = shares.set(false);
+        }
         Ok(Connection(Arc::new(Inner {
             transport,
             origin,
@@ -549,7 +578,7 @@ impl ConnectionBuilder {
             locale,
             automation: RwLock::new(Session::new(SessionKind::Header, automation)),
             vim: RwLock::new(Session::new(SessionKind::Header, vim)),
-            shares: OnceLock::new(),
+            shares,
         })))
     }
 }

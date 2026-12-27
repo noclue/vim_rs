@@ -110,7 +110,7 @@ fn host_ok(rest: &str) -> bool {
         !host.is_empty()
             && host
                 .bytes()
-                .all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'-')
+                .all(|b| b.is_ascii_alphanumeric() || b".-_".contains(&b))
             && (port.is_empty() || port_ok(port))
     }
 }
@@ -144,6 +144,7 @@ mod tests {
         }
         for (origin, expected) in [
             ("https://vc.example.com/", "https://vc.example.com"),
+            ("https://my_vc.example.com", "https://my_vc.example.com"),
             ("http://localhost", "http://localhost"),
             ("http://127.0.0.1:8080", "http://127.0.0.1:8080"),
             ("http://[::1]", "http://[::1]"),

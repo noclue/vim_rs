@@ -377,20 +377,16 @@ pub(crate) fn is_fatal(err: &client::Error) -> bool {
         return true;
     }
     match err {
-        client::Error::MethodFault(fault) => matches!(
-            fault.type_,
-            Some(StructType::NotAuthenticated) | Some(StructType::InvalidLogin)
-        ),
-        client::Error::ParseError(_) => false,
+        client::Error::MethodFault(_) => {
+            err.is_not_authenticated() || err.is_fault(StructType::InvalidLogin)
+        }
+        client::Error::ParseError(_) | client::Error::Http(_) => false,
         _ => true,
     }
 }
 
 fn is_invalid_argument(err: &client::Error) -> bool {
-    matches!(
-        err,
-        client::Error::MethodFault(fault) if fault.type_ == Some(StructType::InvalidArgument)
-    )
+    err.is_fault(StructType::InvalidArgument)
 }
 
 pub(crate) fn clone_metric_id(id: &PerfMetricId) -> PerfMetricId {

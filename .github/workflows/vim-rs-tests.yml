@@ -42,6 +42,10 @@ jobs:
             features: "--features perf,perf-chrono,perf-polars"
           - label: perf-xml
             features: "--features perf,xml"
+          - label: no-default
+            features: "--no-default-features --features perf,xml"
+          - label: reqwest
+            features: "--no-default-features --features reqwest"
     steps:
       - uses: actions/checkout@v4
 

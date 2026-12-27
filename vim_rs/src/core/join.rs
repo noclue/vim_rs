@@ -4,7 +4,9 @@ use std::future::{poll_fn, Future};
 use std::pin::Pin;
 use std::task::Poll;
 
+#[cfg(feature = "reqwest")]
 use tokio::runtime::{Handle, RuntimeFlavor};
+#[cfg(feature = "reqwest")]
 use tokio::task::JoinSet;
 
 use crate::core::client;
@@ -25,15 +27,16 @@ where
 {
     let futures: Vec<F> = futures.into_iter().collect();
     let limit = limit.max(1);
-    let multi_thread = Handle::try_current()
-        .is_ok_and(|handle| handle.runtime_flavor() == RuntimeFlavor::MultiThread);
-    if multi_thread {
-        join_spawned(limit, futures).await
-    } else {
-        join_local(limit, futures).await
+    #[cfg(feature = "reqwest")]
+    if Handle::try_current()
+        .is_ok_and(|handle| handle.runtime_flavor() == RuntimeFlavor::MultiThread)
+    {
+        return join_spawned(limit, futures).await;
     }
+    join_local(limit, futures).await
 }
 
+#[cfg(feature = "reqwest")]
 async fn join_spawned<T, E, F>(limit: usize, futures: Vec<F>) -> Result<Vec<T>, E>
 where
     F: Future<Output = Result<T, E>> + Send + 'static,
@@ -211,6 +214,7 @@ mod tests {
         });
     }
 
+    #[cfg(feature = "reqwest")]
     #[test]
     fn a_panic_in_a_task_is_an_error() {
         let runtime = tokio::runtime::Builder::new_multi_thread().build().unwrap();

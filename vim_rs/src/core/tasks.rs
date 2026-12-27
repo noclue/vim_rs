@@ -57,7 +57,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use tokio::sync::{mpsc, oneshot, RwLock};
 
-use crate::core::client::{Error as ClientError, VimClientHandle};
+use crate::core::client::{fault_is, Error as ClientError, VimClientHandle};
 use crate::core::error::{Error, Result};
 use crate::core::pc_cache::{CacheAction, CacheManager, ObjectCache, ObjectCacheListener};
 use crate::mo::{ListView, ViewManager};
@@ -132,6 +132,11 @@ impl TaskTracker {
     ///
     /// Dropping the returned future stops the wait. The task itself continues on the server.
     pub async fn wait_any(&self, task: ManagedObjectReference) -> Result<Option<VimAny>> {
+        if cfg!(not(feature = "reqwest")) {
+            return Err(Error::internal(
+                "TaskTracker runs on tokio. Enable the feature `reqwest`.".to_string(),
+            ));
+        }
         let (tx, rx) = oneshot::channel();
         let task_id = task.value.clone();
 
@@ -168,7 +173,7 @@ impl TaskTracker {
                 state.is_running = true;
 
                 let tracker = self.clone();
-                tokio::spawn(async move {
+                spawn(async move {
                     if let Err(e) = tracker.background_loop(shutdown_rx).await {
                         error!("TaskTracker background loop failed: {}", e);
                         // Error case: clean up state and notify pending tasks
@@ -458,7 +463,7 @@ fn copy_any(any: &VimAny) -> Result<VimAny> {
 /// Whether a fault from adding one task to the view means that the task doesn't exist.
 /// The same fault about another object, such as the view, is a different problem.
 fn is_task_not_found(fault: &MethodFault, task_id: &str) -> bool {
-    if fault.type_ != Some(StructType::ManagedObjectNotFound) {
+    if !fault_is(fault, StructType::ManagedObjectNotFound) {
         return false;
     }
     let object = fault
@@ -605,4 +610,12 @@ mod soap_tests {
             assert_eq!(is_task_not_found(&fault, "task-1"), expected, "{kind}");
         }
     }
+}
+
+/// Without tokio's runtime `wait_any` returns before it gets here.
+fn spawn(future: impl std::future::Future<Output = ()> + Send + 'static) {
+    #[cfg(feature = "reqwest")]
+    tokio::spawn(future);
+    #[cfg(not(feature = "reqwest"))]
+    drop(future);
 }

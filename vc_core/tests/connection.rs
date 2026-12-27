@@ -663,3 +663,40 @@ fn a_connection_can_be_shared_between_threads() {
     check::<Connection>();
     check::<Error>();
 }
+
+/// The Automation API was never used before, so the two had not been joined yet.
+#[test]
+fn a_login_also_serves_the_other_api_if_its_session_is_gone() {
+    let fake = Fake::new(SHARED);
+    let conn = fake.connect();
+    conn.__note_release("8.0.3.0");
+    login(&conn).unwrap();
+    get(&conn, Vim);
+    assert_eq!(fake.last(), "Get /sdk/x S1");
+
+    // On other servers it doesn't.
+    let fake = Fake::new(NOT_SHARED);
+    let conn = fake.connect();
+    login(&conn).unwrap();
+    get(&conn, Vim);
+    assert_eq!(fake.last(), "Get /sdk/x -");
+}
+
+#[test]
+fn separate_sessions_on_a_server_that_could_share() {
+    let fake = Fake::new(SHARED);
+    let conn = Connection::builder("vc.example.com")
+        .transport(fake.clone())
+        .separate_sessions(true)
+        .build()
+        .unwrap();
+    conn.__note_release("8.0.3.0");
+    assert!(!wait(conn.shares_session()).unwrap());
+    login(&conn).unwrap();
+    let vim = wait(conn.__attach(Vim, SessionKind::Header));
+    assert!(matches!(vim, Err(Error::LoginRequired)));
+    get(&conn, Vim);
+    assert_eq!(fake.last(), "Get /sdk/x -");
+    // The server was never asked.
+    assert!(!fake.log().contains(&HELLO.to_string()));
+}
