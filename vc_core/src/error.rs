@@ -11,7 +11,9 @@ pub enum Error {
     /// An argument can't be used. Nothing was sent.
     #[non_exhaustive]
     Argument {
+        /// What was wrong, for example `server`.
         name: &'static str,
+        /// Why it can't be used.
         reason: &'static str,
     },
     /// No usable HTTP response.
@@ -72,11 +74,13 @@ pub enum TransportErrorKind {
     Connect,
     /// TLS failed. Only ureq tells this apart from the rest.
     Tls,
+    /// The time was up, for the whole exchange or a part of it.
     Timeout,
     /// The connection broke.
     Io,
     /// reqwest was used outside a tokio runtime.
     NoRuntime,
+    /// Anything else. See the source of the [`TransportError`].
     Other,
 }
 
@@ -94,6 +98,7 @@ impl TransportError {
         }
     }
 
+    /// What went wrong.
     pub fn kind(&self) -> TransportErrorKind {
         self.kind
     }
@@ -150,6 +155,7 @@ pub struct HttpError {
 impl HttpError {
     const MAX_BODY: usize = 64 * 1024;
 
+    /// The HTTP status.
     pub fn status(&self) -> u16 {
         self.status
     }

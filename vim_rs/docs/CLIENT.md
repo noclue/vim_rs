@@ -1,28 +1,25 @@
-# Client architecture (vim_rs 0.4.x line)
+# Client architecture
 
-This document matches the **current** implementation: a small public `Client` facade (same surface as **0.4.0**), crate-private transport implementations (`JsonClient` and `SoapClient`), optional SOAP when the `xml` feature is enabled, and generated code against `VimClient`. Neither transport type is public API.
+A small public `Client` facade, crate-private transport implementations (`JsonClient` and `SoapClient`), optional SOAP when the `xml` feature is enabled, and generated code against `VimClient`. Neither transport type is public API.
 
 ---
 
-## 1. Public `Client` (facade) — **only** what 0.4.0 exposed
-
-From release **0.4.0** ([`3e1a171`](https://github.com/noclue/vim_rs/commit/3e1a17121ef6d4b0c2e4c651a314c82ff97b9130)), the **user-visible** methods on `Client` were:
+## 1. Public `Client` (facade)
 
 | Method | Role |
 |--------|------|
 | `service_content()` | Root `ServiceContent` (managers, root folder, etc.). |
 | `api_release()` | Negotiated / effective API release string. |
-| `fetch_property<T>(obj, property)` | Typed property read (JSON in 0.4.0; now uses `unmarshal` so it also works over SOAP). |
+| `fetch_property<T>(obj, property)` | Typed property read, over JSON and SOAP. |
+| `connection()` | The `vc_core::Connection`, to attach a client for the Automation API. |
+| `from_connection(&conn)` | A client on a connection that already exists. |
+| `close()` | Logs out, for every client on the connection. |
 
-Everything else on the old type that was **only** `pub(crate)` in 0.4.0 (`get_request`, `post_bare`, `execute`, …) stays **implementation detail** of `JsonClient`.
+`ClientBuilder::build()` returns `Arc<Client>` for all transport modes.
 
-**Restored / fixed vs intermediate XML work:**
+`transport()` is a method of `VimClient`. With an `Arc<Client>`, use `VimClient::transport(&*client)`.
 
-- The name **`fetch_property`** (not `fetch_property_typed`) matches 0.4.0.
-- **`ClientBuilder::build()`** is the single entry point; it returns **`Arc<Client>`** for **Json**, **Soap**, and **Auto** (with `xml`). There is **no** `build_dyn`.
-- **`get_request`** is not part of the public API; it lives on `JsonClient` only.
-
-**Note:** `transport()` exists on **`VimClient`**, not on the public three-method `Client`. If you hold `Arc<Client>` and need the transport enum, use **`VimClient::transport(&*client)`** (after `use … VimClient`).
+`vim_rs::blocking::Client` has the same methods without `async`. It contains the async client over a transport that blocks, so there is only one implementation.
 
 ---
 
@@ -59,7 +56,7 @@ The public `Client` **also** implements `VimClient` by delegating to its `inner:
 ## 4. `ClientBuilder`
 
 - Configures address, TLS, user-agent, credentials, locale, API releases, and **transport** (`TransportMode`: Json / Soap / Auto with `xml`).
-- **`build().await` → `Result<Arc<Client>>`** for all modes (Soap/Auto require feature `xml`). There is no separate `build_dyn`.
+- **`build().await` → `Result<Arc<Client>>`** for all modes (Soap/Auto require feature `xml`).
 
 ---
 
@@ -79,10 +76,10 @@ Stop PropertyCollector waiters (`Monitor::cancel_wait`, `TaskTracker::shutdown`,
 
 ## 6. Helpers (`ObjectRetriever`, `RootObjects`, …)
 
-They take **`Arc<Client>`** (the facade). That matches examples and 0.4-style code paths; SOAP/JSON both work wherever the underlying `VimClient` and `unmarshal` paths support the operation.
+They take **`Arc<Client>`** (the facade). SOAP/JSON both work wherever the underlying `VimClient` and `unmarshal` paths support the operation.
 
 ---
 
-## 7. SOAP limitations (unchanged)
+## 7. SOAP limitations
 
 The crate-private SOAP client still rejects non-empty **`svc`** on invoke / raw property fetch for paths that assume auxiliary JSON services (PBM, VSAN, …). Those remain **vCenter JSON**-oriented until mapped explicitly for SOAP.

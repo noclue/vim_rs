@@ -19,7 +19,9 @@ pub use vc_core::Method;
 /// In addition, you add the session: the header `vmware-api-session-id` on every request but
 /// `POST /api/session`, which uses basic authentication.
 pub trait Execute: Clone {
+    /// What the caller of an operation gets.
     type Output<T: Send + 'static>;
+    /// Runs one operation.
     fn execute<T: Send + 'static>(&self, call: Call<T>) -> Self::Output<T>;
 }
 
@@ -55,6 +57,7 @@ impl Client {
         })
     }
 
+    /// The connection, for example to attach a `vim_rs` client.
     pub fn connection(&self) -> Connection {
         self.connection.clone()
     }
@@ -64,6 +67,7 @@ impl Client {
         Ok(self.connection.close().await?)
     }
 
+    /// Limits the size of each answer and the time to wait for it.
     pub fn with_limits(mut self, limits: Limits) -> Self {
         self.options.limits = limits;
         self
@@ -150,10 +154,12 @@ pub struct Call<T> {
 }
 
 impl<T> Call<T> {
+    /// The encoded request, or why it can't be sent.
     pub fn request(&self) -> Result<&Request, &Error> {
         self.request.as_ref()
     }
 
+    /// The request to send, and the decoder for its answer.
     pub fn into_parts(self) -> Result<(Request, Decoder<T>), Error> {
         Ok((self.request?, self.decoder))
     }
@@ -163,6 +169,7 @@ impl<T> Call<T> {
 pub struct Decoder<T>(fn(Response) -> Result<T, Error>);
 
 impl<T> Decoder<T> {
+    /// Reads the answer: the result, or the error that the server sent.
     pub fn decode(self, response: Response) -> Result<T, Error> {
         if !response.is_success() {
             Err(Error::Api(ApiError::new(response).into()))

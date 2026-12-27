@@ -37,11 +37,17 @@ use crate::perf::{CompositePerfResult, CounterRegistry, PerfError, PerfResult, S
 use crate::types::structs::ManagedObjectReference;
 use crate::types::traits::PerfEntityMetricBaseTrait;
 
+/// See [`perf::PerfQuery`].
 pub type PerfQuery = perf::PerfQuery<PerfClient>;
+/// See [`perf::TypedPerfQuery`].
 pub type TypedPerfQuery<K> = perf::TypedPerfQuery<K, PerfClient>;
+/// See [`perf::PreparedQueryBuilder`].
 pub type PreparedQueryBuilder = perf::PreparedQueryBuilder<PerfClient>;
+/// See [`perf::PreparedQuery`].
 pub type PreparedQuery = perf::PreparedQuery<PerfClient>;
+/// See [`perf::CompositeQuery`].
 pub type CompositeQuery = perf::CompositeQuery<PerfClient>;
+/// See [`perf::PerfBatch`].
 pub type PerfBatch = perf::PerfBatch<PerfClient>;
 
 /// Like [`crate::perf::PerfClient`], but its calls block the thread. Clones share the caches.

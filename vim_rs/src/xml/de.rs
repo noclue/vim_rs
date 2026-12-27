@@ -34,8 +34,8 @@ pub struct DeserializeOptions {
     /// The tolerance is surgically scoped to the three call sites where the
     /// XML reader is guaranteed to be positioned *after* the offending
     /// element's closing tag, so swallowing never leaves the reader in an
-    /// inconsistent position. See [`stream_drive`], [`drive_empty`], and
-    /// [`typed_leaf_via_map`] for the exact locations.
+    /// inconsistent position. See `stream_drive`, `drive_empty`, and
+    /// `typed_leaf_via_map` for the exact locations.
     pub tolerate_build_errors: bool,
 }
 

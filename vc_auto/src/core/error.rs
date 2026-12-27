@@ -21,7 +21,9 @@ pub enum Error {
     /// An argument cannot be sent safely. Nothing was sent.
     #[non_exhaustive]
     Argument {
+        /// The name of the argument.
         name: &'static str,
+        /// Why it can't be sent.
         reason: &'static str,
     },
     /// No usable HTTP response. [`TransportError::may_have_been_sent`] tells whether the
@@ -35,12 +37,19 @@ pub enum Error {
     /// A success status with a body that does not match the model.
     #[non_exhaustive]
     Decode {
+        /// The Rust type that the body should have.
         expected: &'static str,
+        /// What the server sent.
         response: Response,
     },
     /// A 2xx body longer than [`vc_core::Limits::success_body`]. The operation did run.
     #[non_exhaustive]
-    TooLarge { status: u16, limit: usize },
+    TooLarge {
+        /// The HTTP status.
+        status: u16,
+        /// The limit in bytes.
+        limit: usize,
+    },
     /// The server answered with a non-2xx status.
     Api(Arc<ApiError>),
 }
@@ -72,6 +81,7 @@ impl ApiError {
         Self { detail, response }
     }
 
+    /// The HTTP status.
     pub fn status(&self) -> u16 {
         self.response.status()
     }
@@ -91,6 +101,7 @@ impl ApiError {
         &self.response
     }
 
+    /// The kind of error, for example `NotFound`, if the server named one.
     pub fn error_type(&self) -> Option<&ErrorType> {
         match &self.detail {
             ErrorDetail::Vapi(error) => error.error_type.as_ref(),
@@ -143,6 +154,7 @@ impl fmt::Debug for ErrorDetail {
 }
 
 impl Error {
+    /// The error that the server sent, if it is one.
     pub fn api(&self) -> Option<&ApiError> {
         match self {
             Error::Api(error) => Some(error),
@@ -150,10 +162,12 @@ impl Error {
         }
     }
 
+    /// See [`ApiError::error_type`].
     pub fn error_type(&self) -> Option<&ErrorType> {
         self.api()?.error_type()
     }
 
+    /// The HTTP status, if there was an answer.
     pub fn status(&self) -> Option<u16> {
         match self {
             Error::Api(error) => Some(error.status()),

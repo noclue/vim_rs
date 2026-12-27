@@ -78,6 +78,7 @@ pub struct HubBuilder {
 }
 
 impl HubBuilder {
+    /// Default settings. Nothing is sent before the hub has work.
     pub fn new(client: VimClientHandle) -> Self {
         Self {
             client,

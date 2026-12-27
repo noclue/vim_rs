@@ -1,6 +1,6 @@
 # One connection, any HTTP stack: `vc_core`, sans-I/O and `ureq` for `vim_rs`
 
-**Revised 26 December 2026.** Covers phases 5–7 of the [master plan](vc_automation-spec.md) and wins where the two differ. Work orders A1, A2, B1, B2, C1, C2, C3, D1, E1, E2 and F1 are implemented. Live check 3 passed on ESXi 8.0.3, and the SOAP faults were checked on vCenter 8.0.3.
+**Revised 26 December 2026.** Covers phases 5–7 of the [master plan](vc_automation-spec.md) and wins where the two differ. Work orders A1, A2, B1, B2, C1, C2, C3, D1, E1, E2, F1 and G1 are implemented. Live check 3 passed on ESXi 8.0.3, and the SOAP faults were checked on vCenter 8.0.3.
 
 **If you implement this:** take one work order from §10 at a time. The decisions in §2 are final. Signatures shown in Rust are binding; names marked *internal* may change. If the code contradicts a decision or a binding signature, stop and report it. For smaller gaps, choose the simplest behavior that keeps today's, and mention it in the review.
 
@@ -905,6 +905,7 @@ One order, one review, one local commit, with all tests passing. Start the next 
   - `vc_core`: short. Point to the other two, and describe custom transports.
   - Migration guide: from the table in §9, with code before and after.
   - `REPOSITORY.md` and `CLAUDE.md`: the new crates, their commands and features.
+- **Done as** `readme_tests`, a crate that compiles the Rust blocks of the four READMEs and of the migration guide. CI leaves out the blocks that use `vc_auto`, because its bindings aren't in git.
 - **Done when:** the code in all four READMEs compiles in a test. `vim_rs` has `doctest = false` because of the size of the generated docs, so its README needs a small doc-test crate next to it. Every public item of §4 to §8 has rustdoc. `cargo doc` gives no warnings about broken links in hand-written code.
 
 ## 11. Live checks for the owner

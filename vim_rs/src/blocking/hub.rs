@@ -39,6 +39,7 @@ pub use crate::core::hub::{CacheId, HubStatus, Polled, TaskWatch};
 pub struct HubBuilder(hub::HubBuilder);
 
 impl HubBuilder {
+    /// Default settings. Nothing is sent before the hub has work.
     pub fn new(client: &Client) -> Self {
         Self(hub::HubBuilder::new(client.handle()))
     }

@@ -50,6 +50,7 @@ impl Client {
         })
     }
 
+    /// See [`crate::Client::connection`].
     pub fn connection(&self) -> Connection {
         self.connection.clone()
     }
@@ -59,6 +60,7 @@ impl Client {
         Ok(self.connection.close()?)
     }
 
+    /// See [`crate::Client::with_limits`].
     pub fn with_limits(mut self, limits: Limits) -> Self {
         self.options.limits = limits;
         self

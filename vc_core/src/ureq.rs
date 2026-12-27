@@ -22,6 +22,7 @@ use crate::{
 pub struct UreqTransport(ureq::Agent);
 
 impl UreqTransport {
+    /// Uses this agent with its settings for TLS, proxy and timeouts.
     pub fn new(agent: ureq::Agent) -> Self {
         Self(agent)
     }

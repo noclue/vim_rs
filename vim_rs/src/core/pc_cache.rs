@@ -51,16 +51,18 @@ pub trait Cache {
     }
 }
 
-/// A thread-safe proxy with read-write locking using Arc<RwLock<T>>
+/// A thread-safe proxy with read-write locking using `Arc<RwLock<T>>`
 pub struct ReadWriteCacheProxy<T: Cache> {
     cache: Arc<RwLock<T>>,
 }
 
 impl<T: Cache> ReadWriteCacheProxy<T> {
+    /// Shares this cache with the caller, who can read it at any time.
     pub fn new(cache: Arc<RwLock<T>>) -> Self {
         Self { cache }
     }
 
+    /// The shared cache.
     pub fn get_cache(&self) -> Arc<RwLock<T>> {
         self.cache.clone()
     }
@@ -580,6 +582,7 @@ impl CacheManager {
         res
     }
 
+    /// Keeps `cache` up to date with exactly these objects. Creates a `ListView` for them.
     pub async fn add_list_cache(
         &mut self,
         cache: Box<dyn Cache + Send + Sync>,
@@ -772,7 +775,7 @@ impl Monitor {
     /// When a companion task (such as [`CacheManager`] with its default
     /// [`CacheManager::set_cancel_wait_on_filter_change`] policy, or an explicit
     /// [`Monitor::cancel_wait`] call) cancels an in-flight wait, the server returns
-    /// `RequestCanceled`. This method absorbs up to [`Monitor::MAX_ABSORBED_CANCELS`] such
+    /// `RequestCanceled`. This method absorbs up to `MAX_ABSORBED_CANCELS` such
     /// faults within a single call and transparently re-issues the wait with a freshly reset
     /// version token. The reset is required for `vcsim` (which only emits the initial enter
     /// set for newly registered filters via the `Version=""` snapshot path) and is harmless
@@ -792,7 +795,7 @@ impl Monitor {
     /// synchronized). To close the window, immediately after absorbing a `RequestCanceled`
     /// we treat the *next* wait's "version advanced, but nothing to deliver" response as
     /// suspicious: we reset the version to `""` and retry once more, charging a slot
-    /// against the same [`Monitor::MAX_ABSORBED_CANCELS`] budget. If the server genuinely
+    /// against the same `MAX_ABSORBED_CANCELS` budget. If the server genuinely
     /// had nothing to report (e.g. all filters removed) the retry surfaces the same result
     /// and we accept it.
     ///

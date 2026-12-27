@@ -1,6 +1,7 @@
 //! # VMware vSphere API Client for Rust
 //!
-//! Async client for the VMware vSphere Virtual Infrastructure API. The default
+//! Client for the VMware vSphere Virtual Infrastructure API: async, blocking
+//! (`vim_rs::blocking`), or sans I/O ([`vc_core::sans_io`]). The default
 //! transport is VI/JSON. SOAP/XML is optional (`xml` feature) for direct ESXi
 //! connectivity.
 //!

@@ -32,12 +32,12 @@ vim_retrievable!(
     }
 );
 
-async fn print_hosts(client: &Client) -> Result<()> {
+async fn print_hosts(client: &Arc<Client>) -> Result<()> {
    // Create a retriever using the client
    let retriever = ObjectRetriever::new(client.clone())?;
 
    // Retrieve all hosts with their properties in a single API call
-   let hosts: Vec<HostInfo> = retriever
+   let hosts: Vec<Host> = retriever
            .retrieve_objects_from_container(&client.service_content().root_folder)
            .await?;
 

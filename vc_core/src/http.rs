@@ -7,9 +7,13 @@ use std::time::Duration;
 
 use crate::{Error, TransportError};
 
+/// A boxed future that can move between threads.
 pub type BoxFuture<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
+/// Any error that can move between threads.
 pub type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
+/// The HTTP methods that the APIs use.
+#[allow(missing_docs)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Method {
     Get,
@@ -22,10 +26,13 @@ pub enum Method {
 /// A fully encoded HTTP request, ready for any transport.
 #[derive(Clone, PartialEq, Eq)]
 pub struct Request {
+    /// The HTTP method.
     pub method: Method,
     /// Encoded path and query, starting with `/`: `/api/…`, `/sdk/vim25/…` or `/sdk`.
     pub target: String,
+    /// Names and values. They can contain secrets.
     pub headers: Vec<(&'static str, String)>,
+    /// The body, if there is one. It can contain secrets.
     pub body: Option<Vec<u8>>,
 }
 
@@ -114,6 +121,7 @@ impl ApiRelease {
         Ok(Self(release.to_string()))
     }
 
+    /// The release as text.
     pub fn as_str(&self) -> &str {
         &self.0
     }
@@ -197,6 +205,7 @@ impl Response {
         }
     }
 
+    /// The HTTP status.
     pub fn status(&self) -> u16 {
         self.status
     }
@@ -206,6 +215,7 @@ impl Response {
         (200..300).contains(&self.status)
     }
 
+    /// All headers, in the order of the server.
     pub fn headers(&self) -> &[(String, String)] {
         &self.headers
     }
@@ -234,6 +244,7 @@ impl Response {
         self.truncated
     }
 
+    /// The limits that this response was read with.
     pub fn limits(&self) -> Limits {
         self.limits
     }
@@ -277,6 +288,7 @@ impl fmt::Debug for Response {
 /// - Read the body into [`Response::push`] and stop when it returns `false`. If the HTTP
 ///   client asks for compression, pass decompressed bytes.
 pub trait Transport: Send + Sync + 'static {
+    /// Sends one request and reads the answer.
     fn send(
         &self,
         origin: &str,
@@ -300,6 +312,7 @@ pub trait Transport: Send + Sync + 'static {
 /// A blocking HTTP stack. See [`Transport`] for what it must do.
 #[cfg(feature = "blocking")]
 pub trait BlockingTransport: Send + Sync + 'static {
+    /// Sends one request and reads the answer.
     fn send(
         &self,
         origin: &str,

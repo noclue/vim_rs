@@ -47,10 +47,13 @@ pub struct RequestId(u64);
 /// A request to send.
 #[derive(Clone, Debug)]
 pub struct Outgoing {
+    /// To pass to [`Outbox::reply`].
     pub id: RequestId,
     /// `https://host[:port]`, to put before `request.target`.
     pub origin: String,
+    /// What to send.
     pub request: Request,
+    /// How much of the answer to read, and how long to wait.
     pub limits: Limits,
 }
 
@@ -80,6 +83,7 @@ impl std::fmt::Debug for Outbox {
 }
 
 impl Outbox {
+    /// An outbox without requests.
     pub fn new() -> Self {
         Self::default()
     }
@@ -171,6 +175,7 @@ impl Drop for Waiting<'_> {
 pub struct Flow<'a, T>(Option<BoxFuture<'a, T>>);
 
 impl<'a, T> Flow<'a, T> {
+    /// Wraps an operation. It starts with the first [`step`](Self::step).
     pub fn new(future: impl Future<Output = T> + Send + 'a) -> Self {
         Self(Some(Box::pin(future)))
     }

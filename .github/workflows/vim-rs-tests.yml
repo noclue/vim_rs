@@ -6,6 +6,9 @@ on:
       - "vc_core/**"
       - "vim_rs/**"
       - "vim_macros/**"
+      - "**/README.md"
+      - "docs/MIGRATION_0.7_TO_0.8.md"
+      - "readme_tests/**"
       - ".github/workflows/vim-rs-tests.yml"
   push:
     branches: [main]
@@ -13,6 +16,9 @@ on:
       - "vc_core/**"
       - "vim_rs/**"
       - "vim_macros/**"
+      - "**/README.md"
+      - "docs/MIGRATION_0.7_TO_0.8.md"
+      - "readme_tests/**"
       - ".github/workflows/vim-rs-tests.yml"
   workflow_dispatch:
 
@@ -104,3 +110,25 @@ jobs:
           cargo test --locked --no-default-features --features reqwest
           cargo test --locked --no-default-features --features ureq
           cargo test --locked --all-features
+
+  readmes:
+    name: compile the code in the READMEs
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            readme_tests/target
+          key: readmes-${{ runner.os }}-${{ hashFiles('readme_tests/Cargo.lock') }}
+
+      # Without the feature `vc_auto`, whose bindings aren't in git.
+      - name: Check
+        working-directory: readme_tests
+        run: cargo check --locked

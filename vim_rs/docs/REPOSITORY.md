@@ -1,16 +1,20 @@
 # Repository and code generation
 
-`vim_rs` is generated. Hand-edits under `vim_rs/src/mo/` and `vim_rs/src/types/` are overwritten by the next `vim_build` run. Changes to the binding belong in the generator, in `openapi30`, or in the OpenAPI input.
+`vim_rs` is generated. Hand-edits under `vim_rs/src/mo/`, `vim_rs/src/blocking/mo/` and `vim_rs/src/types/` are overwritten by the next `vim_build` run. Changes to the binding belong in the generator, in `openapi30`, or in the OpenAPI input.
 
 ## Crates
 
-The repository root is a Cargo workspace for the library and its generator. `examples/` and `mcp/` are separate workspaces.
+The repository root is **not** a Cargo workspace. Run `cargo` inside the folder of a crate. `examples/` and `mcp/` are workspaces of their own.
 
 | Crate | Role |
 |-------|------|
 | `vim_rs` | Client, managed-object stubs, and the generated type system. Published to crates.io. |
+| `vc_auto` | Client for the vSphere Automation API. `src/core` is written by hand, `src/api` is generated and not in git. |
+| `vc_core` | Connection, sessions, locale and HTTP stacks of both clients. Written by hand, except `src/releases.rs`. |
 | `vim_macros` | Procedural macros `vim_retrievable!` and `vim_updatable!`. Re-exported from `vim_rs`, so applications depend on `vim_rs` only. |
-| `vim_build` | Reads a VI JSON OpenAPI document and writes the `vim_rs` sources. |
+| `vim_build` | Reads a VI JSON OpenAPI document and writes the `vim_rs` sources, and the release list in `vc_core/src/releases.rs`. |
+| `vc_auto_build` | Reads the Automation OpenAPI document and writes `vc_auto/src/api`. |
+| `readme_tests` | Compiles the Rust code in the READMEs and in the migration guide. |
 | `openapi30` | OpenAPI 3.0 model used by `vim_build`. It keeps documentation strings on fields that `$ref` another type, and it accepts VIM’s inheritance via `allOf`. Existing OpenAPI crates were a poor fit: some dropped model elements, others assumed a dialect that does not express this spec. |
 | `examples` | `snippets` binaries and the `vtui` browser. See [examples/README.md](../../examples/README.md). |
 | `mcp/server` | MCP server for coding agents. See [mcp/README.md](../../mcp/README.md). |
@@ -19,7 +23,8 @@ The repository root is a Cargo workspace for the library and its generator. `exa
 
 | Module | Contents |
 |--------|----------|
-| `core` | `Client` / `ClientBuilder`, session handling, `TaskTracker`, property retrieval and cache, errors. `helpers` decodes base64 JSON strings as `u8` arrays. |
+| `core` | `Client` / `ClientBuilder`, session handling, `TaskTracker`, the update hub (`hub`), property retrieval and cache, errors. `helpers` decodes base64 JSON strings as `u8` arrays. |
+| `blocking` | The API without `async`. `blocking/mo` is generated together with `mo`; the rest runs the code of `core`. Compiled with the feature `blocking` or `ureq`. |
 | `mo` | One stub per managed object. Methods and properties are remote calls. Every stub holds `Arc<dyn VimClient>`. |
 | `types` | Generated data model. This is most of the compile time and of the optimized binary size. |
 | `xml` | SOAP transport and the XML deserializer. Compiled with the `xml` feature. |
@@ -51,13 +56,24 @@ The client facade is described in [CLIENT.md](CLIENT.md). The trait and enum mod
 
 ## Generating bindings
 
-From the repository root:
-
 ```bash
-cargo run -p vim_build
+cd vim_build && cargo run                  # vim_rs/src/{mo,types,blocking/mo}, vc_core/src/releases.rs
+cd vc_auto_build && cargo run --release -- --spec data/vcenter.json --out ../vc_auto
 ```
 
-The generator reads `vim_build/data/`. The current binding target is **vSphere API 9.1.0.0**, file `vi_json_openapi_specification_v9_1_0_0.json`.
+`vim_build` reads `vim_build/data/`. The current binding target is **vSphere API 9.1.0.0**, file `vi_json_openapi_specification_v9_1_0_0.json`.
+
+## Tests
+
+```bash
+cd vc_core && cargo test --all-features
+cd vim_rs && cargo test --features xml,perf
+cd vim_rs && cargo test --no-default-features --features ureq,xml,perf
+cd vc_auto && cargo test --all-features    # generate the bindings first
+cd readme_tests && cargo check             # add `--features vc_auto` when they exist
+```
+
+Run `vim_rs` with and without default features when you change `core`: the blocking API runs the same code without a tokio runtime.
 
 ## Updating the OpenAPI specification
 

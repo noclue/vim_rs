@@ -1,11 +1,11 @@
 # VMware vSphere API client for Rust
 
-`vim_rs` is an async, type-safe client for the VMware vSphere VI JSON API. SOAP/XML is an optional experimental transport for direct ESXi connectivity. Types are generated from the vSphere 9.1 OpenAPI spec, and the original VIM documentation is rendered as rustdoc.
+`vim_rs` is a type-safe client for the VMware vSphere VI JSON API: async, [blocking](#without-async), or [sans I/O](#sans-io), where your own code sends the requests. SOAP/XML is an optional experimental transport for direct ESXi connectivity. Types are generated from the vSphere 9.1 OpenAPI spec, and the original VIM documentation is rendered as rustdoc.
 
-This page is the user guide. The project overview and the EuroRust 2025 talk are in the [repository README](https://github.com/noclue/vim_rs/blob/main/README.md). Why the types look the way they do is in [vim_rs/docs](https://github.com/noclue/vim_rs/tree/main/vim_rs/docs). Release notes are in [CHANGELOG.md](https://github.com/noclue/vim_rs/blob/main/CHANGELOG.md).
+This page is the user guide. The project overview and the EuroRust 2025 talk are in the [repository README](https://github.com/noclue/vim_rs/blob/main/README.md). Why the types look the way they do is in [vim_rs/docs](https://github.com/noclue/vim_rs/tree/main/vim_rs/docs). Release notes are in [CHANGELOG.md](https://github.com/noclue/vim_rs/blob/main/CHANGELOG.md), and there is a [migration guide from 0.7](https://github.com/noclue/vim_rs/blob/main/docs/MIGRATION_0.7_TO_0.8.md).
 
 ```toml
-vim_rs = "0.7"
+vim_rs = "0.8"
 ```
 
 ## Connect
@@ -30,7 +30,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 `.app_details` names your application so sessions can be identified in the vCenter UI and through SessionManager.
 
-`build()` returns `Arc<Client>` with a live session and service content already loaded. Clone the `Arc` to pass it around. The `vim_rs` handle is cheap to clone. The underlying `reqwest` client is not — reuse one HTTP client across builders when you open more than one session (see below).
+`build()` returns `Arc<Client>` with a live session and service content already loaded. Clone the `Arc` to pass it around. The `vim_rs` handle is cheap to clone. To reuse one `reqwest::Client` for several sessions, see [below](#tls-and-your-own-http-client).
 
 ### Session lifetime
 
@@ -64,7 +64,7 @@ let client = ClientBuilder::new("vcenter.example.com")
 
 The same client works for SOAP/XML, with the `vim_rs` feature **`xml`** and `.transport(TransportMode::Soap)`. It needs no cookie store.
 
-For another HTTP library, leave out the feature `reqwest`, implement `vim_rs::vc_core::Transport`, and pass it to `ClientBuilder::http_transport`. `TaskTracker` needs the feature `reqwest`.
+For another HTTP library, leave out the feature `reqwest`, implement [`vim_rs::vc_core::Transport`](https://github.com/noclue/vim_rs/blob/main/vc_core/README.md#your-own-http-stack), and pass it to `ClientBuilder::http_transport`. `TaskTracker` needs the feature `reqwest`.
 
 [`tls_rustls_only`](https://github.com/noclue/vim_rs/tree/main/tls_rustls_only) is an OpenSSL-free graph: `rustls-no-provider` plus a separate `rustls` crate with the **ring** provider, instead of `features = ["rustls"]` alone.
 
@@ -80,13 +80,27 @@ vim_rs = { version = "0.8", default-features = false, features = ["ureq"] }
 
 ```rust
 use vim_rs::blocking::{ClientBuilder, ObjectRetriever, VirtualMachine};
+use vim_rs::vim_retrievable;
+
+vim_retrievable!(
+    struct Vm: VirtualMachine {
+        name = "name",
+        power_state = "runtime.power_state",
+    }
+);
 
 let client = ClientBuilder::new("vcenter.example.com")
     .app_details(env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION"))
-    .basic_authn(user, password)
+    .basic_authn("administrator@vsphere.local", "password")
     .build()?;
 println!("{}", VirtualMachine::new(&client, "vm-42").name()?);
-let vms: Vec<Vm> = ObjectRetriever::new(&client)?.retrieve_objects_from_container(&root)?;
+
+let root = &client.service_content().root_folder;
+let vms: Vec<Vm> = ObjectRetriever::new(&client)?.retrieve_objects_from_container(root)?;
+for vm in vms {
+    println!("{} is {:?}", vm.name, vm.power_state);
+}
+client.close()?;
 ```
 
 - Structs from `vim_retrievable!` and `vim_updatable!` work with both APIs.
@@ -96,9 +110,46 @@ let vms: Vec<Vm> = ObjectRetriever::new(&client)?.retrieve_objects_from_containe
 - `TaskTracker` and the [update hub](#update-hub) do their background work in threads.
 - With the feature `perf`, performance queries are in `vim_rs::blocking::perf`.
 
+## Sans I/O
+
+`vim_rs` also works without any HTTP library. It puts its requests into an `Outbox`, and your code sends them and passes in the answers. That suits simulators, plugins that must send through their host, and event loops that already exist.
+
+```toml
+vim_rs = { version = "0.8", default-features = false }
+```
+
+```rust
+use vim_rs::core::ClientBuilder;
+use vim_rs::vc_core::sans_io::{Flow, Outbox};
+
+let outbox = Outbox::new();
+let mut flow = Flow::new(
+    ClientBuilder::new("vcenter.example.com")
+        .http_transport(outbox.clone())
+        .basic_authn("administrator@vsphere.local", "password")
+        .build(),
+);
+let client = loop {
+    if let Some(result) = flow.step() {
+        break result?;
+    }
+    for out in outbox.take_requests() {
+        // Your code: sends `out.request` to `out.origin`.
+        let answer = send(&out);
+        outbox.reply(out.id, answer);
+    }
+};
+```
+
+- Run every other call in a `Flow` the same way. The types and methods are those of the async API, and no runtime is needed.
+- `TaskTracker` and `Hub::spawn` need tokio. For tasks and updates, use `HubBuilder::poller`.
+- Close the client yourself: dropping it can't log out.
+
+A complete program is [`sans_io_both_apis.rs`](https://github.com/noclue/vim_rs/blob/main/examples/snippets/src/sans_io_both_apis.rs).
+
 ## One connection for both APIs
 
-`vc_auto`, the client for the vSphere Automation API, can share the connection. From vCenter 8.0 U3 both then use one session, and closing either client closes both.
+[`vc_auto`](https://github.com/noclue/vim_rs/blob/main/vc_auto/README.md), the client for the vSphere Automation API, can share the connection. From vCenter 8.0 U3 both then use one session, and closing either client closes both.
 
 ```rust
 // VIM first
@@ -181,7 +232,7 @@ vim_retrievable!(
     }
 );
 
-async fn print_hosts(client: &Client) -> Result<()> {
+async fn print_hosts(client: &Arc<Client>) -> Result<()> {
     let retriever = ObjectRetriever::new(client.clone())?;
 
     let hosts: Vec<Host> = retriever
@@ -198,7 +249,6 @@ async fn print_hosts(client: &Client) -> Result<()> {
 [`retrieve_object`](https://docs.rs/vim_rs/latest/vim_rs/core/pc_retrieve/struct.ObjectRetriever.html#method.retrieve_object) loads one managed object by reference and does not create a `ContainerView` or `ListView`:
 
 ```rust
-let host_moref: ManagedObjectReference = /* ... */;
 let one: Option<Host> = retriever.retrieve_object(&host_moref).await?;
 ```
 
@@ -281,9 +331,16 @@ use std::sync::RwLock;
 use vim_rs::core::hub::{Hub, HubStatus};
 use vim_rs::core::tasks::TaskTracker;
 
+vim_updatable!(
+    struct Vm: VirtualMachine {
+        name = "name",
+    }
+);
+
+let root = &client.service_content().root_folder;
 let hub = Hub::builder(client.clone()).spawn()?;               // a tokio task
 let vms = Arc::new(RwLock::new(ObjectCache::<Vm>::new()));
-hub.add_container_cache(Box::new(ReadWriteCacheProxy::new(vms.clone())), &root).await?;
+hub.add_container_cache(Box::new(ReadWriteCacheProxy::new(vms.clone())), root).await?;
 let task_tracker = TaskTracker::with_hub(&hub);              // shares the poll
 
 let mut changes = hub.changes();
@@ -323,9 +380,9 @@ async fn rename_vm(client: Arc<Client>, vm_ref: ManagedObjectReference, new_name
 **`wait::<T>()`** deserializes the task result with the active transport (`miniserde` for JSON, SOAP when XML is selected):
 
 ```rust
-task_tracker.wait::<()>(task_ref).await?;
+task_tracker.wait::<()>(rename_task).await?;
 
-let vm_ref: ManagedObjectReference = task_tracker.wait(task_ref).await?;
+let new_vm: ManagedObjectReference = task_tracker.wait(clone_task).await?;
 ```
 
 **`wait_any()`** returns the raw `VimAny` and skips a typed conversion:
@@ -491,14 +548,14 @@ VIM inheritance is modeled with traits where the tree is deep, and with enums wh
 **Downcast a trait object to a struct** (`AsAny`):
 
 ```rust
-let e1000 = vd[0].as_any_ref().downcast_ref::<VirtualE1000>().unwrap();
+let e1000 = device.as_any_ref().downcast_ref::<VirtualE1000>().unwrap();
 ```
 
 **Cast one trait to another** (`CastInto`, import `vim_rs::types::convert::CastInto`):
 
 ```rust
-let eth: &dyn VirtualEthernetCardTrait = vd.as_ref().into_ref().unwrap();
-let eth: Box<dyn VirtualEthernetCardTrait> = vd.into_box().unwrap();
+let eth: &dyn VirtualEthernetCardTrait = device.as_ref().into_ref().unwrap();
+let eth: Box<dyn VirtualEthernetCardTrait> = device.into_box().unwrap();
 ```
 
 Inherited fields on a concrete struct are reached through `Deref`. A `VirtualE1000` derefs to `VirtualEthernetCard`, which derefs to `VirtualDevice`, so `device.key` and `eth_card.mac_address` compile as field access.
@@ -506,13 +563,15 @@ Inherited fields on a concrete struct are reached through `Deref`. A `VirtualE10
 **Faults and events** do not have generated subtypes. The base struct carries `type_: Option<StructType>` and `extra_fields_`, whose keys are the API's camelCase names:
 
 ```rust
+use miniserde::json::Value;
+
 fn get_event_type_id(event: &Event) -> String {
     let Some(type_) = event.type_ else {
         return "Event".to_string();
     };
     if type_.child_of(StructType::EventEx) || type_.child_of(StructType::ExtendedEvent) {
-        if let Some(event_type_id) = event.extra_fields_["eventTypeId"].as_str() {
-            return event_type_id.to_string();
+        if let Some(Value::String(event_type_id)) = event.extra_fields_.get("eventTypeId") {
+            return event_type_id.clone();
         }
     }
     type_.as_str().to_string()
@@ -524,7 +583,7 @@ Turn one dynamic field into a generated type with `from_value`:
 ```rust
 use vim_rs::types::mini_helpers::from_value;
 
-let value = event.extra_fields_["managedObject"].clone();
+let value = &event.extra_fields_["managedObject"];
 let managed_object: ManagedObjectReference = from_value(value)?;
 ```
 

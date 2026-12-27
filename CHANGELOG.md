@@ -19,6 +19,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+How to update: [migration guide from 0.7 to 0.8](docs/MIGRATION_0.7_TO_0.8.md).
+
 ### Breaking
 
 - `client::Error::ReqwestError` is now `client::Error::Transport`. Use `kind()` and `may_have_been_sent()`, or downcast its `source()`. `From<reqwest::Error>` is gone.
@@ -41,7 +43,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `vc_core::ConnectionBuilder::separate_sessions`, to test the two sessions of older vCenters on a newer one.
 - `ClientBuilder::http_transport`, for an HTTP stack of your own.
 - `is_not_authenticated()` on both error types. After a lost session the application can log in again on the same connection.
-
 - `core::error::Error` is `Clone`. Clones share one source, so several consumers can each keep the error.
 - `ErrorKind::TaskNotFound`, for a task that the server doesn't know or no longer knows.
 - New crate `vc_core`: one connection with its sessions for the VIM API and the Automation API, over reqwest, ureq or your own HTTP stack. Both clients run on it.

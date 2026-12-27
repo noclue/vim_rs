@@ -53,6 +53,7 @@ pub struct Credentials {
 }
 
 impl Credentials {
+    /// A user name such as `administrator@vsphere.local`, and its password.
     pub fn password(username: impl Into<String>, password: impl Into<String>) -> Self {
         Self {
             username: username.into(),

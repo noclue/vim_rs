@@ -66,6 +66,7 @@ pub struct VsanObjectCatalog {
 }
 
 impl VsanObjectCatalog {
+    /// Sends nothing.
     pub fn new(client: VimClientHandle) -> Self {
         Self { client }
     }

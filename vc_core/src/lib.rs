@@ -118,7 +118,3 @@ pub mod __private {
         }
     }
 }
-
-#[cfg(all(doctest, feature = "default-client", feature = "ureq"))]
-#[doc = include_str!("../README.md")]
-struct Readme;

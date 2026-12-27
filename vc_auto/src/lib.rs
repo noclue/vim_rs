@@ -24,6 +24,7 @@
 //!
 //! With the feature `ureq`, `vc_auto::blocking` has the same without `async`.
 
+/// The operations and their types, generated from the specification.
 #[rustfmt::skip]
 pub mod api;
 #[cfg(feature = "blocking")]

@@ -84,10 +84,13 @@ pub enum Error {
     /// This is also produced when the server's response is a SOAP envelope fault.
     #[error("Parse error: {0}")]
     ParseError(String),
+    /// The server didn't send a usable session ID after the login.
     #[error("Missing or Invalid session key")]
     MissingOrInvalidSessionKey,
+    /// A reference has another type than the managed object: the actual and the expected one.
     #[error("Invalid object type {0} expected: {1}")]
     InvalidObjectType(String, String),
+    /// The server accepts none of these releases.
     #[error("Cannot negotiate compatible API release. Attempted with: {0:?}")]
     CannotNegotiateAPIRelease(Vec<String>),
 }
@@ -95,6 +98,7 @@ pub enum Error {
 /// Convenience alias used in generated MO stubs for error construction.
 pub type VimError = Error;
 
+/// The result of a call to the server.
 pub type Result<T> = std::result::Result<T, Error>;
 
 impl Error {
@@ -240,7 +244,9 @@ pub type BoxFuture<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
 /// Transport protocol used by a `VimClient` instance.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Transport {
+    /// VI JSON.
     Json,
+    /// SOAP/XML.
     #[cfg(feature = "xml")]
     Soap,
 }
@@ -251,6 +257,7 @@ pub enum Transport {
 /// parsed as [`crate::types::vim_any::VimAny`] from `RetrievePropertiesEx` (no re-serialization).
 #[derive(Debug)]
 pub enum PropertyValue {
+    /// The JSON text of the value.
     Json(Bytes),
     #[cfg(feature = "xml")]
     Parsed(crate::types::vim_any::VimAny),
@@ -413,7 +420,7 @@ where
 /// vSphere uses this shape for paginated reads such as *ReadNextEvents*, *ReadPreviousEvents*,
 /// *QueryEvents*, *ReadNextTasks*, *ReadPreviousTasks*, and *ReadNextTasksByViewSpec*. For those
 /// APIs, do **not** use [`unmarshal`] with `Vec<…>` on SOAP: [`unmarshal`] only drives the first
-/// `<returnval>` via [`crate::xml::soap::vim_response`].
+/// `<returnval>` via `crate::xml::soap::vim_response`.
 #[cfg(not(feature = "xml"))]
 pub fn unmarshal_array<U: miniserde::Deserialize>(
     transport: Transport,

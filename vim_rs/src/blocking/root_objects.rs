@@ -30,6 +30,7 @@ pub struct RootObjects {
 }
 
 impl RootObjects {
+    /// Sends nothing.
     pub fn new(client: &Client) -> Self {
         Self {
             client: client.clone(),
@@ -37,6 +38,7 @@ impl RootObjects {
         }
     }
 
+    /// The client that these objects use.
     pub fn client(&self) -> Client {
         self.client.clone()
     }
@@ -62,6 +64,7 @@ pub struct VsanObjectCatalog {
 }
 
 impl VsanObjectCatalog {
+    /// Sends nothing.
     pub fn new(client: &Client) -> Self {
         Self {
             client: client.clone(),
@@ -69,6 +72,7 @@ impl VsanObjectCatalog {
         }
     }
 
+    /// The client that these objects use.
     pub fn client(&self) -> Client {
         self.client.clone()
     }
