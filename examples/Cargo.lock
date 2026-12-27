@@ -2420,6 +2420,7 @@ dependencies = [
  "miniserde",
  "reqwest",
  "tokio",
+ "ureq",
  "uuid",
  "vc_auto",
  "vim_rs",

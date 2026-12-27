@@ -72,6 +72,10 @@ name = "blocking_both_apis"
 path = "src/blocking_both_apis.rs"
 
 [[bin]]
+name = "sans_io_both_apis"
+path = "src/sans_io_both_apis.rs"
+
+[[bin]]
 name = "blocking_hub"
 path = "src/blocking_hub.rs"
 
@@ -156,6 +160,8 @@ tokio = { version = "1.44", features = ["macros", "rt-multi-thread", "time"] }
 vim_rs = { version = "0.8.0", path = "../../vim_rs", features = ["defaults", "xml", "perf", "ureq"] }
 vc_auto = { version = "0.8.0", path = "../../vc_auto", features = ["ureq"] }
 reqwest = { version = "0.13", default-features = false }
+# Only for `sans_io_both_apis`. The other samples use it through `vim_rs` and `vc_auto`.
+ureq = { version = "3", default-features = false, features = ["rustls"] }
 miniserde = "0.1"
 dotenvy = "0.15"
 uuid = { version = "1", features = ["v4"] }
