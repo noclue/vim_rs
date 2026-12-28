@@ -115,8 +115,9 @@ checksum = "78ca9ab1a0babb1e7d5695e3530886289c18cf2f87ec19a575a0abdce112e3a3"
 
 [[package]]
 name = "midi-codegen-core"
-version = "0.1.4"
-source = "git+https://github.com/noclue/midiserde?rev=ffa7823e2cf03d37a378ad18b591115bf90546c7#ffa7823e2cf03d37a378ad18b591115bf90546c7"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "562cf75e0decc7edaf9753c179c86902c74b9acdf1bfdc048d868efe687d37e2"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -126,8 +127,9 @@ dependencies = [
 
 [[package]]
 name = "midiserde"
-version = "0.1.4"
-source = "git+https://github.com/noclue/midiserde?rev=ffa7823e2cf03d37a378ad18b591115bf90546c7#ffa7823e2cf03d37a378ad18b591115bf90546c7"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7bc714f0596e4cd6b39d1e7bf290ec496828e3c5fe0346a500268d613e0e0ed4"
 dependencies = [
  "midiserde_codegen",
  "miniserde",
@@ -135,8 +137,9 @@ dependencies = [
 
 [[package]]
 name = "midiserde_codegen"
-version = "0.1.4"
-source = "git+https://github.com/noclue/midiserde?rev=ffa7823e2cf03d37a378ad18b591115bf90546c7#ffa7823e2cf03d37a378ad18b591115bf90546c7"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6ea6745cd29b0518941aecdc61d3bbba2ced57bbd77d5865ed345bf0b9819711"
 dependencies = [
  "midi-codegen-core",
  "prettyplease",

@@ -88,7 +88,7 @@ ureq = ["blocking", "dep:ureq", "ureq/rustls"]
 
 `vim_rs` and `vc_auto` depend on it with `default-features = false` and forward their features of the same names (§9).
 
-**Dependencies:** `miniserde` and `base64`, plus the optional ones above. Not `midiserde`: crates.io doesn't have the version `vc_auto` needs, and `vim_rs` must stay publishable.
+**Dependencies:** `miniserde` and `base64`, plus the optional ones above. Not `midiserde`: its derives and adapters aren't needed here.
 
 ### Transport
 
@@ -771,7 +771,7 @@ vpxd's Automation tasks are probably ordinary VIM tasks, but other services, suc
 - `vim_rs` always depends on tokio with `sync` and `macros`. `tokio::select!` and `try_join!` need no runtime.
 - `TaskTracker::new` without the feature `reqwest`: `wait_any` returns an error that points to `poller` and `vim_rs::blocking`.
 
-**Publishing order:** `midiserde` 0.1.4, `vim_macros`, `vc_core`, `vim_rs`, `vc_auto`.
+**Publishing order:** `midiserde` 0.2.0 (published), `vim_macros`, `vc_core`, `vim_rs`, `vc_auto`.
 
 **Before the release:**
 

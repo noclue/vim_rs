@@ -4,17 +4,9 @@ Phase 3 generates vCenter Automation 9.1.2.0 JSON models and operation stubs int
 
 ## Dependencies
 
-`vc_auto_build` keeps Serde, `serde_json`, `IndexMap` and `openapi30` for ingestion and uses Midiserde with `features = ["codegen"]`. `vc_auto` uses the same Midiserde source with `features = ["base64"]`. The async client uses `reqwest` by default; the feature `ureq` adds `vc_auto::blocking`. Connection, session and HTTP live in `vc_core`.
+`vc_auto_build` keeps Serde, `serde_json`, `IndexMap` and `openapi30` for ingestion and uses Midiserde with `features = ["codegen"]`. `vc_auto` uses the same Midiserde version with `features = ["base64"]`. The async client uses `reqwest` by default; the feature `ureq` adds `vc_auto::blocking`. Connection, session and HTTP live in `vc_core`.
 
-Published Midiserde 0.1.4 was unavailable at rehearsal. Both crates pin the immutable revision `ffa7823e2cf03d37a378ad18b591115bf90546c7`. If that revision is not already in the local Cargo cache, fetch it once with a temporary Git URL remap (do not write a permanent Cargo config):
-
-```sh
-midi=$(git -C ../../midiserde rev-parse --show-toplevel)
-GIT_CONFIG_COUNT=1 \
-GIT_CONFIG_KEY_0="url.file://$midi.insteadOf" \
-GIT_CONFIG_VALUE_0=https://github.com/noclue/midiserde \
-CARGO_NET_GIT_FETCH_WITH_CLI=true cargo fetch --locked
-```
+Both crates use Midiserde 0.2 from crates.io. Keep the two versions the same, and generate again after changing them.
 
 Honor `CARGO`, `RUSTUP_HOME` and `CARGO_HOME` when they are already set. Otherwise use `cargo` from `PATH`.
 

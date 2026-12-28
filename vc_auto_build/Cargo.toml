@@ -13,9 +13,8 @@ openapi30 = { path = "../openapi30" }
 convert_case = "0.8"
 check_keyword = "0.3"
 tempfile = "3.20"
-# Host generator uses Midiserde codegen. Published 0.1.4 was unavailable at
-# rehearsal; pin the reviewed immutable revision already in the local Cargo cache.
-midiserde = { git = "https://github.com/noclue/midiserde", rev = "ffa7823e2cf03d37a378ad18b591115bf90546c7", default-features = false, features = ["codegen"] }
+# Writes the JSON code of the models. The same version as in vc_auto.
+midiserde = { version = "0.2.0", default-features = false, features = ["codegen"] }
 
 [profile.dev.package."*"]
 opt-level = 2

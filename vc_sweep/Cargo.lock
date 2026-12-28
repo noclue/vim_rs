@@ -155,8 +155,9 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
 name = "midiserde"
-version = "0.1.4"
-source = "git+https://github.com/noclue/midiserde?rev=ffa7823e2cf03d37a378ad18b591115bf90546c7#ffa7823e2cf03d37a378ad18b591115bf90546c7"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7bc714f0596e4cd6b39d1e7bf290ec496828e3c5fe0346a500268d613e0e0ed4"
 dependencies = [
  "base64 0.23.1",
  "miniserde",

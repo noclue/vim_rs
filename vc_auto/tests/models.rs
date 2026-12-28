@@ -306,7 +306,7 @@ fn oauth_tag_order_and_caller_mismatch() {
         midiserde::json::from_str(r#"{"error":"invalid_request"}"#).unwrap();
     assert_eq!(mismatched.error, OauthErrorType::InvalidRequest);
     let converted: Result<InvalidClient, _> =
-        midiserde::from_value(&midiserde::to_value(&mismatched));
+        midiserde::from_value(&midiserde::to_value(&mismatched).unwrap());
     assert!(converted.is_err());
 }
 
@@ -324,7 +324,8 @@ fn legacy_vapi_error_and_compute_policy_round_trip() {
         vm_tag: "tag-1".into(),
         additional_properties_: extras(),
     };
-    let as_base: PolicyCreateSpec = midiserde::from_value(&midiserde::to_value(&child)).unwrap();
+    let as_base: PolicyCreateSpec =
+        midiserde::from_value(&midiserde::to_value(&child).unwrap()).unwrap();
     assert_eq!(
         as_base.capability.as_deref(),
         Some("com.vmware.vcenter.compute.policies.capabilities.vm_vm_anti_affinity")

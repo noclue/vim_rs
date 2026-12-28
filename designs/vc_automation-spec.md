@@ -31,8 +31,8 @@ Use the **0.1.4** Midiserde family as the initial generator/runtime baseline. A 
 
 We can add requirements to Midiserde where `vc_auto` needs them.
 
-- **In review:** a registry release of 0.1.4. Until then both crates pin a Git revision.
-- **Already in source, after the pinned revision:** `transcode`. Evaluate it for base-to-child conversion once the pin moves.
+- **Done:** both crates use Midiserde 0.2.0 from crates.io.
+- **Available in 0.2.0:** `transcode`. Not evaluated yet for base-to-child conversion.
 - **New: optional per-type header.** Generated code repeats the codegen version above each of 2,674 types, so a Midiserde upgrade would touch all of them. Let the caller leave it out and write it once per tree.
 - **New: say where decoding failed.** `protocol::Error` carries no detail, so a client can only report that a body isn't a valid `CategoryModel`. Provide the JSON path and the reason, for example `items[3].cardinality: expected string`. A slower second pass after a failure is fine.
 - **Not needed:** form or query encoding and borrowed request types. The [phase 3 prototype](vc_automation-operations.md) does both with the public `protocol::ser` traits.

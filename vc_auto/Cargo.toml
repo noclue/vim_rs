@@ -9,9 +9,9 @@ license = "Apache-2.0"
 repository = "https://github.com/noclue/vim_rs"
 
 [dependencies]
-# Runtime codec for generated models. Same immutable pin as vc_auto_build.
+# Runtime codec for generated models. The same version as in vc_auto_build.
 # Defaults stay off; generated bindings need the base64 adapter only.
-midiserde = { git = "https://github.com/noclue/midiserde", rev = "ffa7823e2cf03d37a378ad18b591115bf90546c7", default-features = false, features = ["base64"] }
+midiserde = { version = "0.2.0", default-features = false, features = ["base64"] }
 # Exactly this version, because it uses hidden functions of vc_core.
 vc_core = { version = "=0.8.0", path = "../vc_core", default-features = false }
 
