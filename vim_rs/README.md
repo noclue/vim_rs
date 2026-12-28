@@ -467,7 +467,7 @@ The SOAP client and the schema-guided deserializer are described in [CLIENT.md](
 
 [govc vcsim](https://github.com/vmware/govmomi) is useful for local tests. Its SOAP output differs from vCenter and ESXi. The following only matter when the target is vcsim over XML.
 
-1. **`vcsim_compat`** (requires `xml`) drops malformed or incomplete elements during client SOAP unmarshalling instead of failing the whole response — for example `HostConfigInfo.optionDef` without `optionType`. For a single parse, `vim_rs::xml::de::from_xml_with` and the helpers next to it do the same without the feature.
+1. **`vcsim_compat`** (requires `xml`) drops malformed or incomplete elements during client SOAP unmarshalling instead of failing the whole response — for example `HostConfigInfo.optionDef` without `optionType`. Newer versions of vcsim send types and fields that `vim_rs` doesn't know: an unknown subtype is read as the declared type, for example `VirtualDevice`, and the rest is left out. For a single parse, `vim_rs::xml::de::from_xml_with` and the helpers next to it do the same without the feature.
 
    ```toml
    vim_rs = { version = "0.8", features = ["xml", "vcsim_compat"] }

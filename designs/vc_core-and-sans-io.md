@@ -750,7 +750,7 @@ vpxd's Automation tasks are probably ordinary VIM tasks, but other services, suc
 | A non-2xx answer without a readable fault is `Error::Http`, not `ParseError` | use `status()` |
 | `From<reqwest::Error>` is gone | custom `VimClient`s use `TransportError::new` |
 | With `default-features = false`, `ClientBuilder::new` takes only the server | enable `reqwest`, call `.http_client(client)` |
-| SOAP no longer needs `cookie_store(true)` on your own `reqwest::Client` | nothing; it does no harm |
+| SOAP no longer needs `cookie_store(true)` on your own `reqwest::Client`, and `xml` no longer enables reqwest's `cookies` | remove the call |
 | Without a locale, messages come in English (`en_US`), not in the server's default language | call `locale` for another language |
 | `COMPATIBLE_API_RELEASES` is a slice, `&[&str]`, not an array | remove an array type if you wrote one |
 | Three cache methods, `core::error::Error: Clone`, a new `ErrorKind`, the 30-second cleanup | nothing |
@@ -772,6 +772,12 @@ vpxd's Automation tasks are probably ordinary VIM tasks, but other services, suc
 - `TaskTracker::new` without the feature `reqwest`: `wait_any` returns an error that points to `poller` and `vim_rs::blocking`.
 
 **Publishing order:** `midiserde` 0.1.4, `vim_macros`, `vc_core`, `vim_rs`, `vc_auto`.
+
+**Before the release:**
+
+- Regenerate the VI JSON bindings from the 9.1.2.0 specification.
+- Remove `examples/vtui`. The real one is https://github.com/noclue/vtui, and the READMEs should link to it.
+- Set `vim_macros` to 0.8.0.
 
 ## 10. Work orders
 

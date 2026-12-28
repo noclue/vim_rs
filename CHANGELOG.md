@@ -50,7 +50,7 @@ How to update: [migration guide from 0.7 to 0.8](docs/MIGRATION_0.7_TO_0.8.md).
 
 ### Changed
 
-- SOAP no longer needs a cookie store in your `reqwest::Client`.
+- SOAP no longer needs a cookie store in your `reqwest::Client`. The feature `xml` no longer enables reqwest's `cookies` feature.
 - With wire logging, a call that returns nothing now also has a response line.
 - `vim_rs::perf` fetches no longer need a tokio runtime. Without one, or on a current-thread runtime, the calling thread decodes all replies. On a multi-thread runtime they are decoded in parallel, as before.
 - `TaskTracker` runs on the update hub. It survives network outages of up to 5 minutes, uses a PropertyCollector of its own, and keeps its objects on the server for 30 seconds after the last task. `shutdown` returns when they are removed.
@@ -63,6 +63,7 @@ How to update: [migration guide from 0.7 to 0.8](docs/MIGRATION_0.7_TO_0.8.md).
 - SOAP: the server's text of a fault that a call returns is no longer lost. It is in `extra_fields_["faultstring"]` too.
 - SOAP: a property that can't be read returns its fault, as over JSON. Before, it looked like a property without a value, also when the session had ended.
 - SOAP: special characters in object IDs are escaped.
+- `vcsim_compat`: types and fields that the bindings don't know no longer make the whole answer unreadable. An unknown subtype is read as the declared type. Unknown fields, and unknown types in property values, are left out, for example `VirtualMachine.computePolicies` from newer versions of vcsim.
 - `vim_rs::perf` treats subtypes of a fault like the fault itself. A login that fails with `PasswordExpired` now ends the fetch, as `InvalidLogin` does.
 - `TaskTracker`: several callers can wait for the same task. Before, a second caller made the first one fail with "TaskTracker channel closed".
 - `TaskTracker`: waiting for a task that the server can't resolve fails with `TaskNotFound`. Before, it never returned.

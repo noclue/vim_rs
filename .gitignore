@@ -34,4 +34,5 @@ logs/
 **/.DS_Store
 CLAUDE.md
 docs/**
+!docs/MIGRATION_0.7_TO_0.8.md
 .cursor/**

@@ -36,6 +36,13 @@ pub struct DeserializeOptions {
     /// element's closing tag, so swallowing never leaves the reader in an
     /// inconsistent position. See `stream_drive`, `drive_empty`, and
     /// `typed_leaf_via_map` for the exact locations.
+    ///
+    /// It also accepts what the bindings don't know. `vcsim` ignores the API version that the
+    /// client asks for, so a newer `vcsim` sends such things:
+    /// - An unknown type is read as the type that the API declares there, for example an unknown
+    ///   device as `VirtualDevice`.
+    /// - Where any type is allowed, as in a property value, it is left out.
+    /// - Unknown fields are left out.
     pub tolerate_build_errors: bool,
 }
 
@@ -275,12 +282,16 @@ fn resolve_object_effective_st(base: StructType, attrs: &[XmlAttr]) -> Result<St
     match xsi_type_local(attrs) {
         None => Ok(base),
         Some(name) => {
-            let st = StructType::from_str(name).ok_or_else(|| {
+            let Some(st) = StructType::from_str(name) else {
+                if tolerate_build_errors() {
+                    debug!("xml::de: tolerant mode reads the unknown type {name} as {base:?}");
+                    return Ok(base);
+                }
                 wire_log::log_xml_deser_failure(format!(
                     "resolve_object_effective_st: unknown StructType from xsi:type={name:?} base={base:?}"
                 ));
-                Error
-            })?;
+                return Err(Error);
+            };
             if !st.child_of(base) {
                 wire_log::log_xml_deser_failure(format!(
                     "resolve_object_effective_st: xsi:type={name:?} not child_of base={base:?}"
@@ -529,12 +540,13 @@ fn accumulate_text(
 
 /// Emit attributes into an open map visitor: schema-instance `type` → `_typeName` first,
 /// then remaining non-xmlns attributes as `@name` keys.
-fn emit_attrs_to_map(map: &mut dyn miniserde::de::Map, attrs: &[XmlAttr]) -> Result<()> {
-    if let Some(xsi) = attrs
-        .iter()
-        .find_map(|a| a.is_schema_instance_type.then_some(a.value.as_str()))
-    {
-        map.key("_typeName")?.string(xsi_type_to_type_name(xsi))?;
+fn emit_attrs_to_map(
+    map: &mut dyn miniserde::de::Map,
+    attrs: &[XmlAttr],
+    effective_st: StructType,
+) -> Result<()> {
+    if attrs.iter().any(|a| a.is_schema_instance_type) {
+        map.key("_typeName")?.string(effective_st.as_str())?;
     }
     for a in attrs {
         if a.is_schema_instance_type || a.is_xmlns || a.is_schema_instance_nil {
@@ -596,6 +608,10 @@ fn stream_drive_any_typed(
     let resolved = match lookup_xml_type(xsi) {
         Some(r) => r,
         None => {
+            if tolerate_build_errors() {
+                debug!("xml::de: tolerant mode left out a value of the unknown type {xsi}");
+                return skip_nested_element(reader);
+            }
             wire_log::log_xml_deser_failure(format!(
                 "Any: unresolvable xsi:type local_name={xsi:?}"
             ));
@@ -775,6 +791,10 @@ fn drive_empty_any_typed(
     let resolved = match lookup_xml_type(xsi) {
         Some(r) => r,
         None => {
+            if tolerate_build_errors() {
+                debug!("xml::de: tolerant mode left out a value of the unknown type {xsi}");
+                return Ok(());
+            }
             wire_log::log_xml_deser_failure(format!(
                 "Any empty: unresolvable xsi:type local_name={xsi:?}"
             ));
@@ -887,8 +907,8 @@ fn drive_localized_fault(reader: &mut NsReader<&[u8]>, visitor: &mut dyn Visitor
                 let attrs = extract_attrs(reader.resolver(), &child)?;
                 let mut map = visitor.take().ok_or(Error)?.map()?;
                 if is_empty {
-                    resolve_object_effective_st(StructType::MethodFault, &attrs)?;
-                    emit_attrs_to_map(&mut *map, &attrs)?;
+                    let st = resolve_object_effective_st(StructType::MethodFault, &attrs)?;
+                    emit_attrs_to_map(&mut *map, &attrs, st)?;
                 } else {
                     stream_object_typed(reader, &mut *map, StructType::MethodFault, &attrs)?;
                 }
@@ -917,7 +937,7 @@ fn stream_object_typed(
     attrs: &[XmlAttr],
 ) -> Result<()> {
     let effective_st = resolve_object_effective_st(base, attrs)?;
-    emit_attrs_to_map(map, attrs)?;
+    emit_attrs_to_map(map, attrs, effective_st)?;
     let mut text = String::new();
     let first_child = accumulate_text(reader, &mut text)?;
     if !text.trim().is_empty() {
@@ -939,12 +959,20 @@ fn stream_children_typed(
     let mut pending = Some((first_start, first_is_empty));
     while let Some((start, is_empty)) = pending.take() {
         let wire_name = local_tag_name(&start)?;
-        let ft = lookup_api_field(effective_st, wire_name.as_str()).ok_or_else(|| {
+        let Some(ft) = lookup_api_field(effective_st, wire_name.as_str()) else {
+            if tolerate_build_errors() {
+                debug!("xml::de: tolerant mode left out {effective_st:?}.{wire_name}, which is unknown");
+                if !is_empty {
+                    skip_nested_element(reader)?;
+                }
+                pending = read_next_child(reader)?;
+                continue;
+            }
             wire_log::log_xml_deser_failure(format!(
                 "unknown field wire_name={wire_name:?} for StructType::{effective_st:?}"
             ));
-            Error
-        })?;
+            return Err(Error);
+        };
         let field_visitor = map.key(&wire_name)?;
         pending = dispatch_typed_field(reader, field_visitor, ft, &start, is_empty)?;
     }
@@ -1042,9 +1070,9 @@ pub(crate) fn drive_empty_typed(
             if schema_instance_nil(&attrs) {
                 return visitor.null();
             }
-            let _effective_st = resolve_object_effective_st(base, &attrs)?;
+            let effective_st = resolve_object_effective_st(base, &attrs)?;
             let mut map = visitor.map()?;
-            emit_attrs_to_map(&mut *map, &attrs)?;
+            emit_attrs_to_map(&mut *map, &attrs, effective_st)?;
             let element_hint = local_tag_name(start).unwrap_or_default();
             finish_map_or_tolerate(map, &element_hint)
         }

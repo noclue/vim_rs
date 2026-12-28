@@ -77,7 +77,7 @@ let client = ClientBuilder::new("vcenter.example.com")
 
 - With default features nothing changes: `ClientBuilder::new(server)` stays as it is.
 - Without the feature `reqwest`, `TaskTracker` can't start its background task, and waiting for a task returns an error. `vim_rs::blocking::TaskTracker` works without it.
-- SOAP needs neither `cookie_store(true)` nor reqwest's `cookies` feature any more. They do no harm.
+- SOAP needs no cookie store any more: remove `cookie_store(true)`. The feature `xml` no longer enables reqwest's `cookies` feature, so the call may not even compile now.
 
 ## Language
 
