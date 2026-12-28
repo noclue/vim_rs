@@ -28,10 +28,9 @@ pub fn collect_examples(examples_dir: &Path) -> Result<Vec<CodeExample>> {
     {
         let path = entry.path();
 
-        // Skip snippets library root (connection helper only), vtui (large TUI app), build artifacts
+        // Skip snippets library root (connection helper only), build artifacts
         let p = path.to_string_lossy().replace('\\', "/");
         if p.contains("/snippets/src/lib.rs")
-            || p.contains("/vtui/")
             || p.contains("/perf-catalog/")
             || p.contains("/target/")
         {
@@ -173,7 +172,7 @@ mod tests {
 
         assert!(examples.iter().all(|example| {
             let path = example.file_path.replace('\\', "/");
-            !path.contains("perf-catalog/") && !path.contains("vtui/")
+            !path.contains("perf-catalog/")
         }));
 
         let by_name: BTreeMap<_, _> = examples

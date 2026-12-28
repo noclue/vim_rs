@@ -595,8 +595,9 @@ Runnable programs, including the environment variables they expect, are listed i
 
 ```bash
 cargo run -p snippets --bin retrieve_host_info
-cargo run -p vtui
 ```
+
+A complete application on top of `vim_rs` is [vtui](https://github.com/noclue/vtui), a terminal UI for vSphere.
 
 ## Further reading
 

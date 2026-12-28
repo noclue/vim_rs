@@ -51,6 +51,10 @@ How to update: [migration guide from 0.7 to 0.8](docs/MIGRATION_0.7_TO_0.8.md).
 - New crate `vc_core`: one connection with its sessions for the VIM API and the Automation API, over reqwest, ureq or your own HTTP stack. Both clients run on it.
 - `vc_auto`, the client for the vSphere Automation API, async and as `vc_auto::blocking`. It isn't published yet.
 
+### Removed
+
+- `examples/vtui`. The full application is at https://github.com/noclue/vtui.
+
 ### Changed
 
 - SOAP no longer needs a cookie store in your `reqwest::Client`. The feature `xml` no longer enables reqwest's `cookies` feature.

@@ -1252,7 +1252,7 @@ appropriately and run the existing examples. Concretely:
   task tracking, etc.). Save the captured `wire=soap mode=detailed
   phase=response … body=…` lines as fixtures keyed by
   `<binary_name>__<method_name>.xml`.
-- Run `examples/vtui/` interactively to sweep large surfaces:
+- Run [vtui](https://github.com/noclue/vtui) interactively to sweep large surfaces:
   inventory walk, host configuration, VM device trees, datastore
   browsing, alarm and event histories. These payloads are the largest
   realistic responses the driver will see and will exercise wrapper

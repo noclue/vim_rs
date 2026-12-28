@@ -775,7 +775,6 @@ vpxd's Automation tasks are probably ordinary VIM tasks, but other services, suc
 
 **Before the release:**
 
-- Remove `examples/vtui`. The real one is https://github.com/noclue/vtui, and the READMEs should link to it.
 - MCP server: use `vim_rs` 0.8 in `build_examples` and the starter guide, and build the API database again.
 
 ## 10. Work orders
@@ -835,7 +834,7 @@ One order, one review, one local commit, with all tests passing. Start the next 
 
 ### C1. `vim_rs` JSON on `Connection`
 - **Files:** `vim_rs/src/core/{client,wire_log,error}.rs`, `perf/client.rs` (`is_fatal`), `lib.rs`, `Cargo.toml`, `tls_rustls_only/`, `README.md`, `CHANGELOG.md`.
-- **Also build:** `examples/` (`snippets`, `vtui`, `perf-catalog`) and `mcp/evals/scaffold`, which use `vim_rs` by path. Add the new feature combinations to `cargo-deny.yml` and `vim-rs-tests.yml`.
+- **Also build:** `examples/` (`snippets`, `perf-catalog`) and `mcp/evals/scaffold`, which use `vim_rs` by path. Add the new feature combinations to `cargo-deny.yml` and `vim-rs-tests.yml`.
 - **Do:** `JsonClient`, `ClientBuilder`, `from_connection`, errors and features as in §4, §5 and §9. `SoapClient` moves too, because keeping it on `reqwest` until D1 would need a second HTTP client and error mapping.
 - **Done when:** existing tests pass with only the changes of §9, including those that check the `kind=logout` lines after `close` and drop. New tests with a fake transport cover: negotiation; login with the default and a given locale; `InvalidLocale` for the default and for a given locale; an HTML 503 as `Http`; both orders of attaching; a new session after `NotAuthenticated`; logout on drop on a multi-thread runtime, and the warning on a `current_thread` one.
 - **Checks:** the CI matrix, plus `--no-default-features` and `--no-default-features --features reqwest`. `tls_rustls_only` builds.
@@ -880,7 +879,7 @@ One order, one review, one local commit, with all tests passing. Start the next 
 
 ### E2. Runners and `TaskTracker`
 - **Files:** `core/hub/`, `core/tasks.rs`, `blocking/`.
-- **Additions from the needs of vtui.** That application uses `CacheManager` and `Monitor` over tokio today, and moves to `Hub::spawn` after 0.8.0.
+- **Additions from the needs of vtui.** That application uses `CacheManager` and `Monitor` over tokio today, and moves to the hub after 0.8.0. A prototype showed that `HubPoller` fits it better than `Hub::spawn`, because its tables remember rows by their position in the cache.
   - *Change signal,* `Hub::changes`: one signal per batch of updates, so that a user interface redraws once and not once per object. In the background nobody sees that `poll` returned.
   - *Status,* `Hub::status`: working, retrying since a given time, or ended with an error. So an application can show that its data may be out of date.
   - *List caches:* `add_list_cache`, as `CacheManager` has.

@@ -100,7 +100,7 @@ Build it from source: [mcp/README.md](mcp/README.md).
 | [`vim_build`](vim_rs/docs/REPOSITORY.md#generating-bindings) | Generates `vim_rs` from the VI JSON OpenAPI spec. |
 | `vc_auto_build` | Generates `vc_auto` from the Automation OpenAPI spec. |
 | [`openapi30`](vim_rs/docs/REPOSITORY.md#crates) | OpenAPI 3.0 parser used by the generators, including VIM inheritance via `allOf`. |
-| [`examples`](examples/README.md) | Snippets and the `vtui` inventory browser. |
+| [`examples`](examples/README.md) | Runnable programs, one for each topic. For a complete application see [vtui](https://github.com/noclue/vtui), a terminal UI for vSphere. |
 | [`mcp`](mcp/README.md) | MCP server and the tools that build its API database. |
 
 Design notes — type system, client architecture, generator, XML deserializer — are in [`vim_rs/docs`](vim_rs/docs/README.md).

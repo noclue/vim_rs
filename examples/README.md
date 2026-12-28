@@ -1,6 +1,6 @@
 # vim_rs usage examples
 
-This workspace contains runnable examples for the `vim_rs` crate and the generated vSphere Automation API client, `vc_auto`. The **`snippets`** package holds many small binaries; **`vtui`** is a separate terminal UI demo (unchanged layout).
+This workspace contains runnable examples for the `vim_rs` crate and the generated vSphere Automation API client, `vc_auto`. The **`snippets`** package holds many small binaries. For a complete application, see [vtui](https://github.com/noclue/vtui).
 
 Build everything from this directory:
 
@@ -12,12 +12,6 @@ Run a specific example:
 
 ```bash
 cargo run -p snippets --bin <example_name>
-```
-
-For `vtui`:
-
-```bash
-cargo run -p vtui
 ```
 
 ## Environment variables
@@ -97,6 +91,6 @@ A `.env` file in the working directory is loaded automatically by the shared `sn
 
 Source files live under `snippets/src/`; each file’s module docs describe APIs and env vars in more detail.
 
-## vtui
+## A complete application
 
-Interactive Ratatui browser for inventory and properties. See `vtui/README.md`. Build with `cargo run -p vtui` from this workspace.
+[vtui](https://github.com/noclue/vtui) is a terminal UI for browsing the inventory, built on `vim_rs`: live tables, properties, events, tasks and performance.
