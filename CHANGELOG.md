@@ -49,7 +49,7 @@ How to update: [migration guide from 0.7 to 0.8](docs/MIGRATION_0.7_TO_0.8.md).
 - `core::error::Error` is `Clone`. Clones share one source, so several consumers can each keep the error.
 - `ErrorKind::TaskNotFound`, for a task that the server doesn't know or no longer knows.
 - New crate `vc_core`: one connection with its sessions for the VIM API and the Automation API, over reqwest, ureq or your own HTTP stack. Both clients run on it.
-- `vc_auto`, the client for the vSphere Automation API, async and as `vc_auto::blocking`. It isn't published yet.
+- `vc_auto`, the client for the vSphere Automation API, async and as `vc_auto::blocking`.
 
 ### Removed
 
@@ -78,7 +78,7 @@ How to update: [migration guide from 0.7 to 0.8](docs/MIGRATION_0.7_TO_0.8.md).
 
 ### Security
 
-- At log level `trace`, without wire logging, the log contained the login request with the password. Bodies of `SessionManager` calls are no longer logged there.
+- At log level `trace`, without wire logging, the log contained the login request with the password. Bodies of `SessionManager` calls are no longer logged there. If you kept such logs, delete them and change the password.
 
 ## [0.7.0] - 2026-10-31
 

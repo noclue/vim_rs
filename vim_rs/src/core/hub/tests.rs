@@ -1092,11 +1092,25 @@ fn shutdown_during_a_retry_pause() {
     hub.serve();
     hub.wait_reply(Err(broken()));
     hub.core.command(Command::Shutdown);
-    // Each cleanup call is tried once.
-    for call in ["-filter3", "-view2", "-pc1"] {
-        let id = hub.expect(call);
-        hub.reply(id, Err(broken()));
-    }
+    // The cleanup is tried, but not again and again on a broken connection.
+    let id = hub.expect("-filter3");
+    hub.reply(id, Err(broken()));
     assert!(hub.next().is_none());
+    assert!(hub.core.ended().unwrap().is_ok());
+}
+
+/// Only a broken connection ends the cleanup early.
+#[test]
+fn shutdown_goes_on_after_a_fault() {
+    let mut hub = Hub::new();
+    let (_cache, _added) = hub.cache(false);
+    hub.serve();
+    hub.wait_reply(Err(broken()));
+    hub.core.command(Command::Shutdown);
+    for call in ["-filter3", "-view2", "-pc1"] {
+        assert!(hub.core.ended().is_none());
+        let id = hub.expect(call);
+        hub.reply(id, Err(fault("ManagedObjectNotFound", None)));
+    }
     assert!(hub.core.ended().unwrap().is_ok());
 }

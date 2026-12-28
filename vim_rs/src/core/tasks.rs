@@ -147,8 +147,9 @@ impl TaskTracker {
     /// Stops all waits of this tracker with an error. The tasks themselves continue.
     ///
     /// If the tracker has its own hub, this also removes its objects from the server, and returns
-    /// when that is done. That can take 20 seconds if the server doesn't answer. A hub from
-    /// [`Self::with_hub`] goes on.
+    /// when that is done. That can take 20 seconds if the server doesn't answer, and about four
+    /// minutes with `blocking::TaskTracker`, see
+    /// [`Hub::shutdown`](crate::core::hub::Hub::shutdown). A hub from [`Self::with_hub`] goes on.
     ///
     /// After shutdown, new `wait_any` calls start again.
     ///

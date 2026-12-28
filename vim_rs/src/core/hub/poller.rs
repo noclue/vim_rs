@@ -184,6 +184,10 @@ impl HubPoller {
     /// Cancels an open wait, removes the hub's objects from the server, and ends.
     ///
     /// Everyone who still watches a task gets an error. The tasks themselves continue.
+    ///
+    /// If the connection breaks or the server doesn't answer, this skips the rest of the cleanup.
+    /// The server removes what is left when the session ends. A request to a silent server fails
+    /// after two minutes, an open wait after its `max_wait` and two minutes.
     pub async fn shutdown(mut self) -> Result<()> {
         self.core.command(Command::Shutdown);
         loop {

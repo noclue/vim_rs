@@ -214,6 +214,11 @@ impl Hub {
     /// continue. This returns when the cleanup is done, at most 10 seconds after an open wait has
     /// reached its [`max_wait`](super::HubBuilder::max_wait).
     ///
+    /// A hub that runs in threads can take longer if the server goes silent. Its thread makes one
+    /// request at a time and does nothing else meanwhile, and a request fails only after two
+    /// minutes. So waiters can get their error up to two minutes late, and this can take about
+    /// four minutes. Other calls to the hub are delayed in the same way.
+    ///
     /// Dropping the future doesn't stop the shutdown.
     pub async fn shutdown(&self) {
         (self.0.send)(Command::Shutdown);

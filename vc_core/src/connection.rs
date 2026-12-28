@@ -139,6 +139,8 @@ impl Connection {
                 Some(Some(release)) if release.is_empty() => Some(false),
                 _ => None,
             },
+            // From a proxy or a busy server. They say nothing about the API.
+            407 | 408 | 429 => None,
             400..=499 => Some(false),
             _ => None,
         };

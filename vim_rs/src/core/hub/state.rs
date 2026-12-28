@@ -956,6 +956,10 @@ impl HubCore {
     fn call_failed(&mut self, purpose: Purpose, now: Instant, error: ClientError) {
         if !self.is_running() {
             debug!("Cleanup of the hub failed (ignored): {error}");
+            // Each further call could take the whole timeout too.
+            if is_outage(&error) {
+                self.garbage.clear();
+            }
             return;
         }
         if error.is_not_authenticated() {
