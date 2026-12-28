@@ -8,6 +8,7 @@ on:
       - "vim_macros/**"
       - "**/README.md"
       - "docs/MIGRATION_0.7_TO_0.8.md"
+      - "mcp/server/guides/VIM_RS_STARTER_GUIDE.md"
       - "readme_tests/**"
       - ".github/workflows/vim-rs-tests.yml"
   push:
@@ -18,6 +19,7 @@ on:
       - "vim_macros/**"
       - "**/README.md"
       - "docs/MIGRATION_0.7_TO_0.8.md"
+      - "mcp/server/guides/VIM_RS_STARTER_GUIDE.md"
       - "readme_tests/**"
       - ".github/workflows/vim-rs-tests.yml"
   workflow_dispatch:

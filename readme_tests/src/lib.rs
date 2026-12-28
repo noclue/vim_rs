@@ -1,4 +1,4 @@
-//! Compiles the Rust code in the READMEs and the migration guide, so that it can't get out of date.
+//! Compiles the Rust code in the READMEs the migration guide and the starter guide of the MCP server, so that it can't get out of date.
 //! `cargo check` is the whole test: nothing runs.
 //!
 //! The READMEs show parts of programs. What they leave out is here: [`names`] has the imports,
@@ -24,7 +24,8 @@ mod names {
     };
     pub use vim_rs::core::pc_retrieve::ObjectRetriever;
     pub use vim_rs::core::tasks::TaskTracker;
-    pub use vim_rs::mo::{ContainerView, EventHistoryCollector, PropertyCollector};
+    pub use vim_rs::mo::{ContainerView, EventHistoryCollector, PropertyCollector, VirtualMachine};
+    pub use vim_rs::perf::{PerfClient, PreparedQuery, SampleWatermark};
     pub use vim_rs::types::convert::CastInto;
     pub use vim_rs::types::struct_enum::StructType;
     pub use vim_rs::types::structs::{
@@ -43,6 +44,11 @@ mod names {
             name = "name",
         }
     );
+
+    /// The function from Step 1 of the starter guide.
+    pub async fn connect(_: &str, _: &str) -> anyhow::Result<Arc<Client>> {
+        unimplemented!()
+    }
 
     /// Stands for the sending code of the reader.
     pub fn send(

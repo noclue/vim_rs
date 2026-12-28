@@ -18,6 +18,10 @@ struct ExamplesOutput {
 pub fn collect_examples(examples_dir: &Path) -> Result<Vec<CodeExample>> {
     info!("Scanning examples directory: {}", examples_dir.display());
 
+    let manifest = examples_dir.join("snippets/Cargo.toml");
+    let manifest = fs::read_to_string(&manifest)
+        .with_context(|| format!("Failed to read {}", manifest.display()))?;
+
     let mut examples = Vec::new();
 
     // Scan for all .rs files in examples subdirectories
@@ -82,6 +86,8 @@ pub fn collect_examples(examples_dir: &Path) -> Result<Vec<CodeExample>> {
             "macro_usage"
         } else if name.contains("perf") || name.contains("metric") {
             "performance"
+        } else if source_code.contains("vc_auto::") {
+            "automation"
         } else if name.contains("property_collector") || source_code.contains("PropertyCollector") {
             "property_collector"
         } else if name.contains("event") {
@@ -92,26 +98,7 @@ pub fn collect_examples(examples_dir: &Path) -> Result<Vec<CodeExample>> {
             "general"
         };
 
-        let uses_perf = source_code
-            .lines()
-            .any(|line| line.trim().starts_with("use vim_rs::perf"));
-        let vim_rs_dep = if uses_perf {
-            "vim_rs = { version = \"0.7\", features = [\"perf\"] }"
-        } else {
-            "vim_rs = \"0.7\""
-        };
-        let dependencies_template = format!(
-            r#"[dependencies]
-{vim_rs_dep}
-tokio = {{ version = "1.44", features = ["macros", "rt-multi-thread", "time"] }}
-anyhow = "1.0"
-log = "0.4"
-env_logger = "0.11"
-
-# vim_retrievable! / vim_updatable! are re-exported by vim_rs
-# Optional: share connect() via a local library crate (see examples/snippets `lib.rs`)
-"#
-        );
+        let dependencies = dependencies(&source_code, &manifest)?;
 
         let relative_path = path.strip_prefix(examples_dir)
             .unwrap_or(path)
@@ -125,7 +112,7 @@ env_logger = "0.11"
             category: category.to_string(),
             source_code,
             file_path: relative_path,
-            dependencies: dependencies_template.to_string(),
+            dependencies,
         });
     }
 
@@ -138,6 +125,86 @@ env_logger = "0.11"
     });
 
     Ok(examples)
+}
+
+/// The `[dependencies]` that a program with just this example needs.
+///
+/// Versions come from the manifest of the snippets, which must build, so they can't get out of date.
+fn dependencies(source_code: &str, manifest: &str) -> Result<String> {
+    let code: String = source_code
+        .lines()
+        .filter(|line| !line.trim_start().starts_with("//"))
+        .flat_map(|line| [line, "\n"])
+        .collect();
+    let uses = |krate: &str| {
+        let is_name = |c: char| c.is_alphanumeric() || c == '_' || c == ':';
+        code.match_indices(&format!("{krate}::"))
+            .any(|(start, _)| !code[..start].ends_with(is_name))
+    };
+    let connects = uses("snippets");
+    let sans_io = code.contains("sans_io::");
+
+    let mut out = String::from("[dependencies]\n");
+    let lines = manifest
+        .split("[dependencies]")
+        .nth(1)
+        .context("The manifest of the snippets has no [dependencies]")?
+        .lines()
+        .take_while(|line| !line.starts_with('['));
+    for line in lines {
+        let Some((krate, spec)) = line.split_once(" = ") else {
+            continue;
+        };
+        let is_ours = krate == "vim_rs" || krate == "vc_auto";
+        if !uses(krate) && !(krate == "vim_rs" && connects) {
+            continue;
+        }
+        if !is_ours {
+            out += line;
+            out.push('\n');
+            continue;
+        }
+        let version = spec
+            .split('"')
+            .nth(1)
+            .and_then(|version| version.rsplit_once('.'))
+            .with_context(|| format!("No version in '{line}'"))?
+            .0;
+        let blocking = code.contains(&format!("{krate}::blocking"));
+        let mut features = Vec::new();
+        if blocking {
+            features.push("ureq");
+        }
+        if krate == "vim_rs" {
+            if code.contains("TransportMode::Auto") || code.contains("TransportMode::Soap") {
+                features.push("xml");
+            }
+            if uses("vim_rs::perf") || uses("vim_rs::blocking::perf") {
+                features.push("perf");
+            }
+            if code.contains("Default::default()") && uses("vim_rs::types::structs") {
+                features.push("defaults");
+            }
+        }
+        out += &format!("{krate} = ");
+        if !blocking && !sans_io && features.is_empty() {
+            out += &format!("\"{version}\"\n");
+            continue;
+        }
+        out += &format!("{{ version = \"{version}\"");
+        if blocking || sans_io {
+            out += ", default-features = false";
+        }
+        if !features.is_empty() {
+            out += &format!(", features = {features:?}");
+        }
+        out += " }\n";
+    }
+    if connects {
+        out += "\n# `snippets::connect` is not a crate: write a function like `connect` in Step 1 of the\n\
+                # starter guide, and call that.\n";
+    }
+    Ok(out)
 }
 
 /// Collect examples and write to JSON file (for debugging).
@@ -199,13 +266,13 @@ mod tests {
             "perf_memory",
         ] {
             assert!(
-                by_name[name].dependencies.contains("features = [\"perf\"]"),
+                by_name[name].dependencies.contains("\"perf\""),
                 "{name}"
             );
         }
         assert!(!by_name["perf_metrics_manual"]
             .dependencies
-            .contains("features = [\"perf\"]"));
+            .contains("\"perf\""));
 
         let expected = [
             ("retrieve_host_info", "macro_usage"),
@@ -229,9 +296,36 @@ mod tests {
         for (name, category) in expected {
             assert_eq!(by_name[name].category, category, "{name}");
             assert!(
-                !by_name[name].dependencies.contains("features = [\"perf\"]"),
+                !by_name[name].dependencies.contains("\"perf\""),
                 "{name}"
             );
         }
+
+        let lines = |name: &str| -> Vec<&str> {
+            let ours = |line: &&str| line.starts_with("vim_rs") || line.starts_with("vc_auto");
+            by_name[name].dependencies.lines().filter(ours).collect()
+        };
+        assert_eq!(lines("retrieve_host_info"), [r#"vim_rs = "0.8""#]);
+        assert_eq!(
+            lines("vm_toggle_wol"),
+            [r#"vim_rs = { version = "0.8", features = ["defaults"] }"#]
+        );
+        assert_eq!(
+            lines("blocking_perf"),
+            [r#"vim_rs = { version = "0.8", default-features = false, features = ["ureq", "xml", "perf"] }"#]
+        );
+        assert_eq!(lines("tagging"), [r#"vc_auto = "0.8""#]);
+        assert_eq!(
+            lines("sans_io_both_apis"),
+            [
+                r#"vim_rs = { version = "0.8", default-features = false, features = ["xml"] }"#,
+                r#"vc_auto = { version = "0.8", default-features = false }"#,
+            ]
+        );
+        assert_eq!(by_name["tagging"].category, "automation");
+        // No runtime where there is no async code.
+        assert!(!by_name["blocking_vms"].dependencies.contains("tokio"));
+        assert!(by_name["eventster"].dependencies.contains("chrono = "));
+        assert!(by_name["eventster"].dependencies.contains("starter guide"));
     }
 }

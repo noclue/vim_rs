@@ -14,7 +14,7 @@ The repository root is **not** a Cargo workspace. Run `cargo` inside the folder 
 | `vim_macros` | Procedural macros `vim_retrievable!` and `vim_updatable!`. Re-exported from `vim_rs`, so applications depend on `vim_rs` only. |
 | `vim_build` | Reads a VI JSON OpenAPI document and writes the `vim_rs` sources, and the release list in `vc_core/src/releases.rs`. |
 | `vc_auto_build` | Reads the Automation OpenAPI document and writes `vc_auto/src/api`. |
-| `readme_tests` | Compiles the Rust code in the READMEs and in the migration guide. |
+| `readme_tests` | Compiles the Rust code in the READMEs, the migration guide and the starter guide of the MCP server. |
 | `openapi30` | OpenAPI 3.0 model used by `vim_build`. It keeps documentation strings on fields that `$ref` another type, and it accepts VIM’s inheritance via `allOf`. Existing OpenAPI crates were a poor fit: some dropped model elements, others assumed a dialect that does not express this spec. |
 | `examples` | `snippets` binaries. See [examples/README.md](../../examples/README.md). |
 | `mcp/server` | MCP server for coding agents. See [mcp/README.md](../../mcp/README.md). |

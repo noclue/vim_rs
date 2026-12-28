@@ -775,7 +775,7 @@ vpxd's Automation tasks are probably ordinary VIM tasks, but other services, suc
 
 **Before the release:**
 
-- MCP server: use `vim_rs` 0.8 in `build_examples` and the starter guide, and build the API database again.
+- MCP server: build the API database again.
 
 ## 10. Work orders
 

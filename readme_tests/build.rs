@@ -4,12 +4,13 @@
 use std::fmt::Write;
 use std::{env, fs, path::Path};
 
-const DOCUMENTS: [&str; 5] = [
+const DOCUMENTS: [&str; 6] = [
     "README.md",
     "vim_rs/README.md",
     "vc_core/README.md",
     "vc_auto/README.md",
     "docs/MIGRATION_0.7_TO_0.8.md",
+    "mcp/server/guides/VIM_RS_STARTER_GUIDE.md",
 ];
 
 /// The variables that async blocks use without creating them.
@@ -27,6 +28,13 @@ let clone_task: ManagedObjectReference = some();
 let credentials: vc_core::Credentials = some();
 let error: vim_rs::core::client::Error = some();
 let event: Event = some();
+let vm: VirtualMachine = some();
+let vm_ref: ManagedObjectReference = some();
+let my_device: Box<dyn VirtualDeviceTrait> = some();
+let vms: Vec<ManagedObjectReference> = some();
+let perf: PerfClient = some();
+let query: PreparedQuery = some();
+let watermark: SampleWatermark = some();
 let device: Box<dyn VirtualDeviceTrait> = some();
 let device_changes: Vec<Box<dyn VirtualDeviceConfigSpecTrait>> = some();
 #[cfg(feature = "vc_auto")]
@@ -72,6 +80,9 @@ fn add(out: &mut String, document: &str, line: usize, code: &str) {
     // The name leads from a compiler error to the document and line.
     writeln!(out, "mod {name}_line_{line} {{").unwrap();
     if code.contains("fn main()") {
+        if code.contains("connect(") && !code.contains("fn connect(") {
+            writeln!(out, "use crate::names::connect;").unwrap();
+        }
         writeln!(out, "{code}}}").unwrap();
         return;
     }
