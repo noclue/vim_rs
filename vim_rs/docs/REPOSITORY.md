@@ -9,7 +9,7 @@ The repository root is **not** a Cargo workspace. Run `cargo` inside the folder 
 | Crate | Role |
 |-------|------|
 | `vim_rs` | Client, managed-object stubs, and the generated type system. Published to crates.io. |
-| `vc_auto` | Client for the vSphere Automation API. `src/core` is written by hand, `src/api` is generated and not in git. |
+| `vc_auto` | Client for the vSphere Automation API. `src/core` is written by hand, `src/api` is generated. |
 | `vc_core` | Connection, sessions, locale and HTTP stacks of both clients. Written by hand, except `src/releases.rs`. |
 | `vim_macros` | Procedural macros `vim_retrievable!` and `vim_updatable!`. Re-exported from `vim_rs`, so applications depend on `vim_rs` only. |
 | `vim_build` | Reads a VI JSON OpenAPI document and writes the `vim_rs` sources, and the release list in `vc_core/src/releases.rs`. |

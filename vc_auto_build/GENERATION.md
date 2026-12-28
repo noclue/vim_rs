@@ -23,7 +23,7 @@ cargo run --locked -- --spec data/vcenter.json --out ../vc_auto --check
 
 `--out` is a crate root. The generator writes only `src/api/`, including `manifest.json`. `--check` compares every relative path and byte, reports missing, extra and changed files, and does not create missing output. A nonempty `src/api/` without that marker is refused.
 
-On a clean checkout, `vc_auto/src/api/` is absent because it is gitignored. `vc_auto/Cargo.lock` is also gitignored. Run the generate command above before building `vc_auto`. If `vc_auto/Cargo.lock` is missing, generate it with `cargo generate-lockfile` in `vc_auto/` before using `--locked`. After changing `vc_auto` dependencies, update the lockfile once without `--locked`.
+`vc_auto/src/api/` is in git. Commit it together with the change of the generator, the spec or Midiserde that caused it. CI fails if they differ. `--check` also needs `vc_sweep/src/generated`, which is not in git, so run the generator once before it.
 
 ## Smoke checks
 

@@ -39,6 +39,7 @@ jobs:
             "vim_rs/Cargo.toml:--no-default-features" \
             "vc_core/Cargo.toml:" \
             "vc_core/Cargo.toml:--all-features" \
+            "vc_auto/Cargo.toml:--all-features" \
             "vim_macros/Cargo.toml:" \
             "vim_build/Cargo.toml:" \
             "openapi30/Cargo.toml:" \

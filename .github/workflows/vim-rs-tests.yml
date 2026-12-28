@@ -4,6 +4,9 @@ on:
   pull_request:
     paths:
       - "vc_core/**"
+      - "vc_auto/**"
+      - "vc_auto_build/**"
+      - "openapi30/**"
       - "vim_rs/**"
       - "vim_macros/**"
       - "**/README.md"
@@ -15,6 +18,9 @@ on:
     branches: [main]
     paths:
       - "vc_core/**"
+      - "vc_auto/**"
+      - "vc_auto_build/**"
+      - "openapi30/**"
       - "vim_rs/**"
       - "vim_macros/**"
       - "**/README.md"
@@ -113,6 +119,49 @@ jobs:
           cargo test --locked --no-default-features --features ureq
           cargo test --locked --all-features
 
+  vc_auto:
+    name: cargo test (vc_auto)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            vc_auto/target
+            vc_auto_build/target
+          key: vc-auto-test-${{ runner.os }}-${{ hashFiles('vc_auto_build/Cargo.lock', 'vc_auto/Cargo.lock') }}
+
+      - name: Test the generator
+        working-directory: vc_auto_build
+        run: cargo test --locked
+
+      - name: Check that the bindings are up to date
+        working-directory: vc_auto_build
+        run: |
+          set -euo pipefail
+          cargo run --locked -- --spec data/vcenter.json --out ../vc_auto
+          changes=$(git status --porcelain -- ../vc_auto/src/api)
+          if [ -n "$changes" ]; then
+            echo "Generate vc_auto/src/api again and commit it:"
+            echo "$changes"
+            exit 1
+          fi
+
+      - name: Run tests
+        working-directory: vc_auto
+        run: |
+          set -euo pipefail
+          cargo test --locked --no-default-features
+          cargo test --locked --no-default-features --features reqwest
+          cargo test --locked --no-default-features --features ureq
+          cargo test --locked --all-features
+
   readmes:
     name: compile the code in the READMEs
     runs-on: ubuntu-latest
@@ -130,7 +179,6 @@ jobs:
             readme_tests/target
           key: readmes-${{ runner.os }}-${{ hashFiles('readme_tests/Cargo.lock') }}
 
-      # Without the feature `vc_auto`, whose bindings aren't in git.
       - name: Check
         working-directory: readme_tests
         run: cargo check --locked

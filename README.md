@@ -94,7 +94,7 @@ Build it from source: [mcp/README.md](mcp/README.md).
 | Path | Role |
 |------|------|
 | [`vim_rs`](vim_rs/README.md) | Client for the VIM API. |
-| [`vc_auto`](vc_auto/README.md) | Client for the Automation API. Its bindings aren't in git: [generate them](vc_auto/README.md#working-on-this-crate) first. |
+| [`vc_auto`](vc_auto/README.md) | Client for the Automation API. |
 | [`vc_core`](vc_core/README.md) | Connection, sessions and HTTP stacks, shared by both. |
 | [`vim_macros`](vim_macros/README.md) | `vim_retrievable!` and `vim_updatable!`. Re-exported by `vim_rs`. |
 | [`vim_build`](vim_rs/docs/REPOSITORY.md#generating-bindings) | Generates `vim_rs` from the VI JSON OpenAPI spec. |

@@ -47,8 +47,6 @@ Optional / example-specific:
 
 A `.env` file in the working directory is loaded automatically by the shared `snippets::connect` helper when present.
 
-`tagging`, `content_library`, `config_target`, `library_item`, `vm_lifecycle`, `both_apis`, `blocking_both_apis` and `sans_io_both_apis` use the Automation API bindings, which aren't in git yet. Generate them first, or no snippet compiles: run `cargo run --release -- --spec data/vcenter.json --out ../vc_auto` in `vc_auto_build`.
-
 ## Snippets (`cargo run -p snippets --bin …`)
 
 | Binary | Summary |

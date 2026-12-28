@@ -2,7 +2,7 @@
 
 Read-only sweep of vCenter Automation GET operations. It calls the generated `vc_auto` bindings against a lab vCenter and reports where the bindings and the server disagree: bodies that do not decode, error bodies that do not decode, undeclared fields, unknown enum values, and operations the server does not have.
 
-This crate is not published. It compiles only after the generator has written `vc_auto/src/api` and `vc_sweep/src/generated`, both of which git ignores.
+This crate is not published. It compiles only after the generator has written `vc_sweep/src/generated`, which git ignores.
 
 ## Generate
 

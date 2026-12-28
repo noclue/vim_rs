@@ -1,0 +1,5777 @@
+// Auto-generated data structures
+
+/// The Esx.Settings.Clusters.Software.Reports.CheckResult schema contains information to describe HCL compliance result of a cluster on target software specification.
+///
+/// This schema was added in __vSphere API 7.0.0.0__.
+#[derive(Debug)]
+pub struct CheckResult {
+    /// Overall compliance status of Cluster with respective to all hosts in the cluster.
+    ///
+    /// Possible values:
+    ///   - `COMPATIBLE`: Target hardware is compliant with Broadcom Compatibility Guide (BCG)
+    ///   - `INCOMPATIBLE`: Target hardware is not (recognizably) compliant with Broadcom Compatibility Guide (BCG)
+    ///   - `HCL_DATA_UNAVAILABLE`: Never returned by the HCL compliance APIs
+    ///
+    /// HCL data can not be fetched to validate cluster hardware.
+    ///   - `UNAVAILABLE`: Target hardware compliance with Broadcom Compatibility Guide (BCG) cannot be determined.
+    ///   - `NO_FIRMWARE_PROVIDER`: Never returned by the HCL compliance APIs
+    ///
+    /// No Firmware HSM present in Software Spec to get Firmware Details *Esx.Settings.HardwareSupportPackageInfo* schema
+    ///
+    ///
+    /// For more information see: *Esx.Settings.Clusters.Software.Reports.ComplianceStatus*.
+    ///
+    /// This property was added in __vSphere API 7.0.0.0__.
+    pub status: crate::api::esx::settings::clusters::software::reports::ComplianceStatus,
+    /// HCL Validation check time.
+    ///
+    /// This property was added in __vSphere API 7.0.0.0__.
+    pub scan_time: String,
+    /// Flag to indicate if there were any hardware compatibility overrides were performed after the last check operation.
+    ///
+    /// This property was added in __vSphere API 7.0.2.1__.
+    ///
+    /// This property is optional because it was added in a newer version than its parent node.
+    pub updated_since_last_check: Option<bool>,
+    /// HCL Validation Computed only for vSAN Clusters.
+    ///
+    /// This property was added in __vSphere API 7.0.0.0__.
+    ///
+    /// missing or `null` to show vSAN in UI
+    pub v_san_data_only: Option<bool>,
+    /// Spec Identifier of the desired configuration on which the HCL scan is performed to generate this result, populated by the HCL validation.
+    ///
+    /// This property was added in __vSphere API 7.0.0.0__.
+    ///
+    /// This property will be missing or `null` if validation was performed against a draft.
+    ///
+    /// When clients pass a value of this schema as a parameter, the property must be an identifier for the resource type: `com.vmware.esx.settings.commit`. When operations return a value of this schema as a response, the property will be an identifier for the resource type: `com.vmware.esx.settings.commit`.
+    pub commit: Option<String>,
+    /// Target default base image version E.g., version = BaseImageSpec->Version *Esx.Settings.BaseImageSpec.version* schema
+    ///
+    /// This property was added in __vSphere API 7.0.0.0__.
+    pub base_image_version: String,
+    /// Boolean flag to indicate that desired state contains alternative images or not. If set to true, it signifies the desired state contains alternative images. If unset or set to false, it signifies the desired state contains single image.
+    ///
+    /// This property was added in __vSphere API 9.0.0.0__.
+    ///
+    /// This property is optional because it was added in a newer version than its parent node.
+    pub has_alternative_images: Option<bool>,
+    /// Compliance result for the Pci Devices that are present in all hosts of the cluster.
+    ///
+    /// This property was added in __vSphere API 7.0.0.0__.
+    ///
+    /// This property will be missing or `null` if Pci device compliance was not computed.
+    pub pci_device_compliance: Option<crate::api::esx::settings::clusters::software::reports::PciDeviceCompliance>,
+    /// Compliance result for storage devices in all the hosts of the cluster. Currently only includes SAS/SATA storage devices.
+    ///
+    /// This property was added in __vSphere API 7.0.2.1__.
+    ///
+    /// This property will be missing or `null` if storage device compliance was not computed.
+    pub storage_device_compliance: Option<crate::api::esx::settings::clusters::software::reports::StorageDeviceCompliance>,
+    /// Notifications returned by the HCL Validation operation.
+    ///
+    /// This property was added in __vSphere API 7.0.0.0__.
+    pub notifications: crate::api::esx::settings::Notifications,
+    /// Localizable disclaimer notice to show on the UI detailing the type of checks are done by the HCL Validation. Example : HCL Validation is only done on storage and network controllers.
+    ///
+    /// This property was added in __vSphere API 7.0.0.0__.
+    pub note: crate::api::vapi::std::LocalizableMessage,
+    /// Additional properties not defined in the schema.
+    pub additional_properties_: ::std::collections::BTreeMap<String, midiserde::json::Value>,
+}
+
+// Generated by midiserde_codegen 0.2.0.
+// Minimum runtime: midiserde 0.2.0.
+// direction: both; unknown_fields: capture
+const _: () = {
+    ::midiserde::protocol::make_place!(MidiserdePlace);
+    impl ::midiserde::Deserialize for CheckResult {
+        fn begin(
+            midiserde_out: &mut ::core::option::Option<Self>,
+        ) -> &mut dyn ::midiserde::protocol::de::Visitor {
+            MidiserdePlace::new(midiserde_out)
+        }
+    }
+    impl ::midiserde::protocol::de::Visitor for MidiserdePlace<CheckResult> {
+        fn map(
+            &mut self,
+        ) -> ::midiserde::protocol::Result<
+            ::std::boxed::Box<dyn ::midiserde::protocol::de::Map + '_>,
+        > {
+            ::core::result::Result::Ok(
+                ::std::boxed::Box::new(MidiserdeRead {
+                    midiserde_out: &mut self.out,
+                    status: ::core::option::Option::None,
+                    scan_time: ::core::option::Option::None,
+                    updated_since_last_check: ::core::option::Option::None,
+                    v_san_data_only: ::core::option::Option::None,
+                    commit: ::core::option::Option::None,
+                    base_image_version: ::core::option::Option::None,
+                    has_alternative_images: ::core::option::Option::None,
+                    pci_device_compliance: ::core::option::Option::None,
+                    storage_device_compliance: ::core::option::Option::None,
+                    notifications: ::core::option::Option::None,
+                    note: ::core::option::Option::None,
+                    additional_properties_: ::std::collections::BTreeMap::new(),
+                    midiserde_pending: ::core::option::Option::None,
+                }),
+            )
+        }
+    }
+    struct MidiserdeRead<'midiserde_a> {
+        midiserde_out: &'midiserde_a mut ::core::option::Option<CheckResult>,
+        status: ::core::option::Option<
+            crate::api::esx::settings::clusters::software::reports::ComplianceStatus,
+        >,
+        scan_time: ::core::option::Option<String>,
+        updated_since_last_check: ::core::option::Option<::core::option::Option<bool>>,
+        v_san_data_only: ::core::option::Option<::core::option::Option<bool>>,
+        commit: ::core::option::Option<::core::option::Option<String>>,
+        base_image_version: ::core::option::Option<String>,
+        has_alternative_images: ::core::option::Option<::core::option::Option<bool>>,
+        pci_device_compliance: ::core::option::Option<
+            ::core::option::Option<
+                crate::api::esx::settings::clusters::software::reports::PciDeviceCompliance,
+            >,
+        >,
+        storage_device_compliance: ::core::option::Option<
+            ::core::option::Option<
+                crate::api::esx::settings::clusters::software::reports::StorageDeviceCompliance,
+            >,
+        >,
+        notifications: ::core::option::Option<crate::api::esx::settings::Notifications>,
+        note: ::core::option::Option<crate::api::vapi::std::LocalizableMessage>,
+        additional_properties_: ::std::collections::BTreeMap<
+            ::std::string::String,
+            ::midiserde::json::Value,
+        >,
+        midiserde_pending: ::core::option::Option<
+            (::std::string::String, ::core::option::Option<::midiserde::json::Value>),
+        >,
+    }
+    impl<'midiserde_a> MidiserdeRead<'midiserde_a> {
+        fn midiserde_flush(&mut self) -> ::midiserde::protocol::Result<()> {
+            if let ::core::option::Option::Some((midiserde_k, midiserde_slot)) = self
+                .midiserde_pending
+                .take()
+            {
+                self.additional_properties_
+                    .insert(
+                        midiserde_k,
+                        midiserde_slot.ok_or(::midiserde::protocol::Error)?,
+                    );
+            }
+            ::core::result::Result::Ok(())
+        }
+        fn midiserde_slot3(
+            midiserde_key: &::core::primitive::str,
+        ) -> ::core::option::Option<::core::primitive::usize> {
+            const KEYS: &[(&::core::primitive::str, ::core::primitive::usize)] = &[
+                ("base_image_version", 5usize),
+                ("commit", 4usize),
+                ("has_alternative_images", 6usize),
+                ("note", 10usize),
+                ("notifications", 9usize),
+                ("pci_device_compliance", 7usize),
+                ("scan_time", 1usize),
+                ("status", 0usize),
+                ("storage_device_compliance", 8usize),
+                ("updated_since_last_check", 2usize),
+                ("v_san_data_only", 3usize),
+            ];
+            match KEYS
+                .binary_search_by(|midiserde_probe| ::core::cmp::Ord::cmp(
+                    midiserde_probe.0,
+                    midiserde_key,
+                ))
+            {
+                ::core::result::Result::Ok(ref midiserde_at) => {
+                    ::core::option::Option::Some(KEYS[*midiserde_at].1)
+                }
+                ::core::result::Result::Err(_) => ::core::option::Option::None,
+            }
+        }
+        fn midiserde_keys1(
+            &mut self,
+            midiserde_key: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            match midiserde_key {
+                "status" if self.status.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.status),
+                    )
+                }
+                "status" => ::core::result::Result::Err(::midiserde::protocol::Error),
+                "scan_time" if self.scan_time.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.scan_time),
+                    )
+                }
+                "scan_time" => ::core::result::Result::Err(::midiserde::protocol::Error),
+                "updated_since_last_check" if self.updated_since_last_check.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(
+                            &mut self.updated_since_last_check,
+                        ),
+                    )
+                }
+                "updated_since_last_check" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "v_san_data_only" if self.v_san_data_only.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.v_san_data_only),
+                    )
+                }
+                "v_san_data_only" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "commit" if self.commit.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.commit),
+                    )
+                }
+                "commit" => ::core::result::Result::Err(::midiserde::protocol::Error),
+                "base_image_version" if self.base_image_version.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.base_image_version),
+                    )
+                }
+                "base_image_version" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                _ => {
+                    let (_, midiserde_slot1) = self
+                        .midiserde_pending
+                        .insert((
+                            ::std::borrow::ToOwned::to_owned(midiserde_key),
+                            ::core::option::Option::None,
+                        ));
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(midiserde_slot1),
+                    )
+                }
+            }
+        }
+        fn midiserde_keys2(
+            &mut self,
+            midiserde_key: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            match midiserde_key {
+                "has_alternative_images" if self.has_alternative_images.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.has_alternative_images),
+                    )
+                }
+                "has_alternative_images" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "pci_device_compliance" if self.pci_device_compliance.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.pci_device_compliance),
+                    )
+                }
+                "pci_device_compliance" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "storage_device_compliance" if self
+                    .storage_device_compliance
+                    .is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(
+                            &mut self.storage_device_compliance,
+                        ),
+                    )
+                }
+                "storage_device_compliance" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "notifications" if self.notifications.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.notifications),
+                    )
+                }
+                "notifications" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "note" if self.note.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.note),
+                    )
+                }
+                "note" => ::core::result::Result::Err(::midiserde::protocol::Error),
+                _ => {
+                    let (_, midiserde_slot1) = self
+                        .midiserde_pending
+                        .insert((
+                            ::std::borrow::ToOwned::to_owned(midiserde_key),
+                            ::core::option::Option::None,
+                        ));
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(midiserde_slot1),
+                    )
+                }
+            }
+        }
+        fn midiserde_keys3(
+            &mut self,
+            midiserde_slot4: ::core::primitive::usize,
+            midiserde_key1: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            if midiserde_slot4 < 6usize {
+                self.midiserde_keys1(midiserde_key1)
+            } else {
+                self.midiserde_keys2(midiserde_key1)
+            }
+        }
+        fn midiserde_keys(
+            &mut self,
+            midiserde_key: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            match Self::midiserde_slot3(midiserde_key) {
+                ::core::option::Option::Some(ref midiserde_slot4) => {
+                    self.midiserde_keys3(*midiserde_slot4, midiserde_key)
+                }
+                ::core::option::Option::None => {
+                    let (_, midiserde_slot2) = self
+                        .midiserde_pending
+                        .insert((
+                            ::std::borrow::ToOwned::to_owned(midiserde_key),
+                            ::core::option::Option::None,
+                        ));
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(midiserde_slot2),
+                    )
+                }
+            }
+        }
+    }
+    impl<'midiserde_a> ::midiserde::protocol::de::Map for MidiserdeRead<'midiserde_a> {
+        fn key(
+            &mut self,
+            midiserde_key: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            self.midiserde_flush()?;
+            self.midiserde_keys(midiserde_key)
+        }
+        fn finish(&mut self) -> ::midiserde::protocol::Result<()> {
+            self.midiserde_flush()?;
+            *self.midiserde_out = ::core::option::Option::Some(CheckResult {
+                status: self.status.take().ok_or(::midiserde::protocol::Error)?,
+                scan_time: self.scan_time.take().ok_or(::midiserde::protocol::Error)?,
+                updated_since_last_check: self.updated_since_last_check.take().flatten(),
+                v_san_data_only: self.v_san_data_only.take().flatten(),
+                commit: self.commit.take().flatten(),
+                base_image_version: self
+                    .base_image_version
+                    .take()
+                    .ok_or(::midiserde::protocol::Error)?,
+                has_alternative_images: self.has_alternative_images.take().flatten(),
+                pci_device_compliance: self.pci_device_compliance.take().flatten(),
+                storage_device_compliance: self
+                    .storage_device_compliance
+                    .take()
+                    .flatten(),
+                notifications: self
+                    .notifications
+                    .take()
+                    .ok_or(::midiserde::protocol::Error)?,
+                note: self.note.take().ok_or(::midiserde::protocol::Error)?,
+                additional_properties_: ::core::mem::take(
+                    &mut self.additional_properties_,
+                ),
+            });
+            ::core::result::Result::Ok(())
+        }
+    }
+    fn midiserde_reserved(
+        midiserde_key2: &::core::primitive::str,
+    ) -> ::core::primitive::bool {
+        const KEYS: &[&::core::primitive::str] = &[
+            "base_image_version",
+            "commit",
+            "has_alternative_images",
+            "note",
+            "notifications",
+            "pci_device_compliance",
+            "scan_time",
+            "status",
+            "storage_device_compliance",
+            "updated_since_last_check",
+            "v_san_data_only",
+        ];
+        KEYS.binary_search(&midiserde_key2).is_ok()
+    }
+    struct MidiserdeMap<'midiserde_b> {
+        midiserde_data: &'midiserde_b CheckResult,
+        midiserde_step: ::core::primitive::usize,
+        midiserde_extra: ::std::collections::btree_map::Iter<
+            'midiserde_b,
+            ::std::string::String,
+            ::midiserde::json::Value,
+        >,
+    }
+    impl<'midiserde_b> MidiserdeMap<'midiserde_b> {
+        fn midiserde_ready1(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::primitive::bool {
+            match midiserde_index {
+                0usize => true,
+                1usize => true,
+                2usize => self.midiserde_data.updated_since_last_check.is_some(),
+                3usize => self.midiserde_data.v_san_data_only.is_some(),
+                4usize => self.midiserde_data.commit.is_some(),
+                5usize => true,
+                _ => false,
+            }
+        }
+        fn midiserde_steps1(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::option::Option<
+            (::std::borrow::Cow<'_, ::core::primitive::str>, &dyn ::midiserde::Serialize),
+        > {
+            match midiserde_index {
+                0usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("status"),
+                        &self.midiserde_data.status,
+                    ))
+                }
+                1usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("scan_time"),
+                        &self.midiserde_data.scan_time,
+                    ))
+                }
+                2usize => {
+                    if let ::core::option::Option::Some(ref midiserde_value11) = self
+                        .midiserde_data
+                        .updated_since_last_check
+                    {
+                        ::core::option::Option::Some((
+                            ::std::borrow::Cow::Borrowed("updated_since_last_check"),
+                            midiserde_value11,
+                        ))
+                    } else {
+                        ::core::option::Option::None
+                    }
+                }
+                3usize => {
+                    if let ::core::option::Option::Some(ref midiserde_value12) = self
+                        .midiserde_data
+                        .v_san_data_only
+                    {
+                        ::core::option::Option::Some((
+                            ::std::borrow::Cow::Borrowed("v_san_data_only"),
+                            midiserde_value12,
+                        ))
+                    } else {
+                        ::core::option::Option::None
+                    }
+                }
+                4usize => {
+                    if let ::core::option::Option::Some(ref midiserde_value13) = self
+                        .midiserde_data
+                        .commit
+                    {
+                        ::core::option::Option::Some((
+                            ::std::borrow::Cow::Borrowed("commit"),
+                            midiserde_value13,
+                        ))
+                    } else {
+                        ::core::option::Option::None
+                    }
+                }
+                5usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("base_image_version"),
+                        &self.midiserde_data.base_image_version,
+                    ))
+                }
+                _ => ::core::option::Option::None,
+            }
+        }
+        fn midiserde_ready2(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::primitive::bool {
+            match midiserde_index {
+                6usize => self.midiserde_data.has_alternative_images.is_some(),
+                7usize => self.midiserde_data.pci_device_compliance.is_some(),
+                8usize => self.midiserde_data.storage_device_compliance.is_some(),
+                9usize => true,
+                10usize => true,
+                _ => false,
+            }
+        }
+        fn midiserde_steps2(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::option::Option<
+            (::std::borrow::Cow<'_, ::core::primitive::str>, &dyn ::midiserde::Serialize),
+        > {
+            match midiserde_index {
+                6usize => {
+                    if let ::core::option::Option::Some(ref midiserde_value14) = self
+                        .midiserde_data
+                        .has_alternative_images
+                    {
+                        ::core::option::Option::Some((
+                            ::std::borrow::Cow::Borrowed("has_alternative_images"),
+                            midiserde_value14,
+                        ))
+                    } else {
+                        ::core::option::Option::None
+                    }
+                }
+                7usize => {
+                    if let ::core::option::Option::Some(ref midiserde_value15) = self
+                        .midiserde_data
+                        .pci_device_compliance
+                    {
+                        ::core::option::Option::Some((
+                            ::std::borrow::Cow::Borrowed("pci_device_compliance"),
+                            midiserde_value15,
+                        ))
+                    } else {
+                        ::core::option::Option::None
+                    }
+                }
+                8usize => {
+                    if let ::core::option::Option::Some(ref midiserde_value16) = self
+                        .midiserde_data
+                        .storage_device_compliance
+                    {
+                        ::core::option::Option::Some((
+                            ::std::borrow::Cow::Borrowed("storage_device_compliance"),
+                            midiserde_value16,
+                        ))
+                    } else {
+                        ::core::option::Option::None
+                    }
+                }
+                9usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("notifications"),
+                        &self.midiserde_data.notifications,
+                    ))
+                }
+                10usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("note"),
+                        &self.midiserde_data.note,
+                    ))
+                }
+                _ => ::core::option::Option::None,
+            }
+        }
+        fn midiserde_ready(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::primitive::bool {
+            if midiserde_index < 6usize {
+                self.midiserde_ready1(midiserde_index)
+            } else {
+                self.midiserde_ready2(midiserde_index)
+            }
+        }
+        fn midiserde_steps(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::option::Option<
+            (::std::borrow::Cow<'_, ::core::primitive::str>, &dyn ::midiserde::Serialize),
+        > {
+            if midiserde_index < 6usize {
+                self.midiserde_steps1(midiserde_index)
+            } else {
+                self.midiserde_steps2(midiserde_index)
+            }
+        }
+    }
+    impl<'midiserde_b> ::midiserde::protocol::ser::Map for MidiserdeMap<'midiserde_b> {
+        fn next(
+            &mut self,
+        ) -> ::core::option::Option<
+            (::std::borrow::Cow<'_, ::core::primitive::str>, &dyn ::midiserde::Serialize),
+        > {
+            loop {
+                let midiserde_index = self.midiserde_step;
+                if midiserde_index >= 11usize {
+                    break;
+                }
+                self.midiserde_step = midiserde_index + 1;
+                if self.midiserde_ready(midiserde_index) {
+                    return self.midiserde_steps(midiserde_index);
+                }
+            }
+            for (midiserde_k1, midiserde_v) in ::core::iter::Iterator::by_ref(
+                &mut self.midiserde_extra,
+            ) {
+                if !midiserde_reserved(midiserde_k1) {
+                    return ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed(midiserde_k1),
+                        midiserde_v,
+                    ));
+                }
+            }
+            ::core::option::Option::None
+        }
+    }
+    impl ::midiserde::Serialize for CheckResult {
+        fn begin(&self) -> ::midiserde::protocol::ser::Fragment<'_> {
+            ::midiserde::protocol::ser::Fragment::Map(
+                ::std::boxed::Box::new(MidiserdeMap {
+                    midiserde_data: self,
+                    midiserde_step: 0,
+                    midiserde_extra: self.additional_properties_.iter(),
+                }),
+            )
+        }
+    }
+};
+
+impl CheckResult {
+    /// Sets the required fields. Optional fields are unset.
+    pub fn new(
+        status: crate::api::esx::settings::clusters::software::reports::ComplianceStatus,
+        scan_time: impl Into<String>,
+        base_image_version: impl Into<String>,
+        notifications: crate::api::esx::settings::Notifications,
+        note: crate::api::vapi::std::LocalizableMessage,
+    ) -> Self {
+        Self {
+            status,
+            scan_time: scan_time.into(),
+            updated_since_last_check: None,
+            v_san_data_only: None,
+            commit: None,
+            base_image_version: base_image_version.into(),
+            has_alternative_images: None,
+            pci_device_compliance: None,
+            storage_device_compliance: None,
+            notifications,
+            note,
+            additional_properties_: ::std::collections::BTreeMap::new(),
+        }
+    }
+}
+
+/// The Esx.Settings.Clusters.Software.Reports.DriverFirmwareVersion schema contains information about device's driver and firmware version combination from Hardware Compatibility List or from the target versions from the desired state.
+///
+/// This schema was added in __vSphere API 7.0.0.0__.
+#[derive(Debug)]
+pub struct DriverFirmwareVersion {
+    /// Driver Version.
+    ///
+    /// This property was added in __vSphere API 7.0.0.0__.
+    pub driver_version: String,
+    /// Firmware Version. This will be an empty string if the target firmware version cannot be determined.
+    ///
+    /// This property was added in __vSphere API 7.0.0.0__.
+    pub firmware_version: String,
+    /// Driver Name.
+    ///
+    /// This property was added in __vSphere API 7.0.0.0__.
+    pub driver_name: String,
+    /// Additional properties not defined in the schema.
+    pub additional_properties_: ::std::collections::BTreeMap<String, midiserde::json::Value>,
+}
+
+// Generated by midiserde_codegen 0.2.0.
+// Minimum runtime: midiserde 0.2.0.
+// direction: both; unknown_fields: capture
+const _: () = {
+    ::midiserde::protocol::make_place!(MidiserdePlace);
+    impl ::midiserde::Deserialize for DriverFirmwareVersion {
+        fn begin(
+            midiserde_out: &mut ::core::option::Option<Self>,
+        ) -> &mut dyn ::midiserde::protocol::de::Visitor {
+            MidiserdePlace::new(midiserde_out)
+        }
+    }
+    impl ::midiserde::protocol::de::Visitor for MidiserdePlace<DriverFirmwareVersion> {
+        fn map(
+            &mut self,
+        ) -> ::midiserde::protocol::Result<
+            ::std::boxed::Box<dyn ::midiserde::protocol::de::Map + '_>,
+        > {
+            ::core::result::Result::Ok(
+                ::std::boxed::Box::new(MidiserdeRead {
+                    midiserde_out: &mut self.out,
+                    driver_version: ::core::option::Option::None,
+                    firmware_version: ::core::option::Option::None,
+                    driver_name: ::core::option::Option::None,
+                    additional_properties_: ::std::collections::BTreeMap::new(),
+                    midiserde_pending: ::core::option::Option::None,
+                }),
+            )
+        }
+    }
+    struct MidiserdeRead<'midiserde_a> {
+        midiserde_out: &'midiserde_a mut ::core::option::Option<DriverFirmwareVersion>,
+        driver_version: ::core::option::Option<String>,
+        firmware_version: ::core::option::Option<String>,
+        driver_name: ::core::option::Option<String>,
+        additional_properties_: ::std::collections::BTreeMap<
+            ::std::string::String,
+            ::midiserde::json::Value,
+        >,
+        midiserde_pending: ::core::option::Option<
+            (::std::string::String, ::core::option::Option<::midiserde::json::Value>),
+        >,
+    }
+    impl<'midiserde_a> MidiserdeRead<'midiserde_a> {
+        fn midiserde_flush(&mut self) -> ::midiserde::protocol::Result<()> {
+            if let ::core::option::Option::Some((midiserde_k, midiserde_slot)) = self
+                .midiserde_pending
+                .take()
+            {
+                self.additional_properties_
+                    .insert(
+                        midiserde_k,
+                        midiserde_slot.ok_or(::midiserde::protocol::Error)?,
+                    );
+            }
+            ::core::result::Result::Ok(())
+        }
+        fn midiserde_keys(
+            &mut self,
+            midiserde_key: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            match midiserde_key {
+                "driver_version" if self.driver_version.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.driver_version),
+                    )
+                }
+                "driver_version" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "firmware_version" if self.firmware_version.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.firmware_version),
+                    )
+                }
+                "firmware_version" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "driver_name" if self.driver_name.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.driver_name),
+                    )
+                }
+                "driver_name" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                _ => {
+                    let (_, midiserde_slot1) = self
+                        .midiserde_pending
+                        .insert((
+                            ::std::borrow::ToOwned::to_owned(midiserde_key),
+                            ::core::option::Option::None,
+                        ));
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(midiserde_slot1),
+                    )
+                }
+            }
+        }
+    }
+    impl<'midiserde_a> ::midiserde::protocol::de::Map for MidiserdeRead<'midiserde_a> {
+        fn key(
+            &mut self,
+            midiserde_key: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            self.midiserde_flush()?;
+            self.midiserde_keys(midiserde_key)
+        }
+        fn finish(&mut self) -> ::midiserde::protocol::Result<()> {
+            self.midiserde_flush()?;
+            *self.midiserde_out = ::core::option::Option::Some(DriverFirmwareVersion {
+                driver_version: self
+                    .driver_version
+                    .take()
+                    .ok_or(::midiserde::protocol::Error)?,
+                firmware_version: self
+                    .firmware_version
+                    .take()
+                    .ok_or(::midiserde::protocol::Error)?,
+                driver_name: self
+                    .driver_name
+                    .take()
+                    .ok_or(::midiserde::protocol::Error)?,
+                additional_properties_: ::core::mem::take(
+                    &mut self.additional_properties_,
+                ),
+            });
+            ::core::result::Result::Ok(())
+        }
+    }
+    fn midiserde_reserved(
+        midiserde_key1: &::core::primitive::str,
+    ) -> ::core::primitive::bool {
+        const KEYS: &[&::core::primitive::str] = &[
+            "driver_name",
+            "driver_version",
+            "firmware_version",
+        ];
+        KEYS.binary_search(&midiserde_key1).is_ok()
+    }
+    struct MidiserdeMap<'midiserde_b> {
+        midiserde_data: &'midiserde_b DriverFirmwareVersion,
+        midiserde_step: ::core::primitive::usize,
+        midiserde_extra: ::std::collections::btree_map::Iter<
+            'midiserde_b,
+            ::std::string::String,
+            ::midiserde::json::Value,
+        >,
+    }
+    impl<'midiserde_b> MidiserdeMap<'midiserde_b> {
+        fn midiserde_ready(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::primitive::bool {
+            ::core::matches!(midiserde_index, 0usize..= 2usize)
+        }
+        fn midiserde_steps(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::option::Option<
+            (::std::borrow::Cow<'_, ::core::primitive::str>, &dyn ::midiserde::Serialize),
+        > {
+            match midiserde_index {
+                0usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("driver_version"),
+                        &self.midiserde_data.driver_version,
+                    ))
+                }
+                1usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("firmware_version"),
+                        &self.midiserde_data.firmware_version,
+                    ))
+                }
+                2usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("driver_name"),
+                        &self.midiserde_data.driver_name,
+                    ))
+                }
+                _ => ::core::option::Option::None,
+            }
+        }
+    }
+    impl<'midiserde_b> ::midiserde::protocol::ser::Map for MidiserdeMap<'midiserde_b> {
+        fn next(
+            &mut self,
+        ) -> ::core::option::Option<
+            (::std::borrow::Cow<'_, ::core::primitive::str>, &dyn ::midiserde::Serialize),
+        > {
+            loop {
+                let midiserde_index = self.midiserde_step;
+                if midiserde_index >= 3usize {
+                    break;
+                }
+                self.midiserde_step = midiserde_index + 1;
+                if self.midiserde_ready(midiserde_index) {
+                    return self.midiserde_steps(midiserde_index);
+                }
+            }
+            for (midiserde_k1, midiserde_v) in ::core::iter::Iterator::by_ref(
+                &mut self.midiserde_extra,
+            ) {
+                if !midiserde_reserved(midiserde_k1) {
+                    return ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed(midiserde_k1),
+                        midiserde_v,
+                    ));
+                }
+            }
+            ::core::option::Option::None
+        }
+    }
+    impl ::midiserde::Serialize for DriverFirmwareVersion {
+        fn begin(&self) -> ::midiserde::protocol::ser::Fragment<'_> {
+            ::midiserde::protocol::ser::Fragment::Map(
+                ::std::boxed::Box::new(MidiserdeMap {
+                    midiserde_data: self,
+                    midiserde_step: 0,
+                    midiserde_extra: self.additional_properties_.iter(),
+                }),
+            )
+        }
+    }
+};
+
+impl DriverFirmwareVersion {
+    /// Sets the required fields. Optional fields are unset.
+    pub fn new(
+        driver_version: impl Into<String>,
+        firmware_version: impl Into<String>,
+        driver_name: impl Into<String>,
+    ) -> Self {
+        Self {
+            driver_version: driver_version.into(),
+            firmware_version: firmware_version.into(),
+            driver_name: driver_name.into(),
+            additional_properties_: ::std::collections::BTreeMap::new(),
+        }
+    }
+}
+
+/// The Esx.Settings.Clusters.Software.Reports.ImageDriverFirmwareDetails schema contains details about the target image, driver and firmware versions for a given PCI device.
+///
+/// This schema was added in __vSphere API 9.0.0.0__.
+#[derive(Debug)]
+pub struct ImageDriverFirmwareDetails {
+    /// This property was added in __vSphere API 9.0.0.0__.
+    pub image_host_details: crate::api::esx::settings::clusters::software::reports::ImageHostDetails,
+    /// This property was added in __vSphere API 9.0.0.0__.
+    pub target: crate::api::esx::settings::clusters::software::reports::DriverFirmwareVersion,
+    /// Additional properties not defined in the schema.
+    pub additional_properties_: ::std::collections::BTreeMap<String, midiserde::json::Value>,
+}
+
+// Generated by midiserde_codegen 0.2.0.
+// Minimum runtime: midiserde 0.2.0.
+// direction: both; unknown_fields: capture
+const _: () = {
+    ::midiserde::protocol::make_place!(MidiserdePlace);
+    impl ::midiserde::Deserialize for ImageDriverFirmwareDetails {
+        fn begin(
+            midiserde_out: &mut ::core::option::Option<Self>,
+        ) -> &mut dyn ::midiserde::protocol::de::Visitor {
+            MidiserdePlace::new(midiserde_out)
+        }
+    }
+    impl ::midiserde::protocol::de::Visitor
+    for MidiserdePlace<ImageDriverFirmwareDetails> {
+        fn map(
+            &mut self,
+        ) -> ::midiserde::protocol::Result<
+            ::std::boxed::Box<dyn ::midiserde::protocol::de::Map + '_>,
+        > {
+            ::core::result::Result::Ok(
+                ::std::boxed::Box::new(MidiserdeRead {
+                    midiserde_out: &mut self.out,
+                    image_host_details: ::core::option::Option::None,
+                    target: ::core::option::Option::None,
+                    additional_properties_: ::std::collections::BTreeMap::new(),
+                    midiserde_pending: ::core::option::Option::None,
+                }),
+            )
+        }
+    }
+    struct MidiserdeRead<'midiserde_a> {
+        midiserde_out: &'midiserde_a mut ::core::option::Option<
+            ImageDriverFirmwareDetails,
+        >,
+        image_host_details: ::core::option::Option<
+            crate::api::esx::settings::clusters::software::reports::ImageHostDetails,
+        >,
+        target: ::core::option::Option<
+            crate::api::esx::settings::clusters::software::reports::DriverFirmwareVersion,
+        >,
+        additional_properties_: ::std::collections::BTreeMap<
+            ::std::string::String,
+            ::midiserde::json::Value,
+        >,
+        midiserde_pending: ::core::option::Option<
+            (::std::string::String, ::core::option::Option<::midiserde::json::Value>),
+        >,
+    }
+    impl<'midiserde_a> MidiserdeRead<'midiserde_a> {
+        fn midiserde_flush(&mut self) -> ::midiserde::protocol::Result<()> {
+            if let ::core::option::Option::Some((midiserde_k, midiserde_slot)) = self
+                .midiserde_pending
+                .take()
+            {
+                self.additional_properties_
+                    .insert(
+                        midiserde_k,
+                        midiserde_slot.ok_or(::midiserde::protocol::Error)?,
+                    );
+            }
+            ::core::result::Result::Ok(())
+        }
+        fn midiserde_keys(
+            &mut self,
+            midiserde_key: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            match midiserde_key {
+                "image_host_details" if self.image_host_details.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.image_host_details),
+                    )
+                }
+                "image_host_details" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "target" if self.target.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.target),
+                    )
+                }
+                "target" => ::core::result::Result::Err(::midiserde::protocol::Error),
+                _ => {
+                    let (_, midiserde_slot1) = self
+                        .midiserde_pending
+                        .insert((
+                            ::std::borrow::ToOwned::to_owned(midiserde_key),
+                            ::core::option::Option::None,
+                        ));
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(midiserde_slot1),
+                    )
+                }
+            }
+        }
+    }
+    impl<'midiserde_a> ::midiserde::protocol::de::Map for MidiserdeRead<'midiserde_a> {
+        fn key(
+            &mut self,
+            midiserde_key: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            self.midiserde_flush()?;
+            self.midiserde_keys(midiserde_key)
+        }
+        fn finish(&mut self) -> ::midiserde::protocol::Result<()> {
+            self.midiserde_flush()?;
+            *self.midiserde_out = ::core::option::Option::Some(ImageDriverFirmwareDetails {
+                image_host_details: self
+                    .image_host_details
+                    .take()
+                    .ok_or(::midiserde::protocol::Error)?,
+                target: self.target.take().ok_or(::midiserde::protocol::Error)?,
+                additional_properties_: ::core::mem::take(
+                    &mut self.additional_properties_,
+                ),
+            });
+            ::core::result::Result::Ok(())
+        }
+    }
+    fn midiserde_reserved(
+        midiserde_key1: &::core::primitive::str,
+    ) -> ::core::primitive::bool {
+        const KEYS: &[&::core::primitive::str] = &["image_host_details", "target"];
+        KEYS.binary_search(&midiserde_key1).is_ok()
+    }
+    struct MidiserdeMap<'midiserde_b> {
+        midiserde_data: &'midiserde_b ImageDriverFirmwareDetails,
+        midiserde_step: ::core::primitive::usize,
+        midiserde_extra: ::std::collections::btree_map::Iter<
+            'midiserde_b,
+            ::std::string::String,
+            ::midiserde::json::Value,
+        >,
+    }
+    impl<'midiserde_b> MidiserdeMap<'midiserde_b> {
+        fn midiserde_ready(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::primitive::bool {
+            ::core::matches!(midiserde_index, 0usize..= 1usize)
+        }
+        fn midiserde_steps(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::option::Option<
+            (::std::borrow::Cow<'_, ::core::primitive::str>, &dyn ::midiserde::Serialize),
+        > {
+            match midiserde_index {
+                0usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("image_host_details"),
+                        &self.midiserde_data.image_host_details,
+                    ))
+                }
+                1usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("target"),
+                        &self.midiserde_data.target,
+                    ))
+                }
+                _ => ::core::option::Option::None,
+            }
+        }
+    }
+    impl<'midiserde_b> ::midiserde::protocol::ser::Map for MidiserdeMap<'midiserde_b> {
+        fn next(
+            &mut self,
+        ) -> ::core::option::Option<
+            (::std::borrow::Cow<'_, ::core::primitive::str>, &dyn ::midiserde::Serialize),
+        > {
+            loop {
+                let midiserde_index = self.midiserde_step;
+                if midiserde_index >= 2usize {
+                    break;
+                }
+                self.midiserde_step = midiserde_index + 1;
+                if self.midiserde_ready(midiserde_index) {
+                    return self.midiserde_steps(midiserde_index);
+                }
+            }
+            for (midiserde_k1, midiserde_v) in ::core::iter::Iterator::by_ref(
+                &mut self.midiserde_extra,
+            ) {
+                if !midiserde_reserved(midiserde_k1) {
+                    return ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed(midiserde_k1),
+                        midiserde_v,
+                    ));
+                }
+            }
+            ::core::option::Option::None
+        }
+    }
+    impl ::midiserde::Serialize for ImageDriverFirmwareDetails {
+        fn begin(&self) -> ::midiserde::protocol::ser::Fragment<'_> {
+            ::midiserde::protocol::ser::Fragment::Map(
+                ::std::boxed::Box::new(MidiserdeMap {
+                    midiserde_data: self,
+                    midiserde_step: 0,
+                    midiserde_extra: self.additional_properties_.iter(),
+                }),
+            )
+        }
+    }
+};
+
+impl ImageDriverFirmwareDetails {
+    /// Sets the required fields. Optional fields are unset.
+    pub fn new(image_host_details: crate::api::esx::settings::clusters::software::reports::ImageHostDetails, target: crate::api::esx::settings::clusters::software::reports::DriverFirmwareVersion) -> Self {
+        Self {
+            image_host_details,
+            target,
+            additional_properties_: ::std::collections::BTreeMap::new(),
+        }
+    }
+}
+
+/// The Esx.Settings.Clusters.Software.Reports.ImageHostDetails schema contains details about the image and the list of hosts on which it will be applied.
+///
+/// This schema was added in __vSphere API 9.0.0.0__.
+#[derive(Debug)]
+pub struct ImageHostDetails {
+    /// This property was added in __vSphere API 9.0.0.0__.
+    ///
+    /// missing or `null` for the default image.
+    pub image: Option<crate::api::esx::settings::ImageInfo>,
+    /// This property was added in __vSphere API 9.0.0.0__.
+    ///
+    /// When clients pass a value of this schema as a parameter, the property must contain identifiers for the resource type: `HostSystem`. When operations return a value of this schema as a response, the property will contain identifiers for the resource type: `HostSystem`.
+    pub hosts: Vec<String>,
+    /// Additional properties not defined in the schema.
+    pub additional_properties_: ::std::collections::BTreeMap<String, midiserde::json::Value>,
+}
+
+// Generated by midiserde_codegen 0.2.0.
+// Minimum runtime: midiserde 0.2.0.
+// direction: both; unknown_fields: capture
+const _: () = {
+    ::midiserde::protocol::make_place!(MidiserdePlace);
+    impl ::midiserde::Deserialize for ImageHostDetails {
+        fn begin(
+            midiserde_out: &mut ::core::option::Option<Self>,
+        ) -> &mut dyn ::midiserde::protocol::de::Visitor {
+            MidiserdePlace::new(midiserde_out)
+        }
+    }
+    impl ::midiserde::protocol::de::Visitor for MidiserdePlace<ImageHostDetails> {
+        fn map(
+            &mut self,
+        ) -> ::midiserde::protocol::Result<
+            ::std::boxed::Box<dyn ::midiserde::protocol::de::Map + '_>,
+        > {
+            ::core::result::Result::Ok(
+                ::std::boxed::Box::new(MidiserdeRead {
+                    midiserde_out: &mut self.out,
+                    image: ::core::option::Option::None,
+                    hosts: ::core::option::Option::None,
+                    additional_properties_: ::std::collections::BTreeMap::new(),
+                    midiserde_pending: ::core::option::Option::None,
+                }),
+            )
+        }
+    }
+    struct MidiserdeRead<'midiserde_a> {
+        midiserde_out: &'midiserde_a mut ::core::option::Option<ImageHostDetails>,
+        image: ::core::option::Option<
+            ::core::option::Option<crate::api::esx::settings::ImageInfo>,
+        >,
+        hosts: ::core::option::Option<Vec<String>>,
+        additional_properties_: ::std::collections::BTreeMap<
+            ::std::string::String,
+            ::midiserde::json::Value,
+        >,
+        midiserde_pending: ::core::option::Option<
+            (::std::string::String, ::core::option::Option<::midiserde::json::Value>),
+        >,
+    }
+    impl<'midiserde_a> MidiserdeRead<'midiserde_a> {
+        fn midiserde_flush(&mut self) -> ::midiserde::protocol::Result<()> {
+            if let ::core::option::Option::Some((midiserde_k, midiserde_slot)) = self
+                .midiserde_pending
+                .take()
+            {
+                self.additional_properties_
+                    .insert(
+                        midiserde_k,
+                        midiserde_slot.ok_or(::midiserde::protocol::Error)?,
+                    );
+            }
+            ::core::result::Result::Ok(())
+        }
+        fn midiserde_keys(
+            &mut self,
+            midiserde_key: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            match midiserde_key {
+                "image" if self.image.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.image),
+                    )
+                }
+                "image" => ::core::result::Result::Err(::midiserde::protocol::Error),
+                "hosts" if self.hosts.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.hosts),
+                    )
+                }
+                "hosts" => ::core::result::Result::Err(::midiserde::protocol::Error),
+                _ => {
+                    let (_, midiserde_slot1) = self
+                        .midiserde_pending
+                        .insert((
+                            ::std::borrow::ToOwned::to_owned(midiserde_key),
+                            ::core::option::Option::None,
+                        ));
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(midiserde_slot1),
+                    )
+                }
+            }
+        }
+    }
+    impl<'midiserde_a> ::midiserde::protocol::de::Map for MidiserdeRead<'midiserde_a> {
+        fn key(
+            &mut self,
+            midiserde_key: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            self.midiserde_flush()?;
+            self.midiserde_keys(midiserde_key)
+        }
+        fn finish(&mut self) -> ::midiserde::protocol::Result<()> {
+            self.midiserde_flush()?;
+            *self.midiserde_out = ::core::option::Option::Some(ImageHostDetails {
+                image: self.image.take().flatten(),
+                hosts: self.hosts.take().ok_or(::midiserde::protocol::Error)?,
+                additional_properties_: ::core::mem::take(
+                    &mut self.additional_properties_,
+                ),
+            });
+            ::core::result::Result::Ok(())
+        }
+    }
+    fn midiserde_reserved(
+        midiserde_key1: &::core::primitive::str,
+    ) -> ::core::primitive::bool {
+        const KEYS: &[&::core::primitive::str] = &["hosts", "image"];
+        KEYS.binary_search(&midiserde_key1).is_ok()
+    }
+    struct MidiserdeMap<'midiserde_b> {
+        midiserde_data: &'midiserde_b ImageHostDetails,
+        midiserde_step: ::core::primitive::usize,
+        midiserde_extra: ::std::collections::btree_map::Iter<
+            'midiserde_b,
+            ::std::string::String,
+            ::midiserde::json::Value,
+        >,
+    }
+    impl<'midiserde_b> MidiserdeMap<'midiserde_b> {
+        fn midiserde_ready(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::primitive::bool {
+            match midiserde_index {
+                0usize => self.midiserde_data.image.is_some(),
+                1usize => true,
+                _ => false,
+            }
+        }
+        fn midiserde_steps(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::option::Option<
+            (::std::borrow::Cow<'_, ::core::primitive::str>, &dyn ::midiserde::Serialize),
+        > {
+            match midiserde_index {
+                0usize => {
+                    if let ::core::option::Option::Some(ref midiserde_value2) = self
+                        .midiserde_data
+                        .image
+                    {
+                        ::core::option::Option::Some((
+                            ::std::borrow::Cow::Borrowed("image"),
+                            midiserde_value2,
+                        ))
+                    } else {
+                        ::core::option::Option::None
+                    }
+                }
+                1usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("hosts"),
+                        &self.midiserde_data.hosts,
+                    ))
+                }
+                _ => ::core::option::Option::None,
+            }
+        }
+    }
+    impl<'midiserde_b> ::midiserde::protocol::ser::Map for MidiserdeMap<'midiserde_b> {
+        fn next(
+            &mut self,
+        ) -> ::core::option::Option<
+            (::std::borrow::Cow<'_, ::core::primitive::str>, &dyn ::midiserde::Serialize),
+        > {
+            loop {
+                let midiserde_index = self.midiserde_step;
+                if midiserde_index >= 2usize {
+                    break;
+                }
+                self.midiserde_step = midiserde_index + 1;
+                if self.midiserde_ready(midiserde_index) {
+                    return self.midiserde_steps(midiserde_index);
+                }
+            }
+            for (midiserde_k1, midiserde_v) in ::core::iter::Iterator::by_ref(
+                &mut self.midiserde_extra,
+            ) {
+                if !midiserde_reserved(midiserde_k1) {
+                    return ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed(midiserde_k1),
+                        midiserde_v,
+                    ));
+                }
+            }
+            ::core::option::Option::None
+        }
+    }
+    impl ::midiserde::Serialize for ImageHostDetails {
+        fn begin(&self) -> ::midiserde::protocol::ser::Fragment<'_> {
+            ::midiserde::protocol::ser::Fragment::Map(
+                ::std::boxed::Box::new(MidiserdeMap {
+                    midiserde_data: self,
+                    midiserde_step: 0,
+                    midiserde_extra: self.additional_properties_.iter(),
+                }),
+            )
+        }
+    }
+};
+
+impl ImageHostDetails {
+    /// Sets the required fields. Optional fields are unset.
+    pub fn new(hosts: Vec<String>) -> Self {
+        Self {
+            image: None,
+            hosts,
+            additional_properties_: ::std::collections::BTreeMap::new(),
+        }
+    }
+}
+
+/// The Esx.Settings.Clusters.Software.Reports.PciDevice schema contains information about a PCI Device.
+///
+/// This schema was added in __vSphere API 7.0.0.0__.
+#[derive(Debug)]
+pub struct PciDevice {
+    /// Display name of the device.
+    ///
+    /// This property was added in __vSphere API 7.0.0.0__.
+    pub display_name: String,
+    /// Driver Name of the device.
+    ///
+    /// This property was added in __vSphere API 7.0.0.0__.
+    pub driver_name: String,
+    /// Vendor Name of the device.
+    ///
+    /// This property was added in __vSphere API 7.0.0.0__.
+    pub vendor: String,
+    /// PCI VID of the device.
+    ///
+    /// This property was added in __vSphere API 7.0.0.0__.
+    pub vid: String,
+    /// PCI DID of the device.
+    ///
+    /// This property was added in __vSphere API 7.0.0.0__.
+    pub did: String,
+    /// PCI SVID of the device.
+    ///
+    /// This property was added in __vSphere API 7.0.0.0__.
+    pub svid: String,
+    /// PCI SSID of the device.
+    ///
+    /// This property was added in __vSphere API 7.0.0.0__.
+    pub ssid: String,
+    /// Additional properties not defined in the schema.
+    pub additional_properties_: ::std::collections::BTreeMap<String, midiserde::json::Value>,
+}
+
+// Generated by midiserde_codegen 0.2.0.
+// Minimum runtime: midiserde 0.2.0.
+// direction: both; unknown_fields: capture
+const _: () = {
+    ::midiserde::protocol::make_place!(MidiserdePlace);
+    impl ::midiserde::Deserialize for PciDevice {
+        fn begin(
+            midiserde_out: &mut ::core::option::Option<Self>,
+        ) -> &mut dyn ::midiserde::protocol::de::Visitor {
+            MidiserdePlace::new(midiserde_out)
+        }
+    }
+    impl ::midiserde::protocol::de::Visitor for MidiserdePlace<PciDevice> {
+        fn map(
+            &mut self,
+        ) -> ::midiserde::protocol::Result<
+            ::std::boxed::Box<dyn ::midiserde::protocol::de::Map + '_>,
+        > {
+            ::core::result::Result::Ok(
+                ::std::boxed::Box::new(MidiserdeRead {
+                    midiserde_out: &mut self.out,
+                    display_name: ::core::option::Option::None,
+                    driver_name: ::core::option::Option::None,
+                    vendor: ::core::option::Option::None,
+                    vid: ::core::option::Option::None,
+                    did: ::core::option::Option::None,
+                    svid: ::core::option::Option::None,
+                    ssid: ::core::option::Option::None,
+                    additional_properties_: ::std::collections::BTreeMap::new(),
+                    midiserde_pending: ::core::option::Option::None,
+                }),
+            )
+        }
+    }
+    struct MidiserdeRead<'midiserde_a> {
+        midiserde_out: &'midiserde_a mut ::core::option::Option<PciDevice>,
+        display_name: ::core::option::Option<String>,
+        driver_name: ::core::option::Option<String>,
+        vendor: ::core::option::Option<String>,
+        vid: ::core::option::Option<String>,
+        did: ::core::option::Option<String>,
+        svid: ::core::option::Option<String>,
+        ssid: ::core::option::Option<String>,
+        additional_properties_: ::std::collections::BTreeMap<
+            ::std::string::String,
+            ::midiserde::json::Value,
+        >,
+        midiserde_pending: ::core::option::Option<
+            (::std::string::String, ::core::option::Option<::midiserde::json::Value>),
+        >,
+    }
+    impl<'midiserde_a> MidiserdeRead<'midiserde_a> {
+        fn midiserde_flush(&mut self) -> ::midiserde::protocol::Result<()> {
+            if let ::core::option::Option::Some((midiserde_k, midiserde_slot)) = self
+                .midiserde_pending
+                .take()
+            {
+                self.additional_properties_
+                    .insert(
+                        midiserde_k,
+                        midiserde_slot.ok_or(::midiserde::protocol::Error)?,
+                    );
+            }
+            ::core::result::Result::Ok(())
+        }
+        fn midiserde_slot3(
+            midiserde_key: &::core::primitive::str,
+        ) -> ::core::option::Option<::core::primitive::usize> {
+            const KEYS: &[(&::core::primitive::str, ::core::primitive::usize)] = &[
+                ("did", 4usize),
+                ("display_name", 0usize),
+                ("driver_name", 1usize),
+                ("ssid", 6usize),
+                ("svid", 5usize),
+                ("vendor", 2usize),
+                ("vid", 3usize),
+            ];
+            match KEYS
+                .binary_search_by(|midiserde_probe| ::core::cmp::Ord::cmp(
+                    midiserde_probe.0,
+                    midiserde_key,
+                ))
+            {
+                ::core::result::Result::Ok(ref midiserde_at) => {
+                    ::core::option::Option::Some(KEYS[*midiserde_at].1)
+                }
+                ::core::result::Result::Err(_) => ::core::option::Option::None,
+            }
+        }
+        fn midiserde_keys1(
+            &mut self,
+            midiserde_key: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            match midiserde_key {
+                "display_name" if self.display_name.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.display_name),
+                    )
+                }
+                "display_name" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "driver_name" if self.driver_name.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.driver_name),
+                    )
+                }
+                "driver_name" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "vendor" if self.vendor.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.vendor),
+                    )
+                }
+                "vendor" => ::core::result::Result::Err(::midiserde::protocol::Error),
+                "vid" if self.vid.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.vid),
+                    )
+                }
+                "vid" => ::core::result::Result::Err(::midiserde::protocol::Error),
+                "did" if self.did.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.did),
+                    )
+                }
+                "did" => ::core::result::Result::Err(::midiserde::protocol::Error),
+                "svid" if self.svid.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.svid),
+                    )
+                }
+                "svid" => ::core::result::Result::Err(::midiserde::protocol::Error),
+                _ => {
+                    let (_, midiserde_slot1) = self
+                        .midiserde_pending
+                        .insert((
+                            ::std::borrow::ToOwned::to_owned(midiserde_key),
+                            ::core::option::Option::None,
+                        ));
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(midiserde_slot1),
+                    )
+                }
+            }
+        }
+        fn midiserde_keys2(
+            &mut self,
+            midiserde_key: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            match midiserde_key {
+                "ssid" if self.ssid.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.ssid),
+                    )
+                }
+                "ssid" => ::core::result::Result::Err(::midiserde::protocol::Error),
+                _ => {
+                    let (_, midiserde_slot1) = self
+                        .midiserde_pending
+                        .insert((
+                            ::std::borrow::ToOwned::to_owned(midiserde_key),
+                            ::core::option::Option::None,
+                        ));
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(midiserde_slot1),
+                    )
+                }
+            }
+        }
+        fn midiserde_keys3(
+            &mut self,
+            midiserde_slot4: ::core::primitive::usize,
+            midiserde_key1: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            if midiserde_slot4 < 6usize {
+                self.midiserde_keys1(midiserde_key1)
+            } else {
+                self.midiserde_keys2(midiserde_key1)
+            }
+        }
+        fn midiserde_keys(
+            &mut self,
+            midiserde_key: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            match Self::midiserde_slot3(midiserde_key) {
+                ::core::option::Option::Some(ref midiserde_slot4) => {
+                    self.midiserde_keys3(*midiserde_slot4, midiserde_key)
+                }
+                ::core::option::Option::None => {
+                    let (_, midiserde_slot2) = self
+                        .midiserde_pending
+                        .insert((
+                            ::std::borrow::ToOwned::to_owned(midiserde_key),
+                            ::core::option::Option::None,
+                        ));
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(midiserde_slot2),
+                    )
+                }
+            }
+        }
+    }
+    impl<'midiserde_a> ::midiserde::protocol::de::Map for MidiserdeRead<'midiserde_a> {
+        fn key(
+            &mut self,
+            midiserde_key: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            self.midiserde_flush()?;
+            self.midiserde_keys(midiserde_key)
+        }
+        fn finish(&mut self) -> ::midiserde::protocol::Result<()> {
+            self.midiserde_flush()?;
+            *self.midiserde_out = ::core::option::Option::Some(PciDevice {
+                display_name: self
+                    .display_name
+                    .take()
+                    .ok_or(::midiserde::protocol::Error)?,
+                driver_name: self
+                    .driver_name
+                    .take()
+                    .ok_or(::midiserde::protocol::Error)?,
+                vendor: self.vendor.take().ok_or(::midiserde::protocol::Error)?,
+                vid: self.vid.take().ok_or(::midiserde::protocol::Error)?,
+                did: self.did.take().ok_or(::midiserde::protocol::Error)?,
+                svid: self.svid.take().ok_or(::midiserde::protocol::Error)?,
+                ssid: self.ssid.take().ok_or(::midiserde::protocol::Error)?,
+                additional_properties_: ::core::mem::take(
+                    &mut self.additional_properties_,
+                ),
+            });
+            ::core::result::Result::Ok(())
+        }
+    }
+    fn midiserde_reserved(
+        midiserde_key2: &::core::primitive::str,
+    ) -> ::core::primitive::bool {
+        const KEYS: &[&::core::primitive::str] = &[
+            "did",
+            "display_name",
+            "driver_name",
+            "ssid",
+            "svid",
+            "vendor",
+            "vid",
+        ];
+        KEYS.binary_search(&midiserde_key2).is_ok()
+    }
+    struct MidiserdeMap<'midiserde_b> {
+        midiserde_data: &'midiserde_b PciDevice,
+        midiserde_step: ::core::primitive::usize,
+        midiserde_extra: ::std::collections::btree_map::Iter<
+            'midiserde_b,
+            ::std::string::String,
+            ::midiserde::json::Value,
+        >,
+    }
+    impl<'midiserde_b> MidiserdeMap<'midiserde_b> {
+        fn midiserde_ready1(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::primitive::bool {
+            ::core::matches!(midiserde_index, 0usize..= 5usize)
+        }
+        fn midiserde_steps1(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::option::Option<
+            (::std::borrow::Cow<'_, ::core::primitive::str>, &dyn ::midiserde::Serialize),
+        > {
+            match midiserde_index {
+                0usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("display_name"),
+                        &self.midiserde_data.display_name,
+                    ))
+                }
+                1usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("driver_name"),
+                        &self.midiserde_data.driver_name,
+                    ))
+                }
+                2usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("vendor"),
+                        &self.midiserde_data.vendor,
+                    ))
+                }
+                3usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("vid"),
+                        &self.midiserde_data.vid,
+                    ))
+                }
+                4usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("did"),
+                        &self.midiserde_data.did,
+                    ))
+                }
+                5usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("svid"),
+                        &self.midiserde_data.svid,
+                    ))
+                }
+                _ => ::core::option::Option::None,
+            }
+        }
+        fn midiserde_ready2(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::primitive::bool {
+            ::core::matches!(midiserde_index, 6usize)
+        }
+        fn midiserde_steps2(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::option::Option<
+            (::std::borrow::Cow<'_, ::core::primitive::str>, &dyn ::midiserde::Serialize),
+        > {
+            match midiserde_index {
+                6usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("ssid"),
+                        &self.midiserde_data.ssid,
+                    ))
+                }
+                _ => ::core::option::Option::None,
+            }
+        }
+        fn midiserde_ready(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::primitive::bool {
+            if midiserde_index < 6usize {
+                self.midiserde_ready1(midiserde_index)
+            } else {
+                self.midiserde_ready2(midiserde_index)
+            }
+        }
+        fn midiserde_steps(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::option::Option<
+            (::std::borrow::Cow<'_, ::core::primitive::str>, &dyn ::midiserde::Serialize),
+        > {
+            if midiserde_index < 6usize {
+                self.midiserde_steps1(midiserde_index)
+            } else {
+                self.midiserde_steps2(midiserde_index)
+            }
+        }
+    }
+    impl<'midiserde_b> ::midiserde::protocol::ser::Map for MidiserdeMap<'midiserde_b> {
+        fn next(
+            &mut self,
+        ) -> ::core::option::Option<
+            (::std::borrow::Cow<'_, ::core::primitive::str>, &dyn ::midiserde::Serialize),
+        > {
+            loop {
+                let midiserde_index = self.midiserde_step;
+                if midiserde_index >= 7usize {
+                    break;
+                }
+                self.midiserde_step = midiserde_index + 1;
+                if self.midiserde_ready(midiserde_index) {
+                    return self.midiserde_steps(midiserde_index);
+                }
+            }
+            for (midiserde_k1, midiserde_v) in ::core::iter::Iterator::by_ref(
+                &mut self.midiserde_extra,
+            ) {
+                if !midiserde_reserved(midiserde_k1) {
+                    return ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed(midiserde_k1),
+                        midiserde_v,
+                    ));
+                }
+            }
+            ::core::option::Option::None
+        }
+    }
+    impl ::midiserde::Serialize for PciDevice {
+        fn begin(&self) -> ::midiserde::protocol::ser::Fragment<'_> {
+            ::midiserde::protocol::ser::Fragment::Map(
+                ::std::boxed::Box::new(MidiserdeMap {
+                    midiserde_data: self,
+                    midiserde_step: 0,
+                    midiserde_extra: self.additional_properties_.iter(),
+                }),
+            )
+        }
+    }
+};
+
+impl PciDevice {
+    /// Sets the required fields. Optional fields are unset.
+    pub fn new(
+        display_name: impl Into<String>,
+        driver_name: impl Into<String>,
+        vendor: impl Into<String>,
+        vid: impl Into<String>,
+        did: impl Into<String>,
+        svid: impl Into<String>,
+        ssid: impl Into<String>,
+    ) -> Self {
+        Self {
+            display_name: display_name.into(),
+            driver_name: driver_name.into(),
+            vendor: vendor.into(),
+            vid: vid.into(),
+            did: did.into(),
+            svid: svid.into(),
+            ssid: ssid.into(),
+            additional_properties_: ::std::collections::BTreeMap::new(),
+        }
+    }
+}
+
+/// The Esx.Settings.Clusters.Software.Reports.PciDeviceCompliance schema contains information that describe the compliance result of all pci device from all hosts in the clsuter with respect to the component present in the target software specification.
+///
+/// This schema was added in __vSphere API 7.0.0.0__.
+#[derive(Debug)]
+pub struct PciDeviceCompliance {
+    /// Over all Compliance status of PCI Devices in Cluster with respective to all hosts in the cluster.
+    ///
+    /// Possible values:
+    ///   - `COMPATIBLE`: Target hardware is compliant with Broadcom Compatibility Guide (BCG)
+    ///   - `INCOMPATIBLE`: Target hardware is not (recognizably) compliant with Broadcom Compatibility Guide (BCG)
+    ///   - `HCL_DATA_UNAVAILABLE`: Never returned by the HCL compliance APIs
+    ///
+    /// HCL data can not be fetched to validate cluster hardware.
+    ///   - `UNAVAILABLE`: Target hardware compliance with Broadcom Compatibility Guide (BCG) cannot be determined.
+    ///   - `NO_FIRMWARE_PROVIDER`: Never returned by the HCL compliance APIs
+    ///
+    /// No Firmware HSM present in Software Spec to get Firmware Details *Esx.Settings.HardwareSupportPackageInfo* schema
+    ///
+    ///
+    /// For more information see: *Esx.Settings.Clusters.Software.Reports.ComplianceStatus*.
+    ///
+    /// This property was added in __vSphere API 7.0.0.0__.
+    pub status: crate::api::esx::settings::clusters::software::reports::ComplianceStatus,
+    /// Compatible Device Compliance result for all devices present on all hosts in the cluster compared with the corresponding component in the software specification. The key is the DeviceName and value is the PciDeviceComplianceInfo object.
+    ///
+    /// This property was added in __vSphere API 7.0.0.0__.
+    pub compatible_devices: Vec<crate::api::esx::settings::clusters::software::reports::PciDeviceComplianceInfo>,
+    /// Incompatible Device Compliance result for all devices present on all hosts in the cluster compared with the corresponding component in the software specification. The key is the DeviceName and value is the PciDeviceComplianceInfo object.
+    ///
+    /// This property was added in __vSphere API 7.0.0.0__.
+    pub incompatible_devices: Vec<crate::api::esx::settings::clusters::software::reports::PciDeviceComplianceInfo>,
+    /// Incompatible Driver Firmware combination Compliance result for all devices present on hosts in the cluster compared with the corresponding component in the software specification. The key is the DeviceName and value is the PciDeviceComplianceInfo object.
+    ///
+    /// This property was added in __vSphere API 7.0.0.0__.
+    pub incompatible_driver_firmware: Vec<crate::api::esx::settings::clusters::software::reports::PciDeviceComplianceInfo>,
+    /// Additional properties not defined in the schema.
+    pub additional_properties_: ::std::collections::BTreeMap<String, midiserde::json::Value>,
+}
+
+// Generated by midiserde_codegen 0.2.0.
+// Minimum runtime: midiserde 0.2.0.
+// direction: both; unknown_fields: capture
+const _: () = {
+    ::midiserde::protocol::make_place!(MidiserdePlace);
+    impl ::midiserde::Deserialize for PciDeviceCompliance {
+        fn begin(
+            midiserde_out: &mut ::core::option::Option<Self>,
+        ) -> &mut dyn ::midiserde::protocol::de::Visitor {
+            MidiserdePlace::new(midiserde_out)
+        }
+    }
+    impl ::midiserde::protocol::de::Visitor for MidiserdePlace<PciDeviceCompliance> {
+        fn map(
+            &mut self,
+        ) -> ::midiserde::protocol::Result<
+            ::std::boxed::Box<dyn ::midiserde::protocol::de::Map + '_>,
+        > {
+            ::core::result::Result::Ok(
+                ::std::boxed::Box::new(MidiserdeRead {
+                    midiserde_out: &mut self.out,
+                    status: ::core::option::Option::None,
+                    compatible_devices: ::core::option::Option::None,
+                    incompatible_devices: ::core::option::Option::None,
+                    incompatible_driver_firmware: ::core::option::Option::None,
+                    additional_properties_: ::std::collections::BTreeMap::new(),
+                    midiserde_pending: ::core::option::Option::None,
+                }),
+            )
+        }
+    }
+    struct MidiserdeRead<'midiserde_a> {
+        midiserde_out: &'midiserde_a mut ::core::option::Option<PciDeviceCompliance>,
+        status: ::core::option::Option<
+            crate::api::esx::settings::clusters::software::reports::ComplianceStatus,
+        >,
+        compatible_devices: ::core::option::Option<
+            Vec<
+                crate::api::esx::settings::clusters::software::reports::PciDeviceComplianceInfo,
+            >,
+        >,
+        incompatible_devices: ::core::option::Option<
+            Vec<
+                crate::api::esx::settings::clusters::software::reports::PciDeviceComplianceInfo,
+            >,
+        >,
+        incompatible_driver_firmware: ::core::option::Option<
+            Vec<
+                crate::api::esx::settings::clusters::software::reports::PciDeviceComplianceInfo,
+            >,
+        >,
+        additional_properties_: ::std::collections::BTreeMap<
+            ::std::string::String,
+            ::midiserde::json::Value,
+        >,
+        midiserde_pending: ::core::option::Option<
+            (::std::string::String, ::core::option::Option<::midiserde::json::Value>),
+        >,
+    }
+    impl<'midiserde_a> MidiserdeRead<'midiserde_a> {
+        fn midiserde_flush(&mut self) -> ::midiserde::protocol::Result<()> {
+            if let ::core::option::Option::Some((midiserde_k, midiserde_slot)) = self
+                .midiserde_pending
+                .take()
+            {
+                self.additional_properties_
+                    .insert(
+                        midiserde_k,
+                        midiserde_slot.ok_or(::midiserde::protocol::Error)?,
+                    );
+            }
+            ::core::result::Result::Ok(())
+        }
+        fn midiserde_keys(
+            &mut self,
+            midiserde_key: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            match midiserde_key {
+                "status" if self.status.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.status),
+                    )
+                }
+                "status" => ::core::result::Result::Err(::midiserde::protocol::Error),
+                "compatible_devices" if self.compatible_devices.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.compatible_devices),
+                    )
+                }
+                "compatible_devices" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "incompatible_devices" if self.incompatible_devices.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.incompatible_devices),
+                    )
+                }
+                "incompatible_devices" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "incompatible_driver_firmware" if self
+                    .incompatible_driver_firmware
+                    .is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(
+                            &mut self.incompatible_driver_firmware,
+                        ),
+                    )
+                }
+                "incompatible_driver_firmware" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                _ => {
+                    let (_, midiserde_slot1) = self
+                        .midiserde_pending
+                        .insert((
+                            ::std::borrow::ToOwned::to_owned(midiserde_key),
+                            ::core::option::Option::None,
+                        ));
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(midiserde_slot1),
+                    )
+                }
+            }
+        }
+    }
+    impl<'midiserde_a> ::midiserde::protocol::de::Map for MidiserdeRead<'midiserde_a> {
+        fn key(
+            &mut self,
+            midiserde_key: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            self.midiserde_flush()?;
+            self.midiserde_keys(midiserde_key)
+        }
+        fn finish(&mut self) -> ::midiserde::protocol::Result<()> {
+            self.midiserde_flush()?;
+            *self.midiserde_out = ::core::option::Option::Some(PciDeviceCompliance {
+                status: self.status.take().ok_or(::midiserde::protocol::Error)?,
+                compatible_devices: self
+                    .compatible_devices
+                    .take()
+                    .ok_or(::midiserde::protocol::Error)?,
+                incompatible_devices: self
+                    .incompatible_devices
+                    .take()
+                    .ok_or(::midiserde::protocol::Error)?,
+                incompatible_driver_firmware: self
+                    .incompatible_driver_firmware
+                    .take()
+                    .ok_or(::midiserde::protocol::Error)?,
+                additional_properties_: ::core::mem::take(
+                    &mut self.additional_properties_,
+                ),
+            });
+            ::core::result::Result::Ok(())
+        }
+    }
+    fn midiserde_reserved(
+        midiserde_key1: &::core::primitive::str,
+    ) -> ::core::primitive::bool {
+        const KEYS: &[&::core::primitive::str] = &[
+            "compatible_devices",
+            "incompatible_devices",
+            "incompatible_driver_firmware",
+            "status",
+        ];
+        KEYS.binary_search(&midiserde_key1).is_ok()
+    }
+    struct MidiserdeMap<'midiserde_b> {
+        midiserde_data: &'midiserde_b PciDeviceCompliance,
+        midiserde_step: ::core::primitive::usize,
+        midiserde_extra: ::std::collections::btree_map::Iter<
+            'midiserde_b,
+            ::std::string::String,
+            ::midiserde::json::Value,
+        >,
+    }
+    impl<'midiserde_b> MidiserdeMap<'midiserde_b> {
+        fn midiserde_ready(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::primitive::bool {
+            ::core::matches!(midiserde_index, 0usize..= 3usize)
+        }
+        fn midiserde_steps(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::option::Option<
+            (::std::borrow::Cow<'_, ::core::primitive::str>, &dyn ::midiserde::Serialize),
+        > {
+            match midiserde_index {
+                0usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("status"),
+                        &self.midiserde_data.status,
+                    ))
+                }
+                1usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("compatible_devices"),
+                        &self.midiserde_data.compatible_devices,
+                    ))
+                }
+                2usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("incompatible_devices"),
+                        &self.midiserde_data.incompatible_devices,
+                    ))
+                }
+                3usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("incompatible_driver_firmware"),
+                        &self.midiserde_data.incompatible_driver_firmware,
+                    ))
+                }
+                _ => ::core::option::Option::None,
+            }
+        }
+    }
+    impl<'midiserde_b> ::midiserde::protocol::ser::Map for MidiserdeMap<'midiserde_b> {
+        fn next(
+            &mut self,
+        ) -> ::core::option::Option<
+            (::std::borrow::Cow<'_, ::core::primitive::str>, &dyn ::midiserde::Serialize),
+        > {
+            loop {
+                let midiserde_index = self.midiserde_step;
+                if midiserde_index >= 4usize {
+                    break;
+                }
+                self.midiserde_step = midiserde_index + 1;
+                if self.midiserde_ready(midiserde_index) {
+                    return self.midiserde_steps(midiserde_index);
+                }
+            }
+            for (midiserde_k1, midiserde_v) in ::core::iter::Iterator::by_ref(
+                &mut self.midiserde_extra,
+            ) {
+                if !midiserde_reserved(midiserde_k1) {
+                    return ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed(midiserde_k1),
+                        midiserde_v,
+                    ));
+                }
+            }
+            ::core::option::Option::None
+        }
+    }
+    impl ::midiserde::Serialize for PciDeviceCompliance {
+        fn begin(&self) -> ::midiserde::protocol::ser::Fragment<'_> {
+            ::midiserde::protocol::ser::Fragment::Map(
+                ::std::boxed::Box::new(MidiserdeMap {
+                    midiserde_data: self,
+                    midiserde_step: 0,
+                    midiserde_extra: self.additional_properties_.iter(),
+                }),
+            )
+        }
+    }
+};
+
+impl PciDeviceCompliance {
+    /// Sets the required fields. Optional fields are unset.
+    pub fn new(
+        status: crate::api::esx::settings::clusters::software::reports::ComplianceStatus,
+        compatible_devices: Vec<crate::api::esx::settings::clusters::software::reports::PciDeviceComplianceInfo>,
+        incompatible_devices: Vec<crate::api::esx::settings::clusters::software::reports::PciDeviceComplianceInfo>,
+        incompatible_driver_firmware: Vec<crate::api::esx::settings::clusters::software::reports::PciDeviceComplianceInfo>,
+    ) -> Self {
+        Self {
+            status,
+            compatible_devices,
+            incompatible_devices,
+            incompatible_driver_firmware,
+            additional_properties_: ::std::collections::BTreeMap::new(),
+        }
+    }
+}
+
+/// The Esx.Settings.Clusters.Software.Reports.PciDeviceComplianceInfo schema contains information that describe the compliance of a pci device with respect to the component present in the target software specification.
+///
+/// This schema was added in __vSphere API 7.0.0.0__.
+#[derive(Debug)]
+pub struct PciDeviceComplianceInfo {
+    /// High-level compliance status of the device.
+    ///
+    /// Possible values:
+    ///   - `COMPATIBLE`: Target hardware is compliant with Broadcom Compatibility Guide (BCG)
+    ///   - `INCOMPATIBLE`: Target hardware is not (recognizably) compliant with Broadcom Compatibility Guide (BCG)
+    ///   - `HCL_DATA_UNAVAILABLE`: Never returned by the HCL compliance APIs
+    ///
+    /// HCL data can not be fetched to validate cluster hardware.
+    ///   - `UNAVAILABLE`: Target hardware compliance with Broadcom Compatibility Guide (BCG) cannot be determined.
+    ///   - `NO_FIRMWARE_PROVIDER`: Never returned by the HCL compliance APIs
+    ///
+    /// No Firmware HSM present in Software Spec to get Firmware Details *Esx.Settings.HardwareSupportPackageInfo* schema
+    ///
+    ///
+    /// For more information see: *Esx.Settings.Clusters.Software.Reports.ComplianceStatus*.
+    ///
+    /// This property was added in __vSphere API 7.0.0.0__.
+    pub status: crate::api::esx::settings::clusters::software::reports::ComplianceStatus,
+    /// Pci Device Details
+    ///
+    /// This property was added in __vSphere API 7.0.0.0__.
+    pub device: crate::api::esx::settings::clusters::software::reports::PciDevice,
+    /// List of vSphere Versions compatible for this device. This field is populated only for device found INCOMPATIBLE
+    ///
+    /// This property was added in __vSphere API 7.0.0.0__.
+    pub compatible_versions: Vec<String>,
+    /// Affected List of Host IDs where this device is found.
+    ///
+    /// This property was added in __vSphere API 7.0.0.0__.
+    ///
+    /// When clients pass a value of this schema as a parameter, the key in the property map must be an identifier for the resource type: `HostSystem`. When operations return a value of this schema as a response, the key in the property map will be an identifier for the resource type: `HostSystem`.
+    pub host_info: ::std::collections::BTreeMap<String, crate::api::esx::settings::HostInfo>,
+    /// Driver and Firmware Version from default image Specification.
+    ///
+    /// This property was added in __vSphere API 7.0.0.0__.
+    pub target: crate::api::esx::settings::clusters::software::reports::DriverFirmwareVersion,
+    /// This property contains information about the default image and the hosts on which it will be applied.
+    ///
+    /// This property was added in __vSphere API 9.0.0.0__.
+    ///
+    /// This property is optional because it was added in a newer version than its parent node.
+    pub default_image_host_details: Option<crate::api::esx::settings::clusters::software::reports::ImageHostDetails>,
+    /// This property contains target driver and firmware information for every alternative image that will be applied on its corresponding host.
+    ///
+    /// This property was added in __vSphere API 9.0.0.0__.
+    ///
+    /// This property is optional because it was added in a newer version than its parent node.
+    ///
+    /// When clients pass a value of this schema as a parameter, the key in the property map must be an identifier for the resource type: `com.vmware.esx.settings.image`. When operations return a value of this schema as a response, the key in the property map will be an identifier for the resource type: `com.vmware.esx.settings.image`.
+    pub alternative_image_driver_fw_details: Option<::std::collections::BTreeMap<String, crate::api::esx::settings::clusters::software::reports::ImageDriverFirmwareDetails>>,
+    /// Validated features in use on this device If Service is set but features is empty, device is active for solution Subset of validated features for which we provide certification - for example RDMA, not IPV6 Inclusion in this set of features is independent of the certification status of device. In other words it's possible a device is configured to use a feature it is not certified.
+    ///
+    /// This property was added in __vSphere API 8.0.0.1__.
+    ///
+    /// This property is optional because it was added in a newer version than its parent node.
+    pub validated_features_in_use: Option<::std::collections::BTreeMap<String, Vec<String>>>,
+    /// This property is deprecated as of __vSphere API 8.0.0.1__.
+    ///
+    /// List of Supported Driver and Firmware Version combination from Hardware Compatibility List.
+    ///
+    /// This property was added in __vSphere API 7.0.0.0__.
+    pub supported: Vec<crate::api::esx::settings::clusters::software::reports::DriverFirmwareVersion>,
+    /// List of Supported Driver and Firmware Version combination and corresponding supportedFeatures from Broadcom Compatibility Guide (BCG) listing for the given vSphere version
+    ///
+    /// This property was added in __vSphere API 8.0.0.1__.
+    ///
+    /// This property is optional because it was added in a newer version than its parent node.
+    pub constraints: Option<Vec<crate::api::esx::settings::clusters::software::reports::PciDeviceConstraint>>,
+    /// Provides link to the Broadcom Compatibility Guide for further information on the compatibility.
+    ///
+    /// This property was added in __vSphere API 7.0.0.0__.
+    ///
+    /// If missing or `null` there is no Broadcom Compatibility link available as this is device used by VSAN.
+    pub compatibility_guide_link: Option<String>,
+    /// Device Specific notifications describing the compliance result.
+    ///
+    /// This property was added in __vSphere API 7.0.0.0__.
+    ///
+    /// This property will be missing or `null` if there are no notifications
+    pub notifications: Option<crate::api::esx::settings::Notifications>,
+    /// Additional properties not defined in the schema.
+    pub additional_properties_: ::std::collections::BTreeMap<String, midiserde::json::Value>,
+}
+
+// Generated by midiserde_codegen 0.2.0.
+// Minimum runtime: midiserde 0.2.0.
+// direction: both; unknown_fields: capture
+const _: () = {
+    ::midiserde::protocol::make_place!(MidiserdePlace);
+    impl ::midiserde::Deserialize for PciDeviceComplianceInfo {
+        fn begin(
+            midiserde_out: &mut ::core::option::Option<Self>,
+        ) -> &mut dyn ::midiserde::protocol::de::Visitor {
+            MidiserdePlace::new(midiserde_out)
+        }
+    }
+    impl ::midiserde::protocol::de::Visitor for MidiserdePlace<PciDeviceComplianceInfo> {
+        fn map(
+            &mut self,
+        ) -> ::midiserde::protocol::Result<
+            ::std::boxed::Box<dyn ::midiserde::protocol::de::Map + '_>,
+        > {
+            ::core::result::Result::Ok(
+                ::std::boxed::Box::new(MidiserdeRead {
+                    midiserde_out: &mut self.out,
+                    status: ::core::option::Option::None,
+                    device: ::core::option::Option::None,
+                    compatible_versions: ::core::option::Option::None,
+                    host_info: ::core::option::Option::None,
+                    target: ::core::option::Option::None,
+                    default_image_host_details: ::core::option::Option::None,
+                    alternative_image_driver_fw_details: ::core::option::Option::None,
+                    validated_features_in_use: ::core::option::Option::None,
+                    supported: ::core::option::Option::None,
+                    constraints: ::core::option::Option::None,
+                    compatibility_guide_link: ::core::option::Option::None,
+                    notifications: ::core::option::Option::None,
+                    additional_properties_: ::std::collections::BTreeMap::new(),
+                    midiserde_pending: ::core::option::Option::None,
+                }),
+            )
+        }
+    }
+    struct MidiserdeRead<'midiserde_a> {
+        midiserde_out: &'midiserde_a mut ::core::option::Option<PciDeviceComplianceInfo>,
+        status: ::core::option::Option<
+            crate::api::esx::settings::clusters::software::reports::ComplianceStatus,
+        >,
+        device: ::core::option::Option<
+            crate::api::esx::settings::clusters::software::reports::PciDevice,
+        >,
+        compatible_versions: ::core::option::Option<Vec<String>>,
+        host_info: ::core::option::Option<
+            ::std::collections::BTreeMap<String, crate::api::esx::settings::HostInfo>,
+        >,
+        target: ::core::option::Option<
+            crate::api::esx::settings::clusters::software::reports::DriverFirmwareVersion,
+        >,
+        default_image_host_details: ::core::option::Option<
+            ::core::option::Option<
+                crate::api::esx::settings::clusters::software::reports::ImageHostDetails,
+            >,
+        >,
+        alternative_image_driver_fw_details: ::core::option::Option<
+            ::core::option::Option<
+                ::std::collections::BTreeMap<
+                    String,
+                    crate::api::esx::settings::clusters::software::reports::ImageDriverFirmwareDetails,
+                >,
+            >,
+        >,
+        validated_features_in_use: ::core::option::Option<
+            ::core::option::Option<::std::collections::BTreeMap<String, Vec<String>>>,
+        >,
+        supported: ::core::option::Option<
+            Vec<
+                crate::api::esx::settings::clusters::software::reports::DriverFirmwareVersion,
+            >,
+        >,
+        constraints: ::core::option::Option<
+            ::core::option::Option<
+                Vec<
+                    crate::api::esx::settings::clusters::software::reports::PciDeviceConstraint,
+                >,
+            >,
+        >,
+        compatibility_guide_link: ::core::option::Option<::core::option::Option<String>>,
+        notifications: ::core::option::Option<
+            ::core::option::Option<crate::api::esx::settings::Notifications>,
+        >,
+        additional_properties_: ::std::collections::BTreeMap<
+            ::std::string::String,
+            ::midiserde::json::Value,
+        >,
+        midiserde_pending: ::core::option::Option<
+            (::std::string::String, ::core::option::Option<::midiserde::json::Value>),
+        >,
+    }
+    impl<'midiserde_a> MidiserdeRead<'midiserde_a> {
+        fn midiserde_flush(&mut self) -> ::midiserde::protocol::Result<()> {
+            if let ::core::option::Option::Some((midiserde_k, midiserde_slot)) = self
+                .midiserde_pending
+                .take()
+            {
+                self.additional_properties_
+                    .insert(
+                        midiserde_k,
+                        midiserde_slot.ok_or(::midiserde::protocol::Error)?,
+                    );
+            }
+            ::core::result::Result::Ok(())
+        }
+        fn midiserde_slot3(
+            midiserde_key: &::core::primitive::str,
+        ) -> ::core::option::Option<::core::primitive::usize> {
+            const KEYS: &[(&::core::primitive::str, ::core::primitive::usize)] = &[
+                ("alternative_image_driver_fw_details", 6usize),
+                ("compatibility_guide_link", 10usize),
+                ("compatible_versions", 2usize),
+                ("constraints", 9usize),
+                ("default_image_host_details", 5usize),
+                ("device", 1usize),
+                ("host_info", 3usize),
+                ("notifications", 11usize),
+                ("status", 0usize),
+                ("supported", 8usize),
+                ("target", 4usize),
+                ("validated_features_in_use", 7usize),
+            ];
+            match KEYS
+                .binary_search_by(|midiserde_probe| ::core::cmp::Ord::cmp(
+                    midiserde_probe.0,
+                    midiserde_key,
+                ))
+            {
+                ::core::result::Result::Ok(ref midiserde_at) => {
+                    ::core::option::Option::Some(KEYS[*midiserde_at].1)
+                }
+                ::core::result::Result::Err(_) => ::core::option::Option::None,
+            }
+        }
+        fn midiserde_keys1(
+            &mut self,
+            midiserde_key: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            match midiserde_key {
+                "status" if self.status.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.status),
+                    )
+                }
+                "status" => ::core::result::Result::Err(::midiserde::protocol::Error),
+                "device" if self.device.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.device),
+                    )
+                }
+                "device" => ::core::result::Result::Err(::midiserde::protocol::Error),
+                "compatible_versions" if self.compatible_versions.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.compatible_versions),
+                    )
+                }
+                "compatible_versions" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "host_info" if self.host_info.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.host_info),
+                    )
+                }
+                "host_info" => ::core::result::Result::Err(::midiserde::protocol::Error),
+                "target" if self.target.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.target),
+                    )
+                }
+                "target" => ::core::result::Result::Err(::midiserde::protocol::Error),
+                "default_image_host_details" if self
+                    .default_image_host_details
+                    .is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(
+                            &mut self.default_image_host_details,
+                        ),
+                    )
+                }
+                "default_image_host_details" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                _ => {
+                    let (_, midiserde_slot1) = self
+                        .midiserde_pending
+                        .insert((
+                            ::std::borrow::ToOwned::to_owned(midiserde_key),
+                            ::core::option::Option::None,
+                        ));
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(midiserde_slot1),
+                    )
+                }
+            }
+        }
+        fn midiserde_keys2(
+            &mut self,
+            midiserde_key: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            match midiserde_key {
+                "alternative_image_driver_fw_details" if self
+                    .alternative_image_driver_fw_details
+                    .is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(
+                            &mut self.alternative_image_driver_fw_details,
+                        ),
+                    )
+                }
+                "alternative_image_driver_fw_details" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "validated_features_in_use" if self
+                    .validated_features_in_use
+                    .is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(
+                            &mut self.validated_features_in_use,
+                        ),
+                    )
+                }
+                "validated_features_in_use" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "supported" if self.supported.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.supported),
+                    )
+                }
+                "supported" => ::core::result::Result::Err(::midiserde::protocol::Error),
+                "constraints" if self.constraints.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.constraints),
+                    )
+                }
+                "constraints" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "compatibility_guide_link" if self.compatibility_guide_link.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(
+                            &mut self.compatibility_guide_link,
+                        ),
+                    )
+                }
+                "compatibility_guide_link" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "notifications" if self.notifications.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.notifications),
+                    )
+                }
+                "notifications" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                _ => {
+                    let (_, midiserde_slot1) = self
+                        .midiserde_pending
+                        .insert((
+                            ::std::borrow::ToOwned::to_owned(midiserde_key),
+                            ::core::option::Option::None,
+                        ));
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(midiserde_slot1),
+                    )
+                }
+            }
+        }
+        fn midiserde_keys3(
+            &mut self,
+            midiserde_slot4: ::core::primitive::usize,
+            midiserde_key1: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            if midiserde_slot4 < 6usize {
+                self.midiserde_keys1(midiserde_key1)
+            } else {
+                self.midiserde_keys2(midiserde_key1)
+            }
+        }
+        fn midiserde_keys(
+            &mut self,
+            midiserde_key: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            match Self::midiserde_slot3(midiserde_key) {
+                ::core::option::Option::Some(ref midiserde_slot4) => {
+                    self.midiserde_keys3(*midiserde_slot4, midiserde_key)
+                }
+                ::core::option::Option::None => {
+                    let (_, midiserde_slot2) = self
+                        .midiserde_pending
+                        .insert((
+                            ::std::borrow::ToOwned::to_owned(midiserde_key),
+                            ::core::option::Option::None,
+                        ));
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(midiserde_slot2),
+                    )
+                }
+            }
+        }
+    }
+    impl<'midiserde_a> ::midiserde::protocol::de::Map for MidiserdeRead<'midiserde_a> {
+        fn key(
+            &mut self,
+            midiserde_key: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            self.midiserde_flush()?;
+            self.midiserde_keys(midiserde_key)
+        }
+        fn finish(&mut self) -> ::midiserde::protocol::Result<()> {
+            self.midiserde_flush()?;
+            *self.midiserde_out = ::core::option::Option::Some(PciDeviceComplianceInfo {
+                status: self.status.take().ok_or(::midiserde::protocol::Error)?,
+                device: self.device.take().ok_or(::midiserde::protocol::Error)?,
+                compatible_versions: self
+                    .compatible_versions
+                    .take()
+                    .ok_or(::midiserde::protocol::Error)?,
+                host_info: self.host_info.take().ok_or(::midiserde::protocol::Error)?,
+                target: self.target.take().ok_or(::midiserde::protocol::Error)?,
+                default_image_host_details: self
+                    .default_image_host_details
+                    .take()
+                    .flatten(),
+                alternative_image_driver_fw_details: self
+                    .alternative_image_driver_fw_details
+                    .take()
+                    .flatten(),
+                validated_features_in_use: self
+                    .validated_features_in_use
+                    .take()
+                    .flatten(),
+                supported: self.supported.take().ok_or(::midiserde::protocol::Error)?,
+                constraints: self.constraints.take().flatten(),
+                compatibility_guide_link: self.compatibility_guide_link.take().flatten(),
+                notifications: self.notifications.take().flatten(),
+                additional_properties_: ::core::mem::take(
+                    &mut self.additional_properties_,
+                ),
+            });
+            ::core::result::Result::Ok(())
+        }
+    }
+    fn midiserde_reserved(
+        midiserde_key2: &::core::primitive::str,
+    ) -> ::core::primitive::bool {
+        const KEYS: &[&::core::primitive::str] = &[
+            "alternative_image_driver_fw_details",
+            "compatibility_guide_link",
+            "compatible_versions",
+            "constraints",
+            "default_image_host_details",
+            "device",
+            "host_info",
+            "notifications",
+            "status",
+            "supported",
+            "target",
+            "validated_features_in_use",
+        ];
+        KEYS.binary_search(&midiserde_key2).is_ok()
+    }
+    struct MidiserdeMap<'midiserde_b> {
+        midiserde_data: &'midiserde_b PciDeviceComplianceInfo,
+        midiserde_step: ::core::primitive::usize,
+        midiserde_extra: ::std::collections::btree_map::Iter<
+            'midiserde_b,
+            ::std::string::String,
+            ::midiserde::json::Value,
+        >,
+    }
+    impl<'midiserde_b> MidiserdeMap<'midiserde_b> {
+        fn midiserde_ready1(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::primitive::bool {
+            match midiserde_index {
+                0usize => true,
+                1usize => true,
+                2usize => true,
+                3usize => true,
+                4usize => true,
+                5usize => self.midiserde_data.default_image_host_details.is_some(),
+                _ => false,
+            }
+        }
+        fn midiserde_steps1(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::option::Option<
+            (::std::borrow::Cow<'_, ::core::primitive::str>, &dyn ::midiserde::Serialize),
+        > {
+            match midiserde_index {
+                0usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("status"),
+                        &self.midiserde_data.status,
+                    ))
+                }
+                1usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("device"),
+                        &self.midiserde_data.device,
+                    ))
+                }
+                2usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("compatible_versions"),
+                        &self.midiserde_data.compatible_versions,
+                    ))
+                }
+                3usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("host_info"),
+                        &self.midiserde_data.host_info,
+                    ))
+                }
+                4usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("target"),
+                        &self.midiserde_data.target,
+                    ))
+                }
+                5usize => {
+                    if let ::core::option::Option::Some(ref midiserde_value12) = self
+                        .midiserde_data
+                        .default_image_host_details
+                    {
+                        ::core::option::Option::Some((
+                            ::std::borrow::Cow::Borrowed("default_image_host_details"),
+                            midiserde_value12,
+                        ))
+                    } else {
+                        ::core::option::Option::None
+                    }
+                }
+                _ => ::core::option::Option::None,
+            }
+        }
+        fn midiserde_ready2(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::primitive::bool {
+            match midiserde_index {
+                6usize => {
+                    self.midiserde_data.alternative_image_driver_fw_details.is_some()
+                }
+                7usize => self.midiserde_data.validated_features_in_use.is_some(),
+                8usize => true,
+                9usize => self.midiserde_data.constraints.is_some(),
+                10usize => self.midiserde_data.compatibility_guide_link.is_some(),
+                11usize => self.midiserde_data.notifications.is_some(),
+                _ => false,
+            }
+        }
+        fn midiserde_steps2(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::option::Option<
+            (::std::borrow::Cow<'_, ::core::primitive::str>, &dyn ::midiserde::Serialize),
+        > {
+            match midiserde_index {
+                6usize => {
+                    if let ::core::option::Option::Some(ref midiserde_value13) = self
+                        .midiserde_data
+                        .alternative_image_driver_fw_details
+                    {
+                        ::core::option::Option::Some((
+                            ::std::borrow::Cow::Borrowed(
+                                "alternative_image_driver_fw_details",
+                            ),
+                            midiserde_value13,
+                        ))
+                    } else {
+                        ::core::option::Option::None
+                    }
+                }
+                7usize => {
+                    if let ::core::option::Option::Some(ref midiserde_value14) = self
+                        .midiserde_data
+                        .validated_features_in_use
+                    {
+                        ::core::option::Option::Some((
+                            ::std::borrow::Cow::Borrowed("validated_features_in_use"),
+                            midiserde_value14,
+                        ))
+                    } else {
+                        ::core::option::Option::None
+                    }
+                }
+                8usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("supported"),
+                        &self.midiserde_data.supported,
+                    ))
+                }
+                9usize => {
+                    if let ::core::option::Option::Some(ref midiserde_value15) = self
+                        .midiserde_data
+                        .constraints
+                    {
+                        ::core::option::Option::Some((
+                            ::std::borrow::Cow::Borrowed("constraints"),
+                            midiserde_value15,
+                        ))
+                    } else {
+                        ::core::option::Option::None
+                    }
+                }
+                10usize => {
+                    if let ::core::option::Option::Some(ref midiserde_value16) = self
+                        .midiserde_data
+                        .compatibility_guide_link
+                    {
+                        ::core::option::Option::Some((
+                            ::std::borrow::Cow::Borrowed("compatibility_guide_link"),
+                            midiserde_value16,
+                        ))
+                    } else {
+                        ::core::option::Option::None
+                    }
+                }
+                11usize => {
+                    if let ::core::option::Option::Some(ref midiserde_value17) = self
+                        .midiserde_data
+                        .notifications
+                    {
+                        ::core::option::Option::Some((
+                            ::std::borrow::Cow::Borrowed("notifications"),
+                            midiserde_value17,
+                        ))
+                    } else {
+                        ::core::option::Option::None
+                    }
+                }
+                _ => ::core::option::Option::None,
+            }
+        }
+        fn midiserde_ready(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::primitive::bool {
+            if midiserde_index < 6usize {
+                self.midiserde_ready1(midiserde_index)
+            } else {
+                self.midiserde_ready2(midiserde_index)
+            }
+        }
+        fn midiserde_steps(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::option::Option<
+            (::std::borrow::Cow<'_, ::core::primitive::str>, &dyn ::midiserde::Serialize),
+        > {
+            if midiserde_index < 6usize {
+                self.midiserde_steps1(midiserde_index)
+            } else {
+                self.midiserde_steps2(midiserde_index)
+            }
+        }
+    }
+    impl<'midiserde_b> ::midiserde::protocol::ser::Map for MidiserdeMap<'midiserde_b> {
+        fn next(
+            &mut self,
+        ) -> ::core::option::Option<
+            (::std::borrow::Cow<'_, ::core::primitive::str>, &dyn ::midiserde::Serialize),
+        > {
+            loop {
+                let midiserde_index = self.midiserde_step;
+                if midiserde_index >= 12usize {
+                    break;
+                }
+                self.midiserde_step = midiserde_index + 1;
+                if self.midiserde_ready(midiserde_index) {
+                    return self.midiserde_steps(midiserde_index);
+                }
+            }
+            for (midiserde_k1, midiserde_v) in ::core::iter::Iterator::by_ref(
+                &mut self.midiserde_extra,
+            ) {
+                if !midiserde_reserved(midiserde_k1) {
+                    return ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed(midiserde_k1),
+                        midiserde_v,
+                    ));
+                }
+            }
+            ::core::option::Option::None
+        }
+    }
+    impl ::midiserde::Serialize for PciDeviceComplianceInfo {
+        fn begin(&self) -> ::midiserde::protocol::ser::Fragment<'_> {
+            ::midiserde::protocol::ser::Fragment::Map(
+                ::std::boxed::Box::new(MidiserdeMap {
+                    midiserde_data: self,
+                    midiserde_step: 0,
+                    midiserde_extra: self.additional_properties_.iter(),
+                }),
+            )
+        }
+    }
+};
+
+impl PciDeviceComplianceInfo {
+    /// Sets the required fields. Optional fields are unset.
+    pub fn new(
+        status: crate::api::esx::settings::clusters::software::reports::ComplianceStatus,
+        device: crate::api::esx::settings::clusters::software::reports::PciDevice,
+        compatible_versions: Vec<String>,
+        host_info: ::std::collections::BTreeMap<String, crate::api::esx::settings::HostInfo>,
+        target: crate::api::esx::settings::clusters::software::reports::DriverFirmwareVersion,
+        supported: Vec<crate::api::esx::settings::clusters::software::reports::DriverFirmwareVersion>,
+    ) -> Self {
+        Self {
+            status,
+            device,
+            compatible_versions,
+            host_info,
+            target,
+            default_image_host_details: None,
+            alternative_image_driver_fw_details: None,
+            validated_features_in_use: None,
+            supported,
+            constraints: None,
+            compatibility_guide_link: None,
+            notifications: None,
+            additional_properties_: ::std::collections::BTreeMap::new(),
+        }
+    }
+}
+
+/// The Esx.Settings.Clusters.Software.Reports.PciDeviceConstraint schema contain information about PCI device's hardware compatibility certification including details like driver and/or firmware versions and the set of validated features supported
+///
+/// This schema was added in __vSphere API 8.0.0.1__.
+#[derive(Debug)]
+pub struct PciDeviceConstraint {
+    /// Certified Firmware Version.
+    ///
+    /// This property was added in __vSphere API 8.0.0.1__.
+    ///
+    /// This property will be missing or `null` - If there is no firmware version specified for the device
+    pub firmware_version: Option<String>,
+    /// Criteria for matching firmware version
+    ///
+    /// Possible values:
+    ///   - `EXACT`: Firmware version is matched to exact version specified
+    ///   - `MINIMUM`: Firmware version is matched to be at least minimum version specified
+    ///
+    ///
+    /// For more information see: *Esx.Settings.Clusters.Software.Reports.FirmwareVersionMatchingCriteria*.
+    ///
+    /// This property was added in __vSphere API 8.0.0.1__.
+    ///
+    /// This property will be missing or `null` when firmware version is not set
+    pub firmware_version_match: Option<crate::api::esx::settings::clusters::software::reports::FirmwareVersionMatchingCriteria>,
+    /// Certified Driver Name.
+    ///
+    /// This property was added in __vSphere API 8.0.0.1__.
+    ///
+    /// This property will be missing or `null` If there is no driver certification for the device
+    pub driver_name: Option<String>,
+    /// Certified Driver Version(Exact Matching criteria).
+    ///
+    /// This property was added in __vSphere API 8.0.0.1__.
+    ///
+    /// This property will be missing or `null` If there is no driver certification for the device.
+    pub driver_version: Option<String>,
+    /// Map of solutions and the corresponding features that the device is certified for in the Broadcom Compatibility Guide If map is empty, device is not certified for any specific solutions like vSAN. If Service is set but features are empty, means device is certified for solution. If Service is set and features is also set, means device is certified for specific features
+    ///
+    /// This property was added in __vSphere API 8.0.0.1__.
+    pub supported_features: ::std::collections::BTreeMap<String, Vec<String>>,
+    /// Additional properties not defined in the schema.
+    pub additional_properties_: ::std::collections::BTreeMap<String, midiserde::json::Value>,
+}
+
+// Generated by midiserde_codegen 0.2.0.
+// Minimum runtime: midiserde 0.2.0.
+// direction: both; unknown_fields: capture
+const _: () = {
+    ::midiserde::protocol::make_place!(MidiserdePlace);
+    impl ::midiserde::Deserialize for PciDeviceConstraint {
+        fn begin(
+            midiserde_out: &mut ::core::option::Option<Self>,
+        ) -> &mut dyn ::midiserde::protocol::de::Visitor {
+            MidiserdePlace::new(midiserde_out)
+        }
+    }
+    impl ::midiserde::protocol::de::Visitor for MidiserdePlace<PciDeviceConstraint> {
+        fn map(
+            &mut self,
+        ) -> ::midiserde::protocol::Result<
+            ::std::boxed::Box<dyn ::midiserde::protocol::de::Map + '_>,
+        > {
+            ::core::result::Result::Ok(
+                ::std::boxed::Box::new(MidiserdeRead {
+                    midiserde_out: &mut self.out,
+                    firmware_version: ::core::option::Option::None,
+                    firmware_version_match: ::core::option::Option::None,
+                    driver_name: ::core::option::Option::None,
+                    driver_version: ::core::option::Option::None,
+                    supported_features: ::core::option::Option::None,
+                    additional_properties_: ::std::collections::BTreeMap::new(),
+                    midiserde_pending: ::core::option::Option::None,
+                }),
+            )
+        }
+    }
+    struct MidiserdeRead<'midiserde_a> {
+        midiserde_out: &'midiserde_a mut ::core::option::Option<PciDeviceConstraint>,
+        firmware_version: ::core::option::Option<::core::option::Option<String>>,
+        firmware_version_match: ::core::option::Option<
+            ::core::option::Option<
+                crate::api::esx::settings::clusters::software::reports::FirmwareVersionMatchingCriteria,
+            >,
+        >,
+        driver_name: ::core::option::Option<::core::option::Option<String>>,
+        driver_version: ::core::option::Option<::core::option::Option<String>>,
+        supported_features: ::core::option::Option<
+            ::std::collections::BTreeMap<String, Vec<String>>,
+        >,
+        additional_properties_: ::std::collections::BTreeMap<
+            ::std::string::String,
+            ::midiserde::json::Value,
+        >,
+        midiserde_pending: ::core::option::Option<
+            (::std::string::String, ::core::option::Option<::midiserde::json::Value>),
+        >,
+    }
+    impl<'midiserde_a> MidiserdeRead<'midiserde_a> {
+        fn midiserde_flush(&mut self) -> ::midiserde::protocol::Result<()> {
+            if let ::core::option::Option::Some((midiserde_k, midiserde_slot)) = self
+                .midiserde_pending
+                .take()
+            {
+                self.additional_properties_
+                    .insert(
+                        midiserde_k,
+                        midiserde_slot.ok_or(::midiserde::protocol::Error)?,
+                    );
+            }
+            ::core::result::Result::Ok(())
+        }
+        fn midiserde_keys(
+            &mut self,
+            midiserde_key: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            match midiserde_key {
+                "firmware_version" if self.firmware_version.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.firmware_version),
+                    )
+                }
+                "firmware_version" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "firmware_version_match" if self.firmware_version_match.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.firmware_version_match),
+                    )
+                }
+                "firmware_version_match" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "driver_name" if self.driver_name.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.driver_name),
+                    )
+                }
+                "driver_name" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "driver_version" if self.driver_version.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.driver_version),
+                    )
+                }
+                "driver_version" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "supported_features" if self.supported_features.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.supported_features),
+                    )
+                }
+                "supported_features" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                _ => {
+                    let (_, midiserde_slot1) = self
+                        .midiserde_pending
+                        .insert((
+                            ::std::borrow::ToOwned::to_owned(midiserde_key),
+                            ::core::option::Option::None,
+                        ));
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(midiserde_slot1),
+                    )
+                }
+            }
+        }
+    }
+    impl<'midiserde_a> ::midiserde::protocol::de::Map for MidiserdeRead<'midiserde_a> {
+        fn key(
+            &mut self,
+            midiserde_key: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            self.midiserde_flush()?;
+            self.midiserde_keys(midiserde_key)
+        }
+        fn finish(&mut self) -> ::midiserde::protocol::Result<()> {
+            self.midiserde_flush()?;
+            *self.midiserde_out = ::core::option::Option::Some(PciDeviceConstraint {
+                firmware_version: self.firmware_version.take().flatten(),
+                firmware_version_match: self.firmware_version_match.take().flatten(),
+                driver_name: self.driver_name.take().flatten(),
+                driver_version: self.driver_version.take().flatten(),
+                supported_features: self
+                    .supported_features
+                    .take()
+                    .ok_or(::midiserde::protocol::Error)?,
+                additional_properties_: ::core::mem::take(
+                    &mut self.additional_properties_,
+                ),
+            });
+            ::core::result::Result::Ok(())
+        }
+    }
+    fn midiserde_reserved(
+        midiserde_key1: &::core::primitive::str,
+    ) -> ::core::primitive::bool {
+        const KEYS: &[&::core::primitive::str] = &[
+            "driver_name",
+            "driver_version",
+            "firmware_version",
+            "firmware_version_match",
+            "supported_features",
+        ];
+        KEYS.binary_search(&midiserde_key1).is_ok()
+    }
+    struct MidiserdeMap<'midiserde_b> {
+        midiserde_data: &'midiserde_b PciDeviceConstraint,
+        midiserde_step: ::core::primitive::usize,
+        midiserde_extra: ::std::collections::btree_map::Iter<
+            'midiserde_b,
+            ::std::string::String,
+            ::midiserde::json::Value,
+        >,
+    }
+    impl<'midiserde_b> MidiserdeMap<'midiserde_b> {
+        fn midiserde_ready(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::primitive::bool {
+            match midiserde_index {
+                0usize => self.midiserde_data.firmware_version.is_some(),
+                1usize => self.midiserde_data.firmware_version_match.is_some(),
+                2usize => self.midiserde_data.driver_name.is_some(),
+                3usize => self.midiserde_data.driver_version.is_some(),
+                4usize => true,
+                _ => false,
+            }
+        }
+        fn midiserde_steps(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::option::Option<
+            (::std::borrow::Cow<'_, ::core::primitive::str>, &dyn ::midiserde::Serialize),
+        > {
+            match midiserde_index {
+                0usize => {
+                    if let ::core::option::Option::Some(ref midiserde_value5) = self
+                        .midiserde_data
+                        .firmware_version
+                    {
+                        ::core::option::Option::Some((
+                            ::std::borrow::Cow::Borrowed("firmware_version"),
+                            midiserde_value5,
+                        ))
+                    } else {
+                        ::core::option::Option::None
+                    }
+                }
+                1usize => {
+                    if let ::core::option::Option::Some(ref midiserde_value6) = self
+                        .midiserde_data
+                        .firmware_version_match
+                    {
+                        ::core::option::Option::Some((
+                            ::std::borrow::Cow::Borrowed("firmware_version_match"),
+                            midiserde_value6,
+                        ))
+                    } else {
+                        ::core::option::Option::None
+                    }
+                }
+                2usize => {
+                    if let ::core::option::Option::Some(ref midiserde_value7) = self
+                        .midiserde_data
+                        .driver_name
+                    {
+                        ::core::option::Option::Some((
+                            ::std::borrow::Cow::Borrowed("driver_name"),
+                            midiserde_value7,
+                        ))
+                    } else {
+                        ::core::option::Option::None
+                    }
+                }
+                3usize => {
+                    if let ::core::option::Option::Some(ref midiserde_value8) = self
+                        .midiserde_data
+                        .driver_version
+                    {
+                        ::core::option::Option::Some((
+                            ::std::borrow::Cow::Borrowed("driver_version"),
+                            midiserde_value8,
+                        ))
+                    } else {
+                        ::core::option::Option::None
+                    }
+                }
+                4usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("supported_features"),
+                        &self.midiserde_data.supported_features,
+                    ))
+                }
+                _ => ::core::option::Option::None,
+            }
+        }
+    }
+    impl<'midiserde_b> ::midiserde::protocol::ser::Map for MidiserdeMap<'midiserde_b> {
+        fn next(
+            &mut self,
+        ) -> ::core::option::Option<
+            (::std::borrow::Cow<'_, ::core::primitive::str>, &dyn ::midiserde::Serialize),
+        > {
+            loop {
+                let midiserde_index = self.midiserde_step;
+                if midiserde_index >= 5usize {
+                    break;
+                }
+                self.midiserde_step = midiserde_index + 1;
+                if self.midiserde_ready(midiserde_index) {
+                    return self.midiserde_steps(midiserde_index);
+                }
+            }
+            for (midiserde_k1, midiserde_v) in ::core::iter::Iterator::by_ref(
+                &mut self.midiserde_extra,
+            ) {
+                if !midiserde_reserved(midiserde_k1) {
+                    return ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed(midiserde_k1),
+                        midiserde_v,
+                    ));
+                }
+            }
+            ::core::option::Option::None
+        }
+    }
+    impl ::midiserde::Serialize for PciDeviceConstraint {
+        fn begin(&self) -> ::midiserde::protocol::ser::Fragment<'_> {
+            ::midiserde::protocol::ser::Fragment::Map(
+                ::std::boxed::Box::new(MidiserdeMap {
+                    midiserde_data: self,
+                    midiserde_step: 0,
+                    midiserde_extra: self.additional_properties_.iter(),
+                }),
+            )
+        }
+    }
+};
+
+impl PciDeviceConstraint {
+    /// Sets the required fields. Optional fields are unset.
+    pub fn new(supported_features: ::std::collections::BTreeMap<String, Vec<String>>) -> Self {
+        Self {
+            firmware_version: None,
+            firmware_version_match: None,
+            driver_name: None,
+            driver_version: None,
+            supported_features,
+            additional_properties_: ::std::collections::BTreeMap::new(),
+        }
+    }
+}
+
+/// The Esx.Settings.Clusters.Software.Reports.StorageDeviceCompatibility schema contains information that describe the compliance of a storage device with respect to the component present in the target software specification.
+///
+/// This schema was added in __vSphere API 7.0.2.1__.
+#[derive(Debug)]
+pub struct StorageDeviceCompatibility {
+    /// Compliance status of the storage device, when computed based on this Broadcom Compatibility Guide (BCG) listing.
+    ///
+    /// Possible values:
+    ///   - `COMPATIBLE`: Target hardware is compliant with Broadcom Compatibility Guide (BCG)
+    ///   - `INCOMPATIBLE`: Target hardware is not (recognizably) compliant with Broadcom Compatibility Guide (BCG)
+    ///   - `HCL_DATA_UNAVAILABLE`: Never returned by the HCL compliance APIs
+    ///
+    /// HCL data can not be fetched to validate cluster hardware.
+    ///   - `UNAVAILABLE`: Target hardware compliance with Broadcom Compatibility Guide (BCG) cannot be determined.
+    ///   - `NO_FIRMWARE_PROVIDER`: Never returned by the HCL compliance APIs
+    ///
+    /// No Firmware HSM present in Software Spec to get Firmware Details *Esx.Settings.HardwareSupportPackageInfo* schema
+    ///
+    ///
+    /// For more information see: *Esx.Settings.Clusters.Software.Reports.ComplianceStatus*.
+    ///
+    /// This property was added in __vSphere API 7.0.2.1__.
+    pub status: crate::api::esx::settings::clusters::software::reports::ComplianceStatus,
+    /// List of vSphere Versions compatible for this storage device.
+    ///
+    /// This property was added in __vSphere API 7.0.2.1__.
+    ///
+    /// This property will be missing or `null` if the storage device is certified for the target ESXi version.
+    pub compatible_versions: Option<Vec<String>>,
+    /// This property is deprecated as of __vSphere API 8.0.0.1__.
+    ///
+    /// List of minimum firmware versions supported from Broadcom Compatibility Guide (BCG) listing for the given vSphere version.
+    ///
+    /// This property was added in __vSphere API 7.0.2.1__.
+    ///
+    /// This property will be missing or `null` if the storage device is not certified for the target ESXi version or the storage device is only certified in combination with specific driver versions, in which case listedDriverFirmwareVersions below will be set.
+    pub supported_firmware_versions: Option<Vec<String>>,
+    /// List of Supported Firmware Versions and corresponding supported features from Broadcom Compatibility Guide (BCG) listing for the given vSphere version.
+    ///
+    /// This property was added in __vSphere API 8.0.0.1__.
+    ///
+    /// This property is optional because it was added in a newer version than its parent node.
+    pub constraints: Option<Vec<crate::api::esx::settings::clusters::software::reports::StorageDeviceConstraint>>,
+    /// Identifier of the Broadcom Compatibility Guide (BCG) listing for the product.
+    ///
+    /// This property was added in __vSphere API 7.0.2.1__.
+    ///
+    /// When clients pass a value of this schema as a parameter, the property must be an identifier for the resource type: `com.vmware.esx.settings.vcg_product`. When operations return a value of this schema as a response, the property will be an identifier for the resource type: `com.vmware.esx.settings.vcg_product`.
+    pub vcg_product: String,
+    /// Model name of the storage device as listed in the Broadcom Compatibility Guide (BCG) listing. This may not be the same as the *Esx.Settings.Clusters.Software.Reports.StorageDeviceInfo.model*
+    ///
+    /// This property was added in __vSphere API 7.0.2.1__.
+    pub model: String,
+    /// OEM partner name of the storage device as listed in the Broadcom Compatibility Guide (BCG) listing.
+    ///
+    /// This property was added in __vSphere API 7.0.2.1__.
+    pub partner: String,
+    /// Provides link to the Broadcom Compatibility Guide (BCG) listing for further information on the compatibility.
+    ///
+    /// This property was added in __vSphere API 7.0.2.1__.
+    pub compatibility_guide_link: String,
+    /// Flag to indicate whether this Broadcom Compatibility Guide (BCG) listing was used to compute the overall compatibility of the storage device.
+    ///
+    /// This property was added in __vSphere API 7.0.2.1__.
+    pub used_for_compliance: bool,
+    /// Flag to indicate if the user has selected this Broadcom Compatibility Guide (BCG) listing to be considered to compute the overall compatibility of the storage device.
+    ///
+    /// This property was added in __vSphere API 7.0.2.1__.
+    pub user_selected: bool,
+    /// Broadcom Compatibility Guide (BCG) listing specific notifications describing the compliance result.
+    ///
+    /// This property was added in __vSphere API 7.0.2.1__.
+    ///
+    /// This property will be missing or `null` if there are no notifications
+    pub notifications: Option<crate::api::esx::settings::Notifications>,
+    /// Additional properties not defined in the schema.
+    pub additional_properties_: ::std::collections::BTreeMap<String, midiserde::json::Value>,
+}
+
+// Generated by midiserde_codegen 0.2.0.
+// Minimum runtime: midiserde 0.2.0.
+// direction: both; unknown_fields: capture
+const _: () = {
+    ::midiserde::protocol::make_place!(MidiserdePlace);
+    impl ::midiserde::Deserialize for StorageDeviceCompatibility {
+        fn begin(
+            midiserde_out: &mut ::core::option::Option<Self>,
+        ) -> &mut dyn ::midiserde::protocol::de::Visitor {
+            MidiserdePlace::new(midiserde_out)
+        }
+    }
+    impl ::midiserde::protocol::de::Visitor
+    for MidiserdePlace<StorageDeviceCompatibility> {
+        fn map(
+            &mut self,
+        ) -> ::midiserde::protocol::Result<
+            ::std::boxed::Box<dyn ::midiserde::protocol::de::Map + '_>,
+        > {
+            ::core::result::Result::Ok(
+                ::std::boxed::Box::new(MidiserdeRead {
+                    midiserde_out: &mut self.out,
+                    status: ::core::option::Option::None,
+                    compatible_versions: ::core::option::Option::None,
+                    supported_firmware_versions: ::core::option::Option::None,
+                    constraints: ::core::option::Option::None,
+                    vcg_product: ::core::option::Option::None,
+                    model: ::core::option::Option::None,
+                    partner: ::core::option::Option::None,
+                    compatibility_guide_link: ::core::option::Option::None,
+                    used_for_compliance: ::core::option::Option::None,
+                    user_selected: ::core::option::Option::None,
+                    notifications: ::core::option::Option::None,
+                    additional_properties_: ::std::collections::BTreeMap::new(),
+                    midiserde_pending: ::core::option::Option::None,
+                }),
+            )
+        }
+    }
+    struct MidiserdeRead<'midiserde_a> {
+        midiserde_out: &'midiserde_a mut ::core::option::Option<
+            StorageDeviceCompatibility,
+        >,
+        status: ::core::option::Option<
+            crate::api::esx::settings::clusters::software::reports::ComplianceStatus,
+        >,
+        compatible_versions: ::core::option::Option<::core::option::Option<Vec<String>>>,
+        supported_firmware_versions: ::core::option::Option<
+            ::core::option::Option<Vec<String>>,
+        >,
+        constraints: ::core::option::Option<
+            ::core::option::Option<
+                Vec<
+                    crate::api::esx::settings::clusters::software::reports::StorageDeviceConstraint,
+                >,
+            >,
+        >,
+        vcg_product: ::core::option::Option<String>,
+        model: ::core::option::Option<String>,
+        partner: ::core::option::Option<String>,
+        compatibility_guide_link: ::core::option::Option<String>,
+        used_for_compliance: ::core::option::Option<bool>,
+        user_selected: ::core::option::Option<bool>,
+        notifications: ::core::option::Option<
+            ::core::option::Option<crate::api::esx::settings::Notifications>,
+        >,
+        additional_properties_: ::std::collections::BTreeMap<
+            ::std::string::String,
+            ::midiserde::json::Value,
+        >,
+        midiserde_pending: ::core::option::Option<
+            (::std::string::String, ::core::option::Option<::midiserde::json::Value>),
+        >,
+    }
+    impl<'midiserde_a> MidiserdeRead<'midiserde_a> {
+        fn midiserde_flush(&mut self) -> ::midiserde::protocol::Result<()> {
+            if let ::core::option::Option::Some((midiserde_k, midiserde_slot)) = self
+                .midiserde_pending
+                .take()
+            {
+                self.additional_properties_
+                    .insert(
+                        midiserde_k,
+                        midiserde_slot.ok_or(::midiserde::protocol::Error)?,
+                    );
+            }
+            ::core::result::Result::Ok(())
+        }
+        fn midiserde_slot3(
+            midiserde_key: &::core::primitive::str,
+        ) -> ::core::option::Option<::core::primitive::usize> {
+            const KEYS: &[(&::core::primitive::str, ::core::primitive::usize)] = &[
+                ("compatibility_guide_link", 7usize),
+                ("compatible_versions", 1usize),
+                ("constraints", 3usize),
+                ("model", 5usize),
+                ("notifications", 10usize),
+                ("partner", 6usize),
+                ("status", 0usize),
+                ("supported_firmware_versions", 2usize),
+                ("used_for_compliance", 8usize),
+                ("user_selected", 9usize),
+                ("vcg_product", 4usize),
+            ];
+            match KEYS
+                .binary_search_by(|midiserde_probe| ::core::cmp::Ord::cmp(
+                    midiserde_probe.0,
+                    midiserde_key,
+                ))
+            {
+                ::core::result::Result::Ok(ref midiserde_at) => {
+                    ::core::option::Option::Some(KEYS[*midiserde_at].1)
+                }
+                ::core::result::Result::Err(_) => ::core::option::Option::None,
+            }
+        }
+        fn midiserde_keys1(
+            &mut self,
+            midiserde_key: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            match midiserde_key {
+                "status" if self.status.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.status),
+                    )
+                }
+                "status" => ::core::result::Result::Err(::midiserde::protocol::Error),
+                "compatible_versions" if self.compatible_versions.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.compatible_versions),
+                    )
+                }
+                "compatible_versions" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "supported_firmware_versions" if self
+                    .supported_firmware_versions
+                    .is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(
+                            &mut self.supported_firmware_versions,
+                        ),
+                    )
+                }
+                "supported_firmware_versions" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "constraints" if self.constraints.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.constraints),
+                    )
+                }
+                "constraints" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "vcg_product" if self.vcg_product.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.vcg_product),
+                    )
+                }
+                "vcg_product" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "model" if self.model.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.model),
+                    )
+                }
+                "model" => ::core::result::Result::Err(::midiserde::protocol::Error),
+                _ => {
+                    let (_, midiserde_slot1) = self
+                        .midiserde_pending
+                        .insert((
+                            ::std::borrow::ToOwned::to_owned(midiserde_key),
+                            ::core::option::Option::None,
+                        ));
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(midiserde_slot1),
+                    )
+                }
+            }
+        }
+        fn midiserde_keys2(
+            &mut self,
+            midiserde_key: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            match midiserde_key {
+                "partner" if self.partner.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.partner),
+                    )
+                }
+                "partner" => ::core::result::Result::Err(::midiserde::protocol::Error),
+                "compatibility_guide_link" if self.compatibility_guide_link.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(
+                            &mut self.compatibility_guide_link,
+                        ),
+                    )
+                }
+                "compatibility_guide_link" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "used_for_compliance" if self.used_for_compliance.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.used_for_compliance),
+                    )
+                }
+                "used_for_compliance" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "user_selected" if self.user_selected.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.user_selected),
+                    )
+                }
+                "user_selected" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "notifications" if self.notifications.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.notifications),
+                    )
+                }
+                "notifications" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                _ => {
+                    let (_, midiserde_slot1) = self
+                        .midiserde_pending
+                        .insert((
+                            ::std::borrow::ToOwned::to_owned(midiserde_key),
+                            ::core::option::Option::None,
+                        ));
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(midiserde_slot1),
+                    )
+                }
+            }
+        }
+        fn midiserde_keys3(
+            &mut self,
+            midiserde_slot4: ::core::primitive::usize,
+            midiserde_key1: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            if midiserde_slot4 < 6usize {
+                self.midiserde_keys1(midiserde_key1)
+            } else {
+                self.midiserde_keys2(midiserde_key1)
+            }
+        }
+        fn midiserde_keys(
+            &mut self,
+            midiserde_key: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            match Self::midiserde_slot3(midiserde_key) {
+                ::core::option::Option::Some(ref midiserde_slot4) => {
+                    self.midiserde_keys3(*midiserde_slot4, midiserde_key)
+                }
+                ::core::option::Option::None => {
+                    let (_, midiserde_slot2) = self
+                        .midiserde_pending
+                        .insert((
+                            ::std::borrow::ToOwned::to_owned(midiserde_key),
+                            ::core::option::Option::None,
+                        ));
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(midiserde_slot2),
+                    )
+                }
+            }
+        }
+    }
+    impl<'midiserde_a> ::midiserde::protocol::de::Map for MidiserdeRead<'midiserde_a> {
+        fn key(
+            &mut self,
+            midiserde_key: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            self.midiserde_flush()?;
+            self.midiserde_keys(midiserde_key)
+        }
+        fn finish(&mut self) -> ::midiserde::protocol::Result<()> {
+            self.midiserde_flush()?;
+            *self.midiserde_out = ::core::option::Option::Some(StorageDeviceCompatibility {
+                status: self.status.take().ok_or(::midiserde::protocol::Error)?,
+                compatible_versions: self.compatible_versions.take().flatten(),
+                supported_firmware_versions: self
+                    .supported_firmware_versions
+                    .take()
+                    .flatten(),
+                constraints: self.constraints.take().flatten(),
+                vcg_product: self
+                    .vcg_product
+                    .take()
+                    .ok_or(::midiserde::protocol::Error)?,
+                model: self.model.take().ok_or(::midiserde::protocol::Error)?,
+                partner: self.partner.take().ok_or(::midiserde::protocol::Error)?,
+                compatibility_guide_link: self
+                    .compatibility_guide_link
+                    .take()
+                    .ok_or(::midiserde::protocol::Error)?,
+                used_for_compliance: self
+                    .used_for_compliance
+                    .take()
+                    .ok_or(::midiserde::protocol::Error)?,
+                user_selected: self
+                    .user_selected
+                    .take()
+                    .ok_or(::midiserde::protocol::Error)?,
+                notifications: self.notifications.take().flatten(),
+                additional_properties_: ::core::mem::take(
+                    &mut self.additional_properties_,
+                ),
+            });
+            ::core::result::Result::Ok(())
+        }
+    }
+    fn midiserde_reserved(
+        midiserde_key2: &::core::primitive::str,
+    ) -> ::core::primitive::bool {
+        const KEYS: &[&::core::primitive::str] = &[
+            "compatibility_guide_link",
+            "compatible_versions",
+            "constraints",
+            "model",
+            "notifications",
+            "partner",
+            "status",
+            "supported_firmware_versions",
+            "used_for_compliance",
+            "user_selected",
+            "vcg_product",
+        ];
+        KEYS.binary_search(&midiserde_key2).is_ok()
+    }
+    struct MidiserdeMap<'midiserde_b> {
+        midiserde_data: &'midiserde_b StorageDeviceCompatibility,
+        midiserde_step: ::core::primitive::usize,
+        midiserde_extra: ::std::collections::btree_map::Iter<
+            'midiserde_b,
+            ::std::string::String,
+            ::midiserde::json::Value,
+        >,
+    }
+    impl<'midiserde_b> MidiserdeMap<'midiserde_b> {
+        fn midiserde_ready1(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::primitive::bool {
+            match midiserde_index {
+                0usize => true,
+                1usize => self.midiserde_data.compatible_versions.is_some(),
+                2usize => self.midiserde_data.supported_firmware_versions.is_some(),
+                3usize => self.midiserde_data.constraints.is_some(),
+                4usize => true,
+                5usize => true,
+                _ => false,
+            }
+        }
+        fn midiserde_steps1(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::option::Option<
+            (::std::borrow::Cow<'_, ::core::primitive::str>, &dyn ::midiserde::Serialize),
+        > {
+            match midiserde_index {
+                0usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("status"),
+                        &self.midiserde_data.status,
+                    ))
+                }
+                1usize => {
+                    if let ::core::option::Option::Some(ref midiserde_value11) = self
+                        .midiserde_data
+                        .compatible_versions
+                    {
+                        ::core::option::Option::Some((
+                            ::std::borrow::Cow::Borrowed("compatible_versions"),
+                            midiserde_value11,
+                        ))
+                    } else {
+                        ::core::option::Option::None
+                    }
+                }
+                2usize => {
+                    if let ::core::option::Option::Some(ref midiserde_value12) = self
+                        .midiserde_data
+                        .supported_firmware_versions
+                    {
+                        ::core::option::Option::Some((
+                            ::std::borrow::Cow::Borrowed("supported_firmware_versions"),
+                            midiserde_value12,
+                        ))
+                    } else {
+                        ::core::option::Option::None
+                    }
+                }
+                3usize => {
+                    if let ::core::option::Option::Some(ref midiserde_value13) = self
+                        .midiserde_data
+                        .constraints
+                    {
+                        ::core::option::Option::Some((
+                            ::std::borrow::Cow::Borrowed("constraints"),
+                            midiserde_value13,
+                        ))
+                    } else {
+                        ::core::option::Option::None
+                    }
+                }
+                4usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("vcg_product"),
+                        &self.midiserde_data.vcg_product,
+                    ))
+                }
+                5usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("model"),
+                        &self.midiserde_data.model,
+                    ))
+                }
+                _ => ::core::option::Option::None,
+            }
+        }
+        fn midiserde_ready2(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::primitive::bool {
+            match midiserde_index {
+                6usize => true,
+                7usize => true,
+                8usize => true,
+                9usize => true,
+                10usize => self.midiserde_data.notifications.is_some(),
+                _ => false,
+            }
+        }
+        fn midiserde_steps2(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::option::Option<
+            (::std::borrow::Cow<'_, ::core::primitive::str>, &dyn ::midiserde::Serialize),
+        > {
+            match midiserde_index {
+                6usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("partner"),
+                        &self.midiserde_data.partner,
+                    ))
+                }
+                7usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("compatibility_guide_link"),
+                        &self.midiserde_data.compatibility_guide_link,
+                    ))
+                }
+                8usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("used_for_compliance"),
+                        &self.midiserde_data.used_for_compliance,
+                    ))
+                }
+                9usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("user_selected"),
+                        &self.midiserde_data.user_selected,
+                    ))
+                }
+                10usize => {
+                    if let ::core::option::Option::Some(ref midiserde_value14) = self
+                        .midiserde_data
+                        .notifications
+                    {
+                        ::core::option::Option::Some((
+                            ::std::borrow::Cow::Borrowed("notifications"),
+                            midiserde_value14,
+                        ))
+                    } else {
+                        ::core::option::Option::None
+                    }
+                }
+                _ => ::core::option::Option::None,
+            }
+        }
+        fn midiserde_ready(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::primitive::bool {
+            if midiserde_index < 6usize {
+                self.midiserde_ready1(midiserde_index)
+            } else {
+                self.midiserde_ready2(midiserde_index)
+            }
+        }
+        fn midiserde_steps(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::option::Option<
+            (::std::borrow::Cow<'_, ::core::primitive::str>, &dyn ::midiserde::Serialize),
+        > {
+            if midiserde_index < 6usize {
+                self.midiserde_steps1(midiserde_index)
+            } else {
+                self.midiserde_steps2(midiserde_index)
+            }
+        }
+    }
+    impl<'midiserde_b> ::midiserde::protocol::ser::Map for MidiserdeMap<'midiserde_b> {
+        fn next(
+            &mut self,
+        ) -> ::core::option::Option<
+            (::std::borrow::Cow<'_, ::core::primitive::str>, &dyn ::midiserde::Serialize),
+        > {
+            loop {
+                let midiserde_index = self.midiserde_step;
+                if midiserde_index >= 11usize {
+                    break;
+                }
+                self.midiserde_step = midiserde_index + 1;
+                if self.midiserde_ready(midiserde_index) {
+                    return self.midiserde_steps(midiserde_index);
+                }
+            }
+            for (midiserde_k1, midiserde_v) in ::core::iter::Iterator::by_ref(
+                &mut self.midiserde_extra,
+            ) {
+                if !midiserde_reserved(midiserde_k1) {
+                    return ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed(midiserde_k1),
+                        midiserde_v,
+                    ));
+                }
+            }
+            ::core::option::Option::None
+        }
+    }
+    impl ::midiserde::Serialize for StorageDeviceCompatibility {
+        fn begin(&self) -> ::midiserde::protocol::ser::Fragment<'_> {
+            ::midiserde::protocol::ser::Fragment::Map(
+                ::std::boxed::Box::new(MidiserdeMap {
+                    midiserde_data: self,
+                    midiserde_step: 0,
+                    midiserde_extra: self.additional_properties_.iter(),
+                }),
+            )
+        }
+    }
+};
+
+impl StorageDeviceCompatibility {
+    /// Sets the required fields. Optional fields are unset.
+    pub fn new(
+        status: crate::api::esx::settings::clusters::software::reports::ComplianceStatus,
+        vcg_product: impl Into<String>,
+        model: impl Into<String>,
+        partner: impl Into<String>,
+        compatibility_guide_link: impl Into<String>,
+        used_for_compliance: bool,
+        user_selected: bool,
+    ) -> Self {
+        Self {
+            status,
+            compatible_versions: None,
+            supported_firmware_versions: None,
+            constraints: None,
+            vcg_product: vcg_product.into(),
+            model: model.into(),
+            partner: partner.into(),
+            compatibility_guide_link: compatibility_guide_link.into(),
+            used_for_compliance,
+            user_selected,
+            notifications: None,
+            additional_properties_: ::std::collections::BTreeMap::new(),
+        }
+    }
+}
+
+/// The Esx.Settings.Clusters.Software.Reports.StorageDeviceCompliance schema contains information that describe the compliance result of all storage devices from all hosts in the cluster with respect to the storage device model and the firmware certification
+///
+/// This schema was added in __vSphere API 7.0.2.1__.
+#[derive(Debug)]
+pub struct StorageDeviceCompliance {
+    /// Overall compliance status of storage devices in the cluster with respect to all hosts in the cluster.
+    ///
+    /// Possible values:
+    ///   - `COMPATIBLE`: Target hardware is compliant with Broadcom Compatibility Guide (BCG)
+    ///   - `INCOMPATIBLE`: Target hardware is not (recognizably) compliant with Broadcom Compatibility Guide (BCG)
+    ///   - `HCL_DATA_UNAVAILABLE`: Never returned by the HCL compliance APIs
+    ///
+    /// HCL data can not be fetched to validate cluster hardware.
+    ///   - `UNAVAILABLE`: Target hardware compliance with Broadcom Compatibility Guide (BCG) cannot be determined.
+    ///   - `NO_FIRMWARE_PROVIDER`: Never returned by the HCL compliance APIs
+    ///
+    /// No Firmware HSM present in Software Spec to get Firmware Details *Esx.Settings.HardwareSupportPackageInfo* schema
+    ///
+    ///
+    /// For more information see: *Esx.Settings.Clusters.Software.Reports.ComplianceStatus*.
+    ///
+    /// This property was added in __vSphere API 7.0.2.1__.
+    pub status: crate::api::esx::settings::clusters::software::reports::ComplianceStatus,
+    /// Lists compliance information for storage devices found to be compliant with Broadcom Compatibility Guide (BCG) during the last check operation. 
+    ///
+    ///  Note that complianceStatus of every device is not necessarily COMPATIBLE due to changes made after this check was run; entries are only rearranged when a new check operation is invoked. lastOverrideTime being greater than the scanTime is an indication that there were changes made after the last check operation
+    ///
+    /// This property was added in __vSphere API 7.0.2.1__.
+    pub compatible_devices: Vec<crate::api::esx::settings::clusters::software::reports::StorageDeviceComplianceInfo>,
+    /// Lists compliance information for storage devices found to be non-compliant with Broadcom Compatibility Guide (BCG) during the last check operation. 
+    ///
+    ///  Note that complianceStatus of every device is not necessarily INCOMPATIBLE due to changes made after this check was run; entries are only rearranged when a new check operation is invoked. lastOverrideTime being greater than the scanTime is an indication that there were changes made after the last check operation
+    ///
+    /// This property was added in __vSphere API 7.0.2.1__.
+    pub incompatible_devices: Vec<crate::api::esx::settings::clusters::software::reports::StorageDeviceComplianceInfo>,
+    /// Lists storage devices whose compliance information could not be computed successfully during the last check operation. 
+    ///
+    ///  Note that complianceStatus of every device is not necessarily UNAVAILABLE due to changes made after this check was run; entries are only rearranged when a new check operation is invoked. lastOverrideTime being greater than the scanTime is an indication that there were changes made after the last check operation
+    ///
+    /// This property was added in __vSphere API 7.0.2.1__.
+    pub unknown_devices: Vec<crate::api::esx::settings::clusters::software::reports::StorageDeviceComplianceInfo>,
+    /// Storage device compliance specific notifications describing the compliance result.
+    ///
+    /// This property was added in __vSphere API 7.0.2.1__.
+    ///
+    /// This property will be missing or `null` if there are no notifications
+    pub notifications: Option<crate::api::esx::settings::Notifications>,
+    /// Additional properties not defined in the schema.
+    pub additional_properties_: ::std::collections::BTreeMap<String, midiserde::json::Value>,
+}
+
+// Generated by midiserde_codegen 0.2.0.
+// Minimum runtime: midiserde 0.2.0.
+// direction: both; unknown_fields: capture
+const _: () = {
+    ::midiserde::protocol::make_place!(MidiserdePlace);
+    impl ::midiserde::Deserialize for StorageDeviceCompliance {
+        fn begin(
+            midiserde_out: &mut ::core::option::Option<Self>,
+        ) -> &mut dyn ::midiserde::protocol::de::Visitor {
+            MidiserdePlace::new(midiserde_out)
+        }
+    }
+    impl ::midiserde::protocol::de::Visitor for MidiserdePlace<StorageDeviceCompliance> {
+        fn map(
+            &mut self,
+        ) -> ::midiserde::protocol::Result<
+            ::std::boxed::Box<dyn ::midiserde::protocol::de::Map + '_>,
+        > {
+            ::core::result::Result::Ok(
+                ::std::boxed::Box::new(MidiserdeRead {
+                    midiserde_out: &mut self.out,
+                    status: ::core::option::Option::None,
+                    compatible_devices: ::core::option::Option::None,
+                    incompatible_devices: ::core::option::Option::None,
+                    unknown_devices: ::core::option::Option::None,
+                    notifications: ::core::option::Option::None,
+                    additional_properties_: ::std::collections::BTreeMap::new(),
+                    midiserde_pending: ::core::option::Option::None,
+                }),
+            )
+        }
+    }
+    struct MidiserdeRead<'midiserde_a> {
+        midiserde_out: &'midiserde_a mut ::core::option::Option<StorageDeviceCompliance>,
+        status: ::core::option::Option<
+            crate::api::esx::settings::clusters::software::reports::ComplianceStatus,
+        >,
+        compatible_devices: ::core::option::Option<
+            Vec<
+                crate::api::esx::settings::clusters::software::reports::StorageDeviceComplianceInfo,
+            >,
+        >,
+        incompatible_devices: ::core::option::Option<
+            Vec<
+                crate::api::esx::settings::clusters::software::reports::StorageDeviceComplianceInfo,
+            >,
+        >,
+        unknown_devices: ::core::option::Option<
+            Vec<
+                crate::api::esx::settings::clusters::software::reports::StorageDeviceComplianceInfo,
+            >,
+        >,
+        notifications: ::core::option::Option<
+            ::core::option::Option<crate::api::esx::settings::Notifications>,
+        >,
+        additional_properties_: ::std::collections::BTreeMap<
+            ::std::string::String,
+            ::midiserde::json::Value,
+        >,
+        midiserde_pending: ::core::option::Option<
+            (::std::string::String, ::core::option::Option<::midiserde::json::Value>),
+        >,
+    }
+    impl<'midiserde_a> MidiserdeRead<'midiserde_a> {
+        fn midiserde_flush(&mut self) -> ::midiserde::protocol::Result<()> {
+            if let ::core::option::Option::Some((midiserde_k, midiserde_slot)) = self
+                .midiserde_pending
+                .take()
+            {
+                self.additional_properties_
+                    .insert(
+                        midiserde_k,
+                        midiserde_slot.ok_or(::midiserde::protocol::Error)?,
+                    );
+            }
+            ::core::result::Result::Ok(())
+        }
+        fn midiserde_keys(
+            &mut self,
+            midiserde_key: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            match midiserde_key {
+                "status" if self.status.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.status),
+                    )
+                }
+                "status" => ::core::result::Result::Err(::midiserde::protocol::Error),
+                "compatible_devices" if self.compatible_devices.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.compatible_devices),
+                    )
+                }
+                "compatible_devices" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "incompatible_devices" if self.incompatible_devices.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.incompatible_devices),
+                    )
+                }
+                "incompatible_devices" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "unknown_devices" if self.unknown_devices.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.unknown_devices),
+                    )
+                }
+                "unknown_devices" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "notifications" if self.notifications.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.notifications),
+                    )
+                }
+                "notifications" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                _ => {
+                    let (_, midiserde_slot1) = self
+                        .midiserde_pending
+                        .insert((
+                            ::std::borrow::ToOwned::to_owned(midiserde_key),
+                            ::core::option::Option::None,
+                        ));
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(midiserde_slot1),
+                    )
+                }
+            }
+        }
+    }
+    impl<'midiserde_a> ::midiserde::protocol::de::Map for MidiserdeRead<'midiserde_a> {
+        fn key(
+            &mut self,
+            midiserde_key: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            self.midiserde_flush()?;
+            self.midiserde_keys(midiserde_key)
+        }
+        fn finish(&mut self) -> ::midiserde::protocol::Result<()> {
+            self.midiserde_flush()?;
+            *self.midiserde_out = ::core::option::Option::Some(StorageDeviceCompliance {
+                status: self.status.take().ok_or(::midiserde::protocol::Error)?,
+                compatible_devices: self
+                    .compatible_devices
+                    .take()
+                    .ok_or(::midiserde::protocol::Error)?,
+                incompatible_devices: self
+                    .incompatible_devices
+                    .take()
+                    .ok_or(::midiserde::protocol::Error)?,
+                unknown_devices: self
+                    .unknown_devices
+                    .take()
+                    .ok_or(::midiserde::protocol::Error)?,
+                notifications: self.notifications.take().flatten(),
+                additional_properties_: ::core::mem::take(
+                    &mut self.additional_properties_,
+                ),
+            });
+            ::core::result::Result::Ok(())
+        }
+    }
+    fn midiserde_reserved(
+        midiserde_key1: &::core::primitive::str,
+    ) -> ::core::primitive::bool {
+        const KEYS: &[&::core::primitive::str] = &[
+            "compatible_devices",
+            "incompatible_devices",
+            "notifications",
+            "status",
+            "unknown_devices",
+        ];
+        KEYS.binary_search(&midiserde_key1).is_ok()
+    }
+    struct MidiserdeMap<'midiserde_b> {
+        midiserde_data: &'midiserde_b StorageDeviceCompliance,
+        midiserde_step: ::core::primitive::usize,
+        midiserde_extra: ::std::collections::btree_map::Iter<
+            'midiserde_b,
+            ::std::string::String,
+            ::midiserde::json::Value,
+        >,
+    }
+    impl<'midiserde_b> MidiserdeMap<'midiserde_b> {
+        fn midiserde_ready(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::primitive::bool {
+            match midiserde_index {
+                0usize => true,
+                1usize => true,
+                2usize => true,
+                3usize => true,
+                4usize => self.midiserde_data.notifications.is_some(),
+                _ => false,
+            }
+        }
+        fn midiserde_steps(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::option::Option<
+            (::std::borrow::Cow<'_, ::core::primitive::str>, &dyn ::midiserde::Serialize),
+        > {
+            match midiserde_index {
+                0usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("status"),
+                        &self.midiserde_data.status,
+                    ))
+                }
+                1usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("compatible_devices"),
+                        &self.midiserde_data.compatible_devices,
+                    ))
+                }
+                2usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("incompatible_devices"),
+                        &self.midiserde_data.incompatible_devices,
+                    ))
+                }
+                3usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("unknown_devices"),
+                        &self.midiserde_data.unknown_devices,
+                    ))
+                }
+                4usize => {
+                    if let ::core::option::Option::Some(ref midiserde_value5) = self
+                        .midiserde_data
+                        .notifications
+                    {
+                        ::core::option::Option::Some((
+                            ::std::borrow::Cow::Borrowed("notifications"),
+                            midiserde_value5,
+                        ))
+                    } else {
+                        ::core::option::Option::None
+                    }
+                }
+                _ => ::core::option::Option::None,
+            }
+        }
+    }
+    impl<'midiserde_b> ::midiserde::protocol::ser::Map for MidiserdeMap<'midiserde_b> {
+        fn next(
+            &mut self,
+        ) -> ::core::option::Option<
+            (::std::borrow::Cow<'_, ::core::primitive::str>, &dyn ::midiserde::Serialize),
+        > {
+            loop {
+                let midiserde_index = self.midiserde_step;
+                if midiserde_index >= 5usize {
+                    break;
+                }
+                self.midiserde_step = midiserde_index + 1;
+                if self.midiserde_ready(midiserde_index) {
+                    return self.midiserde_steps(midiserde_index);
+                }
+            }
+            for (midiserde_k1, midiserde_v) in ::core::iter::Iterator::by_ref(
+                &mut self.midiserde_extra,
+            ) {
+                if !midiserde_reserved(midiserde_k1) {
+                    return ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed(midiserde_k1),
+                        midiserde_v,
+                    ));
+                }
+            }
+            ::core::option::Option::None
+        }
+    }
+    impl ::midiserde::Serialize for StorageDeviceCompliance {
+        fn begin(&self) -> ::midiserde::protocol::ser::Fragment<'_> {
+            ::midiserde::protocol::ser::Fragment::Map(
+                ::std::boxed::Box::new(MidiserdeMap {
+                    midiserde_data: self,
+                    midiserde_step: 0,
+                    midiserde_extra: self.additional_properties_.iter(),
+                }),
+            )
+        }
+    }
+};
+
+impl StorageDeviceCompliance {
+    /// Sets the required fields. Optional fields are unset.
+    pub fn new(
+        status: crate::api::esx::settings::clusters::software::reports::ComplianceStatus,
+        compatible_devices: Vec<crate::api::esx::settings::clusters::software::reports::StorageDeviceComplianceInfo>,
+        incompatible_devices: Vec<crate::api::esx::settings::clusters::software::reports::StorageDeviceComplianceInfo>,
+        unknown_devices: Vec<crate::api::esx::settings::clusters::software::reports::StorageDeviceComplianceInfo>,
+    ) -> Self {
+        Self {
+            status,
+            compatible_devices,
+            incompatible_devices,
+            unknown_devices,
+            notifications: None,
+            additional_properties_: ::std::collections::BTreeMap::new(),
+        }
+    }
+}
+
+/// The Esx.Settings.Clusters.Software.Reports.StorageDeviceComplianceInfo schema contains properties that describe the compliance information of a storage device.
+///
+/// This schema was added in __vSphere API 7.0.2.1__.
+#[derive(Debug)]
+pub struct StorageDeviceComplianceInfo {
+    /// Information of the storage device.
+    ///
+    /// This property was added in __vSphere API 7.0.2.1__.
+    pub storage_device_info: crate::api::esx::settings::clusters::software::reports::StorageDeviceInfo,
+    /// Indicate the number of actual physical storage devices represented by this info.
+    ///
+    /// This property was added in __vSphere API 8.0.0.1__.
+    ///
+    /// This property is optional because it was added in a newer version than its parent node.
+    pub device_count: Option<i64>,
+    /// Compliance status of the storage device. When there are multiple possible Broadcom Compatibility Guide (BCG) matches for the storage device, the compliance status would be set to *Esx.Settings.Clusters.Software.Reports.ComplianceStatus.UNAVAILABLE* Each match found would be listed under *Esx.Settings.Clusters.Software.Reports.StorageDeviceComplianceInfo.matches* with the corresponding compliance status of the storage device if compared against the constraints specified in the match.
+    ///
+    /// Possible values:
+    ///   - `COMPATIBLE`: Target hardware is compliant with Broadcom Compatibility Guide (BCG)
+    ///   - `INCOMPATIBLE`: Target hardware is not (recognizably) compliant with Broadcom Compatibility Guide (BCG)
+    ///   - `HCL_DATA_UNAVAILABLE`: Never returned by the HCL compliance APIs
+    ///
+    /// HCL data can not be fetched to validate cluster hardware.
+    ///   - `UNAVAILABLE`: Target hardware compliance with Broadcom Compatibility Guide (BCG) cannot be determined.
+    ///   - `NO_FIRMWARE_PROVIDER`: Never returned by the HCL compliance APIs
+    ///
+    /// No Firmware HSM present in Software Spec to get Firmware Details *Esx.Settings.HardwareSupportPackageInfo* schema
+    ///
+    ///
+    /// For more information see: *Esx.Settings.Clusters.Software.Reports.ComplianceStatus*.
+    ///
+    /// This property was added in __vSphere API 7.0.2.1__.
+    pub status: crate::api::esx::settings::clusters::software::reports::ComplianceStatus,
+    /// Detailed compliance status of the storage device.
+    ///
+    /// Possible values:
+    ///   - `CERTIFIED`: Hardware is specifically certified for target vSphere version according to the BCG/HCL
+    ///   - `NOT_CERTIFIED`: Hardware is specifically not certified for target vSphere version according to the BCG/HCL
+    ///   - `HCL_DATA_UNAVAILABLE`: HCL data can not be fetched to validate cluster hardware.
+    ///   - `HOSTS_UNAVAILABLE`: Hosts in cluster are not available to validate cluster hardware.
+    ///   - `FIRMWARE_VERSION_UNKNOWN`: No firmware version information is available (for example no Hardware Support Manager, HSM, configured in the cluster's Software Spec to get Firmware Details *Esx.Settings.HardwareSupportPackageInfo* schema or the system failed to retrieve the current firmware version of a device using the specified HSM.
+    ///   - `UNKNOWN`: When given hardware may be certified for a release but its status can't be definitively determined due to ambiguity in server model, CPU series, or BIOS version
+    ///   - `VENDOR_UPDATE`: When BIOS or firmware has been updated from a certified entry found in the Broadcom Compatibility Guide (BCG)
+    ///   - `USER_VERIFIED`: When a server or device's HCL compliance status has been overridden by the user to mark the system as compliant
+    ///   - `USER_FLAGGED`: When a server or device's HCL compliance status has been overridden by the user to mark the system as non-compliant
+    ///   - `MUTED`: When a user requests a non-compliance or HCL compliance unavailable warning to be suppressed
+    ///
+    ///
+    /// For more information see: *Esx.Settings.Clusters.Software.Reports.ComplianceStatusDetail*.
+    ///
+    /// This property was added in __vSphere API 7.0.2.1__.
+    pub detail: crate::api::esx::settings::clusters::software::reports::ComplianceStatusDetail,
+    /// Affected List of Host IDs where this device is found.
+    ///
+    /// This property was added in __vSphere API 7.0.2.1__.
+    ///
+    /// When clients pass a value of this schema as a parameter, the key in the property map must be an identifier for the resource type: `HostSystem`. When operations return a value of this schema as a response, the key in the property map will be an identifier for the resource type: `HostSystem`.
+    pub host_info: ::std::collections::BTreeMap<String, crate::api::esx::settings::HostInfo>,
+    /// This property contains information about the default image and the hosts on which it will be applied.
+    ///
+    /// This property was added in __vSphere API 9.0.0.0__.
+    ///
+    /// This property is optional because it was added in a newer version than its parent node.
+    pub default_image_host_details: Option<crate::api::esx::settings::clusters::software::reports::ImageHostDetails>,
+    /// Specifies the alternative Image ID and its corresponding details along with hosts for a given storage device.
+    ///
+    /// This property was added in __vSphere API 9.0.0.0__.
+    ///
+    /// This property is optional because it was added in a newer version than its parent node.
+    ///
+    /// When clients pass a value of this schema as a parameter, the key in the property map must be an identifier for the resource type: `com.vmware.esx.settings.image`. When operations return a value of this schema as a response, the key in the property map will be an identifier for the resource type: `com.vmware.esx.settings.image`.
+    pub alternative_image_host_details: Option<::std::collections::BTreeMap<String, crate::api::esx::settings::clusters::software::reports::ImageHostDetails>>,
+    /// Firmware version on the storage device.
+    ///
+    /// This property was added in __vSphere API 7.0.2.1__.
+    ///
+    /// This property will be missing or `null` if the firmware version on the storage device is unknown or cannot be determined.
+    pub firmware_version: Option<String>,
+    /// Validated Features in use on the storage device If Service is set but features is empty, device is active for solution Subset of validated features for which we provide certification - for example RDMA, not IPV6 Inclusion in this set of features is independent of the certification status of device. In other words it's possible a device is configured to use a feature it is not certified.
+    ///
+    /// This property was added in __vSphere API 8.0.0.1__.
+    ///
+    /// This property is optional because it was added in a newer version than its parent node.
+    pub validated_features_in_use: Option<::std::collections::BTreeMap<String, Vec<String>>>,
+    /// Driver name on the storage device
+    ///
+    /// This property was added in __vSphere API 8.0.0.1__.
+    ///
+    /// This property will be missing or `null` if there is no driver associated with the device.
+    pub driver_name: Option<String>,
+    /// Driver Version on the storage device
+    ///
+    /// This property was added in __vSphere API 8.0.0.1__.
+    ///
+    /// This property will be missing or `null` if there is no driver associated with the device.
+    pub driver_version: Option<String>,
+    /// Provides information about possible compatibility matches for the given storage device. 
+    ///
+    ///  There could be multiple possible matches available in the compatibility data.
+    ///
+    /// This property was added in __vSphere API 7.0.2.1__.
+    pub matches: Vec<crate::api::esx::settings::clusters::software::reports::StorageDeviceCompatibility>,
+    /// This property is deprecated as of __vSphere API 8.0.0.1__.
+    ///
+    /// Indicates if the storage device is in use by vSAN. When this flag is set to true, the hardware compatibility is computed against vSAN HCL constraints.
+    ///
+    /// This property was added in __vSphere API 7.0.2.1__.
+    pub used_by_vsan: bool,
+    /// Device Specific notifications describing the compliance result.
+    ///
+    /// This property was added in __vSphere API 7.0.2.1__.
+    ///
+    /// This property will be missing or `null` if there are no notifications
+    pub notifications: Option<crate::api::esx::settings::Notifications>,
+    /// Additional properties not defined in the schema.
+    pub additional_properties_: ::std::collections::BTreeMap<String, midiserde::json::Value>,
+}
+
+// Generated by midiserde_codegen 0.2.0.
+// Minimum runtime: midiserde 0.2.0.
+// direction: both; unknown_fields: capture
+const _: () = {
+    ::midiserde::protocol::make_place!(MidiserdePlace);
+    impl ::midiserde::Deserialize for StorageDeviceComplianceInfo {
+        fn begin(
+            midiserde_out: &mut ::core::option::Option<Self>,
+        ) -> &mut dyn ::midiserde::protocol::de::Visitor {
+            MidiserdePlace::new(midiserde_out)
+        }
+    }
+    impl ::midiserde::protocol::de::Visitor
+    for MidiserdePlace<StorageDeviceComplianceInfo> {
+        fn map(
+            &mut self,
+        ) -> ::midiserde::protocol::Result<
+            ::std::boxed::Box<dyn ::midiserde::protocol::de::Map + '_>,
+        > {
+            ::core::result::Result::Ok(
+                ::std::boxed::Box::new(MidiserdeRead {
+                    midiserde_out: &mut self.out,
+                    storage_device_info: ::core::option::Option::None,
+                    device_count: ::core::option::Option::None,
+                    status: ::core::option::Option::None,
+                    detail: ::core::option::Option::None,
+                    host_info: ::core::option::Option::None,
+                    default_image_host_details: ::core::option::Option::None,
+                    alternative_image_host_details: ::core::option::Option::None,
+                    firmware_version: ::core::option::Option::None,
+                    validated_features_in_use: ::core::option::Option::None,
+                    driver_name: ::core::option::Option::None,
+                    driver_version: ::core::option::Option::None,
+                    matches: ::core::option::Option::None,
+                    used_by_vsan: ::core::option::Option::None,
+                    notifications: ::core::option::Option::None,
+                    additional_properties_: ::std::collections::BTreeMap::new(),
+                    midiserde_pending: ::core::option::Option::None,
+                }),
+            )
+        }
+    }
+    struct MidiserdeRead<'midiserde_a> {
+        midiserde_out: &'midiserde_a mut ::core::option::Option<
+            StorageDeviceComplianceInfo,
+        >,
+        storage_device_info: ::core::option::Option<
+            crate::api::esx::settings::clusters::software::reports::StorageDeviceInfo,
+        >,
+        device_count: ::core::option::Option<::core::option::Option<i64>>,
+        status: ::core::option::Option<
+            crate::api::esx::settings::clusters::software::reports::ComplianceStatus,
+        >,
+        detail: ::core::option::Option<
+            crate::api::esx::settings::clusters::software::reports::ComplianceStatusDetail,
+        >,
+        host_info: ::core::option::Option<
+            ::std::collections::BTreeMap<String, crate::api::esx::settings::HostInfo>,
+        >,
+        default_image_host_details: ::core::option::Option<
+            ::core::option::Option<
+                crate::api::esx::settings::clusters::software::reports::ImageHostDetails,
+            >,
+        >,
+        alternative_image_host_details: ::core::option::Option<
+            ::core::option::Option<
+                ::std::collections::BTreeMap<
+                    String,
+                    crate::api::esx::settings::clusters::software::reports::ImageHostDetails,
+                >,
+            >,
+        >,
+        firmware_version: ::core::option::Option<::core::option::Option<String>>,
+        validated_features_in_use: ::core::option::Option<
+            ::core::option::Option<::std::collections::BTreeMap<String, Vec<String>>>,
+        >,
+        driver_name: ::core::option::Option<::core::option::Option<String>>,
+        driver_version: ::core::option::Option<::core::option::Option<String>>,
+        matches: ::core::option::Option<
+            Vec<
+                crate::api::esx::settings::clusters::software::reports::StorageDeviceCompatibility,
+            >,
+        >,
+        used_by_vsan: ::core::option::Option<bool>,
+        notifications: ::core::option::Option<
+            ::core::option::Option<crate::api::esx::settings::Notifications>,
+        >,
+        additional_properties_: ::std::collections::BTreeMap<
+            ::std::string::String,
+            ::midiserde::json::Value,
+        >,
+        midiserde_pending: ::core::option::Option<
+            (::std::string::String, ::core::option::Option<::midiserde::json::Value>),
+        >,
+    }
+    impl<'midiserde_a> MidiserdeRead<'midiserde_a> {
+        fn midiserde_flush(&mut self) -> ::midiserde::protocol::Result<()> {
+            if let ::core::option::Option::Some((midiserde_k, midiserde_slot)) = self
+                .midiserde_pending
+                .take()
+            {
+                self.additional_properties_
+                    .insert(
+                        midiserde_k,
+                        midiserde_slot.ok_or(::midiserde::protocol::Error)?,
+                    );
+            }
+            ::core::result::Result::Ok(())
+        }
+        fn midiserde_slot3(
+            midiserde_key: &::core::primitive::str,
+        ) -> ::core::option::Option<::core::primitive::usize> {
+            const KEYS: &[(&::core::primitive::str, ::core::primitive::usize)] = &[
+                ("alternative_image_host_details", 6usize),
+                ("default_image_host_details", 5usize),
+                ("detail", 3usize),
+                ("device_count", 1usize),
+                ("driver_name", 9usize),
+                ("driver_version", 10usize),
+                ("firmware_version", 7usize),
+                ("host_info", 4usize),
+                ("matches", 11usize),
+                ("notifications", 13usize),
+                ("status", 2usize),
+                ("storage_device_info", 0usize),
+                ("used_by_vsan", 12usize),
+                ("validated_features_in_use", 8usize),
+            ];
+            match KEYS
+                .binary_search_by(|midiserde_probe| ::core::cmp::Ord::cmp(
+                    midiserde_probe.0,
+                    midiserde_key,
+                ))
+            {
+                ::core::result::Result::Ok(ref midiserde_at) => {
+                    ::core::option::Option::Some(KEYS[*midiserde_at].1)
+                }
+                ::core::result::Result::Err(_) => ::core::option::Option::None,
+            }
+        }
+        fn midiserde_keys1(
+            &mut self,
+            midiserde_key: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            match midiserde_key {
+                "storage_device_info" if self.storage_device_info.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.storage_device_info),
+                    )
+                }
+                "storage_device_info" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "device_count" if self.device_count.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.device_count),
+                    )
+                }
+                "device_count" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "status" if self.status.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.status),
+                    )
+                }
+                "status" => ::core::result::Result::Err(::midiserde::protocol::Error),
+                "detail" if self.detail.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.detail),
+                    )
+                }
+                "detail" => ::core::result::Result::Err(::midiserde::protocol::Error),
+                "host_info" if self.host_info.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.host_info),
+                    )
+                }
+                "host_info" => ::core::result::Result::Err(::midiserde::protocol::Error),
+                "default_image_host_details" if self
+                    .default_image_host_details
+                    .is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(
+                            &mut self.default_image_host_details,
+                        ),
+                    )
+                }
+                "default_image_host_details" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                _ => {
+                    let (_, midiserde_slot1) = self
+                        .midiserde_pending
+                        .insert((
+                            ::std::borrow::ToOwned::to_owned(midiserde_key),
+                            ::core::option::Option::None,
+                        ));
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(midiserde_slot1),
+                    )
+                }
+            }
+        }
+        fn midiserde_keys2(
+            &mut self,
+            midiserde_key: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            match midiserde_key {
+                "alternative_image_host_details" if self
+                    .alternative_image_host_details
+                    .is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(
+                            &mut self.alternative_image_host_details,
+                        ),
+                    )
+                }
+                "alternative_image_host_details" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "firmware_version" if self.firmware_version.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.firmware_version),
+                    )
+                }
+                "firmware_version" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "validated_features_in_use" if self
+                    .validated_features_in_use
+                    .is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(
+                            &mut self.validated_features_in_use,
+                        ),
+                    )
+                }
+                "validated_features_in_use" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "driver_name" if self.driver_name.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.driver_name),
+                    )
+                }
+                "driver_name" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "driver_version" if self.driver_version.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.driver_version),
+                    )
+                }
+                "driver_version" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "matches" if self.matches.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.matches),
+                    )
+                }
+                "matches" => ::core::result::Result::Err(::midiserde::protocol::Error),
+                _ => {
+                    let (_, midiserde_slot1) = self
+                        .midiserde_pending
+                        .insert((
+                            ::std::borrow::ToOwned::to_owned(midiserde_key),
+                            ::core::option::Option::None,
+                        ));
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(midiserde_slot1),
+                    )
+                }
+            }
+        }
+        fn midiserde_keys3(
+            &mut self,
+            midiserde_key: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            match midiserde_key {
+                "used_by_vsan" if self.used_by_vsan.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.used_by_vsan),
+                    )
+                }
+                "used_by_vsan" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "notifications" if self.notifications.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.notifications),
+                    )
+                }
+                "notifications" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                _ => {
+                    let (_, midiserde_slot1) = self
+                        .midiserde_pending
+                        .insert((
+                            ::std::borrow::ToOwned::to_owned(midiserde_key),
+                            ::core::option::Option::None,
+                        ));
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(midiserde_slot1),
+                    )
+                }
+            }
+        }
+        fn midiserde_keys4(
+            &mut self,
+            midiserde_slot4: ::core::primitive::usize,
+            midiserde_key1: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            if midiserde_slot4 < 12usize {
+                self.midiserde_keys2(midiserde_key1)
+            } else {
+                self.midiserde_keys3(midiserde_key1)
+            }
+        }
+        fn midiserde_keys5(
+            &mut self,
+            midiserde_slot4: ::core::primitive::usize,
+            midiserde_key2: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            if midiserde_slot4 < 6usize {
+                self.midiserde_keys1(midiserde_key2)
+            } else {
+                self.midiserde_keys4(midiserde_slot4, midiserde_key2)
+            }
+        }
+        fn midiserde_keys(
+            &mut self,
+            midiserde_key: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            match Self::midiserde_slot3(midiserde_key) {
+                ::core::option::Option::Some(ref midiserde_slot4) => {
+                    self.midiserde_keys5(*midiserde_slot4, midiserde_key)
+                }
+                ::core::option::Option::None => {
+                    let (_, midiserde_slot2) = self
+                        .midiserde_pending
+                        .insert((
+                            ::std::borrow::ToOwned::to_owned(midiserde_key),
+                            ::core::option::Option::None,
+                        ));
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(midiserde_slot2),
+                    )
+                }
+            }
+        }
+    }
+    impl<'midiserde_a> ::midiserde::protocol::de::Map for MidiserdeRead<'midiserde_a> {
+        fn key(
+            &mut self,
+            midiserde_key: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            self.midiserde_flush()?;
+            self.midiserde_keys(midiserde_key)
+        }
+        fn finish(&mut self) -> ::midiserde::protocol::Result<()> {
+            self.midiserde_flush()?;
+            *self.midiserde_out = ::core::option::Option::Some(StorageDeviceComplianceInfo {
+                storage_device_info: self
+                    .storage_device_info
+                    .take()
+                    .ok_or(::midiserde::protocol::Error)?,
+                device_count: self.device_count.take().flatten(),
+                status: self.status.take().ok_or(::midiserde::protocol::Error)?,
+                detail: self.detail.take().ok_or(::midiserde::protocol::Error)?,
+                host_info: self.host_info.take().ok_or(::midiserde::protocol::Error)?,
+                default_image_host_details: self
+                    .default_image_host_details
+                    .take()
+                    .flatten(),
+                alternative_image_host_details: self
+                    .alternative_image_host_details
+                    .take()
+                    .flatten(),
+                firmware_version: self.firmware_version.take().flatten(),
+                validated_features_in_use: self
+                    .validated_features_in_use
+                    .take()
+                    .flatten(),
+                driver_name: self.driver_name.take().flatten(),
+                driver_version: self.driver_version.take().flatten(),
+                matches: self.matches.take().ok_or(::midiserde::protocol::Error)?,
+                used_by_vsan: self
+                    .used_by_vsan
+                    .take()
+                    .ok_or(::midiserde::protocol::Error)?,
+                notifications: self.notifications.take().flatten(),
+                additional_properties_: ::core::mem::take(
+                    &mut self.additional_properties_,
+                ),
+            });
+            ::core::result::Result::Ok(())
+        }
+    }
+    fn midiserde_reserved(
+        midiserde_key3: &::core::primitive::str,
+    ) -> ::core::primitive::bool {
+        const KEYS: &[&::core::primitive::str] = &[
+            "alternative_image_host_details",
+            "default_image_host_details",
+            "detail",
+            "device_count",
+            "driver_name",
+            "driver_version",
+            "firmware_version",
+            "host_info",
+            "matches",
+            "notifications",
+            "status",
+            "storage_device_info",
+            "used_by_vsan",
+            "validated_features_in_use",
+        ];
+        KEYS.binary_search(&midiserde_key3).is_ok()
+    }
+    struct MidiserdeMap<'midiserde_b> {
+        midiserde_data: &'midiserde_b StorageDeviceComplianceInfo,
+        midiserde_step: ::core::primitive::usize,
+        midiserde_extra: ::std::collections::btree_map::Iter<
+            'midiserde_b,
+            ::std::string::String,
+            ::midiserde::json::Value,
+        >,
+    }
+    impl<'midiserde_b> MidiserdeMap<'midiserde_b> {
+        fn midiserde_ready1(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::primitive::bool {
+            match midiserde_index {
+                0usize => true,
+                1usize => self.midiserde_data.device_count.is_some(),
+                2usize => true,
+                3usize => true,
+                4usize => true,
+                5usize => self.midiserde_data.default_image_host_details.is_some(),
+                _ => false,
+            }
+        }
+        fn midiserde_steps1(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::option::Option<
+            (::std::borrow::Cow<'_, ::core::primitive::str>, &dyn ::midiserde::Serialize),
+        > {
+            match midiserde_index {
+                0usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("storage_device_info"),
+                        &self.midiserde_data.storage_device_info,
+                    ))
+                }
+                1usize => {
+                    if let ::core::option::Option::Some(ref midiserde_value14) = self
+                        .midiserde_data
+                        .device_count
+                    {
+                        ::core::option::Option::Some((
+                            ::std::borrow::Cow::Borrowed("device_count"),
+                            midiserde_value14,
+                        ))
+                    } else {
+                        ::core::option::Option::None
+                    }
+                }
+                2usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("status"),
+                        &self.midiserde_data.status,
+                    ))
+                }
+                3usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("detail"),
+                        &self.midiserde_data.detail,
+                    ))
+                }
+                4usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("host_info"),
+                        &self.midiserde_data.host_info,
+                    ))
+                }
+                5usize => {
+                    if let ::core::option::Option::Some(ref midiserde_value15) = self
+                        .midiserde_data
+                        .default_image_host_details
+                    {
+                        ::core::option::Option::Some((
+                            ::std::borrow::Cow::Borrowed("default_image_host_details"),
+                            midiserde_value15,
+                        ))
+                    } else {
+                        ::core::option::Option::None
+                    }
+                }
+                _ => ::core::option::Option::None,
+            }
+        }
+        fn midiserde_ready2(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::primitive::bool {
+            match midiserde_index {
+                6usize => self.midiserde_data.alternative_image_host_details.is_some(),
+                7usize => self.midiserde_data.firmware_version.is_some(),
+                8usize => self.midiserde_data.validated_features_in_use.is_some(),
+                9usize => self.midiserde_data.driver_name.is_some(),
+                10usize => self.midiserde_data.driver_version.is_some(),
+                11usize => true,
+                _ => false,
+            }
+        }
+        fn midiserde_steps2(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::option::Option<
+            (::std::borrow::Cow<'_, ::core::primitive::str>, &dyn ::midiserde::Serialize),
+        > {
+            match midiserde_index {
+                6usize => {
+                    if let ::core::option::Option::Some(ref midiserde_value16) = self
+                        .midiserde_data
+                        .alternative_image_host_details
+                    {
+                        ::core::option::Option::Some((
+                            ::std::borrow::Cow::Borrowed(
+                                "alternative_image_host_details",
+                            ),
+                            midiserde_value16,
+                        ))
+                    } else {
+                        ::core::option::Option::None
+                    }
+                }
+                7usize => {
+                    if let ::core::option::Option::Some(ref midiserde_value17) = self
+                        .midiserde_data
+                        .firmware_version
+                    {
+                        ::core::option::Option::Some((
+                            ::std::borrow::Cow::Borrowed("firmware_version"),
+                            midiserde_value17,
+                        ))
+                    } else {
+                        ::core::option::Option::None
+                    }
+                }
+                8usize => {
+                    if let ::core::option::Option::Some(ref midiserde_value18) = self
+                        .midiserde_data
+                        .validated_features_in_use
+                    {
+                        ::core::option::Option::Some((
+                            ::std::borrow::Cow::Borrowed("validated_features_in_use"),
+                            midiserde_value18,
+                        ))
+                    } else {
+                        ::core::option::Option::None
+                    }
+                }
+                9usize => {
+                    if let ::core::option::Option::Some(ref midiserde_value19) = self
+                        .midiserde_data
+                        .driver_name
+                    {
+                        ::core::option::Option::Some((
+                            ::std::borrow::Cow::Borrowed("driver_name"),
+                            midiserde_value19,
+                        ))
+                    } else {
+                        ::core::option::Option::None
+                    }
+                }
+                10usize => {
+                    if let ::core::option::Option::Some(ref midiserde_value20) = self
+                        .midiserde_data
+                        .driver_version
+                    {
+                        ::core::option::Option::Some((
+                            ::std::borrow::Cow::Borrowed("driver_version"),
+                            midiserde_value20,
+                        ))
+                    } else {
+                        ::core::option::Option::None
+                    }
+                }
+                11usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("matches"),
+                        &self.midiserde_data.matches,
+                    ))
+                }
+                _ => ::core::option::Option::None,
+            }
+        }
+        fn midiserde_ready3(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::primitive::bool {
+            match midiserde_index {
+                12usize => true,
+                13usize => self.midiserde_data.notifications.is_some(),
+                _ => false,
+            }
+        }
+        fn midiserde_steps3(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::option::Option<
+            (::std::borrow::Cow<'_, ::core::primitive::str>, &dyn ::midiserde::Serialize),
+        > {
+            match midiserde_index {
+                12usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("used_by_vsan"),
+                        &self.midiserde_data.used_by_vsan,
+                    ))
+                }
+                13usize => {
+                    if let ::core::option::Option::Some(ref midiserde_value21) = self
+                        .midiserde_data
+                        .notifications
+                    {
+                        ::core::option::Option::Some((
+                            ::std::borrow::Cow::Borrowed("notifications"),
+                            midiserde_value21,
+                        ))
+                    } else {
+                        ::core::option::Option::None
+                    }
+                }
+                _ => ::core::option::Option::None,
+            }
+        }
+        fn midiserde_ready4(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::primitive::bool {
+            if midiserde_index < 12usize {
+                self.midiserde_ready2(midiserde_index)
+            } else {
+                self.midiserde_ready3(midiserde_index)
+            }
+        }
+        fn midiserde_ready(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::primitive::bool {
+            if midiserde_index < 6usize {
+                self.midiserde_ready1(midiserde_index)
+            } else {
+                self.midiserde_ready4(midiserde_index)
+            }
+        }
+        fn midiserde_steps4(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::option::Option<
+            (::std::borrow::Cow<'_, ::core::primitive::str>, &dyn ::midiserde::Serialize),
+        > {
+            if midiserde_index < 12usize {
+                self.midiserde_steps2(midiserde_index)
+            } else {
+                self.midiserde_steps3(midiserde_index)
+            }
+        }
+        fn midiserde_steps(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::option::Option<
+            (::std::borrow::Cow<'_, ::core::primitive::str>, &dyn ::midiserde::Serialize),
+        > {
+            if midiserde_index < 6usize {
+                self.midiserde_steps1(midiserde_index)
+            } else {
+                self.midiserde_steps4(midiserde_index)
+            }
+        }
+    }
+    impl<'midiserde_b> ::midiserde::protocol::ser::Map for MidiserdeMap<'midiserde_b> {
+        fn next(
+            &mut self,
+        ) -> ::core::option::Option<
+            (::std::borrow::Cow<'_, ::core::primitive::str>, &dyn ::midiserde::Serialize),
+        > {
+            loop {
+                let midiserde_index = self.midiserde_step;
+                if midiserde_index >= 14usize {
+                    break;
+                }
+                self.midiserde_step = midiserde_index + 1;
+                if self.midiserde_ready(midiserde_index) {
+                    return self.midiserde_steps(midiserde_index);
+                }
+            }
+            for (midiserde_k1, midiserde_v) in ::core::iter::Iterator::by_ref(
+                &mut self.midiserde_extra,
+            ) {
+                if !midiserde_reserved(midiserde_k1) {
+                    return ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed(midiserde_k1),
+                        midiserde_v,
+                    ));
+                }
+            }
+            ::core::option::Option::None
+        }
+    }
+    impl ::midiserde::Serialize for StorageDeviceComplianceInfo {
+        fn begin(&self) -> ::midiserde::protocol::ser::Fragment<'_> {
+            ::midiserde::protocol::ser::Fragment::Map(
+                ::std::boxed::Box::new(MidiserdeMap {
+                    midiserde_data: self,
+                    midiserde_step: 0,
+                    midiserde_extra: self.additional_properties_.iter(),
+                }),
+            )
+        }
+    }
+};
+
+impl StorageDeviceComplianceInfo {
+    /// Sets the required fields. Optional fields are unset.
+    pub fn new(
+        storage_device_info: crate::api::esx::settings::clusters::software::reports::StorageDeviceInfo,
+        status: crate::api::esx::settings::clusters::software::reports::ComplianceStatus,
+        detail: crate::api::esx::settings::clusters::software::reports::ComplianceStatusDetail,
+        host_info: ::std::collections::BTreeMap<String, crate::api::esx::settings::HostInfo>,
+        matches: Vec<crate::api::esx::settings::clusters::software::reports::StorageDeviceCompatibility>,
+        used_by_vsan: bool,
+    ) -> Self {
+        Self {
+            storage_device_info,
+            device_count: None,
+            status,
+            detail,
+            host_info,
+            default_image_host_details: None,
+            alternative_image_host_details: None,
+            firmware_version: None,
+            validated_features_in_use: None,
+            driver_name: None,
+            driver_version: None,
+            matches,
+            used_by_vsan,
+            notifications: None,
+            additional_properties_: ::std::collections::BTreeMap::new(),
+        }
+    }
+}
+
+/// The StorageHclConstraint schema contains information about Storage device's hardware compatibility certification including details like driver and/or firmware versions and the set of validated features supported
+///
+/// This schema was added in __vSphere API 8.0.0.1__.
+#[derive(Debug, Default)]
+pub struct StorageDeviceConstraint {
+    /// Certified Firmware Version.
+    ///
+    /// This property was added in __vSphere API 8.0.0.1__.
+    ///
+    /// This property will be missing or `null`- If there is no firmware version specified for the device
+    pub firmware_version: Option<String>,
+    /// Criteria for matching firmware version
+    ///
+    /// Possible values:
+    ///   - `EXACT`: Firmware version is matched to exact version specified
+    ///   - `MINIMUM`: Firmware version is matched to be at least minimum version specified
+    ///
+    ///
+    /// For more information see: *Esx.Settings.Clusters.Software.Reports.FirmwareVersionMatchingCriteria*.
+    ///
+    /// This property was added in __vSphere API 8.0.0.1__.
+    ///
+    /// This property will be missing or `null` when firmware version is not set
+    pub firmware_version_match: Option<crate::api::esx::settings::clusters::software::reports::FirmwareVersionMatchingCriteria>,
+    /// Certified Driver Name.
+    ///
+    /// This property was added in __vSphere API 8.0.0.1__.
+    ///
+    /// This property will be missing or `null` If there is no driver certification for the device
+    pub driver_name: Option<String>,
+    /// Certified Driver Version.
+    ///
+    /// This property was added in __vSphere API 8.0.0.1__.
+    ///
+    /// This property will be missing or `null` If there is no driver certification for the device
+    pub driver_version: Option<String>,
+    /// Map of solutions and the corresponding features that the device is certified for in the Broadcom Compatibility Guide If map is empty, device is not certified for any specific solutions like vSAN If Service is set but features are empty, means device is certified for solution. If Service is set and features is also set, means device is certified for specific features.
+    ///
+    /// This property was added in __vSphere API 8.0.0.1__.
+    ///
+    /// This property is optional because it was added in a newer version than its parent node.
+    pub supported_features: Option<::std::collections::BTreeMap<String, Vec<String>>>,
+    /// Additional properties not defined in the schema.
+    pub additional_properties_: ::std::collections::BTreeMap<String, midiserde::json::Value>,
+}
+
+// Generated by midiserde_codegen 0.2.0.
+// Minimum runtime: midiserde 0.2.0.
+// direction: both; unknown_fields: capture
+const _: () = {
+    ::midiserde::protocol::make_place!(MidiserdePlace);
+    impl ::midiserde::Deserialize for StorageDeviceConstraint {
+        fn begin(
+            midiserde_out: &mut ::core::option::Option<Self>,
+        ) -> &mut dyn ::midiserde::protocol::de::Visitor {
+            MidiserdePlace::new(midiserde_out)
+        }
+    }
+    impl ::midiserde::protocol::de::Visitor for MidiserdePlace<StorageDeviceConstraint> {
+        fn map(
+            &mut self,
+        ) -> ::midiserde::protocol::Result<
+            ::std::boxed::Box<dyn ::midiserde::protocol::de::Map + '_>,
+        > {
+            ::core::result::Result::Ok(
+                ::std::boxed::Box::new(MidiserdeRead {
+                    midiserde_out: &mut self.out,
+                    firmware_version: ::core::option::Option::None,
+                    firmware_version_match: ::core::option::Option::None,
+                    driver_name: ::core::option::Option::None,
+                    driver_version: ::core::option::Option::None,
+                    supported_features: ::core::option::Option::None,
+                    additional_properties_: ::std::collections::BTreeMap::new(),
+                    midiserde_pending: ::core::option::Option::None,
+                }),
+            )
+        }
+    }
+    struct MidiserdeRead<'midiserde_a> {
+        midiserde_out: &'midiserde_a mut ::core::option::Option<StorageDeviceConstraint>,
+        firmware_version: ::core::option::Option<::core::option::Option<String>>,
+        firmware_version_match: ::core::option::Option<
+            ::core::option::Option<
+                crate::api::esx::settings::clusters::software::reports::FirmwareVersionMatchingCriteria,
+            >,
+        >,
+        driver_name: ::core::option::Option<::core::option::Option<String>>,
+        driver_version: ::core::option::Option<::core::option::Option<String>>,
+        supported_features: ::core::option::Option<
+            ::core::option::Option<::std::collections::BTreeMap<String, Vec<String>>>,
+        >,
+        additional_properties_: ::std::collections::BTreeMap<
+            ::std::string::String,
+            ::midiserde::json::Value,
+        >,
+        midiserde_pending: ::core::option::Option<
+            (::std::string::String, ::core::option::Option<::midiserde::json::Value>),
+        >,
+    }
+    impl<'midiserde_a> MidiserdeRead<'midiserde_a> {
+        fn midiserde_flush(&mut self) -> ::midiserde::protocol::Result<()> {
+            if let ::core::option::Option::Some((midiserde_k, midiserde_slot)) = self
+                .midiserde_pending
+                .take()
+            {
+                self.additional_properties_
+                    .insert(
+                        midiserde_k,
+                        midiserde_slot.ok_or(::midiserde::protocol::Error)?,
+                    );
+            }
+            ::core::result::Result::Ok(())
+        }
+        fn midiserde_keys(
+            &mut self,
+            midiserde_key: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            match midiserde_key {
+                "firmware_version" if self.firmware_version.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.firmware_version),
+                    )
+                }
+                "firmware_version" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "firmware_version_match" if self.firmware_version_match.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.firmware_version_match),
+                    )
+                }
+                "firmware_version_match" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "driver_name" if self.driver_name.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.driver_name),
+                    )
+                }
+                "driver_name" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "driver_version" if self.driver_version.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.driver_version),
+                    )
+                }
+                "driver_version" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "supported_features" if self.supported_features.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.supported_features),
+                    )
+                }
+                "supported_features" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                _ => {
+                    let (_, midiserde_slot1) = self
+                        .midiserde_pending
+                        .insert((
+                            ::std::borrow::ToOwned::to_owned(midiserde_key),
+                            ::core::option::Option::None,
+                        ));
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(midiserde_slot1),
+                    )
+                }
+            }
+        }
+    }
+    impl<'midiserde_a> ::midiserde::protocol::de::Map for MidiserdeRead<'midiserde_a> {
+        fn key(
+            &mut self,
+            midiserde_key: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            self.midiserde_flush()?;
+            self.midiserde_keys(midiserde_key)
+        }
+        fn finish(&mut self) -> ::midiserde::protocol::Result<()> {
+            self.midiserde_flush()?;
+            *self.midiserde_out = ::core::option::Option::Some(StorageDeviceConstraint {
+                firmware_version: self.firmware_version.take().flatten(),
+                firmware_version_match: self.firmware_version_match.take().flatten(),
+                driver_name: self.driver_name.take().flatten(),
+                driver_version: self.driver_version.take().flatten(),
+                supported_features: self.supported_features.take().flatten(),
+                additional_properties_: ::core::mem::take(
+                    &mut self.additional_properties_,
+                ),
+            });
+            ::core::result::Result::Ok(())
+        }
+    }
+    fn midiserde_reserved(
+        midiserde_key1: &::core::primitive::str,
+    ) -> ::core::primitive::bool {
+        const KEYS: &[&::core::primitive::str] = &[
+            "driver_name",
+            "driver_version",
+            "firmware_version",
+            "firmware_version_match",
+            "supported_features",
+        ];
+        KEYS.binary_search(&midiserde_key1).is_ok()
+    }
+    struct MidiserdeMap<'midiserde_b> {
+        midiserde_data: &'midiserde_b StorageDeviceConstraint,
+        midiserde_step: ::core::primitive::usize,
+        midiserde_extra: ::std::collections::btree_map::Iter<
+            'midiserde_b,
+            ::std::string::String,
+            ::midiserde::json::Value,
+        >,
+    }
+    impl<'midiserde_b> MidiserdeMap<'midiserde_b> {
+        fn midiserde_ready(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::primitive::bool {
+            match midiserde_index {
+                0usize => self.midiserde_data.firmware_version.is_some(),
+                1usize => self.midiserde_data.firmware_version_match.is_some(),
+                2usize => self.midiserde_data.driver_name.is_some(),
+                3usize => self.midiserde_data.driver_version.is_some(),
+                4usize => self.midiserde_data.supported_features.is_some(),
+                _ => false,
+            }
+        }
+        fn midiserde_steps(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::option::Option<
+            (::std::borrow::Cow<'_, ::core::primitive::str>, &dyn ::midiserde::Serialize),
+        > {
+            match midiserde_index {
+                0usize => {
+                    if let ::core::option::Option::Some(ref midiserde_value5) = self
+                        .midiserde_data
+                        .firmware_version
+                    {
+                        ::core::option::Option::Some((
+                            ::std::borrow::Cow::Borrowed("firmware_version"),
+                            midiserde_value5,
+                        ))
+                    } else {
+                        ::core::option::Option::None
+                    }
+                }
+                1usize => {
+                    if let ::core::option::Option::Some(ref midiserde_value6) = self
+                        .midiserde_data
+                        .firmware_version_match
+                    {
+                        ::core::option::Option::Some((
+                            ::std::borrow::Cow::Borrowed("firmware_version_match"),
+                            midiserde_value6,
+                        ))
+                    } else {
+                        ::core::option::Option::None
+                    }
+                }
+                2usize => {
+                    if let ::core::option::Option::Some(ref midiserde_value7) = self
+                        .midiserde_data
+                        .driver_name
+                    {
+                        ::core::option::Option::Some((
+                            ::std::borrow::Cow::Borrowed("driver_name"),
+                            midiserde_value7,
+                        ))
+                    } else {
+                        ::core::option::Option::None
+                    }
+                }
+                3usize => {
+                    if let ::core::option::Option::Some(ref midiserde_value8) = self
+                        .midiserde_data
+                        .driver_version
+                    {
+                        ::core::option::Option::Some((
+                            ::std::borrow::Cow::Borrowed("driver_version"),
+                            midiserde_value8,
+                        ))
+                    } else {
+                        ::core::option::Option::None
+                    }
+                }
+                4usize => {
+                    if let ::core::option::Option::Some(ref midiserde_value9) = self
+                        .midiserde_data
+                        .supported_features
+                    {
+                        ::core::option::Option::Some((
+                            ::std::borrow::Cow::Borrowed("supported_features"),
+                            midiserde_value9,
+                        ))
+                    } else {
+                        ::core::option::Option::None
+                    }
+                }
+                _ => ::core::option::Option::None,
+            }
+        }
+    }
+    impl<'midiserde_b> ::midiserde::protocol::ser::Map for MidiserdeMap<'midiserde_b> {
+        fn next(
+            &mut self,
+        ) -> ::core::option::Option<
+            (::std::borrow::Cow<'_, ::core::primitive::str>, &dyn ::midiserde::Serialize),
+        > {
+            loop {
+                let midiserde_index = self.midiserde_step;
+                if midiserde_index >= 5usize {
+                    break;
+                }
+                self.midiserde_step = midiserde_index + 1;
+                if self.midiserde_ready(midiserde_index) {
+                    return self.midiserde_steps(midiserde_index);
+                }
+            }
+            for (midiserde_k1, midiserde_v) in ::core::iter::Iterator::by_ref(
+                &mut self.midiserde_extra,
+            ) {
+                if !midiserde_reserved(midiserde_k1) {
+                    return ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed(midiserde_k1),
+                        midiserde_v,
+                    ));
+                }
+            }
+            ::core::option::Option::None
+        }
+    }
+    impl ::midiserde::Serialize for StorageDeviceConstraint {
+        fn begin(&self) -> ::midiserde::protocol::ser::Fragment<'_> {
+            ::midiserde::protocol::ser::Fragment::Map(
+                ::std::boxed::Box::new(MidiserdeMap {
+                    midiserde_data: self,
+                    midiserde_step: 0,
+                    midiserde_extra: self.additional_properties_.iter(),
+                }),
+            )
+        }
+    }
+};
+
+/// The Esx.Settings.Clusters.Software.Reports.StorageDeviceInfo schema contains properties describing a storage device.
+///
+/// This schema was added in __vSphere API 7.0.2.1__.
+#[derive(Debug)]
+pub struct StorageDeviceInfo {
+    /// Storage device model
+    ///
+    /// This property was added in __vSphere API 7.0.2.1__.
+    pub model: String,
+    /// Storage device vendor
+    ///
+    /// This property was added in __vSphere API 7.0.2.1__.
+    pub vendor: String,
+    /// Hardware part number of the storage device
+    ///
+    /// This property was added in __vSphere API 7.0.2.1__.
+    ///
+    /// This property will be unest if part number information is not available for the storage device.
+    pub part_number: Option<String>,
+    /// Capacity of the storage device in bytes
+    ///
+    /// This property was added in __vSphere API 7.0.2.1__.
+    pub capacity: i64,
+    /// Additional properties not defined in the schema.
+    pub additional_properties_: ::std::collections::BTreeMap<String, midiserde::json::Value>,
+}
+
+// Generated by midiserde_codegen 0.2.0.
+// Minimum runtime: midiserde 0.2.0.
+// direction: both; unknown_fields: capture
+const _: () = {
+    ::midiserde::protocol::make_place!(MidiserdePlace);
+    impl ::midiserde::Deserialize for StorageDeviceInfo {
+        fn begin(
+            midiserde_out: &mut ::core::option::Option<Self>,
+        ) -> &mut dyn ::midiserde::protocol::de::Visitor {
+            MidiserdePlace::new(midiserde_out)
+        }
+    }
+    impl ::midiserde::protocol::de::Visitor for MidiserdePlace<StorageDeviceInfo> {
+        fn map(
+            &mut self,
+        ) -> ::midiserde::protocol::Result<
+            ::std::boxed::Box<dyn ::midiserde::protocol::de::Map + '_>,
+        > {
+            ::core::result::Result::Ok(
+                ::std::boxed::Box::new(MidiserdeRead {
+                    midiserde_out: &mut self.out,
+                    model: ::core::option::Option::None,
+                    vendor: ::core::option::Option::None,
+                    part_number: ::core::option::Option::None,
+                    capacity: ::core::option::Option::None,
+                    additional_properties_: ::std::collections::BTreeMap::new(),
+                    midiserde_pending: ::core::option::Option::None,
+                }),
+            )
+        }
+    }
+    struct MidiserdeRead<'midiserde_a> {
+        midiserde_out: &'midiserde_a mut ::core::option::Option<StorageDeviceInfo>,
+        model: ::core::option::Option<String>,
+        vendor: ::core::option::Option<String>,
+        part_number: ::core::option::Option<::core::option::Option<String>>,
+        capacity: ::core::option::Option<i64>,
+        additional_properties_: ::std::collections::BTreeMap<
+            ::std::string::String,
+            ::midiserde::json::Value,
+        >,
+        midiserde_pending: ::core::option::Option<
+            (::std::string::String, ::core::option::Option<::midiserde::json::Value>),
+        >,
+    }
+    impl<'midiserde_a> MidiserdeRead<'midiserde_a> {
+        fn midiserde_flush(&mut self) -> ::midiserde::protocol::Result<()> {
+            if let ::core::option::Option::Some((midiserde_k, midiserde_slot)) = self
+                .midiserde_pending
+                .take()
+            {
+                self.additional_properties_
+                    .insert(
+                        midiserde_k,
+                        midiserde_slot.ok_or(::midiserde::protocol::Error)?,
+                    );
+            }
+            ::core::result::Result::Ok(())
+        }
+        fn midiserde_keys(
+            &mut self,
+            midiserde_key: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            match midiserde_key {
+                "model" if self.model.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.model),
+                    )
+                }
+                "model" => ::core::result::Result::Err(::midiserde::protocol::Error),
+                "vendor" if self.vendor.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.vendor),
+                    )
+                }
+                "vendor" => ::core::result::Result::Err(::midiserde::protocol::Error),
+                "part_number" if self.part_number.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.part_number),
+                    )
+                }
+                "part_number" => {
+                    ::core::result::Result::Err(::midiserde::protocol::Error)
+                }
+                "capacity" if self.capacity.is_none() => {
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(&mut self.capacity),
+                    )
+                }
+                "capacity" => ::core::result::Result::Err(::midiserde::protocol::Error),
+                _ => {
+                    let (_, midiserde_slot1) = self
+                        .midiserde_pending
+                        .insert((
+                            ::std::borrow::ToOwned::to_owned(midiserde_key),
+                            ::core::option::Option::None,
+                        ));
+                    ::core::result::Result::Ok(
+                        ::midiserde::Deserialize::begin(midiserde_slot1),
+                    )
+                }
+            }
+        }
+    }
+    impl<'midiserde_a> ::midiserde::protocol::de::Map for MidiserdeRead<'midiserde_a> {
+        fn key(
+            &mut self,
+            midiserde_key: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<&mut dyn ::midiserde::protocol::de::Visitor> {
+            self.midiserde_flush()?;
+            self.midiserde_keys(midiserde_key)
+        }
+        fn finish(&mut self) -> ::midiserde::protocol::Result<()> {
+            self.midiserde_flush()?;
+            *self.midiserde_out = ::core::option::Option::Some(StorageDeviceInfo {
+                model: self.model.take().ok_or(::midiserde::protocol::Error)?,
+                vendor: self.vendor.take().ok_or(::midiserde::protocol::Error)?,
+                part_number: self.part_number.take().flatten(),
+                capacity: self.capacity.take().ok_or(::midiserde::protocol::Error)?,
+                additional_properties_: ::core::mem::take(
+                    &mut self.additional_properties_,
+                ),
+            });
+            ::core::result::Result::Ok(())
+        }
+    }
+    fn midiserde_reserved(
+        midiserde_key1: &::core::primitive::str,
+    ) -> ::core::primitive::bool {
+        const KEYS: &[&::core::primitive::str] = &[
+            "capacity",
+            "model",
+            "part_number",
+            "vendor",
+        ];
+        KEYS.binary_search(&midiserde_key1).is_ok()
+    }
+    struct MidiserdeMap<'midiserde_b> {
+        midiserde_data: &'midiserde_b StorageDeviceInfo,
+        midiserde_step: ::core::primitive::usize,
+        midiserde_extra: ::std::collections::btree_map::Iter<
+            'midiserde_b,
+            ::std::string::String,
+            ::midiserde::json::Value,
+        >,
+    }
+    impl<'midiserde_b> MidiserdeMap<'midiserde_b> {
+        fn midiserde_ready(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::primitive::bool {
+            match midiserde_index {
+                0usize => true,
+                1usize => true,
+                2usize => self.midiserde_data.part_number.is_some(),
+                3usize => true,
+                _ => false,
+            }
+        }
+        fn midiserde_steps(
+            &self,
+            midiserde_index: ::core::primitive::usize,
+        ) -> ::core::option::Option<
+            (::std::borrow::Cow<'_, ::core::primitive::str>, &dyn ::midiserde::Serialize),
+        > {
+            match midiserde_index {
+                0usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("model"),
+                        &self.midiserde_data.model,
+                    ))
+                }
+                1usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("vendor"),
+                        &self.midiserde_data.vendor,
+                    ))
+                }
+                2usize => {
+                    if let ::core::option::Option::Some(ref midiserde_value4) = self
+                        .midiserde_data
+                        .part_number
+                    {
+                        ::core::option::Option::Some((
+                            ::std::borrow::Cow::Borrowed("part_number"),
+                            midiserde_value4,
+                        ))
+                    } else {
+                        ::core::option::Option::None
+                    }
+                }
+                3usize => {
+                    ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed("capacity"),
+                        &self.midiserde_data.capacity,
+                    ))
+                }
+                _ => ::core::option::Option::None,
+            }
+        }
+    }
+    impl<'midiserde_b> ::midiserde::protocol::ser::Map for MidiserdeMap<'midiserde_b> {
+        fn next(
+            &mut self,
+        ) -> ::core::option::Option<
+            (::std::borrow::Cow<'_, ::core::primitive::str>, &dyn ::midiserde::Serialize),
+        > {
+            loop {
+                let midiserde_index = self.midiserde_step;
+                if midiserde_index >= 4usize {
+                    break;
+                }
+                self.midiserde_step = midiserde_index + 1;
+                if self.midiserde_ready(midiserde_index) {
+                    return self.midiserde_steps(midiserde_index);
+                }
+            }
+            for (midiserde_k1, midiserde_v) in ::core::iter::Iterator::by_ref(
+                &mut self.midiserde_extra,
+            ) {
+                if !midiserde_reserved(midiserde_k1) {
+                    return ::core::option::Option::Some((
+                        ::std::borrow::Cow::Borrowed(midiserde_k1),
+                        midiserde_v,
+                    ));
+                }
+            }
+            ::core::option::Option::None
+        }
+    }
+    impl ::midiserde::Serialize for StorageDeviceInfo {
+        fn begin(&self) -> ::midiserde::protocol::ser::Fragment<'_> {
+            ::midiserde::protocol::ser::Fragment::Map(
+                ::std::boxed::Box::new(MidiserdeMap {
+                    midiserde_data: self,
+                    midiserde_step: 0,
+                    midiserde_extra: self.additional_properties_.iter(),
+                }),
+            )
+        }
+    }
+};
+
+impl StorageDeviceInfo {
+    /// Sets the required fields. Optional fields are unset.
+    pub fn new(
+        model: impl Into<String>,
+        vendor: impl Into<String>,
+        capacity: i64,
+    ) -> Self {
+        Self {
+            model: model.into(),
+            vendor: vendor.into(),
+            part_number: None,
+            capacity,
+            additional_properties_: ::std::collections::BTreeMap::new(),
+        }
+    }
+}
+

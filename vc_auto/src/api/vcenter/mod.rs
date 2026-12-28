@@ -1,0 +1,55 @@
+// vcenter module
+// Auto-generated from the vCenter OpenAPI specification
+
+pub mod authentication;
+pub mod authorization;
+pub mod capacity;
+pub mod certificate_management;
+pub mod cluster;
+pub mod compute;
+pub mod confidential_computing;
+pub mod consumption_domains;
+pub mod content;
+pub mod credential;
+pub mod crypto;
+pub mod crypto_manager;
+pub mod datacenter;
+pub mod datastore;
+pub mod deployment;
+pub mod environment_browser;
+pub mod evc_mode;
+pub mod evc_modes;
+pub mod folder;
+pub mod foundation_load_balancers;
+pub mod guest;
+pub mod host;
+pub mod identity;
+pub mod inventory;
+pub mod iso;
+pub mod lcm;
+pub mod namespace_management;
+pub mod namespaces;
+pub mod network;
+pub mod ovf;
+pub mod ovfs;
+pub mod phm;
+pub mod registered_tokens;
+pub mod resource_pool;
+pub mod services;
+pub mod storage;
+pub mod system;
+pub mod system_config;
+pub mod tagging;
+pub mod tokenservice;
+pub mod topology;
+pub mod trusted_infrastructure;
+pub mod utilization;
+pub mod vcha;
+pub mod vm;
+pub mod vm_template;
+
+pub mod data_;
+pub use data_::*;
+
+pub mod api_;
+pub use api_::*;

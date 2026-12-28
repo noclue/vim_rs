@@ -142,7 +142,7 @@ The programs [`tagging`, `content_library`, `library_item`, `config_target`, `vm
 
 ## Working on this crate
 
-`src/api` is generated and not in git. Create it before you build from a checkout:
+`src/api` is generated. Don't edit it by hand. Change the generator in `vc_auto_build`, then run it and commit the result:
 
 ```bash
 cd vc_auto_build

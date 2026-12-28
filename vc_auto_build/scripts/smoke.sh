@@ -13,8 +13,5 @@ cd "$GEN"
 "$CARGO" run --locked -- --spec data/vcenter.json --out ../vc_auto --check
 
 cd "$CONSUMER"
-if [ ! -f Cargo.lock ]; then
-    "$CARGO" generate-lockfile
-fi
 "$CARGO" test --locked
 "$CARGO" test --locked --all-features

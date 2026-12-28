@@ -909,7 +909,7 @@ One order, one review, one local commit, with all tests passing. Start the next 
   - `vc_core`: short. Point to the other two, and describe custom transports.
   - Migration guide: from the table in §9, with code before and after.
   - `REPOSITORY.md` and `CLAUDE.md`: the new crates, their commands and features.
-- **Done as** `readme_tests`, a crate that compiles the Rust blocks of the four READMEs and of the migration guide. CI leaves out the blocks that use `vc_auto`, because its bindings aren't in git.
+- **Done as** `readme_tests`, a crate that compiles the Rust blocks of the four READMEs and of the migration guide.
 - **Done when:** the code in all four READMEs compiles in a test. `vim_rs` has `doctest = false` because of the size of the generated docs, so its README needs a small doc-test crate next to it. Every public item of §4 to §8 has rustdoc. `cargo doc` gives no warnings about broken links in hand-written code.
 
 ## 11. Live checks for the owner

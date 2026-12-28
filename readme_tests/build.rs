@@ -37,7 +37,6 @@ let query: PreparedQuery = some();
 let watermark: SampleWatermark = some();
 let device: Box<dyn VirtualDeviceTrait> = some();
 let device_changes: Vec<Box<dyn VirtualDeviceConfigSpecTrait>> = some();
-#[cfg(feature = "vc_auto")]
 let auto: vc_auto::Client = some();
 "#;
 
@@ -74,9 +73,6 @@ fn add(out: &mut String, document: &str, line: usize, code: &str) {
         .chars()
         .map(|c| if c.is_ascii_alphanumeric() { c } else { '_' })
         .collect();
-    if code.contains("vc_auto::") || code.contains("&auto") {
-        writeln!(out, "#[cfg(feature = \"vc_auto\")]").unwrap();
-    }
     // The name leads from a compiler error to the document and line.
     writeln!(out, "mod {name}_line_{line} {{").unwrap();
     if code.contains("fn main()") {
