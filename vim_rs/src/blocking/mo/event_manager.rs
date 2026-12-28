@@ -131,6 +131,18 @@ impl EventManager {
     /// This task can either be one returned from a vSphere API operation or
     /// an extension task created by calling *TaskManager.CreateTask*.
     /// 
+    /// **Audit-record posting** requires the additional
+    /// <code>Global.SetAuditId</code> privilege. A caller is treated as
+    /// posting an audit record (and the additional privilege is enforced)
+    /// when either of the following is true:
+    /// - *Event.auditId* is supplied on the event.
+    /// - The event type is registered in the server's audit-id mapping
+    ///   (see *EventManager#auditMappings*); for these types the
+    ///   server populates *Event.auditId* automatically.
+    ///   
+    /// Callers that hold only <code>Global.LogEvent</code> may continue to
+    /// post non-audit events without an explicit auditId.
+    /// 
     /// ***Required privileges:*** Global.LogEvent
     ///
     /// ## Parameters:
@@ -148,6 +160,10 @@ impl EventManager {
     ///   *EntityEventArgument* fields
     /// - an invalid severity value is passed in an *EventEx*.
     ///   
+    /// ***NoPermission***: if the caller supplies an explicit
+    /// *Event.auditId* or posts an audit-mapped event type without
+    /// holding <code>Global.SetAuditId</code> on the root folder.
+    /// 
     /// ***InvalidEvent***: no longer thrown by this API
     #[inline]
     pub fn post_event(&self, event_to_post: &crate::types::structs::Event, task_info: Option<&crate::types::structs::TaskInfo>) -> Result<()> {

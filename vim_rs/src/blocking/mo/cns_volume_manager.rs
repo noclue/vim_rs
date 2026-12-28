@@ -350,6 +350,43 @@ impl CnsVolumeManager {
         let result: crate::types::structs::ManagedObjectReference = crate::core::client::unmarshal(self.client.transport(), &bytes)?;
         Ok(result)
     }
+    /// This api allows user to delete all snapshots of a particular block volume.
+    /// 
+    /// It returns a task
+    /// whose result type is *CnsSnapshotDeleteAllResult*
+    ///
+    /// ## Parameters:
+    ///
+    /// ### volume_id
+    /// target volume where user wants to delete all its snapshots.
+    ///
+    /// ## Returns:
+    ///
+    /// *Task* to track the progress and overall state of this
+    /// operation.
+    /// 
+    /// Refers instance of *Task*.
+    ///
+    /// ## Errors:
+    ///
+    /// ***InvalidArgument***: if:
+    /// - The volume ID in the input spec is empty or malformed
+    /// - The volume specified is not a block volume.
+    ///   
+    /// ***NotFound***: if the volume specified does not exist on the system.
+    /// 
+    /// ***CnsFault***: for all other failure scenarios.
+    ///   
+    /// Following privileges will be required on specified entities, to perform
+    /// this operation:
+    /// - Datastore.FileManagement on the volume's datastore
+    #[inline]
+    pub fn cns_delete_all_snapshots(&self, volume_id: &crate::types::structs::CnsVolumeId) -> Result<crate::types::structs::ManagedObjectReference> {
+        let input = crate::mo::cns_volume_manager::CnsDeleteAllSnapshotsRequestType {volume_id, };
+        let bytes = self.client.invoke("vsan", "CnsVolumeManager", &self.mo_id, "CnsDeleteAllSnapshots", Some(&input))?;
+        let result: crate::types::structs::ManagedObjectReference = crate::core::client::unmarshal(self.client.transport(), &bytes)?;
+        Ok(result)
+    }
     /// Delete snapshots with given volumeIds and snapshotIds.
     /// 
     ///   

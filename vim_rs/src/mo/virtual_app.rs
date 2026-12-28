@@ -560,7 +560,7 @@ impl VirtualApp {
     /// 
     /// The virtual machines (or sub vApps) will be started in the order
     /// specified in the vApp configuration. If the vApp is suspended
-    /// (@see vim.VirtualApp.Summary#suspended), all suspended virtual machines
+    /// *VirtualAppSummary.suspended*, all suspended virtual machines
     /// will be powered-on based on the defined start-up order.
     /// 
     /// While a vApp is starting, all power operations performed on sub entities are

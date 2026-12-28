@@ -205,6 +205,7 @@ impl VirtualMachineProvisioningChecker {
     /// against, otherwise each connected host in the cluster that is
     /// not in maintenance mode represented by the target pool is tested
     /// as a target host.
+    /// Note that `spec.skipExtensionCompatibilityChecks` is ignored.
     ///
     /// ### test_type
     /// The set of tests to run. If this argument is not set, all

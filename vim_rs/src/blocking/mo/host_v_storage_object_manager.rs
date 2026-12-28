@@ -333,6 +333,8 @@ impl HostVStorageObjectManager {
     /// The datastore where the source virtual storage object
     /// is located.
     /// 
+    /// ***Required privileges:*** Datastore.FileManagement
+    /// 
     /// Refers instance of *Datastore*.
     ///
     /// ### description
@@ -368,6 +370,53 @@ impl HostVStorageObjectManager {
     pub fn v_storage_object_create_snapshot_ex_task(&self, id: &crate::types::structs::Id, datastore: &crate::types::structs::ManagedObjectReference, description: &str, snapshot_id: Option<&crate::types::structs::Id>) -> Result<crate::types::structs::ManagedObjectReference> {
         let input = crate::mo::host_v_storage_object_manager::VStorageObjectCreateSnapshotExRequestType {id, datastore, description, snapshot_id, };
         let bytes = self.client.invoke("", "HostVStorageObjectManager", &self.mo_id, "VStorageObjectCreateSnapshotEx_Task", Some(&input))?;
+        let result: crate::types::structs::ManagedObjectReference = crate::core::client::unmarshal(self.client.transport(), &bytes)?;
+        Ok(result)
+    }
+    /// Delete all snapshots of a VStorageObject.
+    /// 
+    /// Requires Datastore.FileManagement privilege.
+    /// 
+    /// ***Since:*** vSphere API Release 9.1.2.0
+    /// 
+    /// ***Required privileges:*** System.View
+    ///
+    /// ## Parameters:
+    ///
+    /// ### id
+    /// The ID of the virtual storage object.
+    ///
+    /// ### datastore
+    /// The datastore where the virtual storage object is
+    /// located.
+    /// 
+    /// ***Required privileges:*** Datastore.FileManagement
+    /// 
+    /// Refers instance of *Datastore*.
+    ///
+    /// ### delete_only_vanilla_disks
+    /// If set to true, then deleteAllSnapshots task will
+    /// try to consolidate only vanilla disk chain.
+    ///
+    /// ## Returns:
+    ///
+    /// Refers instance of *Task*.
+    ///
+    /// ## Errors:
+    ///
+    /// ***FileFault***: If an error occurs while deleting any snapshot of the
+    /// virtual storage object.
+    /// 
+    /// ***InvalidDatastore***: If the operation cannot be performed on the
+    /// specified datastore.
+    /// 
+    /// ***InvalidState***: If the operation cannot be performed on the disk.
+    /// 
+    /// ***NotFound***: If specified virtual storage object cannot be found.
+    #[inline]
+    pub fn v_storage_object_delete_all_snapshots_task(&self, id: &crate::types::structs::Id, datastore: &crate::types::structs::ManagedObjectReference, delete_only_vanilla_disks: Option<bool>) -> Result<crate::types::structs::ManagedObjectReference> {
+        let input = crate::mo::host_v_storage_object_manager::VStorageObjectDeleteAllSnapshotsRequestType {id, datastore, delete_only_vanilla_disks, };
+        let bytes = self.client.invoke("", "HostVStorageObjectManager", &self.mo_id, "VStorageObjectDeleteAllSnapshots_Task", Some(&input))?;
         let result: crate::types::structs::ManagedObjectReference = crate::core::client::unmarshal(self.client.transport(), &bytes)?;
         Ok(result)
     }
@@ -428,6 +477,8 @@ impl HostVStorageObjectManager {
     /// The datastore where the source virtual storage object
     /// is located.
     /// 
+    /// ***Required privileges:*** Datastore.FileManagement
+    /// 
     /// Refers instance of *Datastore*.
     ///
     /// ### snapshot_id
@@ -460,6 +511,8 @@ impl HostVStorageObjectManager {
     /// Requires Datastore.FileManagement privilege.
     /// 
     /// ***Since:*** vSphere API Release 9.0.0.0
+    /// 
+    /// ***Required privileges:*** System.View
     ///
     /// ## Parameters:
     ///
@@ -469,6 +522,8 @@ impl HostVStorageObjectManager {
     /// ### datastore
     /// The datastore where the source virtual storage object
     /// is located.
+    /// 
+    /// ***Required privileges:*** Datastore.FileManagement
     /// 
     /// Refers instance of *Datastore*.
     ///
@@ -682,6 +737,8 @@ impl HostVStorageObjectManager {
     /// \- A thin-provisioned disk will always be extended as a thin-provisioned
     /// disk.
     /// 
+    /// Requires Datastore.FileManagement privilege.
+    /// 
     /// ***Since:*** vSphere API Release 8.0.2.0
     /// 
     /// ***Required privileges:*** System.View
@@ -693,6 +750,8 @@ impl HostVStorageObjectManager {
     ///
     /// ### datastore
     /// The datastore where the virtual disk is located.
+    /// 
+    /// ***Required privileges:*** Datastore.FileManagement
     /// 
     /// Refers instance of *Datastore*.
     ///
@@ -1034,6 +1093,8 @@ impl HostVStorageObjectManager {
     }
     /// Rename a virtual storage object.
     /// 
+    /// Requires Datastore.FileManagement privilege.
+    /// 
     /// ***Since:*** vSphere API Release 8.0.2.0
     /// 
     /// ***Required privileges:*** System.View
@@ -1046,6 +1107,8 @@ impl HostVStorageObjectManager {
     /// ### datastore
     /// The datastore where the virtual storage object is
     /// located.
+    /// 
+    /// ***Required privileges:*** Datastore.FileManagement
     /// 
     /// Refers instance of *Datastore*.
     ///
@@ -1390,6 +1453,8 @@ impl HostVStorageObjectManager {
     /// The datastore where the source virtual storage object
     /// is located.
     /// 
+    /// ***Required privileges:*** Datastore.FileManagement
+    /// 
     /// Refers instance of *Datastore*.
     ///
     /// ### snapshot_id
@@ -1544,6 +1609,8 @@ impl HostVStorageObjectManager {
         Ok(result)
     }
     /// Convert FCD disk to legacy disk.
+    /// 
+    /// Requires Datastore.FileManagement privilege.
     /// 
     /// ***Since:*** vSphere API Release 9.1.0.0
     ///

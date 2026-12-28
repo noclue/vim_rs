@@ -2580,7 +2580,9 @@ pub enum HostStandbyModeEnum {
 /// List of supported algorithms for checksum calculation.
 /// 
 /// Possible values:
-/// - `sha1`
+/// - `sha1`: 
+///   
+///   Deprecated as of VCF 9.2, use *sha256* instead.
 /// - `sha256`
 #[derive(Clone, PartialEq, Eq, Hash)]
 pub enum HttpNfcLeaseManifestEntryChecksumTypeEnum {
@@ -5606,6 +5608,8 @@ pub enum VsanCapabilityType90Enum {
 /// - `vsan2compressionconfig`
 /// - `fileservicefds`
 /// - `vsancyberrecovery`
+/// - `cnsDeleteAllSnapshots`
+/// - `cnsbatchrelocate`
 #[derive(Clone, PartialEq, Eq, Hash)]
 pub enum VsanCapabilityType91Enum {
     Vsanhcimeshdit,
@@ -5624,6 +5628,8 @@ pub enum VsanCapabilityType91Enum {
     Vsan2Compressionconfig,
     Fileservicefds,
     Vsancyberrecovery,
+    CnsDeleteAllSnapshots,
+    Cnsbatchrelocate,
     /// This variant handles values not known at compile time.
     Other_(String),
 }
@@ -6329,6 +6335,8 @@ pub enum MetricTypeEnum {
 /// - `COMPLIANCE_STATUS`: Select *CnsVolume.complianceStatus*
 /// - `DATASTORE_ACCESSIBILITY_STATUS`: Select *CnsVolume.datastoreAccessibilityStatus*
 /// - `HEALTH_STATUS`
+/// - `RELOCATION_STATUS`
+/// - `ATTACHMENT_STATUS`
 /// - `QuerySelectionNameType_Unknown`: represent the value when the lower version client cannot recognize the enum value
 #[derive(Clone, PartialEq, Eq, Hash)]
 pub enum QuerySelectionNameTypeEnum {
@@ -6341,6 +6349,8 @@ pub enum QuerySelectionNameTypeEnum {
     ComplianceStatus,
     DatastoreAccessibilityStatus,
     HealthStatus,
+    RelocationStatus,
+    AttachmentStatus,
     QuerySelectionNameTypeUnknown,
     /// This variant handles values not known at compile time.
     Other_(String),
@@ -6371,6 +6381,21 @@ pub enum CnsSyncVolumeModeEnum {
 pub enum CnsUnregisterTargetVolumeTypeEnum {
     Fcd,
     LegacyDisk,
+    /// This variant handles values not known at compile time.
+    Other_(String),
+}
+
+/// Enumerates whether a container volume is attached to a VM.
+/// 
+/// Possible values:
+/// - `ATTACHED`: The volume is attached to a VM.
+/// - `DETACHED`: The volume is not attached to any VM.
+/// - `VolumeAttachmentStatus_Unknown`: represent the value when the older version client cannot recognize the enum value.
+#[derive(Clone, PartialEq, Eq, Hash)]
+pub enum CnsVolumeAttachmentStatusEnum {
+    Attached,
+    Detached,
+    VolumeAttachmentStatusUnknown,
     /// This variant handles values not known at compile time.
     Other_(String),
 }
@@ -6412,6 +6437,23 @@ pub enum CnsVolumeBackingTypeEnum {
     RawDiskMappingVer1BackingInfo,
     SeSparseBackingInfo,
     LocalPMemBackingInfo,
+    /// This variant handles values not known at compile time.
+    Other_(String),
+}
+
+/// Enumerates relocation status for a container volume.
+/// 
+/// Possible values:
+/// - `NONE`: The volume is not undergoing relocation.
+/// - `IN_RELOCATION`: The volume is currently being relocated.
+/// - `PENDING_RELOCATION`: The volume is queued in the batch relocation pipeline and will be relocated later.
+/// - `VolumeRelocationStatus_Unknown`: represent the value when the older version client cannot recognize the enum value.
+#[derive(Clone, PartialEq, Eq, Hash)]
+pub enum CnsVolumeRelocationStatusEnum {
+    None,
+    InRelocation,
+    PendingRelocation,
+    VolumeRelocationStatusUnknown,
     /// This variant handles values not known at compile time.
     Other_(String),
 }
@@ -11795,9 +11837,11 @@ pub enum VirtualMachineCertThumbprintHashAlgorithmEnum {
 ///   
 ///   The virtual machine clone
 ///   will not have access to the original virtual machine's TPM secrets.
-///   If the virtual TPM operates in read-only mode (
-///   VirtualTPM#readOnly}), the clone virtual machine will be configured
-///   with a regularly operating (non read-only) virtual TPM.
+///   
+///   If the virtual TPM operates in read-only mode
+///   (*vim.vm.device.VirtualTPM#readOnly*), the clone virtual machine
+///   will be configured with a regularly operating (non read-only) virtual
+///   TPM.
 /// 
 /// ***Since:*** vSphere API Release 8.0.0.1
 #[derive(Clone, PartialEq, Eq, Hash)]
@@ -12036,6 +12080,43 @@ pub enum VirtualMachineDeviceRuntimeInfoVirtualEthernetCardRuntimeStateVmDirectP
     VmNptRuntimeError,
     VmNptOutOfIntrVector,
     VmNptVmciActive,
+    /// This variant handles values not known at compile time.
+    Other_(String),
+}
+
+/// The set of *VirtualMachineExtensionCompatibilityConstraint.constraintKind* values defined in this release.
+/// 
+/// Possible values:
+/// - `INVARIANT`: The constrained property must not change from the virtual machine's
+///   current value.
+///   
+/// ***Since:*** vSphere API Release 9.1.2.0
+#[derive(Clone, PartialEq, Eq, Hash)]
+pub enum VirtualMachineExtensionCompatibilityConstraintKindEnum {
+    Invariant,
+    /// This variant handles values not known at compile time.
+    Other_(String),
+}
+
+/// The set of *VirtualMachineExtensionCompatibilityConstraint.constraintType* values defined in this release.
+/// 
+/// Possible values:
+/// - `SERVICE`: The virtual machine's vCenter service (cross-vCenter move).
+/// - `FOLDER`: The virtual machine's folder.
+/// - `POOL`: The virtual machine's resource pool.
+/// - `VM_STORAGE_POLICY`: The virtual machine-level storage policy.
+/// - `DISK_STORAGE_POLICY`: Per-disk storage policies.
+/// - `DEVICE`: Virtual device configuration (for example, device backings).
+///   
+/// ***Since:*** vSphere API Release 9.1.2.0
+#[derive(Clone, PartialEq, Eq, Hash)]
+pub enum VirtualMachineExtensionCompatibilityConstraintTypeEnum {
+    Service,
+    Folder,
+    Pool,
+    VmStoragePolicy,
+    DiskStoragePolicy,
+    Device,
     /// This variant handles values not known at compile time.
     Other_(String),
 }
@@ -13582,6 +13663,21 @@ pub enum VirtualMachineWindowsQuiesceSpecVssBackupContextEnum {
 /// The types of tests which can requested by any of the methods in either
 /// *VirtualMachineCompatibilityChecker* or *VirtualMachineProvisioningChecker*.
 /// 
+/// Only *extensionTests* evaluates extension-registered compatibility
+/// constraints, even if a constraint conceptually belongs to another test type. For
+/// example, a constraint whose *VirtualMachineExtensionCompatibilityConstraintType_enum*
+/// is `POOL` is not evaluated as part of *resourcePoolTests*; it is only
+/// evaluated when *extensionTests* is included.
+/// 
+/// *extensionTests*, in turn, is not scoped to a single domain: requesting it
+/// evaluates every constraint registered on the virtual machine, regardless of
+/// *VirtualMachineExtensionCompatibilityConstraintType_enum*. So there is no way
+/// to request "the complete, resource-pool-only picture" for a virtual machine with
+/// both a `POOL` constraint and, say, a `DEVICE` constraint: requesting
+/// only *resourcePoolTests* omits the `POOL` constraint, while adding
+/// *extensionTests* to also cover it pulls in the unrelated `DEVICE`
+/// constraint as well. The same applies to any other test type.
+/// 
 /// Possible values:
 /// - `sourceTests`: Tests that examine only the configuration
 ///   of the virtual machine and its current host; the destination
@@ -13607,6 +13703,11 @@ pub enum VirtualMachineWindowsQuiesceSpecVssBackupContextEnum {
 /// - `networkTests`: Tests that check that the
 ///   destination host or cluster can see the networks that the virtual
 ///   machine's virtual nic devices are going to be connected.
+/// - `extensionTests`: Tests that evaluate extension-registered compatibility constraints
+///   (see *VirtualMachineExtensionCompatibilityConstraint*) on virtual
+///   machines managed by an extension.
+///   
+///   ***Since:*** vSphere API Release 9.1.2.0
 #[derive(Clone, PartialEq, Eq, Hash)]
 pub enum CheckTestTypeEnum {
     SourceTests,
@@ -13614,6 +13715,7 @@ pub enum CheckTestTypeEnum {
     ResourcePoolTests,
     DatastoreTests,
     NetworkTests,
+    ExtensionTests,
     /// This variant handles values not known at compile time.
     Other_(String),
 }
@@ -31046,30 +31148,32 @@ impl AsRef<str> for VsanCapabilityType90Enum {
 static VSAN_CAPABILITY_TYPE_91_ENUM_MAP: phf::Map<&'static str, VsanCapabilityType91Enum> = ::phf::Map {
     key: 16287231350648472473,
     disps: &[
-        (1, 1),
+        (0, 3),
+        (0, 17),
+        (1, 13),
+        (1, 0),
+        (0, 12),
         (0, 6),
-        (0, 0),
-        (0, 0),
-        (0, 2),
-        (1, 1),
     ],
     entries: &[
-        ("vsanhcimeshdit", VsanCapabilityType91Enum::Vsanhcimeshdit),
-        ("vsan2globaldedupencryption", VsanCapabilityType91Enum::Vsan2Globaldedupencryption),
-        ("vsanvmdiskplacementxvc", VsanCapabilityType91Enum::Vsanvmdiskplacementxvc),
-        ("dataserviceprecheck", VsanCapabilityType91Enum::Dataserviceprecheck),
-        ("vsancyberrecovery", VsanCapabilityType91Enum::Vsancyberrecovery),
-        ("vsanhcimeshmixmode", VsanCapabilityType91Enum::Vsanhcimeshmixmode),
         ("perfsvcdhciv2", VsanCapabilityType91Enum::Perfsvcdhciv2),
-        ("vsaneffectivecapacity", VsanCapabilityType91Enum::Vsaneffectivecapacity),
-        ("immutablesnapshot", VsanCapabilityType91Enum::Immutablesnapshot),
-        ("vsanxvchcimeshscv2", VsanCapabilityType91Enum::Vsanxvchcimeshscv2),
-        ("vsan2compressionconfig", VsanCapabilityType91Enum::Vsan2Compressionconfig),
         ("fileservicefds", VsanCapabilityType91Enum::Fileservicefds),
-        ("vsanscclientv2", VsanCapabilityType91Enum::Vsanscclientv2),
         ("vsan2globaldedupv2", VsanCapabilityType91Enum::Vsan2Globaldedupv2),
-        ("vsansitemmandtakeover", VsanCapabilityType91Enum::Vsansitemmandtakeover),
+        ("vsanvmdiskplacementxvc", VsanCapabilityType91Enum::Vsanvmdiskplacementxvc),
+        ("cnsDeleteAllSnapshots", VsanCapabilityType91Enum::CnsDeleteAllSnapshots),
+        ("vsanhcimeshdit", VsanCapabilityType91Enum::Vsanhcimeshdit),
+        ("vsan2compressionconfig", VsanCapabilityType91Enum::Vsan2Compressionconfig),
+        ("cnsbatchrelocate", VsanCapabilityType91Enum::Cnsbatchrelocate),
+        ("vsaneffectivecapacity", VsanCapabilityType91Enum::Vsaneffectivecapacity),
+        ("vsan2globaldedupencryption", VsanCapabilityType91Enum::Vsan2Globaldedupencryption),
         ("automanagedraid", VsanCapabilityType91Enum::Automanagedraid),
+        ("vsancyberrecovery", VsanCapabilityType91Enum::Vsancyberrecovery),
+        ("immutablesnapshot", VsanCapabilityType91Enum::Immutablesnapshot),
+        ("vsanhcimeshmixmode", VsanCapabilityType91Enum::Vsanhcimeshmixmode),
+        ("vsansitemmandtakeover", VsanCapabilityType91Enum::Vsansitemmandtakeover),
+        ("dataserviceprecheck", VsanCapabilityType91Enum::Dataserviceprecheck),
+        ("vsanxvchcimeshscv2", VsanCapabilityType91Enum::Vsanxvchcimeshscv2),
+        ("vsanscclientv2", VsanCapabilityType91Enum::Vsanscclientv2),
     ],
 };
 
@@ -31092,6 +31196,8 @@ impl VsanCapabilityType91Enum {
             VsanCapabilityType91Enum::Vsan2Compressionconfig => "vsan2compressionconfig",
             VsanCapabilityType91Enum::Fileservicefds => "fileservicefds",
             VsanCapabilityType91Enum::Vsancyberrecovery => "vsancyberrecovery",
+            VsanCapabilityType91Enum::CnsDeleteAllSnapshots => "cnsDeleteAllSnapshots",
+            VsanCapabilityType91Enum::Cnsbatchrelocate => "cnsbatchrelocate",
             VsanCapabilityType91Enum::Other_(s) => s,
         }
     }
@@ -33242,22 +33348,24 @@ impl AsRef<str> for MetricTypeEnum {
 static QUERY_SELECTION_NAME_TYPE_ENUM_MAP: phf::Map<&'static str, QuerySelectionNameTypeEnum> = ::phf::Map {
     key: 16263683158343804936,
     disps: &[
-        (0, 1),
+        (1, 0),
+        (1, 0),
         (0, 0),
-        (0, 0),
-        (1, 9),
+        (5, 10),
     ],
     entries: &[
-        ("VOLUME_TYPE", QuerySelectionNameTypeEnum::VolumeType),
-        ("VOLUME_NAME", QuerySelectionNameTypeEnum::VolumeName),
         ("DATASTORE_ACCESSIBILITY_STATUS", QuerySelectionNameTypeEnum::DatastoreAccessibilityStatus),
-        ("BACKING_OBJECT_DETAILS", QuerySelectionNameTypeEnum::BackingObjectDetails),
-        ("VOLUME_METADATA", QuerySelectionNameTypeEnum::VolumeMetadata),
+        ("DATASTORE_URL", QuerySelectionNameTypeEnum::DatastoreUrl),
+        ("QuerySelectionNameType_Unknown", QuerySelectionNameTypeEnum::QuerySelectionNameTypeUnknown),
         ("HEALTH_STATUS", QuerySelectionNameTypeEnum::HealthStatus),
         ("POLICY_ID", QuerySelectionNameTypeEnum::PolicyId),
-        ("QuerySelectionNameType_Unknown", QuerySelectionNameTypeEnum::QuerySelectionNameTypeUnknown),
         ("COMPLIANCE_STATUS", QuerySelectionNameTypeEnum::ComplianceStatus),
-        ("DATASTORE_URL", QuerySelectionNameTypeEnum::DatastoreUrl),
+        ("ATTACHMENT_STATUS", QuerySelectionNameTypeEnum::AttachmentStatus),
+        ("VOLUME_NAME", QuerySelectionNameTypeEnum::VolumeName),
+        ("BACKING_OBJECT_DETAILS", QuerySelectionNameTypeEnum::BackingObjectDetails),
+        ("RELOCATION_STATUS", QuerySelectionNameTypeEnum::RelocationStatus),
+        ("VOLUME_METADATA", QuerySelectionNameTypeEnum::VolumeMetadata),
+        ("VOLUME_TYPE", QuerySelectionNameTypeEnum::VolumeType),
     ],
 };
 
@@ -33273,6 +33381,8 @@ impl QuerySelectionNameTypeEnum {
             QuerySelectionNameTypeEnum::ComplianceStatus => "COMPLIANCE_STATUS",
             QuerySelectionNameTypeEnum::DatastoreAccessibilityStatus => "DATASTORE_ACCESSIBILITY_STATUS",
             QuerySelectionNameTypeEnum::HealthStatus => "HEALTH_STATUS",
+            QuerySelectionNameTypeEnum::RelocationStatus => "RELOCATION_STATUS",
+            QuerySelectionNameTypeEnum::AttachmentStatus => "ATTACHMENT_STATUS",
             QuerySelectionNameTypeEnum::QuerySelectionNameTypeUnknown => "QuerySelectionNameType_Unknown",
             QuerySelectionNameTypeEnum::Other_(s) => s,
         }
@@ -33460,6 +33570,76 @@ impl AsRef<str> for CnsUnregisterTargetVolumeTypeEnum {
     }
 }
 
+static CNS_VOLUME_ATTACHMENT_STATUS_ENUM_MAP: phf::Map<&'static str, CnsVolumeAttachmentStatusEnum> = ::phf::Map {
+    key: 16287231350648472473,
+    disps: &[
+        (1, 0),
+    ],
+    entries: &[
+        ("DETACHED", CnsVolumeAttachmentStatusEnum::Detached),
+        ("VolumeAttachmentStatus_Unknown", CnsVolumeAttachmentStatusEnum::VolumeAttachmentStatusUnknown),
+        ("ATTACHED", CnsVolumeAttachmentStatusEnum::Attached),
+    ],
+};
+
+impl CnsVolumeAttachmentStatusEnum {
+    pub fn as_str(&self) -> &str {
+        match self {
+            CnsVolumeAttachmentStatusEnum::Attached => "ATTACHED",
+            CnsVolumeAttachmentStatusEnum::Detached => "DETACHED",
+            CnsVolumeAttachmentStatusEnum::VolumeAttachmentStatusUnknown => "VolumeAttachmentStatus_Unknown",
+            CnsVolumeAttachmentStatusEnum::Other_(s) => s,
+        }
+    }
+
+    pub fn from_str(s: &str) -> Self {
+        CNS_VOLUME_ATTACHMENT_STATUS_ENUM_MAP.get(s).cloned().unwrap_or_else(|| CnsVolumeAttachmentStatusEnum::Other_(s.to_string()))
+    }
+}
+
+impl miniserde::Serialize for CnsVolumeAttachmentStatusEnum {
+    fn begin(&self) -> miniserde::ser::Fragment<'_> {
+        miniserde::ser::Fragment::Str(std::borrow::Cow::Borrowed(self.as_str()))
+    }
+}
+
+impl miniserde::Deserialize for CnsVolumeAttachmentStatusEnum {
+    fn begin(out: &mut Option<Self>) -> &mut dyn miniserde::de::Visitor {
+        Place::new(out)
+    }
+}
+
+impl miniserde::de::Visitor for Place<CnsVolumeAttachmentStatusEnum> {
+    fn string(&mut self, s: &str) -> miniserde::Result<()> {
+        self.out = Some(CnsVolumeAttachmentStatusEnum::from_str(s));
+        Ok(())
+    }
+}
+
+impl std::fmt::Display for CnsVolumeAttachmentStatusEnum {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.as_str())
+    }
+}
+
+impl std::fmt::Debug for CnsVolumeAttachmentStatusEnum {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.as_str())
+    }
+}
+
+impl<'a> From<&'a CnsVolumeAttachmentStatusEnum> for &'a str {
+    fn from(value: &'a CnsVolumeAttachmentStatusEnum) -> Self {
+        value.as_str()
+    }
+}
+
+impl AsRef<str> for CnsVolumeAttachmentStatusEnum {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+
 static CNS_VOLUME_BACKING_TYPE_ENUM_MAP: phf::Map<&'static str, CnsVolumeBackingTypeEnum> = ::phf::Map {
     key: 16287231350648472473,
     disps: &[
@@ -33535,6 +33715,79 @@ impl<'a> From<&'a CnsVolumeBackingTypeEnum> for &'a str {
 }
 
 impl AsRef<str> for CnsVolumeBackingTypeEnum {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+
+static CNS_VOLUME_RELOCATION_STATUS_ENUM_MAP: phf::Map<&'static str, CnsVolumeRelocationStatusEnum> = ::phf::Map {
+    key: 16287231350648472473,
+    disps: &[
+        (0, 0),
+        (0, 3),
+    ],
+    entries: &[
+        ("IN_RELOCATION", CnsVolumeRelocationStatusEnum::InRelocation),
+        ("NONE", CnsVolumeRelocationStatusEnum::None),
+        ("VolumeRelocationStatus_Unknown", CnsVolumeRelocationStatusEnum::VolumeRelocationStatusUnknown),
+        ("PENDING_RELOCATION", CnsVolumeRelocationStatusEnum::PendingRelocation),
+    ],
+};
+
+impl CnsVolumeRelocationStatusEnum {
+    pub fn as_str(&self) -> &str {
+        match self {
+            CnsVolumeRelocationStatusEnum::None => "NONE",
+            CnsVolumeRelocationStatusEnum::InRelocation => "IN_RELOCATION",
+            CnsVolumeRelocationStatusEnum::PendingRelocation => "PENDING_RELOCATION",
+            CnsVolumeRelocationStatusEnum::VolumeRelocationStatusUnknown => "VolumeRelocationStatus_Unknown",
+            CnsVolumeRelocationStatusEnum::Other_(s) => s,
+        }
+    }
+
+    pub fn from_str(s: &str) -> Self {
+        CNS_VOLUME_RELOCATION_STATUS_ENUM_MAP.get(s).cloned().unwrap_or_else(|| CnsVolumeRelocationStatusEnum::Other_(s.to_string()))
+    }
+}
+
+impl miniserde::Serialize for CnsVolumeRelocationStatusEnum {
+    fn begin(&self) -> miniserde::ser::Fragment<'_> {
+        miniserde::ser::Fragment::Str(std::borrow::Cow::Borrowed(self.as_str()))
+    }
+}
+
+impl miniserde::Deserialize for CnsVolumeRelocationStatusEnum {
+    fn begin(out: &mut Option<Self>) -> &mut dyn miniserde::de::Visitor {
+        Place::new(out)
+    }
+}
+
+impl miniserde::de::Visitor for Place<CnsVolumeRelocationStatusEnum> {
+    fn string(&mut self, s: &str) -> miniserde::Result<()> {
+        self.out = Some(CnsVolumeRelocationStatusEnum::from_str(s));
+        Ok(())
+    }
+}
+
+impl std::fmt::Display for CnsVolumeRelocationStatusEnum {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.as_str())
+    }
+}
+
+impl std::fmt::Debug for CnsVolumeRelocationStatusEnum {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.as_str())
+    }
+}
+
+impl<'a> From<&'a CnsVolumeRelocationStatusEnum> for &'a str {
+    fn from(value: &'a CnsVolumeRelocationStatusEnum) -> Self {
+        value.as_str()
+    }
+}
+
+impl AsRef<str> for CnsVolumeRelocationStatusEnum {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
@@ -52696,6 +52949,149 @@ impl AsRef<str> for VirtualMachineDeviceRuntimeInfoVirtualEthernetCardRuntimeSta
     }
 }
 
+static VIRTUAL_MACHINE_EXTENSION_COMPATIBILITY_CONSTRAINT_KIND_ENUM_MAP: phf::Map<&'static str, VirtualMachineExtensionCompatibilityConstraintKindEnum> = ::phf::Map {
+    key: 16287231350648472473,
+    disps: &[
+        (0, 0),
+    ],
+    entries: &[
+        ("INVARIANT", VirtualMachineExtensionCompatibilityConstraintKindEnum::Invariant),
+    ],
+};
+
+impl VirtualMachineExtensionCompatibilityConstraintKindEnum {
+    pub fn as_str(&self) -> &str {
+        match self {
+            VirtualMachineExtensionCompatibilityConstraintKindEnum::Invariant => "INVARIANT",
+            VirtualMachineExtensionCompatibilityConstraintKindEnum::Other_(s) => s,
+        }
+    }
+
+    pub fn from_str(s: &str) -> Self {
+        VIRTUAL_MACHINE_EXTENSION_COMPATIBILITY_CONSTRAINT_KIND_ENUM_MAP.get(s).cloned().unwrap_or_else(|| VirtualMachineExtensionCompatibilityConstraintKindEnum::Other_(s.to_string()))
+    }
+}
+
+impl miniserde::Serialize for VirtualMachineExtensionCompatibilityConstraintKindEnum {
+    fn begin(&self) -> miniserde::ser::Fragment<'_> {
+        miniserde::ser::Fragment::Str(std::borrow::Cow::Borrowed(self.as_str()))
+    }
+}
+
+impl miniserde::Deserialize for VirtualMachineExtensionCompatibilityConstraintKindEnum {
+    fn begin(out: &mut Option<Self>) -> &mut dyn miniserde::de::Visitor {
+        Place::new(out)
+    }
+}
+
+impl miniserde::de::Visitor for Place<VirtualMachineExtensionCompatibilityConstraintKindEnum> {
+    fn string(&mut self, s: &str) -> miniserde::Result<()> {
+        self.out = Some(VirtualMachineExtensionCompatibilityConstraintKindEnum::from_str(s));
+        Ok(())
+    }
+}
+
+impl std::fmt::Display for VirtualMachineExtensionCompatibilityConstraintKindEnum {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.as_str())
+    }
+}
+
+impl std::fmt::Debug for VirtualMachineExtensionCompatibilityConstraintKindEnum {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.as_str())
+    }
+}
+
+impl<'a> From<&'a VirtualMachineExtensionCompatibilityConstraintKindEnum> for &'a str {
+    fn from(value: &'a VirtualMachineExtensionCompatibilityConstraintKindEnum) -> Self {
+        value.as_str()
+    }
+}
+
+impl AsRef<str> for VirtualMachineExtensionCompatibilityConstraintKindEnum {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+
+static VIRTUAL_MACHINE_EXTENSION_COMPATIBILITY_CONSTRAINT_TYPE_ENUM_MAP: phf::Map<&'static str, VirtualMachineExtensionCompatibilityConstraintTypeEnum> = ::phf::Map {
+    key: 16287231350648472473,
+    disps: &[
+        (3, 3),
+        (0, 0),
+    ],
+    entries: &[
+        ("POOL", VirtualMachineExtensionCompatibilityConstraintTypeEnum::Pool),
+        ("SERVICE", VirtualMachineExtensionCompatibilityConstraintTypeEnum::Service),
+        ("DEVICE", VirtualMachineExtensionCompatibilityConstraintTypeEnum::Device),
+        ("DISK_STORAGE_POLICY", VirtualMachineExtensionCompatibilityConstraintTypeEnum::DiskStoragePolicy),
+        ("FOLDER", VirtualMachineExtensionCompatibilityConstraintTypeEnum::Folder),
+        ("VM_STORAGE_POLICY", VirtualMachineExtensionCompatibilityConstraintTypeEnum::VmStoragePolicy),
+    ],
+};
+
+impl VirtualMachineExtensionCompatibilityConstraintTypeEnum {
+    pub fn as_str(&self) -> &str {
+        match self {
+            VirtualMachineExtensionCompatibilityConstraintTypeEnum::Service => "SERVICE",
+            VirtualMachineExtensionCompatibilityConstraintTypeEnum::Folder => "FOLDER",
+            VirtualMachineExtensionCompatibilityConstraintTypeEnum::Pool => "POOL",
+            VirtualMachineExtensionCompatibilityConstraintTypeEnum::VmStoragePolicy => "VM_STORAGE_POLICY",
+            VirtualMachineExtensionCompatibilityConstraintTypeEnum::DiskStoragePolicy => "DISK_STORAGE_POLICY",
+            VirtualMachineExtensionCompatibilityConstraintTypeEnum::Device => "DEVICE",
+            VirtualMachineExtensionCompatibilityConstraintTypeEnum::Other_(s) => s,
+        }
+    }
+
+    pub fn from_str(s: &str) -> Self {
+        VIRTUAL_MACHINE_EXTENSION_COMPATIBILITY_CONSTRAINT_TYPE_ENUM_MAP.get(s).cloned().unwrap_or_else(|| VirtualMachineExtensionCompatibilityConstraintTypeEnum::Other_(s.to_string()))
+    }
+}
+
+impl miniserde::Serialize for VirtualMachineExtensionCompatibilityConstraintTypeEnum {
+    fn begin(&self) -> miniserde::ser::Fragment<'_> {
+        miniserde::ser::Fragment::Str(std::borrow::Cow::Borrowed(self.as_str()))
+    }
+}
+
+impl miniserde::Deserialize for VirtualMachineExtensionCompatibilityConstraintTypeEnum {
+    fn begin(out: &mut Option<Self>) -> &mut dyn miniserde::de::Visitor {
+        Place::new(out)
+    }
+}
+
+impl miniserde::de::Visitor for Place<VirtualMachineExtensionCompatibilityConstraintTypeEnum> {
+    fn string(&mut self, s: &str) -> miniserde::Result<()> {
+        self.out = Some(VirtualMachineExtensionCompatibilityConstraintTypeEnum::from_str(s));
+        Ok(())
+    }
+}
+
+impl std::fmt::Display for VirtualMachineExtensionCompatibilityConstraintTypeEnum {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.as_str())
+    }
+}
+
+impl std::fmt::Debug for VirtualMachineExtensionCompatibilityConstraintTypeEnum {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.as_str())
+    }
+}
+
+impl<'a> From<&'a VirtualMachineExtensionCompatibilityConstraintTypeEnum> for &'a str {
+    fn from(value: &'a VirtualMachineExtensionCompatibilityConstraintTypeEnum) -> Self {
+        value.as_str()
+    }
+}
+
+impl AsRef<str> for VirtualMachineExtensionCompatibilityConstraintTypeEnum {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+
 static VIRTUAL_MACHINE_FILE_LAYOUT_EX_FILE_TYPE_ENUM_MAP: phf::Map<&'static str, VirtualMachineFileLayoutExFileTypeEnum> = ::phf::Map {
     key: 16287231350648472473,
     disps: &[
@@ -56209,17 +56605,18 @@ impl AsRef<str> for VirtualMachineWindowsQuiesceSpecVssBackupContextEnum {
 }
 
 static CHECK_TEST_TYPE_ENUM_MAP: phf::Map<&'static str, CheckTestTypeEnum> = ::phf::Map {
-    key: 16263683158343804936,
+    key: 4203492208743950414,
     disps: &[
-        (4, 2),
+        (0, 0),
         (1, 0),
     ],
     entries: &[
+        ("extensionTests", CheckTestTypeEnum::ExtensionTests),
         ("networkTests", CheckTestTypeEnum::NetworkTests),
-        ("hostTests", CheckTestTypeEnum::HostTests),
+        ("resourcePoolTests", CheckTestTypeEnum::ResourcePoolTests),
         ("sourceTests", CheckTestTypeEnum::SourceTests),
         ("datastoreTests", CheckTestTypeEnum::DatastoreTests),
-        ("resourcePoolTests", CheckTestTypeEnum::ResourcePoolTests),
+        ("hostTests", CheckTestTypeEnum::HostTests),
     ],
 };
 
@@ -56231,6 +56628,7 @@ impl CheckTestTypeEnum {
             CheckTestTypeEnum::ResourcePoolTests => "resourcePoolTests",
             CheckTestTypeEnum::DatastoreTests => "datastoreTests",
             CheckTestTypeEnum::NetworkTests => "networkTests",
+            CheckTestTypeEnum::ExtensionTests => "extensionTests",
             CheckTestTypeEnum::Other_(s) => s,
         }
     }

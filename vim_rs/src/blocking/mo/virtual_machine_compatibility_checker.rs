@@ -137,6 +137,7 @@ impl VirtualMachineCompatibilityChecker {
     ///
     /// ### spec
     /// The specification of the virtual machine to create.
+    /// Note that `spec.skipExtensionCompatibilityChecks` is ignored.
     ///
     /// ### vm
     /// The existing virtual machine to apply the spec to.

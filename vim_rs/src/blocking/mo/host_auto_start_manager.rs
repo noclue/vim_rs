@@ -21,7 +21,7 @@ impl HostAutoStartManager {
     }
     /// Powers-off virtual machines according to the current AutoStart configuration.
     /// 
-    /// See the description of the (@link vim.host.AutoStartManager.AutoPowerInfo)
+    /// See the description of the *AutoStartPowerInfo*
     /// data object type for more information on Auto power-off behavior.
     /// 
     /// ***Required privileges:*** Host.Config.AutoStart
@@ -31,7 +31,7 @@ impl HostAutoStartManager {
     }
     /// Powers-on virtual machines according to the current AutoStart configuration.
     /// 
-    /// See the description of the (@link vim.host.AutoStartManager.AutoPowerInfo)
+    /// See the description of the *AutoStartPowerInfo*
     /// data object type for more information on Auto power-on behavior.
     /// 
     /// ***Required privileges:*** Host.Config.AutoStart

@@ -31,6 +31,10 @@ impl VsanVcsaDeployerSystem {
     /// the same. If user choose to invoke APIs for cluster setup, please explicitly
     /// invoke *ClusterComputeResource.AbandonHciWorkflow* API to opt out
     /// the system HCI workflow after the cluster is fully configured.
+    /// Note: Since 9.1.1.0, *HostConnectSpec.sslThumbprint* is no longer
+    /// accepted in *VsanVcPostDeployConfigSpec.firstHost* or
+    /// *VsanVcPostDeployConfigSpec.hostsToAdd*. Callers must use
+    /// *HostConnectSpec.sslCertificate* instead.
     /// 
     /// ***Required privileges:*** Host.Inventory.EditCluster
     ///
@@ -48,7 +52,10 @@ impl VsanVcsaDeployerSystem {
     ///
     /// ***NotFound***: when specified cluster doesn't exist.
     /// 
-    /// ***VsanFault***: when there are too many tasks running.
+    /// ***VsanFault***: when there are too many tasks running, or
+    /// when *HostConnectSpec.sslThumbprint* is set in
+    /// *VsanVcPostDeployConfigSpec.firstHost* or
+    /// *VsanVcPostDeployConfigSpec.hostsToAdd*.
     #[inline]
     pub fn vsan_post_config_for_vcsa(&self, spec: &crate::types::structs::VsanVcPostDeployConfigSpec) -> Result<Option<String>> {
         let input = crate::mo::vsan_vcsa_deployer_system::VsanPostConfigForVcsaRequestType {spec, };

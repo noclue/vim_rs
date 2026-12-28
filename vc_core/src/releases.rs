@@ -3,6 +3,8 @@
 /// Every API release that the specification knows, newest first.
 #[rustfmt::skip]
 pub const RELEASES: &[&str] = &[
+    "9.1.2.0",
+    "9.1.1.0",
     "9.1.0.0",
     "9.0.0.0",
     "8.0.3.1",

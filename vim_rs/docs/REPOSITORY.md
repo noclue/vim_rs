@@ -61,7 +61,7 @@ cd vim_build && cargo run                  # vim_rs/src/{mo,types,blocking/mo}, 
 cd vc_auto_build && cargo run --release -- --spec data/vcenter.json --out ../vc_auto
 ```
 
-`vim_build` reads `vim_build/data/`. The current binding target is **vSphere API 9.1.0.0**, file `vi_json_openapi_specification_v9_1_0_0.json`.
+`vim_build` reads `vim_build/data/`. The current binding target is **vSphere API 9.1.2.0**, file `vi_json_openapi_specification_v9_1_2_0.json`.
 
 ## Tests
 
@@ -79,10 +79,10 @@ Run `vim_rs` with and without default features when you change `core`: the block
 
 The canonical input is JSON. `DatastoreAccessible_enum` has the values `True` and `False`. In YAML those tokens are booleans, so a YAML source cannot be the input the generator sees.
 
-Convert with `yq`, then check the enum:
+Convert with `yq`, then check the enum. Remove the old file, and put the new name everywhere it is used (`git grep vi_json_openapi_specification`):
 
 ```bash
-yq -o=json eval vi-json.yaml > vi_json_openapi_specification_v9_1_0_0.json
+yq -o=json eval vi-json.yaml > vi_json_openapi_specification_v9_1_2_0.json
 ```
 
 On Windows, confirm the redirect wrote UTF-8 rather than UTF-16. In the JSON, `DatastoreAccessible_enum` must be the strings `"True"` and `"False"`. If they were emitted as JSON booleans, fix them before running `vim_build`.

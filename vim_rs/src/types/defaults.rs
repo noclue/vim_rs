@@ -1301,9 +1301,21 @@ impl Default for enums::CnsUnregisterTargetVolumeTypeEnum {
     }
 }
 
+impl Default for enums::CnsVolumeAttachmentStatusEnum {
+    fn default() -> Self {
+        Self::Attached
+    }
+}
+
 impl Default for enums::CnsVolumeBackingTypeEnum {
     fn default() -> Self {
         Self::FlatVer1BackingInfo
+    }
+}
+
+impl Default for enums::CnsVolumeRelocationStatusEnum {
+    fn default() -> Self {
+        Self::None
     }
 }
 
@@ -2876,6 +2888,18 @@ impl Default for enums::VirtualMachineDeviceRuntimeInfoVirtualEthernetCardRuntim
 impl Default for enums::VirtualMachineDeviceRuntimeInfoVirtualEthernetCardRuntimeStateVmDirectPathGen2InactiveReasonVmEnum {
     fn default() -> Self {
         Self::VmNptIncompatibleGuest
+    }
+}
+
+impl Default for enums::VirtualMachineExtensionCompatibilityConstraintKindEnum {
+    fn default() -> Self {
+        Self::Invariant
+    }
+}
+
+impl Default for enums::VirtualMachineExtensionCompatibilityConstraintTypeEnum {
+    fn default() -> Self {
+        Self::Service
     }
 }
 
@@ -14178,6 +14202,8 @@ impl Default for structs::CnsQueryFilter {
             datastore_accessibility_status: None,
             cursor: None,
             health_status: None,
+            relocation_status: None,
+            attachment_status: None,
         }
     }
 }
@@ -14270,6 +14296,8 @@ impl Default for structs::CnsVolume {
             compliance_status: None,
             datastore_accessibility_status: None,
             health_status: None,
+            relocation_status: None,
+            attachment_status: None,
         }
     }
 }
@@ -14402,6 +14430,15 @@ impl Default for structs::CnsVolumeCreateResult {
             cns_volume_operation_result_: structs::CnsVolumeOperationResult::default(),
             name: None,
             placement_results: None,
+        }
+    }
+}
+
+impl Default for structs::CnsVolumeRelocateResult {
+    fn default() -> Self {
+        Self {
+            cns_volume_operation_result_: structs::CnsVolumeOperationResult::default(),
+            profile: None,
         }
     }
 }
@@ -25403,6 +25440,7 @@ impl Default for structs::VirtualMachineConfigInfo {
             tdx_enabled: None,
             sev_snp_enabled: None,
             guest_architecture: None,
+            extension_compatibility_constraint: None,
         }
     }
 }
@@ -25515,6 +25553,8 @@ impl Default for structs::VirtualMachineConfigSpec {
             max_mks_connections: None,
             guest_auto_lock_enabled: None,
             managed_by: None,
+            extension_compatibility_constraint: None,
+            skip_extension_compatibility_checks: None,
             memory_reservation_locked_to_max: None,
             nested_hv_enabled: None,
             v_pmc_enabled: None,
@@ -25687,6 +25727,24 @@ impl Default for structs::VirtualMachineDvxClassInfo {
             vendor_name: String::new(),
             sriov_nic: false,
             config_params: None,
+        }
+    }
+}
+
+impl Default for structs::VirtualMachineExtensionCompatibilityConstraint {
+    fn default() -> Self {
+        Self {
+            constraint_name: None,
+            constraint_type: String::new(),
+            constraint_kind: String::new(),
+        }
+    }
+}
+
+impl Default for structs::VirtualMachineExtensionCompatibilityConstraintSet {
+    fn default() -> Self {
+        Self {
+            constraint: None,
         }
     }
 }
@@ -26314,6 +26372,7 @@ impl Default for structs::VirtualMachineRelocateSpec {
             crypto_spec: None,
             tag_specs: None,
             vm_placement_policies: None,
+            skip_extension_compatibility_checks: None,
         }
     }
 }
@@ -32939,6 +32998,16 @@ impl Default for structs::VslmCreateSpecRawDiskMappingBackingSpec {
             vslm_create_spec_backing_spec_: structs::VslmCreateSpecBackingSpec::default(),
             lun_uuid: String::new(),
             compatibility_mode: String::new(),
+        }
+    }
+}
+
+impl Default for structs::VStorageObjectDeleteAllSnapshotsResult {
+    fn default() -> Self {
+        Self {
+            vstorage_object: structs::VStorageObject::default(),
+            used_capacity: None,
+            is_consolidated: None,
         }
     }
 }

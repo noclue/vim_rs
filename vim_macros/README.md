@@ -5,7 +5,7 @@ Procedural macros for simplified VMware vSphere property retrieval and monitorin
 `vim_rs` re-exports `vim_retrievable!` and `vim_updatable!`. Depend on this crate directly only when you want the macros without the client.
 
 ```toml
-vim_macros = "0.7"
+vim_macros = "0.8"
 ```
 
 ## Property Retrieval with Macros

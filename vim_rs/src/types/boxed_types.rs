@@ -3265,6 +3265,10 @@ pub enum ValueElements {
     /// 
     /// This structure may be used only with operations rendered under `/vsan`.
     ArrayOfCnsVolumePolicyReconfigSpec(Vec<super::structs::CnsVolumePolicyReconfigSpec>),
+    /// A boxed array of *CnsVolumeRelocateResult*. To be used in *Any* placeholders.
+    /// 
+    /// This structure may be used only with operations rendered under `/vsan`.
+    ArrayOfCnsVolumeRelocateResult(Vec<super::structs::CnsVolumeRelocateResult>),
     /// A boxed array of *CnsVolumeRelocateSpec*. To be used in *Any* placeholders.
     /// 
     /// This structure may be used only with operations rendered under `/vsan`.
@@ -7875,6 +7879,14 @@ pub enum ValueElements {
     ArrayOfVirtualMachineEmptyIndependentFilterSpec(Vec<super::structs::VirtualMachineEmptyIndependentFilterSpec>),
     /// A boxed array of *VirtualMachineEmptyProfileSpec*. To be used in *Any* placeholders.
     ArrayOfVirtualMachineEmptyProfileSpec(Vec<super::structs::VirtualMachineEmptyProfileSpec>),
+    /// A boxed array of *VirtualMachineExtensionCompatibilityConstraint*. To be used in *Any* placeholders.
+    /// 
+    /// ***Since:*** vSphere API Release 9.1.2.0
+    ArrayOfVirtualMachineExtensionCompatibilityConstraint(Vec<super::structs::VirtualMachineExtensionCompatibilityConstraint>),
+    /// A boxed array of *VirtualMachineExtensionCompatibilityConstraintSet*. To be used in *Any* placeholders.
+    /// 
+    /// ***Since:*** vSphere API Release 9.1.2.0
+    ArrayOfVirtualMachineExtensionCompatibilityConstraintSet(Vec<super::structs::VirtualMachineExtensionCompatibilityConstraintSet>),
     /// A boxed array of *FaultToleranceConfigInfo*. To be used in *Any* placeholders.
     ArrayOfFaultToleranceConfigInfo(Vec<Box<dyn super::traits::FaultToleranceConfigInfoTrait>>),
     /// A boxed array of *FaultToleranceConfigSpec*. To be used in *Any* placeholders.
@@ -9869,6 +9881,10 @@ pub enum ValueElements {
     ArrayOfVslmCreateSpecDiskFileBackingSpec(Vec<super::structs::VslmCreateSpecDiskFileBackingSpec>),
     /// A boxed array of *VslmCreateSpecRawDiskMappingBackingSpec*. To be used in *Any* placeholders.
     ArrayOfVslmCreateSpecRawDiskMappingBackingSpec(Vec<super::structs::VslmCreateSpecRawDiskMappingBackingSpec>),
+    /// A boxed array of *VStorageObjectDeleteAllSnapshotsResult*. To be used in *Any* placeholders.
+    /// 
+    /// ***Since:*** vSphere API Release 9.1.2.0
+    ArrayOfVStorageObjectDeleteAllSnapshotsResult(Vec<super::structs::VStorageObjectDeleteAllSnapshotsResult>),
     /// A boxed array of *DiskCryptoSpec*. To be used in *Any* placeholders.
     ArrayOfDiskCryptoSpec(Vec<super::structs::DiskCryptoSpec>),
     /// A boxed array of *ID*. To be used in *Any* placeholders.
@@ -11461,6 +11477,7 @@ impl ValueElements {
             ValueElements::ArrayOfCnsVolumeOperationBatchResult(_) => "ArrayOfCnsVolumeOperationBatchResult",
             ValueElements::ArrayOfCnsVolumeOperationResult(_) => "ArrayOfCnsVolumeOperationResult",
             ValueElements::ArrayOfCnsVolumePolicyReconfigSpec(_) => "ArrayOfCnsVolumePolicyReconfigSpec",
+            ValueElements::ArrayOfCnsVolumeRelocateResult(_) => "ArrayOfCnsVolumeRelocateResult",
             ValueElements::ArrayOfCnsVolumeRelocateSpec(_) => "ArrayOfCnsVolumeRelocateSpec",
             ValueElements::ArrayOfCnsVolumeSource(_) => "ArrayOfCnsVolumeSource",
             ValueElements::ArrayOfCnsVsanFileShareBackingDetails(_) => "ArrayOfCnsVsanFileShareBackingDetails",
@@ -13615,6 +13632,8 @@ impl ValueElements {
             ValueElements::ArrayOfVirtualMachineDynamicPassthroughInfo(_) => "ArrayOfVirtualMachineDynamicPassthroughInfo",
             ValueElements::ArrayOfVirtualMachineEmptyIndependentFilterSpec(_) => "ArrayOfVirtualMachineEmptyIndependentFilterSpec",
             ValueElements::ArrayOfVirtualMachineEmptyProfileSpec(_) => "ArrayOfVirtualMachineEmptyProfileSpec",
+            ValueElements::ArrayOfVirtualMachineExtensionCompatibilityConstraint(_) => "ArrayOfVirtualMachineExtensionCompatibilityConstraint",
+            ValueElements::ArrayOfVirtualMachineExtensionCompatibilityConstraintSet(_) => "ArrayOfVirtualMachineExtensionCompatibilityConstraintSet",
             ValueElements::ArrayOfFaultToleranceConfigInfo(_) => "ArrayOfFaultToleranceConfigInfo",
             ValueElements::ArrayOfFaultToleranceConfigSpec(_) => "ArrayOfFaultToleranceConfigSpec",
             ValueElements::ArrayOfFaultToleranceMetaSpec(_) => "ArrayOfFaultToleranceMetaSpec",
@@ -14324,6 +14343,7 @@ impl ValueElements {
             ValueElements::ArrayOfVslmCreateSpecBackingSpec(_) => "ArrayOfVslmCreateSpecBackingSpec",
             ValueElements::ArrayOfVslmCreateSpecDiskFileBackingSpec(_) => "ArrayOfVslmCreateSpecDiskFileBackingSpec",
             ValueElements::ArrayOfVslmCreateSpecRawDiskMappingBackingSpec(_) => "ArrayOfVslmCreateSpecRawDiskMappingBackingSpec",
+            ValueElements::ArrayOfVStorageObjectDeleteAllSnapshotsResult(_) => "ArrayOfVStorageObjectDeleteAllSnapshotsResult",
             ValueElements::ArrayOfDiskCryptoSpec(_) => "ArrayOfDiskCryptoSpec",
             ValueElements::ArrayOfId(_) => "ArrayOfID",
             ValueElements::ArrayOfvslmInfrastructureObjectPolicy(_) => "ArrayOfvslmInfrastructureObjectPolicy",
@@ -15619,6 +15639,7 @@ impl ValueElements {
             ValueElements::ArrayOfCnsVolumeOperationBatchResult(v) => Box::new(v),
             ValueElements::ArrayOfCnsVolumeOperationResult(v) => Box::new(v),
             ValueElements::ArrayOfCnsVolumePolicyReconfigSpec(v) => Box::new(v),
+            ValueElements::ArrayOfCnsVolumeRelocateResult(v) => Box::new(v),
             ValueElements::ArrayOfCnsVolumeRelocateSpec(v) => Box::new(v),
             ValueElements::ArrayOfCnsVolumeSource(v) => Box::new(v),
             ValueElements::ArrayOfCnsVsanFileShareBackingDetails(v) => Box::new(v),
@@ -17773,6 +17794,8 @@ impl ValueElements {
             ValueElements::ArrayOfVirtualMachineDynamicPassthroughInfo(v) => Box::new(v),
             ValueElements::ArrayOfVirtualMachineEmptyIndependentFilterSpec(v) => Box::new(v),
             ValueElements::ArrayOfVirtualMachineEmptyProfileSpec(v) => Box::new(v),
+            ValueElements::ArrayOfVirtualMachineExtensionCompatibilityConstraint(v) => Box::new(v),
+            ValueElements::ArrayOfVirtualMachineExtensionCompatibilityConstraintSet(v) => Box::new(v),
             ValueElements::ArrayOfFaultToleranceConfigInfo(v) => Box::new(v),
             ValueElements::ArrayOfFaultToleranceConfigSpec(v) => Box::new(v),
             ValueElements::ArrayOfFaultToleranceMetaSpec(v) => Box::new(v),
@@ -18482,6 +18505,7 @@ impl ValueElements {
             ValueElements::ArrayOfVslmCreateSpecBackingSpec(v) => Box::new(v),
             ValueElements::ArrayOfVslmCreateSpecDiskFileBackingSpec(v) => Box::new(v),
             ValueElements::ArrayOfVslmCreateSpecRawDiskMappingBackingSpec(v) => Box::new(v),
+            ValueElements::ArrayOfVStorageObjectDeleteAllSnapshotsResult(v) => Box::new(v),
             ValueElements::ArrayOfDiskCryptoSpec(v) => Box::new(v),
             ValueElements::ArrayOfId(v) => Box::new(v),
             ValueElements::ArrayOfvslmInfrastructureObjectPolicy(v) => Box::new(v),
@@ -19804,6 +19828,7 @@ impl<'a> miniserde::ser::Map for ValueElementsSerializer<'a> {
                     ValueElements::ArrayOfCnsVolumeOperationBatchResult(value) => Some((Cow::Borrowed("_value"), value as &dyn miniserde::Serialize)),
                     ValueElements::ArrayOfCnsVolumeOperationResult(value) => Some((Cow::Borrowed("_value"), value as &dyn miniserde::Serialize)),
                     ValueElements::ArrayOfCnsVolumePolicyReconfigSpec(value) => Some((Cow::Borrowed("_value"), value as &dyn miniserde::Serialize)),
+                    ValueElements::ArrayOfCnsVolumeRelocateResult(value) => Some((Cow::Borrowed("_value"), value as &dyn miniserde::Serialize)),
                     ValueElements::ArrayOfCnsVolumeRelocateSpec(value) => Some((Cow::Borrowed("_value"), value as &dyn miniserde::Serialize)),
                     ValueElements::ArrayOfCnsVolumeSource(value) => Some((Cow::Borrowed("_value"), value as &dyn miniserde::Serialize)),
                     ValueElements::ArrayOfCnsVsanFileShareBackingDetails(value) => Some((Cow::Borrowed("_value"), value as &dyn miniserde::Serialize)),
@@ -21958,6 +21983,8 @@ impl<'a> miniserde::ser::Map for ValueElementsSerializer<'a> {
                     ValueElements::ArrayOfVirtualMachineDynamicPassthroughInfo(value) => Some((Cow::Borrowed("_value"), value as &dyn miniserde::Serialize)),
                     ValueElements::ArrayOfVirtualMachineEmptyIndependentFilterSpec(value) => Some((Cow::Borrowed("_value"), value as &dyn miniserde::Serialize)),
                     ValueElements::ArrayOfVirtualMachineEmptyProfileSpec(value) => Some((Cow::Borrowed("_value"), value as &dyn miniserde::Serialize)),
+                    ValueElements::ArrayOfVirtualMachineExtensionCompatibilityConstraint(value) => Some((Cow::Borrowed("_value"), value as &dyn miniserde::Serialize)),
+                    ValueElements::ArrayOfVirtualMachineExtensionCompatibilityConstraintSet(value) => Some((Cow::Borrowed("_value"), value as &dyn miniserde::Serialize)),
                     ValueElements::ArrayOfFaultToleranceConfigInfo(value) => Some((Cow::Borrowed("_value"), value as &dyn miniserde::Serialize)),
                     ValueElements::ArrayOfFaultToleranceConfigSpec(value) => Some((Cow::Borrowed("_value"), value as &dyn miniserde::Serialize)),
                     ValueElements::ArrayOfFaultToleranceMetaSpec(value) => Some((Cow::Borrowed("_value"), value as &dyn miniserde::Serialize)),
@@ -22667,6 +22694,7 @@ impl<'a> miniserde::ser::Map for ValueElementsSerializer<'a> {
                     ValueElements::ArrayOfVslmCreateSpecBackingSpec(value) => Some((Cow::Borrowed("_value"), value as &dyn miniserde::Serialize)),
                     ValueElements::ArrayOfVslmCreateSpecDiskFileBackingSpec(value) => Some((Cow::Borrowed("_value"), value as &dyn miniserde::Serialize)),
                     ValueElements::ArrayOfVslmCreateSpecRawDiskMappingBackingSpec(value) => Some((Cow::Borrowed("_value"), value as &dyn miniserde::Serialize)),
+                    ValueElements::ArrayOfVStorageObjectDeleteAllSnapshotsResult(value) => Some((Cow::Borrowed("_value"), value as &dyn miniserde::Serialize)),
                     ValueElements::ArrayOfDiskCryptoSpec(value) => Some((Cow::Borrowed("_value"), value as &dyn miniserde::Serialize)),
                     ValueElements::ArrayOfId(value) => Some((Cow::Borrowed("_value"), value as &dyn miniserde::Serialize)),
                     ValueElements::ArrayOfvslmInfrastructureObjectPolicy(value) => Some((Cow::Borrowed("_value"), value as &dyn miniserde::Serialize)),

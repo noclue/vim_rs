@@ -6037,6 +6037,12 @@ impl DataTypeAware for CnsVolumeCreateResult {
     }
 }
 
+impl DataTypeAware for CnsVolumeRelocateResult {
+    fn data_type() -> ApiFieldType {
+        ApiFieldType::Object(StructType::CnsVolumeRelocateResult)
+    }
+}
+
 impl DataTypeAware for CnsVolumePolicyReconfigSpec {
     fn data_type() -> ApiFieldType {
         ApiFieldType::Object(StructType::CnsVolumePolicyReconfigSpec)
@@ -11953,6 +11959,18 @@ impl DataTypeAware for VirtualMachineDvxClassInfo {
     }
 }
 
+impl DataTypeAware for VirtualMachineExtensionCompatibilityConstraint {
+    fn data_type() -> ApiFieldType {
+        ApiFieldType::Object(StructType::VirtualMachineExtensionCompatibilityConstraint)
+    }
+}
+
+impl DataTypeAware for VirtualMachineExtensionCompatibilityConstraintSet {
+    fn data_type() -> ApiFieldType {
+        ApiFieldType::Object(StructType::VirtualMachineExtensionCompatibilityConstraintSet)
+    }
+}
+
 impl DataTypeAware for FaultToleranceConfigInfo {
     fn data_type() -> ApiFieldType {
         ApiFieldType::Object(StructType::FaultToleranceConfigInfo)
@@ -16129,6 +16147,12 @@ impl DataTypeAware for VslmCreateSpecRawDiskMappingBackingSpec {
     }
 }
 
+impl DataTypeAware for VStorageObjectDeleteAllSnapshotsResult {
+    fn data_type() -> ApiFieldType {
+        ApiFieldType::Object(StructType::VStorageObjectDeleteAllSnapshotsResult)
+    }
+}
+
 impl DataTypeAware for DiskCryptoSpec {
     fn data_type() -> ApiFieldType {
         ApiFieldType::Object(StructType::DiskCryptoSpec)
@@ -17797,7 +17821,19 @@ impl DataTypeAware for CnsUnregisterTargetVolumeTypeEnum {
     }
 }
 
+impl DataTypeAware for CnsVolumeAttachmentStatusEnum {
+    fn data_type() -> ApiFieldType {
+        ApiFieldType::Str
+    }
+}
+
 impl DataTypeAware for CnsVolumeBackingTypeEnum {
+    fn data_type() -> ApiFieldType {
+        ApiFieldType::Str
+    }
+}
+
+impl DataTypeAware for CnsVolumeRelocationStatusEnum {
     fn data_type() -> ApiFieldType {
         ApiFieldType::Str
     }
@@ -19370,6 +19406,18 @@ impl DataTypeAware for VirtualMachineDeviceRuntimeInfoVirtualEthernetCardRuntime
 }
 
 impl DataTypeAware for VirtualMachineDeviceRuntimeInfoVirtualEthernetCardRuntimeStateVmDirectPathGen2InactiveReasonVmEnum {
+    fn data_type() -> ApiFieldType {
+        ApiFieldType::Str
+    }
+}
+
+impl DataTypeAware for VirtualMachineExtensionCompatibilityConstraintKindEnum {
+    fn data_type() -> ApiFieldType {
+        ApiFieldType::Str
+    }
+}
+
+impl DataTypeAware for VirtualMachineExtensionCompatibilityConstraintTypeEnum {
     fn data_type() -> ApiFieldType {
         ApiFieldType::Str
     }

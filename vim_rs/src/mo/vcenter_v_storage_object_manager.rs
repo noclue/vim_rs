@@ -374,6 +374,8 @@ impl VcenterVStorageObjectManager {
     /// The datastore where the source virtual storage object
     /// is located.
     /// 
+    /// ***Required privileges:*** Datastore.FileManagement
+    /// 
     /// Refers instance of *Datastore*.
     ///
     /// ### description
@@ -408,6 +410,52 @@ impl VcenterVStorageObjectManager {
     pub async fn v_storage_object_create_snapshot_ex_task(&self, id: &crate::types::structs::Id, datastore: &crate::types::structs::ManagedObjectReference, description: &str, snapshot_id: Option<&crate::types::structs::Id>) -> Result<crate::types::structs::ManagedObjectReference> {
         let input = VStorageObjectCreateSnapshotExRequestType {id, datastore, description, snapshot_id, };
         let bytes = self.client.invoke("", "VcenterVStorageObjectManager", &self.mo_id, "VStorageObjectCreateSnapshotEx_Task", Some(&input)).await?;
+        let result: crate::types::structs::ManagedObjectReference = crate::core::client::unmarshal(self.client.transport(), &bytes)?;
+        Ok(result)
+    }
+    /// Delete all snapshots of a VStorageObject.
+    /// 
+    /// Requires Datastore.FileManagement privilege.
+    /// 
+    /// ***Since:*** vSphere API Release 9.1.2.0
+    /// 
+    /// ***Required privileges:*** System.View
+    ///
+    /// ## Parameters:
+    ///
+    /// ### id
+    /// The ID of the virtual storage object.
+    ///
+    /// ### datastore
+    /// The datastore where the virtual storage object is
+    /// located.
+    /// 
+    /// ***Required privileges:*** Datastore.FileManagement
+    /// 
+    /// Refers instance of *Datastore*.
+    ///
+    /// ### delete_only_vanilla_disks
+    /// If set to true, then deleteAllSnapshots task will
+    /// try to consolidate only vanilla disk chain.
+    ///
+    /// ## Returns:
+    ///
+    /// Refers instance of *Task*.
+    ///
+    /// ## Errors:
+    ///
+    /// ***FileFault***: If an error occurs while deleting any snapshot of the
+    /// virtual storage object.
+    /// 
+    /// ***InvalidDatastore***: If the operation cannot be performed on the
+    /// specified datastore.
+    /// 
+    /// ***InvalidState***: If the operation cannot be performed on the disk.
+    /// 
+    /// ***NotFound***: If specified virtual storage object cannot be found.
+    pub async fn v_storage_object_delete_all_snapshots_task(&self, id: &crate::types::structs::Id, datastore: &crate::types::structs::ManagedObjectReference, delete_only_vanilla_disks: Option<bool>) -> Result<crate::types::structs::ManagedObjectReference> {
+        let input = VStorageObjectDeleteAllSnapshotsRequestType {id, datastore, delete_only_vanilla_disks, };
+        let bytes = self.client.invoke("", "VcenterVStorageObjectManager", &self.mo_id, "VStorageObjectDeleteAllSnapshots_Task", Some(&input)).await?;
         let result: crate::types::structs::ManagedObjectReference = crate::core::client::unmarshal(self.client.transport(), &bytes)?;
         Ok(result)
     }
@@ -469,6 +517,8 @@ impl VcenterVStorageObjectManager {
     /// The datastore where the source virtual storage object
     /// is located.
     /// 
+    /// ***Required privileges:*** Datastore.FileManagement
+    /// 
     /// Refers instance of *Datastore*.
     ///
     /// ### snapshot_id
@@ -500,6 +550,8 @@ impl VcenterVStorageObjectManager {
     /// Requires Datastore.FileManagement privilege.
     /// 
     /// ***Since:*** vSphere API Release 9.0.0.0
+    /// 
+    /// ***Required privileges:*** System.View
     ///
     /// ## Parameters:
     ///
@@ -509,6 +561,8 @@ impl VcenterVStorageObjectManager {
     /// ### datastore
     /// The datastore where the source virtual storage object
     /// is located.
+    /// 
+    /// ***Required privileges:*** Datastore.FileManagement
     /// 
     /// Refers instance of *Datastore*.
     ///
@@ -731,6 +785,8 @@ impl VcenterVStorageObjectManager {
     /// \- A thin-provisioned disk will always be extended as a thin-provisioned
     /// disk.
     /// 
+    /// Requires Datastore.FileManagement privilege.
+    /// 
     /// ***Since:*** vSphere API Release 8.0.2.0
     /// 
     /// ***Required privileges:*** System.View
@@ -742,6 +798,8 @@ impl VcenterVStorageObjectManager {
     ///
     /// ### datastore
     /// The datastore where the virtual disk is located.
+    /// 
+    /// ***Required privileges:*** Datastore.FileManagement
     /// 
     /// Refers instance of *Datastore*.
     ///
@@ -1249,6 +1307,8 @@ impl VcenterVStorageObjectManager {
     }
     /// Rename a virtual storage object.
     /// 
+    /// Requires Datastore.FileManagement privilege.
+    /// 
     /// ***Since:*** vSphere API Release 8.0.2.0
     /// 
     /// ***Required privileges:*** System.View
@@ -1261,6 +1321,8 @@ impl VcenterVStorageObjectManager {
     /// ### datastore
     /// The datastore where the virtual storage object is
     /// located.
+    /// 
+    /// ***Required privileges:*** Datastore.FileManagement
     /// 
     /// Refers instance of *Datastore*.
     ///
@@ -1331,6 +1393,8 @@ impl VcenterVStorageObjectManager {
     }
     /// Retrieves snapshot disk details of a given snapshot.
     /// 
+    /// Requires Datastore.FileManagement privilege.
+    /// 
     /// ***Required privileges:*** System.View
     ///
     /// ## Parameters:
@@ -1341,6 +1405,8 @@ impl VcenterVStorageObjectManager {
     /// ### datastore
     /// The datastore where the source virtual storage object
     /// is located.
+    /// 
+    /// ***Required privileges:*** Datastore.FileManagement
     /// 
     /// Refers instance of *Datastore*.
     ///
@@ -1571,6 +1637,8 @@ impl VcenterVStorageObjectManager {
     /// The datastore where the source virtual storage object
     /// is located.
     /// 
+    /// ***Required privileges:*** Datastore.FileManagement
+    /// 
     /// Refers instance of *Datastore*.
     ///
     /// ### snapshot_id
@@ -1734,6 +1802,8 @@ impl VcenterVStorageObjectManager {
         Ok(result)
     }
     /// Convert FCD disk to legacy disk.
+    /// 
+    /// Requires Datastore.FileManagement privilege.
     /// 
     /// ***Since:*** vSphere API Release 9.1.0.0
     ///
@@ -2238,6 +2308,41 @@ impl<'b, 'a> miniserde::ser::Map for VStorageObjectCreateSnapshotExRequestTypeSe
                 4 => {
                     let Some(ref val) = self.data.snapshot_id else { continue; };
                     return Some((std::borrow::Cow::Borrowed("snapshotId"), val as &dyn miniserde::Serialize));
+                }
+                _ => return None,
+            }
+        }
+    }
+}
+pub(crate) struct VStorageObjectDeleteAllSnapshotsRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
+    pub(crate) datastore: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) delete_only_vanilla_disks: Option<bool>,
+}
+
+impl<'a> miniserde::Serialize for VStorageObjectDeleteAllSnapshotsRequestType<'a> {
+    fn begin(&self) -> miniserde::ser::Fragment<'_> {
+        miniserde::ser::Fragment::Map(Box::new(VStorageObjectDeleteAllSnapshotsRequestTypeSer { data: self, seq: 0 }))
+    }
+}
+
+struct VStorageObjectDeleteAllSnapshotsRequestTypeSer<'b, 'a> {
+    data: &'b VStorageObjectDeleteAllSnapshotsRequestType<'a>,
+    seq: usize,
+}
+
+impl<'b, 'a> miniserde::ser::Map for VStorageObjectDeleteAllSnapshotsRequestTypeSer<'b, 'a> {
+    fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
+        loop {
+            let seq = self.seq;
+            self.seq += 1;
+            match seq {
+                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VStorageObjectDeleteAllSnapshotsRequestType")),
+                1 => return Some((std::borrow::Cow::Borrowed("id"), &self.data.id as &dyn miniserde::Serialize)),
+                2 => return Some((std::borrow::Cow::Borrowed("datastore"), &self.data.datastore as &dyn miniserde::Serialize)),
+                3 => {
+                    let Some(ref val) = self.data.delete_only_vanilla_disks else { continue; };
+                    return Some((std::borrow::Cow::Borrowed("deleteOnlyVanillaDisks"), val as &dyn miniserde::Serialize));
                 }
                 _ => return None,
             }

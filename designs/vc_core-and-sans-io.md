@@ -775,9 +775,8 @@ vpxd's Automation tasks are probably ordinary VIM tasks, but other services, suc
 
 **Before the release:**
 
-- Regenerate the VI JSON bindings from the 9.1.2.0 specification.
 - Remove `examples/vtui`. The real one is https://github.com/noclue/vtui, and the READMEs should link to it.
-- Set `vim_macros` to 0.8.0.
+- MCP server: use `vim_rs` 0.8 in `build_examples` and the starter guide, and build the API database again.
 
 ## 10. Work orders
 

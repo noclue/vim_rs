@@ -62,7 +62,7 @@ ureq = { version = "3", default-features = false, optional = true }
 tokio = { version = "1.44", features = ["macros", "sync"] }
 # Exactly this version, because it uses hidden functions of vc_core.
 vc_core = { version = "=0.8.0", path = "../vc_core", default-features = false }
-vim_macros = { version = "0.7.0", path = "../vim_macros" }
+vim_macros = { version = "0.8.0", path = "../vim_macros" }
 phf = "0.14"
 chrono = { version = "0.4", optional = true, default-features = false, features = ["std"] }
 polars = { version = "0.55", optional = true, default-features = false }

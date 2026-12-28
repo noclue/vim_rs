@@ -142,6 +142,10 @@ impl ExtensionManager {
     /// This method will unset any public key or subject name
     /// associated with the extension.
     /// 
+    /// To clear (unset) the certificate and thumbprint stored for the
+    /// extension, pass the reserved string &quot;UNSET&quot;
+    /// (case-insensitive) as the &quot;certificatePem&quot; argument.
+    /// 
     /// ***Required privileges:*** Extension.Update
     ///
     /// ## Parameters:
@@ -152,6 +156,9 @@ impl ExtensionManager {
     /// ### certificate_pem
     /// PEM encoded certificate. If not specified, the
     /// certificate passed over SSL handshake is used.
+    /// If set to the reserved string
+    /// &quot;UNSET&quot; (case-insensitive), the
+    /// stored certificate and thumbprint are cleared.
     ///
     /// ## Errors:
     ///

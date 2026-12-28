@@ -1314,7 +1314,7 @@ impl VirtualMachine {
     /// Refers instance of *HostSystem*.
     ///
     /// ### priority
-    /// The task priority (@see vim.VirtualMachine.MovePriority).
+    /// The task priority *VirtualMachineMovePriority_enum*.
     ///
     /// ### state
     /// If specified, the virtual machine migrates only if
@@ -1787,13 +1787,14 @@ impl VirtualMachine {
     /// - VirtualMachine.Interact.DeviceConnection if changing the runtime connection
     ///   state of a device as embodied by the Connectable property.
     /// - VirtualMachine.Interact.SetCDMedia if changing the backing of a CD-ROM
-    ///   device
+    ///   device, or configuring a USB CD-ROM device via extraConfig
     /// - VirtualMachine.Interact.SetFloppyMedia if changing the backing of a
     ///   floppy device
     /// - VirtualMachine.Config.Rename if renaming the virtual machine
     /// - VirtualMachine.Config.Annotation if setting annotation a value
     /// - VirtualMachine.Config.AddExistingDisk if adding a virtual disk device
-    ///   that is backed by an existing virtual disk file
+    ///   that is backed by an existing virtual disk file, or configuring a
+    ///   USB disk device via extraConfig
     /// - VirtualMachine.Config.AddNewDisk if adding a virtual disk device for which
     ///   the backing virtual disk file is to be created
     /// - VirtualMachine.Config.RemoveDisk if removing a virtual disk device that
@@ -1803,7 +1804,8 @@ impl VirtualMachine {
     /// - VirtualMachine.Config.RawDevice if adding, removing or editing a raw
     ///   device mapping (RDM) or SCSI passthrough device
     /// - VirtualMachine.Config.AddRemoveDevice if adding or removing any
-    ///   device other than disk, raw, or USB device
+    ///   device other than disk, raw, or USB device, or adding or removing
+    ///   a virtual USB device not backed by a host USB device via extraConfig
     /// - VirtualMachine.Config.EditDevice if changing the settings of any
     ///   device
     /// - VirtualMachine.Config.Settings if changing any basic settings such as
@@ -1812,6 +1814,10 @@ impl VirtualMachine {
     ///   affinities, or setting network traffic shaping or virtual disk shares
     /// - VirtualMachine.Config.AdvancedConfig if changing values in
     ///   extraConfig
+    /// - VirtualMachine.Interact.PowerOff and VirtualMachine.Inventory.Delete
+    ///   if adding, modifying, or deleting keys in extraConfig that have
+    ///   special semantics (for example, EAM-specific extra configuration
+    ///   keys)
     /// - VirtualMachine.Config.SwapPlacement if changing swapPlacement
     /// - VirtualMachine.Config.HostUSBDevice if adding, removing or editing a
     ///   VirtualUSB device backed by the host USB device.
@@ -1823,6 +1829,8 @@ impl VirtualMachine {
     ///   limits or the guest auto-lock feature.
     /// - VirtualMachine.Config.ManagedBy if changing
     ///   *managedBy* property of the VM.
+    /// - VirtualMachine.Hbr.ConfigureReplication if configuring replication
+    ///   via *repConfig*.
     /// - VirtualMachine.Config.UpgradeVirtualHardware if upgrading the VM's
     ///   virtual hardware to the latest revision that is supported by the VM's host.
     /// - Cryptographer.Encrypt if vm home folder is encrypted or existing

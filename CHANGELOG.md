@@ -28,11 +28,14 @@ How to update: [migration guide from 0.7 to 0.8](docs/MIGRATION_0.7_TO_0.8.md).
 - An HTTP error without a fault in it, such as the 503 page of a proxy, is `Error::Http` with its status. It was `ParseError`.
 - `ClientBuilder::new` takes only the server, also with `default-features = false`. Enable the feature `reqwest` and call `.http_client(client)`.
 - Without a locale, messages come in English (`en_US`). Before, the server used its own default language. A locale must look like `de`, `de_DE` or `de-DE`.
-- `COMPATIBLE_API_RELEASES` is a slice and generated from the specification. It now includes 8.0.3.1.
+- The bindings are generated from the vSphere API **9.1.2.0**. `VirtualMachineConfigInfo`, `VirtualMachineConfigSpec`, `VirtualMachineRelocateSpec`, `CnsVolume` and `CnsQueryFilter` have new optional fields. If you write out all fields of one of them, add these or use `..Default::default()` with the feature `defaults`. `CheckTestTypeEnum`, `VsanCapabilityType91Enum` and `QuerySelectionNameTypeEnum` have new variants.
+- `COMPATIBLE_API_RELEASES` is a slice and generated from the specification. It now includes 9.1.2.0, 9.1.1.0 and 8.0.3.1.
 - HTTP redirects are not followed, because they could carry the session to another host. Your own `reqwest::Client` keeps its policy.
 
 ### Added
 
+- From the vSphere API 9.1.2.0: `VStorageObjectDeleteAllSnapshots_Task` on the three managers for virtual storage objects, `CnsVolumeManager.CnsDeleteAllSnapshots`, and extension compatibility constraints of virtual machines.
+- `vim_macros` is 0.8.0. The macros are unchanged, and know the new properties.
 - `vim_rs::blocking`: all managed objects, `ObjectRetriever`, `CacheManager` and `RootObjects` without `async`. The feature `ureq` brings an HTTP client, `blocking` is for your own. Neither needs a tokio runtime.
 - `core::hub` and `blocking::hub`, the update hub: keeps any number of caches up to date and waits for tasks with a single long poll. It retries during short outages. `Hub` works in the background, in a tokio task (`spawn`) or in threads (`run_in_threads`), and tells about changes and its status. `HubPoller` is driven by your own loop and needs no runtime.
 - `blocking::TaskTracker`, and `TaskTracker::with_hub` to share a hub.

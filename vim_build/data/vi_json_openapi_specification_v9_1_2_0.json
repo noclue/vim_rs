@@ -2,7 +2,7 @@
   "openapi": "3.0.0",
   "info": {
     "title": "Virtual Infrastructure JSON API",
-    "version": "9.1.0.0"
+    "version": "9.1.2.0"
   },
   "servers": [
     {
@@ -12,9 +12,11 @@
           "default": "localhost"
         },
         "release": {
-          "default": "9.1.0.0",
-          "description": "The vSphere release schema. The current specification covers vSphere 9.1.0.0 APIs.",
+          "default": "9.1.2.0",
+          "description": "The vSphere release schema. The current specification covers vSphere 9.1.2.0 APIs.",
           "enum": [
+            "9.1.2.0",
+            "9.1.1.0",
             "9.1.0.0",
             "9.0.0.0",
             "8.0.3.1",
@@ -17289,7 +17291,7 @@
         ],
         "summary": "Posts the specified event, optionally associating it with\na task.\n",
         "operationId": "EventManager_PostEvent",
-        "description": "Posts the specified event, optionally associating it with\na task.\n\nThe event being posted should have the following info in it:\n- The *ManagedEntity* on which the event is being posted should\n  be set in the appropriate *EntityEventArgument* field of the base\n  *Event* class. It is OK to not set any entity, in which case the\n  event is treated as an event about the system.\n- Some Event fields (*Event.key*, *Event.chainId*,\n  *Event.createdTime*) are mandatory because of the nature of\n  the structure, but any caller-supplied values will be overwritten by\n  the system.\n  \nIf the event being posted is to be associated with an existing\n*Task*, the appropriate *TaskInfo* needs to be passed in.\nThis task can either be one returned from a vSphere API operation or\nan extension task created by calling *TaskManager.CreateTask*.\n\n***Required privileges:*** Global.LogEvent\n",
+        "description": "Posts the specified event, optionally associating it with\na task.\n\nThe event being posted should have the following info in it:\n- The *ManagedEntity* on which the event is being posted should\n  be set in the appropriate *EntityEventArgument* field of the base\n  *Event* class. It is OK to not set any entity, in which case the\n  event is treated as an event about the system.\n- Some Event fields (*Event.key*, *Event.chainId*,\n  *Event.createdTime*) are mandatory because of the nature of\n  the structure, but any caller-supplied values will be overwritten by\n  the system.\n  \nIf the event being posted is to be associated with an existing\n*Task*, the appropriate *TaskInfo* needs to be passed in.\nThis task can either be one returned from a vSphere API operation or\nan extension task created by calling *TaskManager.CreateTask*.\n\n**Audit-record posting** requires the additional\n<code>Global.SetAuditId</code> privilege. A caller is treated as\nposting an audit record (and the additional privilege is enforced)\nwhen either of the following is true:\n- *Event.auditId* is supplied on the event.\n- The event type is registered in the server's audit-id mapping\n  (see *EventManager#auditMappings*); for these types the\n  server populates *Event.auditId* automatically.\n  \nCallers that hold only <code>Global.LogEvent</code> may continue to\npost non-audit events without an explicit auditId.\n\n***Required privileges:*** Global.LogEvent\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/moId"
@@ -17315,7 +17317,7 @@
             "description": "No Content\n"
           },
           "500": {
-            "description": "***InvalidArgument***: if\n- an invalid reference to a managed object is passed in to one of the\n  *EntityEventArgument* fields\n- an invalid severity value is passed in an *EventEx*.\n  \n***InvalidEvent***: no longer thrown by this API\n",
+            "description": "***InvalidArgument***: if\n- an invalid reference to a managed object is passed in to one of the\n  *EntityEventArgument* fields\n- an invalid severity value is passed in an *EventEx*.\n  \n***NoPermission***: if the caller supplies an explicit\n*Event.auditId* or posts an audit-mapped event type without\nholding <code>Global.SetAuditId</code> on the root folder.\n\n***InvalidEvent***: no longer thrown by this API\n",
             "content": {
               "application/json": {
                 "schema": {
@@ -17795,7 +17797,7 @@
         ],
         "summary": "Update the stored authentication certificate for a specified extension.\n",
         "operationId": "ExtensionManager_SetExtensionCertificate",
-        "description": "Update the stored authentication certificate for a specified extension.\n\nUpdates the registration of the specified extension with the\nthumbprint of the X.509 client certificate provided over SSL handshake,\nor by the &quot;certificatePem&quot;argument. The thumbprint\nwill be used to authenticate the extension during invocations of\n*SessionManager.LoginExtensionByCertificate*.\n\nNOTE: No verification is performed on the received certificate, such as\nexpiry or revocation.\n\nThis method will unset any public key or subject name\nassociated with the extension.\n\n***Required privileges:*** Extension.Update\n",
+        "description": "Update the stored authentication certificate for a specified extension.\n\nUpdates the registration of the specified extension with the\nthumbprint of the X.509 client certificate provided over SSL handshake,\nor by the &quot;certificatePem&quot;argument. The thumbprint\nwill be used to authenticate the extension during invocations of\n*SessionManager.LoginExtensionByCertificate*.\n\nNOTE: No verification is performed on the received certificate, such as\nexpiry or revocation.\n\nThis method will unset any public key or subject name\nassociated with the extension.\n\nTo clear (unset) the certificate and thumbprint stored for the\nextension, pass the reserved string &quot;UNSET&quot;\n(case-insensitive) as the &quot;certificatePem&quot; argument.\n\n***Required privileges:*** Extension.Update\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/moId"
@@ -24345,7 +24347,7 @@
         ],
         "summary": "Powers-off virtual machines according to the current AutoStart configuration.\n",
         "operationId": "HostAutoStartManager_AutoStartPowerOff",
-        "description": "Powers-off virtual machines according to the current AutoStart configuration.\n\nSee the description of the (@link vim.host.AutoStartManager.AutoPowerInfo)\ndata object type for more information on Auto power-off behavior.\n\n***Required privileges:*** Host.Config.AutoStart\n",
+        "description": "Powers-off virtual machines according to the current AutoStart configuration.\n\nSee the description of the *AutoStartPowerInfo*\ndata object type for more information on Auto power-off behavior.\n\n***Required privileges:*** Host.Config.AutoStart\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/moId"
@@ -24370,7 +24372,7 @@
         ],
         "summary": "Powers-on virtual machines according to the current AutoStart configuration.\n",
         "operationId": "HostAutoStartManager_AutoStartPowerOn",
-        "description": "Powers-on virtual machines according to the current AutoStart configuration.\n\nSee the description of the (@link vim.host.AutoStartManager.AutoPowerInfo)\ndata object type for more information on Auto power-on behavior.\n\n***Required privileges:*** Host.Config.AutoStart\n",
+        "description": "Powers-on virtual machines according to the current AutoStart configuration.\n\nSee the description of the *AutoStartPowerInfo*\ndata object type for more information on Auto power-on behavior.\n\n***Required privileges:*** Host.Config.AutoStart\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/moId"
@@ -41546,6 +41548,58 @@
         }
       }
     },
+    "/HostVStorageObjectManager/{moId}/VStorageObjectDeleteAllSnapshots_Task": {
+      "post": {
+        "tags": [
+          "HostVStorageObjectManager"
+        ],
+        "summary": "Delete all snapshots of a VStorageObject.\n",
+        "operationId": "HostVStorageObjectManager_VStorageObjectDeleteAllSnapshots_Task",
+        "description": "Delete all snapshots of a VStorageObject.\n\nRequires Datastore.FileManagement privilege.\n\n***Since:*** vSphere API Release 9.1.2.0\n\n***Required privileges:*** System.View\n",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/moId"
+          }
+        ],
+        "security": [
+          {
+            "Session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VStorageObjectDeleteAllSnapshotsRequestType"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Refers instance of *Task*.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedObjectReference"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "***FileFault***: If an error occurs while deleting any snapshot of the\nvirtual storage object.\n\n***InvalidDatastore***: If the operation cannot be performed on the\nspecified datastore.\n\n***InvalidState***: If the operation cannot be performed on the disk.\n\n***NotFound***: If specified virtual storage object cannot be found.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VimFault"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/HostVStorageObjectManager/{moId}/HostVStorageObjectDeleteSnapshot_Task": {
       "post": {
         "tags": [
@@ -41657,7 +41711,7 @@
         ],
         "summary": "Deletes a given snapshot of a VStorageObject.\n",
         "operationId": "HostVStorageObjectManager_VStorageObjectDeleteSnapshotEx2_Task",
-        "description": "Deletes a given snapshot of a VStorageObject.\n\nRequires Datastore.FileManagement privilege.\n\n***Since:*** vSphere API Release 9.0.0.0\n",
+        "description": "Deletes a given snapshot of a VStorageObject.\n\nRequires Datastore.FileManagement privilege.\n\n***Since:*** vSphere API Release 9.0.0.0\n\n***Required privileges:*** System.View\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/moId"
@@ -41865,7 +41919,7 @@
         ],
         "summary": "Expand the capacity of a virtual disk, which is a storage object with\n*disk*, to the new\ncapacity.\n",
         "operationId": "HostVStorageObjectManager_VStorageObjectExtendDiskEx_Task",
-        "description": "Expand the capacity of a virtual disk, which is a storage object with\n*disk*, to the new\ncapacity.\n\nIf new capacity is smaller than current disk capacity, then\noperation fails due to invalid capacity. If new capacity is greater\nthan current disk capacity, then operation proceeds. If new capacity\nis equal to current disk ccapcity, then operation succeeds without\nany actual extension.\nThe extended disk region will be the same as the original disk:\n\\- For a zerothick disk, the extended disk region will be zeroedthick.\n\\- For an eagerzerothick disk, the extended disk region will be\neagerzeroedthick\n\\- A thin-provisioned disk will always be extended as a thin-provisioned\ndisk.\n\n***Since:*** vSphere API Release 8.0.2.0\n\n***Required privileges:*** System.View\n",
+        "description": "Expand the capacity of a virtual disk, which is a storage object with\n*disk*, to the new\ncapacity.\n\nIf new capacity is smaller than current disk capacity, then\noperation fails due to invalid capacity. If new capacity is greater\nthan current disk capacity, then operation proceeds. If new capacity\nis equal to current disk ccapcity, then operation succeeds without\nany actual extension.\nThe extended disk region will be the same as the original disk:\n\\- For a zerothick disk, the extended disk region will be zeroedthick.\n\\- For an eagerzerothick disk, the extended disk region will be\neagerzeroedthick\n\\- A thin-provisioned disk will always be extended as a thin-provisioned\ndisk.\n\nRequires Datastore.FileManagement privilege.\n\n***Since:*** vSphere API Release 8.0.2.0\n\n***Required privileges:*** System.View\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/moId"
@@ -42278,7 +42332,7 @@
         ],
         "summary": "Rename a virtual storage object.\n",
         "operationId": "HostVStorageObjectManager_RenameVStorageObjectEx",
-        "description": "Rename a virtual storage object.\n\n***Since:*** vSphere API Release 8.0.2.0\n\n***Required privileges:*** System.View\n",
+        "description": "Rename a virtual storage object.\n\nRequires Datastore.FileManagement privilege.\n\n***Since:*** vSphere API Release 8.0.2.0\n\n***Required privileges:*** System.View\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/moId"
@@ -42896,7 +42950,7 @@
         ],
         "summary": "Convert FCD disk to legacy disk.\n",
         "operationId": "HostVStorageObjectManager_UnregisterDisk_Task",
-        "description": "Convert FCD disk to legacy disk.\n\n***Since:*** vSphere API Release 9.1.0.0\n",
+        "description": "Convert FCD disk to legacy disk.\n\nRequires Datastore.FileManagement privilege.\n\n***Since:*** vSphere API Release 9.1.0.0\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/moId"
@@ -52373,7 +52427,7 @@
         ],
         "summary": "Modifies VirtualCenter Server's built-in *historical intervals*, within certain limits.\n",
         "operationId": "PerformanceManager_UpdatePerfInterval",
-        "description": "Modifies VirtualCenter Server's built-in *historical intervals*, within certain limits.\n\n**Supported Modifications**\n<table border=\"1\"width=\"100%\">\n<tr>\n<th>key</th>\n<th>samplingPeriod</th>\n<th>length</th>\n<th>name</th>\n<th>level \\[1\\]</th>\n<th>enabled \\[2\\]</th>\n</tr>\n<tr>\n<td>1</td>\n<td>300 \\[3\\]</td>\n<td>86400 \\[4\\]</td>\n<td>Past&nbsp;day</td>\n<td>1</td>\n<td>true</td>\n</tr>\n<tr>\n<td>2</td>\n<td>1800</td>\n<td>604800</td>\n<td>Past&nbsp;week</td>\n<td>1</td>\n<td>true</td>\n</tr>\n<tr>\n<td>3</td>\n<td>7200</td>\n<td>2592000</td>\n<td>Past&nbsp;month</td>\n<td>1</td>\n<td>true</td>\n</tr>\n<tr>\n<td>4</td>\n<td>86400</td>\n<td>31536000 \\[5\\]</td>\n<td>Past&nbsp;year</td>\n<td>1</td>\n<td>true</td>\n</tr>\n</table>\n\n**\\[1\\]**&nbsp; The collection level for the *historical intervals* can be changed. However,\nthe level specified for a lower-numbered interval cannot be smaller\nthan that of a larger interval.  \n**\\[2\\]**&nbsp; An interval can be disabled. By default, all four\nintervals are enabled. Disabling an interval disables all higher\nintervals. For example, disabling interval 3 (&#147;Past month&#148;)\nalso disables interval 4 (&#147;Past year&#148;).  \n**\\[3\\]**&nbsp; Can reduce this interval&#146;s *PerfInterval.samplingPeriod* from 5 minutes to 1, 2, or 3\nminutes.  \n**\\[4\\]**&nbsp; Can increase this interval&#146;s *PerfInterval.length* from 1 day to 2 or 3 days.  \n**\\[5\\]**&nbsp; Can increase interval&#146;s *PerfInterval.length* from 1 year to 2 or 3 years.  \n\nSee *PerfInterval* for information about the four default\nintervals for VirtualCenter Server.\n\n***Required privileges:*** Performance.ModifyIntervals\n",
+        "description": "Modifies VirtualCenter Server's built-in *historical intervals*, within certain limits.\n\n**Supported Modifications**\n<table border=\"1\" width=\"100%\">\n<tr>\n<th>key</th>\n<th>samplingPeriod</th>\n<th>length</th>\n<th>name</th>\n<th>level \\[1\\]</th>\n<th>enabled \\[2\\]</th>\n</tr>\n<tr>\n<td>1</td>\n<td>300 \\[3\\]</td>\n<td>86400 \\[4\\]</td>\n<td>Past&nbsp;day</td>\n<td>1</td>\n<td>true</td>\n</tr>\n<tr>\n<td>2</td>\n<td>1800</td>\n<td>604800</td>\n<td>Past&nbsp;week</td>\n<td>1</td>\n<td>true</td>\n</tr>\n<tr>\n<td>3</td>\n<td>7200</td>\n<td>2592000</td>\n<td>Past&nbsp;month</td>\n<td>1</td>\n<td>true</td>\n</tr>\n<tr>\n<td>4</td>\n<td>86400</td>\n<td>31536000 \\[5\\]</td>\n<td>Past&nbsp;year</td>\n<td>1</td>\n<td>true</td>\n</tr>\n</table>\n\n**\\[1\\]**&nbsp; The collection level for the *historical intervals* can be changed. However,\nthe level specified for a lower-numbered interval cannot be smaller\nthan that of a larger interval.  \n**\\[2\\]**&nbsp; An interval can be disabled. By default, all four\nintervals are enabled. Disabling an interval disables all higher\nintervals. For example, disabling interval 3 (&#147;Past month&#148;)\nalso disables interval 4 (&#147;Past year&#148;).  \n**\\[3\\]**&nbsp; Can reduce this interval&#146;s *PerfInterval.samplingPeriod* from 5 minutes to 1, 2, or 3\nminutes.  \n**\\[4\\]**&nbsp; Can increase this interval&#146;s *PerfInterval.length* from 1 day to 2 or 3 days.  \n**\\[5\\]**&nbsp; Can increase interval&#146;s *PerfInterval.length* from 1 year to 2 or 3 years.  \n\nSee *PerfInterval* for information about the four default\nintervals for VirtualCenter Server.\n\n***Required privileges:*** Performance.ModifyIntervals\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/moId"
@@ -61957,6 +62011,58 @@
         }
       }
     },
+    "/VStorageObjectManagerBase/{moId}/VStorageObjectDeleteAllSnapshots_Task": {
+      "post": {
+        "tags": [
+          "VStorageObjectManagerBase"
+        ],
+        "summary": "Delete all snapshots of a VStorageObject.\n",
+        "operationId": "VStorageObjectManagerBase_VStorageObjectDeleteAllSnapshots_Task",
+        "description": "Delete all snapshots of a VStorageObject.\n\nRequires Datastore.FileManagement privilege.\n\n***Since:*** vSphere API Release 9.1.2.0\n\n***Required privileges:*** System.View\n",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/moId"
+          }
+        ],
+        "security": [
+          {
+            "Session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VStorageObjectDeleteAllSnapshotsRequestType"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Refers instance of *Task*.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedObjectReference"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "***FileFault***: If an error occurs while deleting any snapshot of the\nvirtual storage object.\n\n***InvalidDatastore***: If the operation cannot be performed on the\nspecified datastore.\n\n***InvalidState***: If the operation cannot be performed on the disk.\n\n***NotFound***: If specified virtual storage object cannot be found.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VimFault"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/VStorageObjectManagerBase/{moId}/VStorageObjectDeleteSnapshotEx_Task": {
       "post": {
         "tags": [
@@ -62016,7 +62122,7 @@
         ],
         "summary": "Deletes a given snapshot of a VStorageObject.\n",
         "operationId": "VStorageObjectManagerBase_VStorageObjectDeleteSnapshotEx2_Task",
-        "description": "Deletes a given snapshot of a VStorageObject.\n\nRequires Datastore.FileManagement privilege.\n\n***Since:*** vSphere API Release 9.0.0.0\n",
+        "description": "Deletes a given snapshot of a VStorageObject.\n\nRequires Datastore.FileManagement privilege.\n\n***Since:*** vSphere API Release 9.0.0.0\n\n***Required privileges:*** System.View\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/moId"
@@ -62068,7 +62174,7 @@
         ],
         "summary": "Expand the capacity of a virtual disk, which is a storage object with\n*disk*, to the new\ncapacity.\n",
         "operationId": "VStorageObjectManagerBase_VStorageObjectExtendDiskEx_Task",
-        "description": "Expand the capacity of a virtual disk, which is a storage object with\n*disk*, to the new\ncapacity.\n\nIf new capacity is smaller than current disk capacity, then\noperation fails due to invalid capacity. If new capacity is greater\nthan current disk capacity, then operation proceeds. If new capacity\nis equal to current disk ccapcity, then operation succeeds without\nany actual extension.\nThe extended disk region will be the same as the original disk:\n\\- For a zerothick disk, the extended disk region will be zeroedthick.\n\\- For an eagerzerothick disk, the extended disk region will be\neagerzeroedthick\n\\- A thin-provisioned disk will always be extended as a thin-provisioned\ndisk.\n\n***Since:*** vSphere API Release 8.0.2.0\n\n***Required privileges:*** System.View\n",
+        "description": "Expand the capacity of a virtual disk, which is a storage object with\n*disk*, to the new\ncapacity.\n\nIf new capacity is smaller than current disk capacity, then\noperation fails due to invalid capacity. If new capacity is greater\nthan current disk capacity, then operation proceeds. If new capacity\nis equal to current disk ccapcity, then operation succeeds without\nany actual extension.\nThe extended disk region will be the same as the original disk:\n\\- For a zerothick disk, the extended disk region will be zeroedthick.\n\\- For an eagerzerothick disk, the extended disk region will be\neagerzeroedthick\n\\- A thin-provisioned disk will always be extended as a thin-provisioned\ndisk.\n\nRequires Datastore.FileManagement privilege.\n\n***Since:*** vSphere API Release 8.0.2.0\n\n***Required privileges:*** System.View\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/moId"
@@ -62120,7 +62226,7 @@
         ],
         "summary": "Rename a virtual storage object.\n",
         "operationId": "VStorageObjectManagerBase_RenameVStorageObjectEx",
-        "description": "Rename a virtual storage object.\n\n***Since:*** vSphere API Release 8.0.2.0\n\n***Required privileges:*** System.View\n",
+        "description": "Rename a virtual storage object.\n\nRequires Datastore.FileManagement privilege.\n\n***Since:*** vSphere API Release 8.0.2.0\n\n***Required privileges:*** System.View\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/moId"
@@ -62276,7 +62382,7 @@
         ],
         "summary": "Convert FCD disk to legacy disk.\n",
         "operationId": "VStorageObjectManagerBase_UnregisterDisk_Task",
-        "description": "Convert FCD disk to legacy disk.\n\n***Since:*** vSphere API Release 9.1.0.0\n",
+        "description": "Convert FCD disk to legacy disk.\n\nRequires Datastore.FileManagement privilege.\n\n***Since:*** vSphere API Release 9.1.0.0\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/moId"
@@ -62723,6 +62829,58 @@
         }
       }
     },
+    "/VcenterVStorageObjectManager/{moId}/VStorageObjectDeleteAllSnapshots_Task": {
+      "post": {
+        "tags": [
+          "VcenterVStorageObjectManager"
+        ],
+        "summary": "Delete all snapshots of a VStorageObject.\n",
+        "operationId": "VcenterVStorageObjectManager_VStorageObjectDeleteAllSnapshots_Task",
+        "description": "Delete all snapshots of a VStorageObject.\n\nRequires Datastore.FileManagement privilege.\n\n***Since:*** vSphere API Release 9.1.2.0\n\n***Required privileges:*** System.View\n",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/moId"
+          }
+        ],
+        "security": [
+          {
+            "Session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VStorageObjectDeleteAllSnapshotsRequestType"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Refers instance of *Task*.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedObjectReference"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "***FileFault***: If an error occurs while deleting any snapshot of the\nvirtual storage object.\n\n***InvalidDatastore***: If the operation cannot be performed on the\nspecified datastore.\n\n***InvalidState***: If the operation cannot be performed on the disk.\n\n***NotFound***: If specified virtual storage object cannot be found.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VimFault"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/VcenterVStorageObjectManager/{moId}/DeleteSnapshot_Task": {
       "post": {
         "tags": [
@@ -62834,7 +62992,7 @@
         ],
         "summary": "Deletes a given snapshot of a VStorageObject.\n",
         "operationId": "VcenterVStorageObjectManager_VStorageObjectDeleteSnapshotEx2_Task",
-        "description": "Deletes a given snapshot of a VStorageObject.\n\nRequires Datastore.FileManagement privilege.\n\n***Since:*** vSphere API Release 9.0.0.0\n",
+        "description": "Deletes a given snapshot of a VStorageObject.\n\nRequires Datastore.FileManagement privilege.\n\n***Since:*** vSphere API Release 9.0.0.0\n\n***Required privileges:*** System.View\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/moId"
@@ -63087,7 +63245,7 @@
         ],
         "summary": "Expand the capacity of a virtual disk, which is a storage object with\n*disk*, to the new\ncapacity.\n",
         "operationId": "VcenterVStorageObjectManager_VStorageObjectExtendDiskEx_Task",
-        "description": "Expand the capacity of a virtual disk, which is a storage object with\n*disk*, to the new\ncapacity.\n\nIf new capacity is smaller than current disk capacity, then\noperation fails due to invalid capacity. If new capacity is greater\nthan current disk capacity, then operation proceeds. If new capacity\nis equal to current disk ccapcity, then operation succeeds without\nany actual extension.\nThe extended disk region will be the same as the original disk:\n\\- For a zerothick disk, the extended disk region will be zeroedthick.\n\\- For an eagerzerothick disk, the extended disk region will be\neagerzeroedthick\n\\- A thin-provisioned disk will always be extended as a thin-provisioned\ndisk.\n\n***Since:*** vSphere API Release 8.0.2.0\n\n***Required privileges:*** System.View\n",
+        "description": "Expand the capacity of a virtual disk, which is a storage object with\n*disk*, to the new\ncapacity.\n\nIf new capacity is smaller than current disk capacity, then\noperation fails due to invalid capacity. If new capacity is greater\nthan current disk capacity, then operation proceeds. If new capacity\nis equal to current disk ccapcity, then operation succeeds without\nany actual extension.\nThe extended disk region will be the same as the original disk:\n\\- For a zerothick disk, the extended disk region will be zeroedthick.\n\\- For an eagerzerothick disk, the extended disk region will be\neagerzeroedthick\n\\- A thin-provisioned disk will always be extended as a thin-provisioned\ndisk.\n\nRequires Datastore.FileManagement privilege.\n\n***Since:*** vSphere API Release 8.0.2.0\n\n***Required privileges:*** System.View\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/moId"
@@ -63716,7 +63874,7 @@
         ],
         "summary": "Rename a virtual storage object.\n",
         "operationId": "VcenterVStorageObjectManager_RenameVStorageObjectEx",
-        "description": "Rename a virtual storage object.\n\n***Since:*** vSphere API Release 8.0.2.0\n\n***Required privileges:*** System.View\n",
+        "description": "Rename a virtual storage object.\n\nRequires Datastore.FileManagement privilege.\n\n***Since:*** vSphere API Release 8.0.2.0\n\n***Required privileges:*** System.View\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/moId"
@@ -63820,7 +63978,7 @@
         ],
         "summary": "Retrieves snapshot disk details of a given snapshot.\n",
         "operationId": "VcenterVStorageObjectManager_RetrieveSnapshotDetails",
-        "description": "Retrieves snapshot disk details of a given snapshot.\n\n***Required privileges:*** System.View\n",
+        "description": "Retrieves snapshot disk details of a given snapshot.\n\nRequires Datastore.FileManagement privilege.\n\n***Required privileges:*** System.View\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/moId"
@@ -64323,7 +64481,7 @@
         ],
         "summary": "Convert FCD disk to legacy disk.\n",
         "operationId": "VcenterVStorageObjectManager_UnregisterDisk_Task",
-        "description": "Convert FCD disk to legacy disk.\n\n***Since:*** vSphere API Release 9.1.0.0\n",
+        "description": "Convert FCD disk to legacy disk.\n\nRequires Datastore.FileManagement privilege.\n\n***Since:*** vSphere API Release 9.1.0.0\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/moId"
@@ -66600,7 +66758,7 @@
         ],
         "summary": "Starts this vApp.\n",
         "operationId": "VirtualApp_PowerOnVApp_Task",
-        "description": "Starts this vApp.\n\nThe virtual machines (or sub vApps) will be started in the order\nspecified in the vApp configuration. If the vApp is suspended\n(@see vim.VirtualApp.Summary#suspended), all suspended virtual machines\nwill be powered-on based on the defined start-up order.\n\nWhile a vApp is starting, all power operations performed on sub entities are\ndisabled through the VIM API. They will throw TaskInProgress.\n\nIn case of a failure to power-on a virtual machine, the exception from the virtual\nmachine power on is returned, and the power-on sequence will be terminated. In\ncase of a failure, virtual machines that are already started will remain\npowered-on.\n\n***Required privileges:*** VApp.PowerOn\n",
+        "description": "Starts this vApp.\n\nThe virtual machines (or sub vApps) will be started in the order\nspecified in the vApp configuration. If the vApp is suspended\n*VirtualAppSummary.suspended*, all suspended virtual machines\nwill be powered-on based on the defined start-up order.\n\nWhile a vApp is starting, all power operations performed on sub entities are\ndisabled through the VIM API. They will throw TaskInProgress.\n\nIn case of a failure to power-on a virtual machine, the exception from the virtual\nmachine power on is returned, and the power-on sequence will be terminated. In\ncase of a failure, virtual machines that are already started will remain\npowered-on.\n\n***Required privileges:*** VApp.PowerOn\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/moId"
@@ -70856,7 +71014,7 @@
         ],
         "summary": "Reconfigures this virtual machine.\n",
         "operationId": "VirtualMachine_ReconfigVM_Task",
-        "description": "Reconfigures this virtual machine.\n\nAll the changes in the given configuration\nare applied to the virtual machine as an atomic operation.\n\nReconfiguring the virtual machine may require any of the following privileges\ndepending on what is being changed:\n- VirtualMachine.Interact.DeviceConnection if changing the runtime connection\n  state of a device as embodied by the Connectable property.\n- VirtualMachine.Interact.SetCDMedia if changing the backing of a CD-ROM\n  device\n- VirtualMachine.Interact.SetFloppyMedia if changing the backing of a\n  floppy device\n- VirtualMachine.Config.Rename if renaming the virtual machine\n- VirtualMachine.Config.Annotation if setting annotation a value\n- VirtualMachine.Config.AddExistingDisk if adding a virtual disk device\n  that is backed by an existing virtual disk file\n- VirtualMachine.Config.AddNewDisk if adding a virtual disk device for which\n  the backing virtual disk file is to be created\n- VirtualMachine.Config.RemoveDisk if removing a virtual disk device that\n  refers to a virtual disk file\n- VirtualMachine.Config.CPUCount if changing the number of CPUs\n- VirtualMachine.Config.Memory if changing the amount of memory\n- VirtualMachine.Config.RawDevice if adding, removing or editing a raw\n  device mapping (RDM) or SCSI passthrough device\n- VirtualMachine.Config.AddRemoveDevice if adding or removing any\n  device other than disk, raw, or USB device\n- VirtualMachine.Config.EditDevice if changing the settings of any\n  device\n- VirtualMachine.Config.Settings if changing any basic settings such as\n  those in ToolsConfigInfo, FlagInfo, or DefaultPowerOpInfo\n- VirtualMachine.Config.Resource if changing resource allocations,\n  affinities, or setting network traffic shaping or virtual disk shares\n- VirtualMachine.Config.AdvancedConfig if changing values in\n  extraConfig\n- VirtualMachine.Config.SwapPlacement if changing swapPlacement\n- VirtualMachine.Config.HostUSBDevice if adding, removing or editing a\n  VirtualUSB device backed by the host USB device.\n- VirtualMachine.Config.DiskExtend if extending an existing VirtualDisk\n  device.\n- VirtualMachine.Config.ChangeTracking if enabling/disabling changed\n  block tracking for the virtual machine's disks.\n- VirtualMachine.Config.MksControl if toggling display connection\n  limits or the guest auto-lock feature.\n- VirtualMachine.Config.ManagedBy if changing\n  *managedBy* property of the VM.\n- VirtualMachine.Config.UpgradeVirtualHardware if upgrading the VM's\n  virtual hardware to the latest revision that is supported by the VM's host.\n- Cryptographer.Encrypt if vm home folder is encrypted or existing\n  disk is encrypted.\n- Cryptographer.Decrypt if vm home folder is decrypted or existing\n  disk is decrypted.\n- Cryptographer.Recrypt if vm home folder is recrypted or existing\n  disk is recrypted.\n- Cryptographer.AddDisk if encrypted disk is attached to the vm.\n- Cryptographer.RegisterHost on the host if the virtual machine is\n  encrypted, but encryption is not enabled on the host.\n  \nCreating a virtual machine may require the following privileges:\n- VirtualMachine.Config.RawDevice if adding a raw device\n- VirtualMachine.Config.AddExistingDisk if adding a VirtualDisk and\n  the fileOperation is unset\n- VirtualMachine.Config.AddNewDisk if adding a VirtualDisk and\n  the fileOperation is set\n- VirtualMachine.Config.HostUSBDevice if adding a VirtualUSB device\n  backed by the host USB device.\n  \nIn addition, this operation may require the following privileges:\n- Datastore.AllocateSpace on any datastore where virtual disks will\n  be created or extended.\n- Network.Assign on any network the virtual machine will be\n  connected to.\n  \nTo create a VirtualDisk on a persistent memory storage, the storage\nmust be specified via\n*profile* while the datastore\nproperty of corresponding VirtualDisk backing must be unset.\n\nTo create a VirtualNVDIMM device, the storage\n*profile* must be set to the\ndefault persistent memory storage profile while the datastore property of\n*the device backing* must be\nunset.\n",
+        "description": "Reconfigures this virtual machine.\n\nAll the changes in the given configuration\nare applied to the virtual machine as an atomic operation.\n\nReconfiguring the virtual machine may require any of the following privileges\ndepending on what is being changed:\n- VirtualMachine.Interact.DeviceConnection if changing the runtime connection\n  state of a device as embodied by the Connectable property.\n- VirtualMachine.Interact.SetCDMedia if changing the backing of a CD-ROM\n  device, or configuring a USB CD-ROM device via extraConfig\n- VirtualMachine.Interact.SetFloppyMedia if changing the backing of a\n  floppy device\n- VirtualMachine.Config.Rename if renaming the virtual machine\n- VirtualMachine.Config.Annotation if setting annotation a value\n- VirtualMachine.Config.AddExistingDisk if adding a virtual disk device\n  that is backed by an existing virtual disk file, or configuring a\n  USB disk device via extraConfig\n- VirtualMachine.Config.AddNewDisk if adding a virtual disk device for which\n  the backing virtual disk file is to be created\n- VirtualMachine.Config.RemoveDisk if removing a virtual disk device that\n  refers to a virtual disk file\n- VirtualMachine.Config.CPUCount if changing the number of CPUs\n- VirtualMachine.Config.Memory if changing the amount of memory\n- VirtualMachine.Config.RawDevice if adding, removing or editing a raw\n  device mapping (RDM) or SCSI passthrough device\n- VirtualMachine.Config.AddRemoveDevice if adding or removing any\n  device other than disk, raw, or USB device, or adding or removing\n  a virtual USB device not backed by a host USB device via extraConfig\n- VirtualMachine.Config.EditDevice if changing the settings of any\n  device\n- VirtualMachine.Config.Settings if changing any basic settings such as\n  those in ToolsConfigInfo, FlagInfo, or DefaultPowerOpInfo\n- VirtualMachine.Config.Resource if changing resource allocations,\n  affinities, or setting network traffic shaping or virtual disk shares\n- VirtualMachine.Config.AdvancedConfig if changing values in\n  extraConfig\n- VirtualMachine.Interact.PowerOff and VirtualMachine.Inventory.Delete\n  if adding, modifying, or deleting keys in extraConfig that have\n  special semantics (for example, EAM-specific extra configuration\n  keys)\n- VirtualMachine.Config.SwapPlacement if changing swapPlacement\n- VirtualMachine.Config.HostUSBDevice if adding, removing or editing a\n  VirtualUSB device backed by the host USB device.\n- VirtualMachine.Config.DiskExtend if extending an existing VirtualDisk\n  device.\n- VirtualMachine.Config.ChangeTracking if enabling/disabling changed\n  block tracking for the virtual machine's disks.\n- VirtualMachine.Config.MksControl if toggling display connection\n  limits or the guest auto-lock feature.\n- VirtualMachine.Config.ManagedBy if changing\n  *managedBy* property of the VM.\n- VirtualMachine.Hbr.ConfigureReplication if configuring replication\n  via *repConfig*.\n- VirtualMachine.Config.UpgradeVirtualHardware if upgrading the VM's\n  virtual hardware to the latest revision that is supported by the VM's host.\n- Cryptographer.Encrypt if vm home folder is encrypted or existing\n  disk is encrypted.\n- Cryptographer.Decrypt if vm home folder is decrypted or existing\n  disk is decrypted.\n- Cryptographer.Recrypt if vm home folder is recrypted or existing\n  disk is recrypted.\n- Cryptographer.AddDisk if encrypted disk is attached to the vm.\n- Cryptographer.RegisterHost on the host if the virtual machine is\n  encrypted, but encryption is not enabled on the host.\n  \nCreating a virtual machine may require the following privileges:\n- VirtualMachine.Config.RawDevice if adding a raw device\n- VirtualMachine.Config.AddExistingDisk if adding a VirtualDisk and\n  the fileOperation is unset\n- VirtualMachine.Config.AddNewDisk if adding a VirtualDisk and\n  the fileOperation is set\n- VirtualMachine.Config.HostUSBDevice if adding a VirtualUSB device\n  backed by the host USB device.\n  \nIn addition, this operation may require the following privileges:\n- Datastore.AllocateSpace on any datastore where virtual disks will\n  be created or extended.\n- Network.Assign on any network the virtual machine will be\n  connected to.\n  \nTo create a VirtualDisk on a persistent memory storage, the storage\nmust be specified via\n*profile* while the datastore\nproperty of corresponding VirtualDisk backing must be unset.\n\nTo create a VirtualNVDIMM device, the storage\n*profile* must be set to the\ndefault persistent memory storage profile while the datastore property of\n*the device backing* must be\nunset.\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/moId"
@@ -83510,7 +83668,7 @@
         ],
         "summary": "Deployment engine that allows the deploy of VCSA (Virtual Center Service\nAppliance) onto a vSAN datastore.\n",
         "operationId": "VsanVcsaDeployerSystem_VsanPostConfigForVcsa",
-        "description": "Deployment engine that allows the deploy of VCSA (Virtual Center Service\nAppliance) onto a vSAN datastore.\n\nvSAN is bootstrapped as part of this\nprocess onto the local host as a single node vSAN cluster, VCSA is deployed\nonto the vSAN datastore, then vCenter is configured with a datacenter, a\ncluster, and the local host is added to that cluster. This completes the\npreliminary setup of a vSAN cluster in Virtual Center.\nNote: To fully configure the vSAN cluster(configure network, claim disks,\netc), user can use the cluster QuickStart workflow which is available on the\nVirtual Center UI, or invoke corresponding vSphere/vSAN APIs to accomplish\nthe same. If user choose to invoke APIs for cluster setup, please explicitly\ninvoke *ClusterComputeResource.AbandonHciWorkflow* API to opt out\nthe system HCI workflow after the cluster is fully configured.\n\n***Required privileges:*** Host.Inventory.EditCluster\n",
+        "description": "Deployment engine that allows the deploy of VCSA (Virtual Center Service\nAppliance) onto a vSAN datastore.\n\nvSAN is bootstrapped as part of this\nprocess onto the local host as a single node vSAN cluster, VCSA is deployed\nonto the vSAN datastore, then vCenter is configured with a datacenter, a\ncluster, and the local host is added to that cluster. This completes the\npreliminary setup of a vSAN cluster in Virtual Center.\nNote: To fully configure the vSAN cluster(configure network, claim disks,\netc), user can use the cluster QuickStart workflow which is available on the\nVirtual Center UI, or invoke corresponding vSphere/vSAN APIs to accomplish\nthe same. If user choose to invoke APIs for cluster setup, please explicitly\ninvoke *ClusterComputeResource.AbandonHciWorkflow* API to opt out\nthe system HCI workflow after the cluster is fully configured.\nNote: Since 9.1.1.0, *HostConnectSpec.sslThumbprint* is no longer\naccepted in *VsanVcPostDeployConfigSpec.firstHost* or\n*VsanVcPostDeployConfigSpec.hostsToAdd*. Callers must use\n*HostConnectSpec.sslCertificate* instead.\n\n***Required privileges:*** Host.Inventory.EditCluster\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/moId"
@@ -83544,7 +83702,7 @@
             }
           },
           "500": {
-            "description": "***NotFound***: when specified cluster doesn't exist.\n\n***VsanFault***: when there are too many tasks running.\n",
+            "description": "***NotFound***: when specified cluster doesn't exist.\n\n***VsanFault***: when there are too many tasks running, or\nwhen *HostConnectSpec.sslThumbprint* is set in\n*VsanVcPostDeployConfigSpec.firstHost* or\n*VsanVcPostDeployConfigSpec.hostsToAdd*.\n",
             "content": {
               "application/json": {
                 "schema": {
@@ -89394,6 +89552,58 @@
           },
           "500": {
             "description": "***InvalidArgument***: This API supports input size of 1 only. If\nmore or less than one entries are passed as\ninput, this exception will be thrown and\noperation will fail.  \nThis exception will be thrown when invalid\nformat for VolumeId *CnsVolumeId.id*\nis passed, or volume IDs are empty.\n\n***NotFound***: if the volume can not be found.\n\n***ResourceInUse***: if the volume has been attached to a VM and is in\nuse, client needs to first detach the volume\nfrom that VM and then retry this operation.\n\n***CnsFault***: Thrown for all other failure scenario.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MethodFault"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/vsan/CnsVolumeManager/{moId}/CnsDeleteAllSnapshots": {
+      "post": {
+        "tags": [
+          "CnsVolumeManager"
+        ],
+        "summary": "This api allows user to delete all snapshots of a particular block volume.\n",
+        "operationId": "CnsVolumeManager_CnsDeleteAllSnapshots",
+        "description": "This api allows user to delete all snapshots of a particular block volume.\n\nIt returns a task\nwhose result type is *CnsSnapshotDeleteAllResult*\n",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/moId"
+          }
+        ],
+        "security": [
+          {
+            "Session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CnsDeleteAllSnapshotsRequestType"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "*Task* to track the progress and overall state of this\noperation.\n\nRefers instance of *Task*.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedObjectReference"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "***InvalidArgument***: if:\n- The volume ID in the input spec is empty or malformed\n- The volume specified is not a block volume.\n  \n***NotFound***: if the volume specified does not exist on the system.\n\n***CnsFault***: for all other failure scenarios.\n  \nFollowing privileges will be required on specified entities, to perform\nthis operation:\n- Datastore.FileManagement on the volume's datastore\n",
             "content": {
               "application/json": {
                 "schema": {
@@ -99467,7 +99677,7 @@
             ]
           },
           "spec": {
-            "description": "The specification of where to relocate the virtual machine.\nIn cases where DRS would automatically select a host, all potential\nhosts are tested against.\nThe host parameter in the spec may be left unset for checking\nfeasibility of relocation to a different datacenter or different\nvCenter service, if the compute resource associated with the\ntarget pool represents a stand-alone host, the host is tested\nagainst, otherwise each connected host in the cluster that is\nnot in maintenance mode represented by the target pool is tested\nas a target host.\n",
+            "description": "The specification of where to relocate the virtual machine.\nIn cases where DRS would automatically select a host, all potential\nhosts are tested against.\nThe host parameter in the spec may be left unset for checking\nfeasibility of relocation to a different datacenter or different\nvCenter service, if the compute resource associated with the\ntarget pool represents a stand-alone host, the host is tested\nagainst, otherwise each connected host in the cluster that is\nnot in maintenance mode represented by the target pool is tested\nas a target host.\nNote that `spec.skipExtensionCompatibilityChecks` is ignored.\n",
             "allOf": [
               {
                 "$ref": "#/components/schemas/VirtualMachineRelocateSpec"
@@ -99492,7 +99702,7 @@
         "description": "The parameters of *VirtualMachineCompatibilityChecker.CheckVmConfig_Task*.\n",
         "properties": {
           "spec": {
-            "description": "The specification of the virtual machine to create.\n",
+            "description": "The specification of the virtual machine to create.\nNote that `spec.skipExtensionCompatibilityChecks` is ignored.\n",
             "allOf": [
               {
                 "$ref": "#/components/schemas/VirtualMachineConfigSpec"
@@ -99819,6 +100029,23 @@
         },
         "required": [
           "createSpecs"
+        ]
+      },
+      "CnsDeleteAllSnapshotsRequestType": {
+        "type": "object",
+        "description": "The parameters of *CnsVolumeManager.CnsDeleteAllSnapshots*.\n\nThis structure may be used only with operations rendered under `/vsan`.\n",
+        "properties": {
+          "volumeId": {
+            "description": "target volume where user wants to delete all its snapshots.\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CnsVolumeId"
+              }
+            ]
+          }
+        },
+        "required": [
+          "volumeId"
         ]
       },
       "CnsDeleteSnapshotsRequestType": {
@@ -106555,7 +106782,7 @@
             ]
           },
           "priority": {
-            "description": "The task priority (@see vim.VirtualMachine.MovePriority).\n",
+            "description": "The task priority *VirtualMachineMovePriority_enum*.\n",
             "allOf": [
               {
                 "$ref": "#/components/schemas/VirtualMachineMovePriority_enum"
@@ -112189,7 +112416,7 @@
             ]
           },
           "datastore": {
-            "description": "The datastore where the virtual storage object is\nlocated.\n\nRefers instance of *Datastore*.\n",
+            "description": "The datastore where the virtual storage object is\nlocated.\n\n***Required privileges:*** Datastore.FileManagement\n\nRefers instance of *Datastore*.\n",
             "allOf": [
               {
                 "$ref": "#/components/schemas/ManagedObjectReference"
@@ -112911,7 +113138,7 @@
             ]
           },
           "datastore": {
-            "description": "The datastore where the source virtual storage object\nis located.\n\nRefers instance of *Datastore*.\n",
+            "description": "The datastore where the source virtual storage object\nis located.\n\n***Required privileges:*** Datastore.FileManagement\n\nRefers instance of *Datastore*.\n",
             "allOf": [
               {
                 "$ref": "#/components/schemas/ManagedObjectReference"
@@ -113167,7 +113394,7 @@
             ]
           },
           "datastore": {
-            "description": "The datastore where the source virtual storage object\nis located.\n\nRefers instance of *Datastore*.\n",
+            "description": "The datastore where the source virtual storage object\nis located.\n\n***Required privileges:*** Datastore.FileManagement\n\nRefers instance of *Datastore*.\n",
             "allOf": [
               {
                 "$ref": "#/components/schemas/ManagedObjectReference"
@@ -113525,7 +113752,7 @@
             "type": "string"
           },
           "certificatePem": {
-            "description": "PEM encoded certificate. If not specified, the\ncertificate passed over SSL handshake is used.\n",
+            "description": "PEM encoded certificate. If not specified, the\ncertificate passed over SSL handshake is used.\nIf set to the reserved string\n&quot;UNSET&quot; (case-insensitive), the\nstored certificate and thumbprint are cleared.\n",
             "type": "string"
           }
         },
@@ -116593,7 +116820,7 @@
             ]
           },
           "datastore": {
-            "description": "The datastore where the source virtual storage object\nis located.\n\nRefers instance of *Datastore*.\n",
+            "description": "The datastore where the source virtual storage object\nis located.\n\n***Required privileges:*** Datastore.FileManagement\n\nRefers instance of *Datastore*.\n",
             "allOf": [
               {
                 "$ref": "#/components/schemas/ManagedObjectReference"
@@ -116650,6 +116877,36 @@
           "description"
         ]
       },
+      "VStorageObjectDeleteAllSnapshotsRequestType": {
+        "type": "object",
+        "description": "The parameters of *VStorageObjectManagerBase.VStorageObjectDeleteAllSnapshots_Task*.\n\n***Since:*** vSphere API Release 9.1.2.0\n",
+        "properties": {
+          "id": {
+            "description": "The ID of the virtual storage object.\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ID"
+              }
+            ]
+          },
+          "datastore": {
+            "description": "The datastore where the virtual storage object is\nlocated.\n\n***Required privileges:*** Datastore.FileManagement\n\nRefers instance of *Datastore*.\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ManagedObjectReference"
+              }
+            ]
+          },
+          "deleteOnlyVanillaDisks": {
+            "description": "If set to true, then deleteAllSnapshots task will\ntry to consolidate only vanilla disk chain.\n",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "datastore"
+        ]
+      },
       "VStorageObjectDeleteSnapshotEx2RequestType": {
         "type": "object",
         "description": "The parameters of *VStorageObjectManagerBase.VStorageObjectDeleteSnapshotEx2_Task*.\n\n***Since:*** vSphere API Release 9.0.0.0\n",
@@ -116663,7 +116920,7 @@
             ]
           },
           "datastore": {
-            "description": "The datastore where the source virtual storage object\nis located.\n\nRefers instance of *Datastore*.\n",
+            "description": "The datastore where the source virtual storage object\nis located.\n\n***Required privileges:*** Datastore.FileManagement\n\nRefers instance of *Datastore*.\n",
             "allOf": [
               {
                 "$ref": "#/components/schemas/ManagedObjectReference"
@@ -116698,7 +116955,7 @@
             ]
           },
           "datastore": {
-            "description": "The datastore where the source virtual storage object\nis located.\n\nRefers instance of *Datastore*.\n",
+            "description": "The datastore where the source virtual storage object\nis located.\n\n***Required privileges:*** Datastore.FileManagement\n\nRefers instance of *Datastore*.\n",
             "allOf": [
               {
                 "$ref": "#/components/schemas/ManagedObjectReference"
@@ -116733,7 +116990,7 @@
             ]
           },
           "datastore": {
-            "description": "The datastore where the virtual disk is located.\n\nRefers instance of *Datastore*.\n",
+            "description": "The datastore where the virtual disk is located.\n\n***Required privileges:*** Datastore.FileManagement\n\nRefers instance of *Datastore*.\n",
             "allOf": [
               {
                 "$ref": "#/components/schemas/ManagedObjectReference"
@@ -129299,7 +129556,7 @@
             "type": "string"
           },
           "key": {
-            "description": "Unique identifier for the object.\n\nThe value of <code>key</code> depends\non the <code>objectType</code>.\n  \n  \n<table border=\"1\"cellpadding=\"5\">\n<tr><td>**PbmObjectType**</td><td>**key value**</td></tr>\n<tr><td>virtualMachine</td><td>_virtual-machine-MOR_</td></tr>\n<tr><td>virtualDiskId</td>\n<td>_virtual-disk-MOR_:_VirtualDisk.key_</td></tr>\n<tr><td>datastore</td><td>_datastore-MOR_</td></tr>\n<tr><td colspan=\"2\"align=\"right\">MOR = ManagedObjectReference</td></tr>\n</table>\n",
+            "description": "Unique identifier for the object.\n\nThe value of <code>key</code> depends\non the <code>objectType</code>.\n  \n  \n<table border=\"1\" cellpadding=\"5\">\n<tr><td>**PbmObjectType**</td><td>**key value**</td></tr>\n<tr><td>virtualMachine</td><td>_virtual-machine-MOR_</td></tr>\n<tr><td>virtualDiskId</td>\n<td>_virtual-disk-MOR_:_VirtualDisk.key_</td></tr>\n<tr><td>datastore</td><td>_datastore-MOR_</td></tr>\n<tr><td colspan=\"2\" align=\"right\">MOR = ManagedObjectReference</td></tr>\n</table>\n",
             "type": "string"
           },
           "serverUuid": {
@@ -131842,7 +132099,7 @@
             "type": "string"
           },
           "otherK8sCompliantNames": {
-            "description": "Indicates the reserved K8s compliant names other than *PbmCapabilityProfile.k8sCompliantName* for a profile.\n\nThese names shouldn't be used as a K8s `StorageClass`'s name associated with any other\nprofiles.\nNote that, it doesn't indicate that `StorageClass` with following names actually exists,\ni.e. it's not a profile-K8s `StorageClass` association data. These are used to keep\ntrack of all the reserved K8s compliant names which can't be used for any other profile and\nused to avoid any K8s compliant name collision when a profile is being created.\nIt can include the following:\n1\\. K8s compliant name to be used for a WaitForFirstConsumer(WFFC) `StorageClass` which\nis in the format '*PbmCapabilityProfile.k8sCompliantName*-latebinding'.\n2\\. Name of all the `StorageClass`s except the one set in *PbmCapabilityProfile.k8sCompliantName* if\nit's a Brownfield profile associated with multiple K8s `StorageClass`s.\nFor a new storage policy being created, WFFC `StorageClass` name is automatically\ngenerated and populated here. So a newly created profile will always have\n'*PbmCapabilityProfile.k8sCompliantName* -latebinding' as a *PbmCapabilityProfile.otherK8sCompliantNames*. Whereas for\na Brownfield profile, WFFC `StorageClass` name is reserved only if it's not already\ntaken by a different profile.\n",
+            "description": "Indicates the reserved K8s compliant names other than *PbmCapabilityProfile.k8sCompliantName* for a profile.\n\nThese names shouldn't be used as a K8s `StorageClass`'s name associated with any other\nprofiles.\nNote that, it doesn't indicate that `StorageClass` with following names actually exists,\ni.e. it's not a profile->K8s `StorageClass` association data. These are used to keep\ntrack of all the reserved K8s compliant names which can't be used for any other profile and\nused to avoid any K8s compliant name collision when a profile is being created.\nIt can include the following:\n1\\. K8s compliant name to be used for a WaitForFirstConsumer(WFFC) `StorageClass` which\nis in the format '*PbmCapabilityProfile.k8sCompliantName*-latebinding'.\n2\\. Name of all the `StorageClass`s except the one set in *PbmCapabilityProfile.k8sCompliantName* if\nit's a Brownfield profile associated with multiple K8s `StorageClass`s.\nFor a new storage policy being created, WFFC `StorageClass` name is automatically\ngenerated and populated here. So a newly created profile will always have\n'*PbmCapabilityProfile.k8sCompliantName* -latebinding' as a *PbmCapabilityProfile.otherK8sCompliantNames*. Whereas for\na Brownfield profile, WFFC `StorageClass` name is reserved only if it's not already\ntaken by a different profile.\n",
             "type": "array",
             "items": {
               "type": "string"
@@ -145327,7 +145584,7 @@
       },
       "PerfInterval": {
         "type": "object",
-        "description": "This data object type contains metadata about a performance interval.\n- For VirtualCenter Server systems, instances of this data object are\n  referred to as &#147;historical intervals&#148; because they control\n  how data collected from the ESX systems will be aggregated and stored\n  in the database.\n- For ESX system, this data object is typically referred to simply as the\n  &#147;interval&#148; or &#147;performance interval&#148; because ESX\n  does not aggregate statistical data. \n  \nFor ESX systems, a single instance of this data object exists. It cannot\nbe modified. It has these properties:\n<table border=\"1\"width=\"100%\">\n<tr>\n<th>key</th>\n<th>samplingPeriod</th>\n<th>length</th>\n<th>name</th>\n<th>level</th>\n<th>enabled</th>\n</tr>\n<tr>\n<td>1</td>\n<td>300</td>\n<td>129600</td>\n<td>PastDay</td>\n<td>null</td>\n<td>true</td>\n</tr>\n</table>\n\nVirtualCenter Server system provides four instances of this data object\nby default, that apply globally to all system entities.\n\n**Example Collection Levels**  \nVirtualCenter Server\nuses the specifications configured in its historical intervals to collect metrics\nfrom the ESX systems that it manages. The quantity of data collected depends on\nthe level settings for the server, and the level associated with a specific counter.\nBoth factors may change from one version of the products to the next. In general,\nthe lower the number, the smaller the amount of data collected. For VirtualCenter\nServer 2.5, for example, the levels 1 through 4 collected data as follows:\n1. Basic counters defined with \"average\" *rollup type* for CPU, Memory,\n   Disk, and Network; plus counters for System Uptime, System Heartbeat,\n   and DRS (Distributed Resource Scheduler, tracked in the\n   \"clusterServices\" group). Does not include counters for devices.\n2. Counters defined with \"average,\" \"summation,\" and \"latest\" *rollup types* for CPU,\n   Memory, Disk, and Network; plus counters for System Uptime, System\n   Heartbeat, and DRS (clusterServices). Does not include counters for\n   devices.\n3. Counters defined with \"average,\" \"summation,\" and \"latest\" *rollup types* for CPU,\n   Memory, Disk, Network, and all devices; plus counters for System\n   Uptime, System Heartbeat, and DRS (clusterServices).\n4. All counters defined for all entities and devices, for every *rollup type*, including\n   &#147;minimum&#148; and &#147;maximum&#46;&#148; \n   \nDefault properties for the four built-in historical intervals\ninclude:\n<table border=\"1\"width=\"100%\">\n<tr>\n<th>key</th>\n<th>samplingPeriod</th>\n<th>length</th>\n<th>name</th>\n<th>level</th>\n<th>enabled</th>\n</tr>\n<tr>\n<td>1</td>\n<td>300</td>\n<td>86400</td>\n<td>Past&nbsp;day</td>\n<td>1</td>\n<td>true</td>\n</tr>\n<tr>\n<td>2</td>\n<td>1800</td>\n<td>604800</td>\n<td>Past&nbsp;week</td>\n<td>1</td>\n<td>true</td>\n</tr>\n<tr>\n<td>3</td>\n<td>7200</td>\n<td>2592000</td>\n<td>Past&nbsp;month</td>\n<td>1</td>\n<td>true</td>\n</tr>\n<tr>\n<td>4</td>\n<td>86400</td>\n<td>31536000</td>\n<td>Past&nbsp;year</td>\n<td>1</td>\n<td>true</td>\n</tr>\n</table>\n\nAll values are in seconds. The default setting for vCenter Server is\nlevel 1, which retains sampled statistical data as follows:\n- 5-minute samples for the past day\n- 30-minute samples for the past week\n- 2-hour samples for the past month\n- 1-day samples for the past year \n  \nData older than a year is purged from the vCenter Server database.\n\nPrior to version 2&#46;5 of the API, this data object could be used in\nconjunction with the *PerformanceManager.CreatePerfInterval*\noperation, to define new, custom historical intervals. That operation has\nbeen deprecated: Adding and deleting objects of this type is no longer\nsupported. However, the default historical intervals can be enabled or\ndisabled, and can be modified within certain limits (with the *PerformanceManager.UpdatePerfInterval* operation)&#46;\n",
+        "description": "This data object type contains metadata about a performance interval.\n- For VirtualCenter Server systems, instances of this data object are\n  referred to as &#147;historical intervals&#148; because they control\n  how data collected from the ESX systems will be aggregated and stored\n  in the database.\n- For ESX system, this data object is typically referred to simply as the\n  &#147;interval&#148; or &#147;performance interval&#148; because ESX\n  does not aggregate statistical data. \n  \nFor ESX systems, a single instance of this data object exists. It cannot\nbe modified. It has these properties:\n<table border=\"1\" width=\"100%\">\n<tr>\n<th>key</th>\n<th>samplingPeriod</th>\n<th>length</th>\n<th>name</th>\n<th>level</th>\n<th>enabled</th>\n</tr>\n<tr>\n<td>1</td>\n<td>300</td>\n<td>129600</td>\n<td>PastDay</td>\n<td>null</td>\n<td>true</td>\n</tr>\n</table>\n\nVirtualCenter Server system provides four instances of this data object\nby default, that apply globally to all system entities.\n\n**Example Collection Levels**  \nVirtualCenter Server\nuses the specifications configured in its historical intervals to collect metrics\nfrom the ESX systems that it manages. The quantity of data collected depends on\nthe level settings for the server, and the level associated with a specific counter.\nBoth factors may change from one version of the products to the next. In general,\nthe lower the number, the smaller the amount of data collected. For VirtualCenter\nServer 2.5, for example, the levels 1 through 4 collected data as follows:\n1. Basic counters defined with \"average\" *rollup type* for CPU, Memory,\n   Disk, and Network; plus counters for System Uptime, System Heartbeat,\n   and DRS (Distributed Resource Scheduler, tracked in the\n   \"clusterServices\" group). Does not include counters for devices.\n2. Counters defined with \"average,\" \"summation,\" and \"latest\" *rollup types* for CPU,\n   Memory, Disk, and Network; plus counters for System Uptime, System\n   Heartbeat, and DRS (clusterServices). Does not include counters for\n   devices.\n3. Counters defined with \"average,\" \"summation,\" and \"latest\" *rollup types* for CPU,\n   Memory, Disk, Network, and all devices; plus counters for System\n   Uptime, System Heartbeat, and DRS (clusterServices).\n4. All counters defined for all entities and devices, for every *rollup type*, including\n   &#147;minimum&#148; and &#147;maximum&#46;&#148; \n   \nDefault properties for the four built-in historical intervals\ninclude:\n<table border=\"1\" width=\"100%\">\n<tr>\n<th>key</th>\n<th>samplingPeriod</th>\n<th>length</th>\n<th>name</th>\n<th>level</th>\n<th>enabled</th>\n</tr>\n<tr>\n<td>1</td>\n<td>300</td>\n<td>86400</td>\n<td>Past&nbsp;day</td>\n<td>1</td>\n<td>true</td>\n</tr>\n<tr>\n<td>2</td>\n<td>1800</td>\n<td>604800</td>\n<td>Past&nbsp;week</td>\n<td>1</td>\n<td>true</td>\n</tr>\n<tr>\n<td>3</td>\n<td>7200</td>\n<td>2592000</td>\n<td>Past&nbsp;month</td>\n<td>1</td>\n<td>true</td>\n</tr>\n<tr>\n<td>4</td>\n<td>86400</td>\n<td>31536000</td>\n<td>Past&nbsp;year</td>\n<td>1</td>\n<td>true</td>\n</tr>\n</table>\n\nAll values are in seconds. The default setting for vCenter Server is\nlevel 1, which retains sampled statistical data as follows:\n- 5-minute samples for the past day\n- 30-minute samples for the past week\n- 2-hour samples for the past month\n- 1-day samples for the past year \n  \nData older than a year is purged from the vCenter Server database.\n\nPrior to version 2&#46;5 of the API, this data object could be used in\nconjunction with the *PerformanceManager.CreatePerfInterval*\noperation, to define new, custom historical intervals. That operation has\nbeen deprecated: Adding and deleting objects of this type is no longer\nsupported. However, the default historical intervals can be enabled or\ndisabled, and can be modified within certain limits (with the *PerformanceManager.UpdatePerfInterval* operation)&#46;\n",
         "properties": {
           "key": {
             "description": "A unique identifier for the interval.\n",
@@ -145872,7 +146129,8 @@
             "type": "string"
           },
           "sha1": {
-            "description": "SHA-1 checksum of the data stream sent from the server.\n\nThis can be used\nto verify that the bytes received by the client match those sent by the\nHttpNfc server.\n",
+            "deprecated": true,
+            "description": "Deprecated as of VCF 9.2, use *HttpNfcLeaseManifestEntry.checksum* and *HttpNfcLeaseManifestEntry.checksumType*,\nwhich should have a supported *HttpNfcLeaseManifestEntryChecksumType_enum* value, instead.\n\nSHA-1 checksum of the data stream sent from the server.\n\nThis can be used\nto verify that the bytes received by the client match those sent by the\nHttpNfc server.\n",
             "type": "string"
           },
           "checksum": {
@@ -147230,7 +147488,7 @@
         "description": "Deprecated as of vSphere API 4.0, this is not used by the system.\n\nSpecify a license server reachable via IPv4 network.\n",
         "properties": {
           "licenseServer": {
-            "description": "This property defines the server to establish a TCP session to\nobtain license data.\n\nFormat of string is host:port\nPort is optional unsigned 16 bit integer license\nserver is listening on. A trailing colon ':' without a port number\nis a valid expression.\nHost can either be an IPv4 address in dotted quad\nformat or a resolvable DNS name &leq;254 characters. See RFC 3696.\n",
+            "description": "This property defines the server to establish a TCP session to\nobtain license data.\n\nFormat of string is host:port\nPort is optional unsigned 16 bit integer license\nserver is listening on. A trailing colon ':' without a port number\nis a valid expression.\nHost can either be an IPv4 address in dotted quad\nformat or a resolvable DNS name up to 254 characters. See RFC 3696.\n",
             "type": "string"
           }
         },
@@ -148639,7 +148897,7 @@
         "description": "Custom parameters used while deploying an OVF.\n\n***Since:*** vSphere API Release 9.0.0.0\n",
         "properties": {
           "pushMode": {
-            "description": "Use Push mode for transferring VM files to ESX.\n\nPush mode transfers\nfiles from client to ESXi, whereas in Pull mode ESX \"pulls\" the files\ndirectly from source. This flag only applies to vCenter as ESXi\ncan only pull directly if *OvfManager.DeployVm_Task* is invoked\non ESX itself.\nSee (@link vim.HttpNfcLease#pullFromUrls) for more on Pull mode.\nThe default/Default: false\n",
+            "description": "Use Push mode for transferring VM files to ESX.\n\nPush mode transfers\nfiles from client to ESXi, whereas in Pull mode ESX \"pulls\" the files\ndirectly from source. This flag only applies to vCenter as ESXi\ncan only pull directly if *OvfManager.DeployVm_Task* is invoked\non ESX itself.\nSee *HttpNfcLease.HttpNfcLeasePullFromUrls_Task* for more on Pull mode.\nThe default/Default: false\n",
             "type": "boolean"
           },
           "signatureRequired": {
@@ -159354,11 +159612,11 @@
         "description": "Class for capability to support VM Component Protection\n",
         "properties": {
           "storageAPDSupported": {
-            "description": "If all hosts in the cluster support the reaction of VM Component Protection\nto storage All Paths Down timeout\n(@link vim.host.MountInfo.InaccessibleReason#AllPathsDown\\_Timeout}\n",
+            "description": "If all hosts in the cluster support the reaction of VM Component Protection\nto storage All Paths Down timeout\n*AllPathsDown_Timeout*\n",
             "type": "boolean"
           },
           "storagePDLSupported": {
-            "description": "If all hosts in the cluster support the reaction of VM Component Protection\nto storage Permanent Device Loss\n(@link vim.host.MountInfo.InaccessibleReason#PermanentDeviceLoss}\n",
+            "description": "If all hosts in the cluster support the reaction of VM Component Protection\nto storage Permanent Device Loss\n*PermanentDeviceLoss*\n",
             "type": "boolean"
           }
         },
@@ -160180,7 +160438,7 @@
             ]
           },
           "hostPowerActionRate": {
-            "description": "DPM generates only those recommendations that are above the\nspecified rating.\n\nRatings vary from 1 to 5. This setting applies\nto both manual and automated (@link DpmBehavior) DPM clusters.\n",
+            "description": "DPM generates only those recommendations that are above the\nspecified rating.\n\nRatings vary from 1 to 5. This setting applies\nto both manual and automated *DpmBehavior_enum* DPM clusters.\n",
             "type": "integer",
             "format": "int32"
           },
@@ -163517,7 +163775,7 @@
         "description": "vSphere HA Virtual Machine Component Protection Service settings.\n\nvSphere HA Virtual Machine Component Protection Service detects\nand reacts to storage failures that do not necessarily cause a\nvirtual machine to go down, but may impact the health or QoS of\nthe virtual machine.\n\nAll fields are defined as optional. In case of a reconfiguration, fields left unset\nare not changed.\n",
         "properties": {
           "vmStorageProtectionForAPD": {
-            "description": "VM storage protection setting for storage failures categorized as All Paths\nDown (APD).\n\nAPD is a condition where a storage has become inaccessible\nfor unknown reasons. It only indicates loss of connectivity and does not indicate\nstorage device failure or LUN removal (Permanent Device Loss or PDL). The details\nof APD and PDL are described in *HostMountInfoInaccessibleReason_enum*.\n\nThis property is meaningful only when vSphere HA is turned on. Valid values are\nspecified by *ClusterVmComponentProtectionSettingsStorageVmReaction_enum*. The default value is\n*disabled* for cluster setting and\n*clusterDefault* for per-VM setting.\n\nWhen an APD condition happens and the host begins timing out I/Os\n(@link vim.host.MountInfo.InaccessibleReason#AllPathsDown\\_Timeout}, VM Component\nProtection service will react based on the specific value of this property:\n- ***disabled***, no reaction, i.e., no\n  VM failover and no event reporting for the failures.\n- ***warning***, service will issue events,\n  alarms and/or config issues for component failures.\n- ***restartConservative***, service will\n  terminate the impacted VMs after a preconfigured time interval\n  (*ClusterVmComponentProtectionSettings.vmTerminateDelayForAPDSec*) if they are to be restarted.\n- ***restartAggressive***, service might\n  terminate the impacted VMs after a preconfigured time interval\n  (*ClusterVmComponentProtectionSettings.vmTerminateDelayForAPDSec*). In some cases, a VM is terminated\n  even if it may not able to be restarted or lose Fault Tolerance redundancy.\n- ***clusterDefault***, service will implement\n  cluster default.\n",
+            "description": "VM storage protection setting for storage failures categorized as All Paths\nDown (APD).\n\nAPD is a condition where a storage has become inaccessible\nfor unknown reasons. It only indicates loss of connectivity and does not indicate\nstorage device failure or LUN removal (Permanent Device Loss or PDL). The details\nof APD and PDL are described in *HostMountInfoInaccessibleReason_enum*.\n\nThis property is meaningful only when vSphere HA is turned on. Valid values are\nspecified by *ClusterVmComponentProtectionSettingsStorageVmReaction_enum*. The default value is\n*disabled* for cluster setting and\n*clusterDefault* for per-VM setting.\n\nWhen an APD condition happens and the host begins timing out I/Os\n*AllPathsDown_Timeout*, VM Component\nProtection service will react based on the specific value of this property:\n- ***disabled***, no reaction, i.e., no\n  VM failover and no event reporting for the failures.\n- ***warning***, service will issue events,\n  alarms and/or config issues for component failures.\n- ***restartConservative***, service will\n  terminate the impacted VMs after a preconfigured time interval\n  (*ClusterVmComponentProtectionSettings.vmTerminateDelayForAPDSec*) if they are to be restarted.\n- ***restartAggressive***, service might\n  terminate the impacted VMs after a preconfigured time interval\n  (*ClusterVmComponentProtectionSettings.vmTerminateDelayForAPDSec*). In some cases, a VM is terminated\n  even if it may not able to be restarted or lose Fault Tolerance redundancy.\n- ***clusterDefault***, service will implement\n  cluster default.\n",
             "type": "string"
           },
           "enableAPDTimeoutForHosts": {
@@ -166001,7 +166259,7 @@
             "type": "boolean"
           },
           "hostLatencyCheckSuccess": {
-            "description": "True if the ping test for network latency using small-sized packets is successful\nbetween all connected hosts.  \nThe network latency test fails when:\n- The ping latency between any two data hosts 5ms or\n- The ping latency between a data site and a witness(non-ROBO) 200ms or\n- The ping latency between a data site and a witness(ROBO) 500ms\n",
+            "description": "True if the ping test for network latency using small-sized packets is successful\nbetween all connected hosts.  \nThe network latency test fails when:\n- The ping latency between any two data hosts > 5ms or\n- The ping latency between a data site and a witness(non-ROBO) > 200ms or\n- The ping latency between a data site and a witness(ROBO) > 500ms\n",
             "type": "boolean"
           },
           "potentialMulticastIssue": {
@@ -170168,7 +170426,7 @@
             "format": "int64"
           },
           "verboseMode": {
-            "description": "Verbose mode By default, performance service run with verbose mode disabled.\n\nIt only collects the statistics in the 'alway collect' categories. Users can\nconfigure performance via API or vSphere Web Client to enable/disable\nverbose mode.\nIn verbose mode, performance service collects extra stats for support cases.\nThe verbose mode is a vSAN cluster level configuration item, which is pushed\nto each host in vSAN clusters.\n",
+            "description": "Verbose mode By default, performance service run with verbose mode disabled.\n\nIt only collects the statistics in the 'always collect' categories. Users can\nconfigure performance via API or vSphere Web Client to enable/disable\nverbose mode.\nIn verbose mode, performance service collects extra stats for support cases.\nThe verbose mode is a vSAN cluster level configuration item, which is pushed\nto each host in vSAN clusters.\n",
             "type": "boolean"
           },
           "verboseModeLastUpdate": {
@@ -172855,6 +173113,14 @@
           "healthStatus": {
             "description": "Health status of the volume.\n\n  \nThis will be one of the health status exposed by SPBM.\nSee *PbmEntityHealthStatus.healthStatus*.\n",
             "type": "string"
+          },
+          "relocationStatus": {
+            "description": "Relocation status of the volume.\n\n  \nSee *CnsVolumeRelocationStatus_enum* for supported values.\n",
+            "type": "string"
+          },
+          "attachmentStatus": {
+            "description": "Attachment status of the volume, indicating whether it is currently\nattached to a VM.\n\n  \nSee *CnsVolumeAttachmentStatus_enum* for supported values.\n",
+            "type": "string"
           }
         },
         "allOf": [
@@ -173367,6 +173633,14 @@
           },
           "healthStatus": {
             "description": "Health status of the volume.\n\n  \nThis will be one of the health status exposed by SPBM.\nSee *PbmEntityHealthStatus.healthStatus*.\n",
+            "type": "string"
+          },
+          "relocationStatus": {
+            "description": "Relocation status of the volume.\n\n  \nSee *CnsVolumeRelocationStatus_enum* for supported values.\n",
+            "type": "string"
+          },
+          "attachmentStatus": {
+            "description": "Attachment status of the volume, indicating whether it is currently\nattached to a VM.\n\n  \nSee *CnsVolumeAttachmentStatus_enum* for supported values.\n",
             "type": "string"
           }
         },
@@ -174093,6 +174367,44 @@
           }
         ]
       },
+      "CnsVolumeRelocateResult": {
+        "type": "object",
+        "description": "Data object for returning result of relocate operation.\n\nThis structure may be used only with operations rendered under `/vsan`.\n",
+        "properties": {
+          "profile": {
+            "description": "Storage policy associated with the volume after relocation.\n\n  \nProfileSpec size is limited to 1. See *VirtualMachineProfileSpec* and its child-classes.\nProfileSpec is a generic vSphere SPBM construct that allows multiple\nsolution-specific profiles to be attached to a single entity; CNS only\nintegrates with the storage policy solution, so only one element is\never meaningful here.\n  \nThis is set only if the volume's storage policy changed as a result of\nthe relocation, for example when *CnsVolumeRelocateSpec.profile*\nwas unset and the destination datastore's default policy was applied\ninstead of the volume's current policy.\nThis field will be set only in case of a successful relocate operation.\nWhen fault field is set, this value will not be set and should be ignored.\n",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VirtualMachineProfileSpec"
+            }
+          }
+        },
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/CnsVolumeOperationResult"
+          }
+        ]
+      },
+      "ArrayOfCnsVolumeRelocateResult": {
+        "type": "object",
+        "description": "A boxed array of *CnsVolumeRelocateResult*. To be used in *Any* placeholders.\n\nThis structure may be used only with operations rendered under `/vsan`.\n",
+        "properties": {
+          "_value": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CnsVolumeRelocateResult"
+            }
+          }
+        },
+        "required": [
+          "_value"
+        ],
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Any"
+          }
+        ]
+      },
       "CnsVolumeRelocateSpec": {
         "type": "object",
         "description": "Base class for the volume relocation spec.\n\nThis structure may be used only with operations rendered under `/vsan`.\n",
@@ -174475,7 +174787,7 @@
       },
       "DvsFilterConfig": {
         "type": "object",
-        "description": "This class defines Network Filter configuration.\n\n** Supported Qualifier and Actions **\n<table border=\"1\"width=\"100%\">\n<tr>\n<th>Network Filter Config</th>\n<th>Supported classes</th>\n</tr>\n<tr>\n<td>Qualifiers supported</td>\n<td>*SingleIp*, *IpRange*,\n*SingleMac*, *MacRange*,\n*DvsSingleIpPort*,\n*DvsSystemTrafficNetworkRuleQualifier*\n</td>\n</tr>\n<tr>\n<td>Actions Supported</td>\n<td>*DvsDropNetworkRuleAction*,\n*DvsAcceptNetworkRuleAction*,\n*DvsPuntNetworkRuleAction*,\n*DvsCopyNetworkRuleAction*,\n*DvsMacRewriteNetworkRuleAction*,\n*DvsGreEncapNetworkRuleAction*,\n*DvsLogNetworkRuleAction*,\n*DvsUpdateTagNetworkRuleAction*,\n*DvsRateLimitNetworkRuleAction*\n</td>\n</tr>\n",
+        "description": "This class defines Network Filter configuration.\n\n** Supported Qualifier and Actions **\n<table border=\"1\" width=\"100%\">\n<tr>\n<th>Network Filter Config</th>\n<th>Supported classes</th>\n</tr>\n<tr>\n<td>Qualifiers supported</td>\n<td>*SingleIp*, *IpRange*,\n*SingleMac*, *MacRange*,\n*DvsSingleIpPort*,\n*DvsSystemTrafficNetworkRuleQualifier*\n</td>\n</tr>\n<tr>\n<td>Actions Supported</td>\n<td>*DvsDropNetworkRuleAction*,\n*DvsAcceptNetworkRuleAction*,\n*DvsPuntNetworkRuleAction*,\n*DvsCopyNetworkRuleAction*,\n*DvsMacRewriteNetworkRuleAction*,\n*DvsGreEncapNetworkRuleAction*,\n*DvsLogNetworkRuleAction*,\n*DvsUpdateTagNetworkRuleAction*,\n*DvsRateLimitNetworkRuleAction*\n</td>\n</tr>\n",
         "properties": {
           "key": {
             "description": "The key of Network Filter Config.\n",
@@ -174944,7 +175256,7 @@
       },
       "DvsTrafficFilterConfig": {
         "type": "object",
-        "description": "This class defines Traffic Filter configuration.\n\n** Supported Qualifier and Actions **\n<table border=\"1\"width=\"100%\">\n<tr>\n<th>Traffic Filter Config</th>\n<th>Supported classes</th>\n</tr>\n<tr>\n<td>Qualifiers supported</td>\n<td>*SingleIp*, *IpRange*,\n*SingleMac*, *MacRange*,\n*DvsSingleIpPort*,\n*DvsSystemTrafficNetworkRuleQualifier*\n</td>\n</tr>\n<tr>\n<td>Actions Supported</td>\n<td>*DvsDropNetworkRuleAction*,\n*DvsAcceptNetworkRuleAction*,\n*DvsPuntNetworkRuleAction*,\n*DvsCopyNetworkRuleAction*,\n*DvsMacRewriteNetworkRuleAction*,\n*DvsGreEncapNetworkRuleAction*,\n*DvsLogNetworkRuleAction*,\n*DvsUpdateTagNetworkRuleAction*,\n*DvsRateLimitNetworkRuleAction*\n</td>\n</tr>\n",
+        "description": "This class defines Traffic Filter configuration.\n\n** Supported Qualifier and Actions **\n<table border=\"1\" width=\"100%\">\n<tr>\n<th>Traffic Filter Config</th>\n<th>Supported classes</th>\n</tr>\n<tr>\n<td>Qualifiers supported</td>\n<td>*SingleIp*, *IpRange*,\n*SingleMac*, *MacRange*,\n*DvsSingleIpPort*,\n*DvsSystemTrafficNetworkRuleQualifier*\n</td>\n</tr>\n<tr>\n<td>Actions Supported</td>\n<td>*DvsDropNetworkRuleAction*,\n*DvsAcceptNetworkRuleAction*,\n*DvsPuntNetworkRuleAction*,\n*DvsCopyNetworkRuleAction*,\n*DvsMacRewriteNetworkRuleAction*,\n*DvsGreEncapNetworkRuleAction*,\n*DvsLogNetworkRuleAction*,\n*DvsUpdateTagNetworkRuleAction*,\n*DvsRateLimitNetworkRuleAction*\n</td>\n</tr>\n",
         "properties": {
           "trafficRuleset": {
             "description": "Network Traffic Ruleset\n",
@@ -184083,7 +184395,7 @@
       },
       "AllVirtualMachinesLicensedEvent": {
         "type": "object",
-        "description": "This event records that the previously unlicensed virtual machines on\nthe specified host are now licensed.\n\nAfter this event is entered into\nthe event log, we expect to see that the (@link\nvim.event.Event.UnlicensedVirtualMachinesEvent\nUnlicensedVirtualMachinesEvent) (@link vim.ManagedEntity.configIssue\nconfigIssue) is removed from the host.\n",
+        "description": "This event records that the previously unlicensed virtual machines on\nthe specified host are now licensed.\n\nAfter this event is entered into\nthe event log, we expect to see that the *UnlicensedVirtualMachinesEvent* *configIssue* is removed from the host.\n",
         "allOf": [
           {
             "$ref": "#/components/schemas/LicenseEvent"
@@ -195602,7 +195914,7 @@
       },
       "UnlicensedVirtualMachinesEvent": {
         "type": "object",
-        "description": "This event records that we have unlicensed virtual machines on the\nspecified host.\n\nThis can be both a (@link vim.ManagedEntity.configIssue\nconfigIssue) and an entry in the event log.\n",
+        "description": "This event records that we have unlicensed virtual machines on the\nspecified host.\n\nThis can be both a *configIssue* and an entry in the event log.\n",
         "properties": {
           "unlicensed": {
             "type": "integer",
@@ -195645,7 +195957,7 @@
       },
       "UnlicensedVirtualMachinesFoundEvent": {
         "type": "object",
-        "description": "This event records that we discovered unlicensed virtual machines on\nthe specified host.\n\nAfter this event is entered into the event log, we\nexpect to see a corresponding (@link\nvim.event.Event.UnlicensedVirtualMachinesEvent\nUnlicensedVirtualMachinesEvent) (@link vim.ManagedEntity.configIssue\nconfigIssue) on the host.\n",
+        "description": "This event records that we discovered unlicensed virtual machines on\nthe specified host.\n\nAfter this event is entered into the event log, we\nexpect to see a corresponding *UnlicensedVirtualMachinesEvent* *configIssue* on the host.\n",
         "properties": {
           "available": {
             "type": "integer",
@@ -220769,7 +221081,7 @@
       },
       "ReadOnlyDisksWithLegacyDestination": {
         "type": "object",
-        "description": "The virtual machine uses read-only (undoable or nonpersistent) disks that\ncan cause a slower power on at the migration destination.\n\nAs a result, VMtion\ncould slow down considerably or timeout. This is an issue only for migration of\npowered-on virtual machines from an ESX host with version greater\nthan 2.0.x to an ESX host with version 2.0.x. It will be an error if the\nnumber of such disks is great enough to cause timeout ( &ge; 3 ), or a warning\notherwise.\n",
+        "description": "The virtual machine uses read-only (undoable or nonpersistent) disks that\ncan cause a slower power on at the migration destination.\n\nAs a result, VMtion\ncould slow down considerably or timeout. This is an issue only for migration of\npowered-on virtual machines from an ESX host with version greater\nthan 2.0.x to an ESX host with version 2.0.x. It will be an error if the\nnumber of such disks is great enough to cause timeout (3 or more), or a warning\notherwise.\n",
         "properties": {
           "roDiskCount": {
             "description": "The number of read-only disks in use.\n",
@@ -228270,7 +228582,7 @@
             "type": "boolean"
           },
           "useFeatureReqsForOldHWv": {
-            "description": "Indicates whether this host uses vmFeatures for compatibility checking\nof old (&leq;8) virtual hardware version VMs.\n",
+            "description": "Indicates whether this host uses vmFeatures for compatibility checking\nof old (8 or lower) virtual hardware version VMs.\n",
             "type": "boolean"
           },
           "markPerenniallyReservedSupported": {
@@ -243852,7 +244164,7 @@
             "format": "password"
           },
           "cmdOption": {
-            "description": "Possible command line options when calling esxupdate.\n",
+            "description": "Possible command line options when calling esxupdate.\n\nOnly the following options are accepted (tokens separated by \", \"):\n\\--timeout=N or --timeout N\nTimeout in seconds to wait for a remote download to complete.\nN must be a non-negative decimal integer.\n\\--retry=N or --retry N\nNumber of times to retry a failed download before giving up.\nN must be a non-negative decimal integer.\n\\--cachesize=N or --cachesize N\nMaximum size of the local VIB cache in bytes.\nN must be a non-negative decimal integer.\n\\--cleancache\nPurge the local VIB cache before the operation begins.\nAny other token causes the operation to be rejected with\n*InvalidArgument*.\n",
             "type": "string"
           }
         },
@@ -245447,7 +245759,7 @@
             "type": "string"
           },
           "name": {
-            "description": "Name of path.\n\nUse this property to correlate this path object to other\npath objects.\n\nThe state of the Path can be retrieved from the data object (@link\nvim.host.MultipathStateInfo.Path} on the *HostMultipathStateInfo* data object.\n\nUse this name to configure LogicalUnit multipathing policy using *HostStorageSystem.EnableMultipathPath* and *HostStorageSystem.DisableMultipathPath*.\n",
+            "description": "Name of path.\n\nUse this property to correlate this path object to other\npath objects.\n\nThe state of the Path can be retrieved from the data object *HostMultipathStateInfoPath* on the *HostMultipathStateInfo* data object.\n\nUse this name to configure LogicalUnit multipathing policy using *HostStorageSystem.EnableMultipathPath* and *HostStorageSystem.DisableMultipathPath*.\n",
             "type": "string"
           },
           "channelNumber": {
@@ -271384,6 +271696,14 @@
           "guestArchitecture": {
             "description": "The guest CPU architecture.\n\nFor the list of possible values, please see the\n*VirtualMachineGuestArchitecture*.\n\n***Since:*** vSphere API Release 9.1.0.0\n",
             "type": "string"
+          },
+          "extensionCompatibilityConstraint": {
+            "description": "The full set of extension compatibility constraints registered on this\nvirtual machine by its managing extension.\n\nSee\n*VirtualMachineExtensionCompatibilityConstraint* and\n*VirtualMachineConfigSpec.extensionCompatibilityConstraint* for how\nconstraints are registered and what they mean.\n\nWhen unset, no extension compatibility constraints are registered on the\nvirtual machine.\n\n***Since:*** vSphere API Release 9.1.2.0\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VirtualMachineExtensionCompatibilityConstraintSet"
+              }
+            ]
           }
         },
         "required": [
@@ -271973,7 +272293,7 @@
             ]
           },
           "repConfig": {
-            "description": "vSphere Replication settings.\n\nNote this may become deprecated in the future releases. We\ndiscourage any unnecessary dependency on this field.\n",
+            "description": "vSphere Replication settings.\n\nNote this may become deprecated in the future releases. We\ndiscourage any unnecessary dependency on this field.\n\nReconfigure privilege: VirtualMachine.Hbr.ConfigureReplication\n",
             "allOf": [
               {
                 "$ref": "#/components/schemas/ReplicationConfigSpec"
@@ -272013,6 +272333,18 @@
               }
             ]
           },
+          "extensionCompatibilityConstraint": {
+            "description": "The full set of extension compatibility constraints for this virtual\nmachine, declared by its managing extension (see *VirtualMachineConfigSpec.managedBy*) so\nthat vCenter can protect the VM's properties during operations that would\nchange them.\n\nSee *VirtualMachineExtensionCompatibilityConstraint* for the\nmeaning of an individual constraint.\n\nWhen present, *VirtualMachineExtensionCompatibilityConstraintSet.constraint* is the\nfull desired constraint set and is persisted by the same operation that\ncreates or reconfigures the VM:\n- At create time, constraints are persisted atomically with the VM.\n- At reconfigure time, the set fully replaces the existing set,\n  including clearing it entirely if\n  *VirtualMachineExtensionCompatibilityConstraintSet.constraint* is an empty\n  array. Omitting this field (leaving it unset) leaves the existing\n  set unchanged.\n  \nThe constraints in the set are evaluated independently; an operation is\ncompatible only if it satisfies every constraint in the set (they are\nlogically ANDed). Order is not significant.\n\nReconfigure privilege: VirtualMachine.Config.ExtensionCompatibility (also\nrequired at create time, where it is evaluated against the target folder\nrather than the VM).\n\n***Since:*** vSphere API Release 9.1.2.0\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VirtualMachineExtensionCompatibilityConstraintSet"
+              }
+            ]
+          },
+          "skipExtensionCompatibilityChecks": {
+            "description": "Whether to skip enforcement of the *extension compatibility constraints* registered on this virtual machine for\nthis reconfigure operation.\n\nIntended for a managing extension's service accounts, so they can\nreconfigure the VMs they manage without being blocked by the constraints\nthey registered. Honored only when the caller holds the\nVirtualMachine.ExtensionCompatibility.Bypass privilege on the virtual machine;\notherwise the operation is rejected. Built-in compatibility checks (host\ncompatibility, SPBM, and so on) are still enforced.\n\nWhen unset, the value is treated as false and the registered constraints\nare enforced.\n\n***Since:*** vSphere API Release 9.1.2.0\n",
+            "type": "boolean"
+          },
           "memoryReservationLockedToMax": {
             "description": "If set true, memory resource reservation for this virtual machine will always be\nequal to the virtual machine's memory size; increases in memory size will be\nrejected when a corresponding reservation increase is not possible.\n\nThis feature\nmay only be enabled if it is currently possible to reserve all of the virtual machine's memory.\n\nReconfigure privilege: VirtualMachine.Config.Resource\n",
             "type": "boolean"
@@ -272041,7 +272373,7 @@
             }
           },
           "messageBusTunnelEnabled": {
-            "description": "Whether to allow tunneling of clients from the guest VM into the\ncommon message bus on the host network.\n",
+            "description": "Whether to allow tunneling of clients from the guest VM into the\ncommon message bus on the host network.\n\nReconfigure privilege: VirtualMachine.Config.Settings\n",
             "type": "boolean"
           },
           "crypto": {
@@ -272065,7 +272397,7 @@
             ]
           },
           "ftEncryptionMode": {
-            "description": "An enum describing whether encrypted Fault Tolerance is required\nfor this VM.\n\nSupported values are listed in *VirtualMachineConfigSpecEncryptedFtModes_enum*.\n\\- This defaults to opportunistic for a regular VM, and will be set to\nrequired for an encrypted VM.\n\\- If this property is unset, the mode of encrypted Fault Tolerance\nwill be set to opportunistic.\n\n***Since:*** vSphere API Release 7.0.2.0\n",
+            "description": "An enum describing whether encrypted Fault Tolerance is required\nfor this VM.\n\nSupported values are listed in *VirtualMachineConfigSpecEncryptedFtModes_enum*.\n\\- This defaults to opportunistic for a regular VM, and will be set to\nrequired for an encrypted VM.\n\\- If this property is unset, the mode of encrypted Fault Tolerance\nwill be set to opportunistic.\n\nReconfigure privilege: VirtualMachine.Config.Settings\n\n***Since:*** vSphere API Release 7.0.2.0\n",
             "type": "string"
           },
           "guestMonitoringModeInfo": {
@@ -273316,6 +273648,91 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/VirtualMachineEmptyProfileSpec"
+            }
+          }
+        },
+        "required": [
+          "_value"
+        ],
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Any"
+          }
+        ]
+      },
+      "VirtualMachineExtensionCompatibilityConstraint": {
+        "type": "object",
+        "description": "A compatibility constraint declared by a managing extension on a virtual\nmachine it manages.\n\nConstraints let a managing extension (identified by\n*managedBy*) tell vCenter which properties of a\nmanaged virtual machine must be protected during operations that would change\nthem (for example, relocate or reconfigure). vCenter enforces the constraints\nin the compatibility-check pipeline so that operations which would break the\nextension's assumptions are rejected.\n\nEnforcement is a vCenter mechanism. Operations invoked directly against an\nESXi host bypass vCenter's compatibility-check pipeline, so these constraints\nare not evaluated on that path.\n\nA constraint has two orthogonal dimensions:\n- *VirtualMachineExtensionCompatibilityConstraint.constraintType* identifies _what property_ is constrained\n  (for example, the resource pool or the storage policy).\n- *VirtualMachineExtensionCompatibilityConstraint.constraintKind* identifies _how_ the constraint is\n  evaluated (for example, the property must not change).\n  \nThe same property can therefore be constrained in different ways without\nchanging this type.\n\nWithin a single virtual machine, a constraint's identity is the combination\nof its *VirtualMachineExtensionCompatibilityConstraint.constraintType* and *VirtualMachineExtensionCompatibilityConstraint.constraintKind*; that pair is what\nvCenter evaluates against. A virtual machine may carry at most one constraint\nper (constraintType, constraintKind): supplying more than one with the same\npair is rejected as invalid input rather than silently collapsed.\n*VirtualMachineExtensionCompatibilityConstraint.constraintName* plays no part in this identity.\n\n***Since:*** vSphere API Release 9.1.2.0\n",
+        "properties": {
+          "constraintName": {
+            "description": "An optional descriptive label for the constraint, chosen by the managing\nextension (for example, \"pool-invariant\"), used for identification and\ndiagnostics such as constraint reads and violation messages.\n\nThe name is descriptive only. It is not required to be unique (extensions\ntypically reuse the same names across all the virtual machines they\nmanage) and it is not used to evaluate or identify the constraint; the\nconstraint's identity is its *VirtualMachineExtensionCompatibilityConstraint.constraintType* and\n*VirtualMachineExtensionCompatibilityConstraint.constraintKind*.\n",
+            "type": "string"
+          },
+          "constraintType": {
+            "description": "The property that this constraint protects.\n\nThe values defined today are\nenumerated by *VirtualMachineExtensionCompatibilityConstraintType_enum* (for example,\n*POOL*). An unrecognized value causes the create or\nreconfigure operation that registers the constraint to fail.\n",
+            "type": "string"
+          },
+          "constraintKind": {
+            "description": "How the constraint is evaluated.\n\nThe only kind defined today is\n*INVARIANT*, which asserts that the\n*property* must not change from the virtual\nmachine's current value. This field is required and must be set\nexplicitly so that a constraint's (constraintType, constraintKind)\nidentity is always unambiguous. An unrecognized value causes the create\nor reconfigure operation that registers the constraint to fail.\n",
+            "type": "string"
+          }
+        },
+        "required": [
+          "constraintType",
+          "constraintKind"
+        ],
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/DataObject"
+          }
+        ]
+      },
+      "ArrayOfVirtualMachineExtensionCompatibilityConstraint": {
+        "type": "object",
+        "description": "A boxed array of *VirtualMachineExtensionCompatibilityConstraint*. To be used in *Any* placeholders.\n\n***Since:*** vSphere API Release 9.1.2.0\n",
+        "properties": {
+          "_value": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VirtualMachineExtensionCompatibilityConstraint"
+            }
+          }
+        },
+        "required": [
+          "_value"
+        ],
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Any"
+          }
+        ]
+      },
+      "VirtualMachineExtensionCompatibilityConstraintSet": {
+        "type": "object",
+        "description": "Represents the set of *VirtualMachineExtensionCompatibilityConstraint* objects\ndeclared on a virtual machine.\n\nAn empty *VirtualMachineExtensionCompatibilityConstraintSet.constraint* array means no\nconstraints are declared. See the field using this type (for example\n*VirtualMachineConfigSpec.extensionCompatibilityConstraint*) for how this\ntype is used during create and reconfigure.\n\n***Since:*** vSphere API Release 9.1.2.0\n",
+        "properties": {
+          "constraint": {
+            "description": "The extension compatibility constraints in this set.\n\nSee\n*VirtualMachineExtensionCompatibilityConstraint* for the meaning of an\nindividual constraint.\n",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VirtualMachineExtensionCompatibilityConstraint"
+            }
+          }
+        },
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/DataObject"
+          }
+        ]
+      },
+      "ArrayOfVirtualMachineExtensionCompatibilityConstraintSet": {
+        "type": "object",
+        "description": "A boxed array of *VirtualMachineExtensionCompatibilityConstraintSet*. To be used in *Any* placeholders.\n\n***Since:*** vSphere API Release 9.1.2.0\n",
+        "properties": {
+          "_value": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VirtualMachineExtensionCompatibilityConstraintSet"
             }
           }
         },
@@ -276640,6 +277057,10 @@
             "items": {
               "$ref": "#/components/schemas/VmPlacementPolicy"
             }
+          },
+          "skipExtensionCompatibilityChecks": {
+            "description": "Whether to skip enforcement of the *extension compatibility constraints* registered on the virtual machine for\nthis relocate operation.\n\nIntended for a managing extension's service accounts, so they can relocate\nthe VMs they manage without being blocked by the constraints they\nregistered. Honored only when the caller holds the\nVirtualMachine.ExtensionCompatibility.Bypass privilege on the virtual machine;\notherwise the operation is rejected. Built-in compatibility checks (host\ncompatibility, SPBM, and so on) are still enforced.\n\n***Since:*** vSphere API Release 9.1.2.0\n",
+            "type": "boolean"
           }
         },
         "allOf": [
@@ -276789,7 +277210,7 @@
       },
       "ReplicationConfigSpec": {
         "type": "object",
-        "description": "The ReplicationConfigSpec object type encapsulates the replication\nconfiguration parameters for a virtual machine.\n\nIt consists of two\nparts: 1) a set of virtual machine-wide replication properties; 2)\na set of properties per replicated virtual disk. ReplicationSetting\nis passed as an argument for initial replication configuration\n(@see vim.HbrManager#enableReplication) as well as for\nre-configuration of a replicated VM's properties (@see\nvim.HbrManager#reconfigureReplication).\n",
+        "description": "The ReplicationConfigSpec object type encapsulates the replication\nconfiguration parameters for a virtual machine.\n\nIt consists of two\nparts: 1) a set of virtual machine-wide replication properties; 2)\na set of properties per replicated virtual disk. ReplicationSetting\nis passed as an argument for initial replication configuration\n*HbrManager.HbrEnableReplication_Task* as well as for\nre-configuration of a replicated VM's properties *HbrManager.HbrReconfigureReplication_Task*.\n",
         "properties": {
           "generation": {
             "description": "A generation number (&gt;=0) that reflects the \"freshness\" of the\nReplicationConfigSpec on which a re-configuration is based.\n\nThe\ngeneration number is used to detect and disallow concurrent\nupdates to a VM's replication settings.\nFor initial replication enablement, generation = 0. The\nreplication settings of every replication re-configuration\noperation must reflect the latest generation number known to the\ncaller. It takes an explicit call to get the latest replication\nsettings to find out what the latest generation number is. The\nupdate algorithm of the generation number is opaque to the\ncaller; e.g., the caller cannot assume that the generation\nnumbers are incremented by one every time replication is\n(re)configured, not even that they are changing monotonically.\n",
@@ -280521,11 +280942,11 @@
         "description": "Guest customization settings to customize a Linux guest operating\nsystem with raw cloud-init data.\n\n***Since:*** vSphere API Release 7.0.3.0\n",
         "properties": {
           "metadata": {
-            "description": "Metadata includes the network, instance id and hostname that cloud-init\nprocesses to configure the VM.\n\nIt is in json or yaml format.\nThe max size of the metadata is 524288 bytes.\nSee detail information about <a href=\"https://cloudinit.readthedocs.io/en/latest/topics/instancedata.html#\"target=\"_blank\">Instance Metadata</a>.\n",
+            "description": "Metadata includes the network, instance id and hostname that cloud-init\nprocesses to configure the VM.\n\nIt is in json or yaml format.\nThe max size of the metadata is 524288 bytes.\nSee detail information about <a href=\"https://cloudinit.readthedocs.io/en/latest/topics/instancedata.html#\" target=\"_blank\">Instance Metadata</a>.\n",
             "type": "string"
           },
           "userdata": {
-            "description": "Userdata is the user custom content that cloud-init processes to\nconfigure the VM.\n\nThe max size of the userdata is 524288 bytes.\nSee detail information about <a href=\"https://cloudinit.readthedocs.io/en/latest/topics/format.html\"target=\"_blank\">User-Data formats</a>.\n",
+            "description": "Userdata is the user custom content that cloud-init processes to\nconfigure the VM.\n\nThe max size of the userdata is 524288 bytes.\nSee detail information about <a href=\"https://cloudinit.readthedocs.io/en/latest/topics/format.html\" target=\"_blank\">User-Data formats</a>.\n",
             "type": "string"
           }
         },
@@ -280914,7 +281335,7 @@
       },
       "CustomizationGuiRunOnce": {
         "type": "object",
-        "description": "The commands listed in the GuiRunOnce data object type are executed when a user\nlogs on the first time after customization completes.\n\nThe logon may be driven by\nthe *AutoLogon* setting.\n\nThe GuiRunOnce data object type maps to the GuiRunOnce key in the\n`sysprep.xml` answer file. These values are transferred into the\n`sysprep.xml` file that VirtualCenter stores on the target virtual disk. For\nmore detailed information, see <a href=\"https://technet.microsoft.com/en-us/library/cc771830(v=ws.10).aspx\"target=\"_blank\">Performing Unattended Installations</a>.\n",
+        "description": "The commands listed in the GuiRunOnce data object type are executed when a user\nlogs on the first time after customization completes.\n\nThe logon may be driven by\nthe *AutoLogon* setting.\n\nThe GuiRunOnce data object type maps to the GuiRunOnce key in the\n`sysprep.xml` answer file. These values are transferred into the\n`sysprep.xml` file that VirtualCenter stores on the target virtual disk. For\nmore detailed information, see <a href=\"https://technet.microsoft.com/en-us/library/cc771830(v=ws.10).aspx\" target=\"_blank\">Performing Unattended Installations</a>.\n",
         "properties": {
           "commandList": {
             "description": "A list of commands to run at first user logon, after guest customization.\n",
@@ -280955,7 +281376,7 @@
       },
       "CustomizationGuiUnattended": {
         "type": "object",
-        "description": "The GuiUnattended type maps to the GuiUnattended key in the `sysprep.xml`\nanswer file.\n\nThese values are plugged directly into the `sysprep.xml` file\nthat VirtualCenter stores on the target virtual disk. For more detailed\ninformation, see <a href=\"https://technet.microsoft.com/en-us/library/cc771830(v=ws.10).aspx\"target=\"_blank\">Performing Unattended Installations</a>.\n",
+        "description": "The GuiUnattended type maps to the GuiUnattended key in the `sysprep.xml`\nanswer file.\n\nThese values are plugged directly into the `sysprep.xml` file\nthat VirtualCenter stores on the target virtual disk. For more detailed\ninformation, see <a href=\"https://technet.microsoft.com/en-us/library/cc771830(v=ws.10).aspx\" target=\"_blank\">Performing Unattended Installations</a>.\n",
         "properties": {
           "password": {
             "description": "The new administrator password for the machine.\n\nTo specify that the password\nshould be set to blank (that is, no password), set the password value to NULL.\nBecause of encryption, \"\" is NOT a valid value.\n\nIf password is set to blank and *CustomizationGuiUnattended.autoLogon* is set, the\nguest customization will fail.\n\nIf the XML file is generated by the VirtualCenter Customization Wizard, then the\npassword is encrypted. Otherwise, the client should set the plainText attribute\nto true, so that the customization process does not attempt to decrypt the\nstring.\n",
@@ -280966,7 +281387,7 @@
             ]
           },
           "timeZone": {
-            "description": "The time zone index for the virtual machine.\n\nNumbers correspond to time zones\nlisted at <a href=\"https://support.microsoft.com/en-us/help/973627/microsoft-time-zone-index-values\"target=\"_blank\">Microsoft Time Zone Index Values</a>.\n",
+            "description": "The time zone index for the virtual machine.\n\nNumbers correspond to time zones\nlisted at <a href=\"https://support.microsoft.com/en-us/help/973627/microsoft-time-zone-index-values\" target=\"_blank\">Microsoft Time Zone Index Values</a>.\n",
             "type": "integer",
             "format": "int32"
           },
@@ -281149,7 +281570,7 @@
       },
       "CustomizationIdentification": {
         "type": "object",
-        "description": "The Identification data object type provides information needed to join a workgroup\nor domain.\n\nThe Identification data object type maps to the Identification key in the\n`sysprep.xml` answer file. These values are transferred into the\n`sysprep.xml` file that VirtualCenter stores on the target virtual disk. For\nmore detailed information, see <a href=\"https://technet.microsoft.com/en-us/library/cc771830(v=ws.10).aspx\"target=\"_blank\">Performing Unattended Installations</a>.\n",
+        "description": "The Identification data object type provides information needed to join a workgroup\nor domain.\n\nThe Identification data object type maps to the Identification key in the\n`sysprep.xml` answer file. These values are transferred into the\n`sysprep.xml` file that VirtualCenter stores on the target virtual disk. For\nmore detailed information, see <a href=\"https://technet.microsoft.com/en-us/library/cc771830(v=ws.10).aspx\" target=\"_blank\">Performing Unattended Installations</a>.\n",
         "properties": {
           "joinWorkgroup": {
             "description": "The workgroup that the virtual machine should join.\n\nIf this value is supplied,\nthen the domain name and authentication fields must be empty.\n",
@@ -281291,7 +281712,7 @@
       },
       "CustomizationLicenseFilePrintData": {
         "type": "object",
-        "description": "The LicenseFilePrintData type maps directly to the LicenseFilePrintData key in the\n`sysprep.xml` answer file.\n\nThese values are transferred into the\n`sysprep.xml` file that VirtualCenter stores on the target virtual disk. For\nmore detailed information, see <a href=\"https://technet.microsoft.com/en-us/library/cc771830(v=ws.10).aspx\"target=\"_blank\">Performing Unattended Installations</a>.\nLicenseFilePrintData provides licensing information for Windows server operating\nsystems.\n",
+        "description": "The LicenseFilePrintData type maps directly to the LicenseFilePrintData key in the\n`sysprep.xml` answer file.\n\nThese values are transferred into the\n`sysprep.xml` file that VirtualCenter stores on the target virtual disk. For\nmore detailed information, see <a href=\"https://technet.microsoft.com/en-us/library/cc771830(v=ws.10).aspx\" target=\"_blank\">Performing Unattended Installations</a>.\nLicenseFilePrintData provides licensing information for Windows server operating\nsystems.\n",
         "properties": {
           "autoMode": {
             "description": "Server licensing mode\n",
@@ -281411,7 +281832,7 @@
             "type": "string"
           },
           "timeZone": {
-            "description": "The case-sensitive timezone, such as Europe/Sofia.\n\n<a href=\"timezone.html\"title=\"Display list of Valid timeZone values...\">\n**Valid timeZone values**</a> are based on the tz (timezone)\ndatabase used by Linux and other Unix systems.\nThe values are strings (xsd:string) in the form \"Area/Location,\" in which\nArea is a continent or ocean name, and Location is the city, island, or\nother regional designation.\n\nSee the <a href=\"https://kb.vmware.com/selfservice/microsites/search.do?language=en_US&cmd=displayKC&externalId=2145518\"target=\"_blank\">List of supported time zones for different vSphere versions in Linux/Unix systems</a>.\n",
+            "description": "The case-sensitive timezone, such as Europe/Sofia.\n\n<a href=\"timezone.html\" title=\"Display list of Valid timeZone values...\">\n**Valid timeZone values**</a> are based on the tz (timezone)\ndatabase used by Linux and other Unix systems.\nThe values are strings (xsd:string) in the form \"Area/Location,\" in which\nArea is a continent or ocean name, and Location is the city, island, or\nother regional designation.\n\nSee the <a href=\"https://kb.vmware.com/selfservice/microsites/search.do?language=en_US&cmd=displayKC&externalId=2145518\" target=\"_blank\">List of supported time zones for different vSphere versions in Linux/Unix systems</a>.\n",
             "type": "string"
           },
           "hwClockUTC": {
@@ -281423,7 +281844,7 @@
             "type": "string"
           },
           "compatibleCustomizationMethod": {
-            "description": "The compatible customization method is an identifier of a customization\nstrategy which is implementable in a group of Linux operating systems.\n\nThis value does not need to be set if your operating system is officially\nsupported by VMware guest operating system customization. When using a\nLinux operating system which hasn't been officially supported and it is\ndesigned to be 100% bug-for-bug compatible with an officially supported\nLinux operating system, it can be customized by an existing customization\nmethod.\n\nPlease set the compatible customization method to a supported string value\ne.g. \"GOSC\\_METHOD\\_1\".  \nSee <a href=\"https://kb.vmware.com/s/article/95903\"target=\"_blank\">Supported compatible customization method list</a>.\n\n***Since:*** vSphere API Release 8.0.3.0\n",
+            "description": "The compatible customization method is an identifier of a customization\nstrategy which is implementable in a group of Linux operating systems.\n\nThis value does not need to be set if your operating system is officially\nsupported by VMware guest operating system customization. When using a\nLinux operating system which hasn't been officially supported and it is\ndesigned to be 100% bug-for-bug compatible with an officially supported\nLinux operating system, it can be customized by an existing customization\nmethod.\n\nPlease set the compatible customization method to a supported string value\ne.g. \"GOSC\\_METHOD\\_1\".  \nSee <a href=\"https://kb.vmware.com/s/article/95903\" target=\"_blank\">Supported compatible customization method list</a>.\n\n***Since:*** vSphere API Release 8.0.3.0\n",
             "type": "string"
           },
           "resetPassword": {
@@ -281722,7 +282143,7 @@
       },
       "CustomizationSysprep": {
         "type": "object",
-        "description": "An object representation of a Windows `sysprep.xml` answer file.\n\nThe sysprep\ntype encloses all the individual keys listed in a `sysprep.xml` file. For\nmore detailed information, see <a href=\"https://technet.microsoft.com/en-us/library/cc771830(v=ws.10).aspx\"target=\"_blank\">Performing Unattended Installations</a>.\n",
+        "description": "An object representation of a Windows `sysprep.xml` answer file.\n\nThe sysprep\ntype encloses all the individual keys listed in a `sysprep.xml` file. For\nmore detailed information, see <a href=\"https://technet.microsoft.com/en-us/library/cc771830(v=ws.10).aspx\" target=\"_blank\">Performing Unattended Installations</a>.\n",
         "properties": {
           "guiUnattended": {
             "description": "An object representation of the sysprep GuiUnattended key.\n",
@@ -281765,7 +282186,7 @@
             ]
           },
           "scriptText": {
-            "description": "The script to run before and after GOS customization.\n\nThe script must be a batch file for Windows virtual machines.\nFor additional information, refer to <a href=\"https://knowledge.broadcom.com/external/article?legacyId=74880\"target=\"_blank\">Setting the customization script for virtual machines in vSphere</a>.\n\n***Since:*** vSphere API Release 9.1.0.0\n",
+            "description": "The script to run before and after GOS customization.\n\nThe script must be a batch file for Windows virtual machines.\nFor additional information, refer to <a href=\"https://knowledge.broadcom.com/external/article?legacyId=74880\" target=\"_blank\">Setting the customization script for virtual machines in vSphere</a>.\n\n***Since:*** vSphere API Release 9.1.0.0\n",
             "type": "string"
           },
           "resetPassword": {
@@ -281816,7 +282237,7 @@
         "description": "An alternate way to specify the `sysprep.xml` answer file.\n\nThis string is\nwritten to the `sysprep.xml` answer file on the target virtual disk.\n",
         "properties": {
           "value": {
-            "description": "Text for the `sysprep.xml` answer file.\n\nFor additional details, see <a href=\"https://kb.vmware.com/selfservice/microsites/search.do?language=en_US&cmd=displayKC&externalId=2151684\"target=\"_blank\">Using custom sysprep.xml for vCenter Guest Customization</a> and\n<a href=\"https://kb.vmware.com/selfservice/microsites/search.do?language=en_US&cmd=displayKC&externalId=1029174\"target=\"_blank\">Specifying network settings in custom sysprep.xml</a>.\n",
+            "description": "Text for the `sysprep.xml` answer file.\n\nFor additional details, see <a href=\"https://kb.vmware.com/selfservice/microsites/search.do?language=en_US&cmd=displayKC&externalId=2151684\" target=\"_blank\">Using custom sysprep.xml for vCenter Guest Customization</a> and\n<a href=\"https://kb.vmware.com/selfservice/microsites/search.do?language=en_US&cmd=displayKC&externalId=1029174\" target=\"_blank\">Specifying network settings in custom sysprep.xml</a>.\n",
             "type": "string"
           }
         },
@@ -281938,7 +282359,7 @@
       },
       "CustomizationUserData": {
         "type": "object",
-        "description": "Personal data pertaining to the owner of the virtual machine.\n\nThe UserData data object type maps to the UserData key in the `sysprep.xml`\nanswer file. These values are transferred directly into the `sysprep.xml`\nfile that VirtualCenter stores on the target virtual disk. For more detailed\ninformation, see <a href=\"https://technet.microsoft.com/en-us/library/cc771830(v=ws.10).aspx\"target=\"_blank\">Performing Unattended Installations</a>.\n",
+        "description": "Personal data pertaining to the owner of the virtual machine.\n\nThe UserData data object type maps to the UserData key in the `sysprep.xml`\nanswer file. These values are transferred directly into the `sysprep.xml`\nfile that VirtualCenter stores on the target virtual disk. For more detailed\ninformation, see <a href=\"https://technet.microsoft.com/en-us/library/cc771830(v=ws.10).aspx\" target=\"_blank\">Performing Unattended Installations</a>.\n",
         "properties": {
           "fullName": {
             "description": "User's full name.\n",
@@ -289050,7 +289471,7 @@
       },
       "VirtualSerialPortURIBackingInfo": {
         "type": "object",
-        "description": "The <code>*VirtualSerialPortURIBackingInfo*</code> data object\nspecifies network backing for a <code>*VirtualSerialPort*</code>.\n\nYou can use URI backing to create a network serial port on the virtual machine,\nsupporting connections between the virtual machine and remote systems.\n\nWhen a virtual machine establishes a connection with a remote system on the network,\nthe virtual machine can act as a server or a client. When the virtual machine\nacts as a server, it accepts a connection. When the virtual machine acts as a client,\nit initiates the connection.\n\nYou can configure the virtual serial port for communication through a\nvirtual serial port concentrator that acts as a proxy between the virtual\nmachine and the network. When you specify a\n<code>*VirtualDeviceURIBackingInfo.proxyURI*</code>,\nthe virtual machine initiates the connection with the concentrator\nand forwards the <code>*VirtualDeviceURIBackingInfo.direction*</code>\nand <code>*VirtualDeviceURIBackingInfo.serviceURI*</code>\nto the concentrator.\nFor information about using a virtual serial port concentrator,\nsee _Using a Proxy with vSphere Virtual Serial Ports_.\n\nESX hosts support different protocols depending on your virtual serial port configuration.\n- If the virtual machine is handling the network connection\n  directly (no <code>*VirtualDeviceURIBackingInfo.proxyURI*</code> specified),\n  you can use telnet, TCP, and SSL protocols.\n  The <code>*VirtualDeviceURIBackingInfo.serviceURI*</code>\n  must use one of the following URI schemes:\n  - <code>&lt;host&gt;:&lt;port&gt;</code> - this is the equivalent of\n    <code>tcp://&lt;host&gt;:&lt;port&gt;</code>.\n  - <code>tcp://&lt;host&gt;:&lt;port&gt;</code> - unencrypted TCP connection\n    (IPv4 or IPv6).\n  - <code>tcp4://&lt;host&gt;:&lt;port&gt;</code> - unencrypted TCP connection\n    (IPv4 only).\n  - <code>tcp6://&lt;host&gt;:&lt;port&gt;</code> - unencrypted TCP connection\n    (IPv6 only).\n  - <code>ssl://&lt;host&gt;:&lt;port&gt;</code> - this is the equivalent of\n    <code>tcp+ssl://&lt;host&gt;:&lt;port&gt;</code>.\n  - <code>tcp+ssl://&lt;host&gt;:&lt;port&gt;</code> - encrypted SSL over TCP.\n  - <code>tcp4+ssl://&lt;host&gt;:&lt;port&gt;</code> - SSL over TCP over IPv4.\n  - <code>tcp6+ssl://&lt;host&gt;:&lt;port&gt;</code> - SSL over TCP over IPv6.\n  - <code>telnet://&lt;host&gt;:&lt;port&gt;</code> - telnet over TCP.\n    The virtual machine and remote system can negotiate and use SSL if the remote\n    system supports the telnet authentication option; if not, the connection\n    uses unencrypted text (plaintext).\n  - <code>telnets://&lt;host&gt;:&lt;port&gt;</code> - telnet over SSL over TCP.\n    In this case, SSL negotiation begins immediately and you cannot use\n    the telnet authentication option.\n    \n  As of vSphere 5.1 you can specify authentication parameters to support an encrypted\n  connection with a remote system using SSL over telnet or telnets.\n  The connection will fail if the peer does not support the protocols.\n  You cannot use certificate verification when you specify\n  <code>tcp</code>, <code>tcp4</code>, or <code>tcp6</code> schemas. For information\n  about parameter specification, see <a href=\"#authparam\">Authentication Parameters</a>\n  below.\n- If you are using a <code>*VirtualDeviceURIBackingInfo.proxyURI*</code>\n  to connect to a virtual serial port concentrator, the URI scheme for\n  the communication between the remote system on the network and the concentrator\n  depends on the concentrator implementation. The connection between\n  the concentrator and the virtual serial port must use telnet or secure telnet\n  (telnets). The proxy URI must use one of the following URI schemes. You cannot\n  specify a username and password in the proxy URI.\n  - <code>telnet://&lt;host&gt;:&lt;port&gt;</code>- telnet over TCP.\n    The virtual machine and remote system can negotiate and use SSL if the remote\n    system supports the telnet authentication option; if not, the connection\n    uses unencrypted text (plaintext).\n  - <code>telnets://&lt;host&gt;:&lt;port&gt;</code> - telnet over SSL over TCP.\n    In this case, SSL negotiation starts immediately and you cannot use\n    the telnet authentication option.\n    \n  As of vSphere 5.1 you can specify authentication parameters to support an encrypted\n  connection with a concentrator using SSL over telnet or telnets.\n  The connection will fail if the concentrator does not support the protocols.\n  For information about parameter specification,\n  see <a href=\"#authparam\">Authentication Parameters</a> below.\n  \n<a name=\"authparam\"></a>\n**Authentication Parameters**  \n  \nFor an encrypted connection, the URI includes a set of authentication\nparameters. The parameters are specified as key words or key/value pairs.\nThe following syntax description uses <code>telnet</code>; you can also\nspecify authentication parameters for secure telnet (<code>telnets</code>).\n\n<code>telnet://&lt;host&gt;:&lt;port&gt;&num;key\\[=value\\]\\[&amp;key\\[=value\\] ...\\]</code>\n\nThe first parameter must have a number sign (&num;) prefix. Additional parameters\nmust have an ampersand (&amp;) prefix. The following list shows the valid parameters.\n- <code>certificate=value</code> - Specifies a certificate in PEM format\n  against which the peer certificate is compared.\n  When you specify a certificate, certificate verification is automatically enabled.\n  See the description of the <code>verify</code> parameter below.\n- <code>thumbprint=value</code> - Specifies a certificate thumbprint against\n  which the peer certificate thumbprint is compared. When you specify a thumbprint,\n  certificate verification is automatically enabled. See the description of the\n  <code>verify</code> parameter below.\n- <code>peerName=value</code> - Specifies the peer name that will be used\n  to validate the peer certificate. When you specify a peer name,\n  certificate verification is automatically enabled. See the description of the\n  <code>verify</code> parameter below.\n- <code>verify</code> - Forces certificate verification. The virtual machine\n  will verify that the peer certificate subject matches the specified\n  <code>peerName</code> and that it was signed by a certificate authority\n  known to the ESXi host. Verification is automatically enabled if you specify a\n  <code>certificate</code>, <code>thumbprint</code>, or <code>peerName</code>.\n- <code>cipherList=value</code> - Specifies a list of SSL ciphers.\n  See <a href=\"http://www.openssl.org/docs/apps/ciphers.html\">OpenSSL ciphers</a>.\n  The ciphers are specified as a list separated by colons, spaces, or commas.\n  \nFor information about URI format, see\n<a href=\"http://www.ietf.org/rfc/rfc2396.txt\">RFC 2396</a>.\n",
+        "description": "The <code>*VirtualSerialPortURIBackingInfo*</code> data object\nspecifies network backing for a <code>*VirtualSerialPort*</code>.\n\nYou can use URI backing to create a network serial port on the virtual machine,\nsupporting connections between the virtual machine and remote systems.\n\nWhen a virtual machine establishes a connection with a remote system on the network,\nthe virtual machine can act as a server or a client. When the virtual machine\nacts as a server, it accepts a connection. When the virtual machine acts as a client,\nit initiates the connection.\n\nYou can configure the virtual serial port for communication through a\nvirtual serial port concentrator that acts as a proxy between the virtual\nmachine and the network. When you specify a\n<code>*VirtualDeviceURIBackingInfo.proxyURI*</code>,\nthe virtual machine initiates the connection with the concentrator\nand forwards the <code>*VirtualDeviceURIBackingInfo.direction*</code>\nand <code>*VirtualDeviceURIBackingInfo.serviceURI*</code>\nto the concentrator.\nFor information about using a virtual serial port concentrator,\nsee _Using a Proxy with vSphere Virtual Serial Ports_.\n\nESX hosts support different protocols depending on your virtual serial port configuration.\n- If the virtual machine is handling the network connection\n  directly (no <code>*VirtualDeviceURIBackingInfo.proxyURI*</code> specified),\n  you can use telnet, TCP, and SSL protocols.\n  The <code>*VirtualDeviceURIBackingInfo.serviceURI*</code>\n  must use one of the following URI schemes:\n  - <code>&lt;host&gt;:&lt;port&gt;</code> - this is the equivalent of\n    <code>tcp://&lt;host&gt;:&lt;port&gt;</code>.\n  - <code>tcp://&lt;host&gt;:&lt;port&gt;</code> - unencrypted TCP connection\n    (IPv4 or IPv6).\n  - <code>tcp4://&lt;host&gt;:&lt;port&gt;</code> - unencrypted TCP connection\n    (IPv4 only).\n  - <code>tcp6://&lt;host&gt;:&lt;port&gt;</code> - unencrypted TCP connection\n    (IPv6 only).\n  - <code>ssl://&lt;host&gt;:&lt;port&gt;</code> - this is the equivalent of\n    <code>tcp+ssl://&lt;host&gt;:&lt;port&gt;</code>.\n  - <code>tcp+ssl://&lt;host&gt;:&lt;port&gt;</code> - encrypted SSL over TCP.\n  - <code>tcp4+ssl://&lt;host&gt;:&lt;port&gt;</code> - SSL over TCP over IPv4.\n  - <code>tcp6+ssl://&lt;host&gt;:&lt;port&gt;</code> - SSL over TCP over IPv6.\n  - <code>telnet://&lt;host&gt;:&lt;port&gt;</code> - telnet over TCP.\n    The virtual machine and remote system can negotiate and use SSL if the remote\n    system supports the telnet authentication option; if not, the connection\n    uses unencrypted text (plaintext).\n  - <code>telnets://&lt;host&gt;:&lt;port&gt;</code> - telnet over SSL over TCP.\n    In this case, SSL negotiation begins immediately and you cannot use\n    the telnet authentication option.\n    \n  As of vSphere 5.1 you can specify authentication parameters to support an encrypted\n  connection with a remote system using SSL over telnet or telnets.\n  The connection will fail if the peer does not support the protocols.\n  You cannot use certificate verification when you specify\n  <code>tcp</code>, <code>tcp4</code>, or <code>tcp6</code> schemas. For information\n  about parameter specification, see <a href=\"#authparam\">Authentication Parameters</a>\n  below.\n- If you are using a <code>*VirtualDeviceURIBackingInfo.proxyURI*</code>\n  to connect to a virtual serial port concentrator, the URI scheme for\n  the communication between the remote system on the network and the concentrator\n  depends on the concentrator implementation. The connection between\n  the concentrator and the virtual serial port must use telnet or secure telnet\n  (telnets). The proxy URI must use one of the following URI schemes. You cannot\n  specify a username and password in the proxy URI.\n  - <code>telnet://&lt;host&gt;:&lt;port&gt;</code>- telnet over TCP.\n    The virtual machine and remote system can negotiate and use SSL if the remote\n    system supports the telnet authentication option; if not, the connection\n    uses unencrypted text (plaintext).\n  - <code>telnets://&lt;host&gt;:&lt;port&gt;</code> - telnet over SSL over TCP.\n    In this case, SSL negotiation starts immediately and you cannot use\n    the telnet authentication option.\n    \n  As of vSphere 5.1 you can specify authentication parameters to support an encrypted\n  connection with a concentrator using SSL over telnet or telnets.\n  The connection will fail if the concentrator does not support the protocols.\n  For information about parameter specification,\n  see <a href=\"#authparam\">Authentication Parameters</a> below.\n  \n<a name=\"authparam\"></a>\n**Authentication Parameters**  \n  \nFor an encrypted connection, the URI includes a set of authentication\nparameters. The parameters are specified as key words or key/value pairs.\nThe following syntax description uses <code>telnet</code>; you can also\nspecify authentication parameters for secure telnet (<code>telnets</code>).\n\n<code>telnet://&lt;host&gt;:&lt;port&gt;&#35;key\\[=value\\]\\[&amp;key\\[=value\\] ...\\]</code>\n\nThe first parameter must have a number sign (&#35;) prefix. Additional parameters\nmust have an ampersand (&amp;) prefix. The following list shows the valid parameters.\n- <code>certificate=value</code> - Specifies a certificate in PEM format\n  against which the peer certificate is compared.\n  When you specify a certificate, certificate verification is automatically enabled.\n  See the description of the <code>verify</code> parameter below.\n- <code>thumbprint=value</code> - Specifies a certificate thumbprint against\n  which the peer certificate thumbprint is compared. When you specify a thumbprint,\n  certificate verification is automatically enabled. See the description of the\n  <code>verify</code> parameter below.\n- <code>peerName=value</code> - Specifies the peer name that will be used\n  to validate the peer certificate. When you specify a peer name,\n  certificate verification is automatically enabled. See the description of the\n  <code>verify</code> parameter below.\n- <code>verify</code> - Forces certificate verification. The virtual machine\n  will verify that the peer certificate subject matches the specified\n  <code>peerName</code> and that it was signed by a certificate authority\n  known to the ESXi host. Verification is automatically enabled if you specify a\n  <code>certificate</code>, <code>thumbprint</code>, or <code>peerName</code>.\n- <code>cipherList=value</code> - Specifies a list of SSL ciphers.\n  See <a href=\"http://www.openssl.org/docs/apps/ciphers.html\">OpenSSL ciphers</a>.\n  The ciphers are specified as a list separated by colons, spaces, or commas.\n  \nFor information about URI format, see\n<a href=\"http://www.ietf.org/rfc/rfc2396.txt\">RFC 2396</a>.\n",
         "allOf": [
           {
             "$ref": "#/components/schemas/VirtualDeviceURIBackingInfo"
@@ -292691,7 +293112,7 @@
       },
       "ReplicationGroupId": {
         "type": "object",
-        "description": "The identity of a replication group.\n\nA following well-known ReplicationGroupId\n\n{\n\nfaultDomainId: <a validfaultdomainid>\n\ndeviceGroupId: ffffffff-ffff-ffff-ffff-ffffffffffff\n\n}\n\nmeans that VASA provider can create a new ReplicationGroupId\non demand (this feature may not be supported in the first\nvSphere release that supports VVol replication).\n",
+        "description": "The identity of a replication group.\n\nA following well-known ReplicationGroupId\n\n{\n\nfaultDomainId: <a valid fault domain id>\n\ndeviceGroupId: ffffffff-ffff-ffff-ffff-ffffffffffff\n\n}\n\nmeans that VASA provider can create a new ReplicationGroupId\non demand (this feature may not be supported in the first\nvSphere release that supports VVol replication).\n",
         "properties": {
           "faultDomainId": {
             "description": "ID of the fault domain to which the group belongs.\n\nCombined with the fault\ndomain id, the group id is unique. A group may (or may not) have the same\nid in all the fault domains.\n",
@@ -298730,7 +299151,7 @@
             }
           },
           "properties": {
-            "description": "The additional properties of the object store instance.\n",
+            "description": "The additional properties of the object store instance.\n\nexample values:\n{\n\"name\": \"object-store-name\",\n\"policy\": {\n\"id\": \"policy-id\",\n\"name\": \"policy-name\",\n\"vsanExpression\": \"((...))\"\n}\n}\n",
             "type": "string"
           }
         },
@@ -308654,6 +309075,57 @@
           }
         ]
       },
+      "VStorageObjectDeleteAllSnapshotsResult": {
+        "type": "object",
+        "description": "This data object type defines the result of\n*VStorageObjectManagerBase.VStorageObjectDeleteAllSnapshots_Task* task.\n\n***Since:*** vSphere API Release 9.1.2.0\n",
+        "properties": {
+          "vstorageObject": {
+            "description": "Source VStorageObject object whose snapshots deletion are done.\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VStorageObject"
+              }
+            ]
+          },
+          "usedCapacity": {
+            "description": "Storage space utilization of snapshots in MB excluding the running point\n",
+            "type": "integer",
+            "format": "int64"
+          },
+          "isConsolidated": {
+            "description": "This flag will be set to true in case we have consolidated\nthe whole snapshot disk chain.\n",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "vstorageObject"
+        ],
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/DataObject"
+          }
+        ]
+      },
+      "ArrayOfVStorageObjectDeleteAllSnapshotsResult": {
+        "type": "object",
+        "description": "A boxed array of *VStorageObjectDeleteAllSnapshotsResult*. To be used in *Any* placeholders.\n\n***Since:*** vSphere API Release 9.1.2.0\n",
+        "properties": {
+          "_value": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VStorageObjectDeleteAllSnapshotsResult"
+            }
+          }
+        },
+        "required": [
+          "_value"
+        ],
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Any"
+          }
+        ]
+      },
       "DiskCryptoSpec": {
         "type": "object",
         "description": "This data object type contains the crypto information of all disks along\nthe chain\n",
@@ -313893,7 +314365,7 @@
       },
       "HttpNfcLeaseManifestEntryChecksumType_enum": {
         "type": "string",
-        "description": "List of supported algorithms for checksum calculation.\n\nPossible values:\n- `sha1`\n- `sha256`\n",
+        "description": "List of supported algorithms for checksum calculation.\n\nPossible values:\n- `sha1`: \n  \n  Deprecated as of VCF 9.2, use *sha256* instead.\n- `sha256`\n",
         "enum": [
           "sha1",
           "sha256"
@@ -316046,7 +316518,7 @@
       },
       "VsanCapabilityType91_enum": {
         "type": "string",
-        "description": "Represents a feature capability for 90u1 release.\n\nPossible values:\n- `vsanhcimeshdit`\n- `vsanhcimeshmixmode`\n- `vsanxvchcimeshscv2`\n- `dataserviceprecheck`\n- `vsansitemmandtakeover`\n- `vsanscclientv2`\n- `vsan2globaldedupv2`\n- `perfsvcdhciv2`\n- `automanagedraid`\n- `vsanvmdiskplacementxvc`\n- `vsaneffectivecapacity`\n- `immutablesnapshot`\n- `vsan2globaldedupencryption`\n- `vsan2compressionconfig`\n- `fileservicefds`\n- `vsancyberrecovery`\n",
+        "description": "Represents a feature capability for 90u1 release.\n\nPossible values:\n- `vsanhcimeshdit`\n- `vsanhcimeshmixmode`\n- `vsanxvchcimeshscv2`\n- `dataserviceprecheck`\n- `vsansitemmandtakeover`\n- `vsanscclientv2`\n- `vsan2globaldedupv2`\n- `perfsvcdhciv2`\n- `automanagedraid`\n- `vsanvmdiskplacementxvc`\n- `vsaneffectivecapacity`\n- `immutablesnapshot`\n- `vsan2globaldedupencryption`\n- `vsan2compressionconfig`\n- `fileservicefds`\n- `vsancyberrecovery`\n- `cnsDeleteAllSnapshots`\n- `cnsbatchrelocate`\n",
         "enum": [
           "vsanhcimeshdit",
           "vsanhcimeshmixmode",
@@ -316063,7 +316535,9 @@
           "vsan2globaldedupencryption",
           "vsan2compressionconfig",
           "fileservicefds",
-          "vsancyberrecovery"
+          "vsancyberrecovery",
+          "cnsDeleteAllSnapshots",
+          "cnsbatchrelocate"
         ]
       },
       "VsanClusterHealthActionIdEnum_enum": {
@@ -316416,7 +316890,7 @@
       },
       "QuerySelectionNameType_enum": {
         "type": "string",
-        "description": "Enumerates types of query selection name.\n\nThis is a reflection of the\nattributes in *CnsVolume*.\n\nPossible values:\n- `VOLUME_METADATA`\n- `DATASTORE_URL`\n- `POLICY_ID`\n- `VOLUME_TYPE`: Select *CnsVolume.volumeType*.\n- `VOLUME_NAME`: Select *CnsVolume.name*.\n- `BACKING_OBJECT_DETAILS`: Select *CnsVolume.backingObjectDetails*.\n- `COMPLIANCE_STATUS`: Select *CnsVolume.complianceStatus*\n- `DATASTORE_ACCESSIBILITY_STATUS`: Select *CnsVolume.datastoreAccessibilityStatus*\n- `HEALTH_STATUS`\n- `QuerySelectionNameType_Unknown`: represent the value when the lower version client cannot recognize the enum value\n",
+        "description": "Enumerates types of query selection name.\n\nThis is a reflection of the\nattributes in *CnsVolume*.\n\nPossible values:\n- `VOLUME_METADATA`\n- `DATASTORE_URL`\n- `POLICY_ID`\n- `VOLUME_TYPE`: Select *CnsVolume.volumeType*.\n- `VOLUME_NAME`: Select *CnsVolume.name*.\n- `BACKING_OBJECT_DETAILS`: Select *CnsVolume.backingObjectDetails*.\n- `COMPLIANCE_STATUS`: Select *CnsVolume.complianceStatus*\n- `DATASTORE_ACCESSIBILITY_STATUS`: Select *CnsVolume.datastoreAccessibilityStatus*\n- `HEALTH_STATUS`\n- `RELOCATION_STATUS`\n- `ATTACHMENT_STATUS`\n- `QuerySelectionNameType_Unknown`: represent the value when the lower version client cannot recognize the enum value\n",
         "enum": [
           "VOLUME_METADATA",
           "DATASTORE_URL",
@@ -316427,6 +316901,8 @@
           "COMPLIANCE_STATUS",
           "DATASTORE_ACCESSIBILITY_STATUS",
           "HEALTH_STATUS",
+          "RELOCATION_STATUS",
+          "ATTACHMENT_STATUS",
           "QuerySelectionNameType_Unknown"
         ]
       },
@@ -316482,6 +316958,15 @@
           "LEGACY_DISK"
         ]
       },
+      "CnsVolumeAttachmentStatus_enum": {
+        "type": "string",
+        "description": "Enumerates whether a container volume is attached to a VM.\n\nPossible values:\n- `ATTACHED`: The volume is attached to a VM.\n- `DETACHED`: The volume is not attached to any VM.\n- `VolumeAttachmentStatus_Unknown`: represent the value when the older version client cannot recognize the enum value.\n",
+        "enum": [
+          "ATTACHED",
+          "DETACHED",
+          "VolumeAttachmentStatus_Unknown"
+        ]
+      },
       "CnsVolumeBackingType_enum": {
         "type": "string",
         "description": "Enumerates types of backing for batch attach operations.\n\nThese values correspond to VirtualDevice.FileBackingInfo subclasses.\nNote: RawDiskMappingVer2BackingInfo and PartitionedRawDiskMappingVer2BackingInfo\nare not included because they are only supported for VMware server.\n\nPossible values:\n- `FlatVer1BackingInfo`: Flat disk format version 1.\n  \n  See *VirtualDiskFlatVer1BackingInfo*\n- `FlatVer2BackingInfo`: Flat disk format version 2.\n  \n  See *VirtualDiskFlatVer2BackingInfo*\n- `SparseVer1BackingInfo`: Sparse disk format version 1.\n  \n  See *VirtualDiskSparseVer1BackingInfo*\n- `SparseVer2BackingInfo`: Sparse disk format version 2.\n  \n  See *VirtualDiskSparseVer2BackingInfo*\n- `RawDiskMappingVer1BackingInfo`: Raw disk mapping.\n  \n  See *VirtualDiskRawDiskMappingVer1BackingInfo*\n- `SeSparseBackingInfo`: Space efficient sparse disk format.\n  \n  See *VirtualDiskSeSparseBackingInfo*\n- `LocalPMemBackingInfo`: Local persistent memory backing.\n  \n  See *VirtualDiskLocalPMemBackingInfo*\n",
@@ -316493,6 +316978,16 @@
           "RawDiskMappingVer1BackingInfo",
           "SeSparseBackingInfo",
           "LocalPMemBackingInfo"
+        ]
+      },
+      "CnsVolumeRelocationStatus_enum": {
+        "type": "string",
+        "description": "Enumerates relocation status for a container volume.\n\nPossible values:\n- `NONE`: The volume is not undergoing relocation.\n- `IN_RELOCATION`: The volume is currently being relocated.\n- `PENDING_RELOCATION`: The volume is queued in the batch relocation pipeline and will be relocated later.\n- `VolumeRelocationStatus_Unknown`: represent the value when the older version client cannot recognize the enum value.\n",
+        "enum": [
+          "NONE",
+          "IN_RELOCATION",
+          "PENDING_RELOCATION",
+          "VolumeRelocationStatus_Unknown"
         ]
       },
       "CnsVolumeType_enum": {
@@ -319698,7 +320193,7 @@
       },
       "VirtualMachineCloneSpecTpmProvisionPolicy_enum": {
         "type": "string",
-        "description": "TPM provisioning policies used when cloning a VM with a virtual TPM\ndevice.\n\nPossible values:\n- `copy`: The virtual TPM is copied.\n  \n  The virtual machine clone will have access\n  to the original virtual machine's TPM secrets.\n- `replace`: The virtual TPM is replaced with a new one.\n  \n  The virtual machine clone\n  will not have access to the original virtual machine's TPM secrets.\n  If the virtual TPM operates in read-only mode (\n  VirtualTPM#readOnly}), the clone virtual machine will be configured\n  with a regularly operating (non read-only) virtual TPM.\n\n***Since:*** vSphere API Release 8.0.0.1\n",
+        "description": "TPM provisioning policies used when cloning a VM with a virtual TPM\ndevice.\n\nPossible values:\n- `copy`: The virtual TPM is copied.\n  \n  The virtual machine clone will have access\n  to the original virtual machine's TPM secrets.\n- `replace`: The virtual TPM is replaced with a new one.\n  \n  The virtual machine clone\n  will not have access to the original virtual machine's TPM secrets.\n  \n  If the virtual TPM operates in read-only mode\n  (*vim.vm.device.VirtualTPM#readOnly*), the clone virtual machine\n  will be configured with a regularly operating (non read-only) virtual\n  TPM.\n\n***Since:*** vSphere API Release 8.0.0.1\n",
         "enum": [
           "copy",
           "replace"
@@ -319867,6 +320362,25 @@
           "vmNptRuntimeError",
           "vmNptOutOfIntrVector",
           "vmNptVMCIActive"
+        ]
+      },
+      "VirtualMachineExtensionCompatibilityConstraintKind_enum": {
+        "type": "string",
+        "description": "The set of *VirtualMachineExtensionCompatibilityConstraint.constraintKind* values defined in this release.\n\nPossible values:\n- `INVARIANT`: The constrained property must not change from the virtual machine's\n  current value.\n  \n***Since:*** vSphere API Release 9.1.2.0\n",
+        "enum": [
+          "INVARIANT"
+        ]
+      },
+      "VirtualMachineExtensionCompatibilityConstraintType_enum": {
+        "type": "string",
+        "description": "The set of *VirtualMachineExtensionCompatibilityConstraint.constraintType* values defined in this release.\n\nPossible values:\n- `SERVICE`: The virtual machine's vCenter service (cross-vCenter move).\n- `FOLDER`: The virtual machine's folder.\n- `POOL`: The virtual machine's resource pool.\n- `VM_STORAGE_POLICY`: The virtual machine-level storage policy.\n- `DISK_STORAGE_POLICY`: Per-disk storage policies.\n- `DEVICE`: Virtual device configuration (for example, device backings).\n  \n***Since:*** vSphere API Release 9.1.2.0\n",
+        "enum": [
+          "SERVICE",
+          "FOLDER",
+          "POOL",
+          "VM_STORAGE_POLICY",
+          "DISK_STORAGE_POLICY",
+          "DEVICE"
         ]
       },
       "VirtualMachineFileLayoutExFileType_enum": {
@@ -320658,13 +321172,14 @@
       },
       "CheckTestType_enum": {
         "type": "string",
-        "description": "The types of tests which can requested by any of the methods in either\n*VirtualMachineCompatibilityChecker* or *VirtualMachineProvisioningChecker*.\n\nPossible values:\n- `sourceTests`: Tests that examine only the configuration\n  of the virtual machine and its current host; the destination\n  resource pool and host or cluster are irrelevant.\n- `hostTests`: Tests that examine both the virtual\n  machine and the destination host or cluster; the destination\n  resource pool is irrelevant.\n  \n  This set excludes tests that fall\n  into the datastoreTests group.\n- `resourcePoolTests`: Tests that check that the destination resource\n  pool can support the virtual machine if it is powered on.\n  \n  The\n  destination host or cluster is relevant because it will affect the\n  amount of overhead memory required to run the virtual machine.\n- `datastoreTests`: Tests that check that the\n  destination host or cluster can see the datastores where the virtual\n  machine's virtual disks are going to be located.\n  \n  The destination\n  resource pool is irrelevant.\n- `networkTests`: Tests that check that the\n  destination host or cluster can see the networks that the virtual\n  machine's virtual nic devices are going to be connected.\n",
+        "description": "The types of tests which can requested by any of the methods in either\n*VirtualMachineCompatibilityChecker* or *VirtualMachineProvisioningChecker*.\n\nOnly *extensionTests* evaluates extension-registered compatibility\nconstraints, even if a constraint conceptually belongs to another test type. For\nexample, a constraint whose *VirtualMachineExtensionCompatibilityConstraintType_enum*\nis `POOL` is not evaluated as part of *resourcePoolTests*; it is only\nevaluated when *extensionTests* is included.\n\n*extensionTests*, in turn, is not scoped to a single domain: requesting it\nevaluates every constraint registered on the virtual machine, regardless of\n*VirtualMachineExtensionCompatibilityConstraintType_enum*. So there is no way\nto request \"the complete, resource-pool-only picture\" for a virtual machine with\nboth a `POOL` constraint and, say, a `DEVICE` constraint: requesting\nonly *resourcePoolTests* omits the `POOL` constraint, while adding\n*extensionTests* to also cover it pulls in the unrelated `DEVICE`\nconstraint as well. The same applies to any other test type.\n\nPossible values:\n- `sourceTests`: Tests that examine only the configuration\n  of the virtual machine and its current host; the destination\n  resource pool and host or cluster are irrelevant.\n- `hostTests`: Tests that examine both the virtual\n  machine and the destination host or cluster; the destination\n  resource pool is irrelevant.\n  \n  This set excludes tests that fall\n  into the datastoreTests group.\n- `resourcePoolTests`: Tests that check that the destination resource\n  pool can support the virtual machine if it is powered on.\n  \n  The\n  destination host or cluster is relevant because it will affect the\n  amount of overhead memory required to run the virtual machine.\n- `datastoreTests`: Tests that check that the\n  destination host or cluster can see the datastores where the virtual\n  machine's virtual disks are going to be located.\n  \n  The destination\n  resource pool is irrelevant.\n- `networkTests`: Tests that check that the\n  destination host or cluster can see the networks that the virtual\n  machine's virtual nic devices are going to be connected.\n- `extensionTests`: Tests that evaluate extension-registered compatibility constraints\n  (see *VirtualMachineExtensionCompatibilityConstraint*) on virtual\n  machines managed by an extension.\n  \n  ***Since:*** vSphere API Release 9.1.2.0\n",
         "enum": [
           "sourceTests",
           "hostTests",
           "resourcePoolTests",
           "datastoreTests",
-          "networkTests"
+          "networkTests",
+          "extensionTests"
         ]
       },
       "CustomizationNetBIOSMode_enum": {

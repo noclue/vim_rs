@@ -345,6 +345,42 @@ impl CnsVolumeManager {
         let result: crate::types::structs::ManagedObjectReference = crate::core::client::unmarshal(self.client.transport(), &bytes)?;
         Ok(result)
     }
+    /// This api allows user to delete all snapshots of a particular block volume.
+    /// 
+    /// It returns a task
+    /// whose result type is *CnsSnapshotDeleteAllResult*
+    ///
+    /// ## Parameters:
+    ///
+    /// ### volume_id
+    /// target volume where user wants to delete all its snapshots.
+    ///
+    /// ## Returns:
+    ///
+    /// *Task* to track the progress and overall state of this
+    /// operation.
+    /// 
+    /// Refers instance of *Task*.
+    ///
+    /// ## Errors:
+    ///
+    /// ***InvalidArgument***: if:
+    /// - The volume ID in the input spec is empty or malformed
+    /// - The volume specified is not a block volume.
+    ///   
+    /// ***NotFound***: if the volume specified does not exist on the system.
+    /// 
+    /// ***CnsFault***: for all other failure scenarios.
+    ///   
+    /// Following privileges will be required on specified entities, to perform
+    /// this operation:
+    /// - Datastore.FileManagement on the volume's datastore
+    pub async fn cns_delete_all_snapshots(&self, volume_id: &crate::types::structs::CnsVolumeId) -> Result<crate::types::structs::ManagedObjectReference> {
+        let input = CnsDeleteAllSnapshotsRequestType {volume_id, };
+        let bytes = self.client.invoke("vsan", "CnsVolumeManager", &self.mo_id, "CnsDeleteAllSnapshots", Some(&input)).await?;
+        let result: crate::types::structs::ManagedObjectReference = crate::core::client::unmarshal(self.client.transport(), &bytes)?;
+        Ok(result)
+    }
     /// Delete snapshots with given volumeIds and snapshotIds.
     /// 
     ///   
@@ -1048,6 +1084,32 @@ impl<'b, 'a> miniserde::ser::Map for CnsDeleteVolumeRequestTypeSer<'b, 'a> {
             0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"CnsDeleteVolumeRequestType")),
             1 => return Some((std::borrow::Cow::Borrowed("volumeIds"), &self.data.volume_ids as &dyn miniserde::Serialize)),
             2 => return Some((std::borrow::Cow::Borrowed("deleteDisk"), &self.data.delete_disk as &dyn miniserde::Serialize)),
+            _ => return None,
+        }
+    }
+}
+pub(crate) struct CnsDeleteAllSnapshotsRequestType<'a> {
+    pub(crate) volume_id: &'a crate::types::structs::CnsVolumeId,
+}
+
+impl<'a> miniserde::Serialize for CnsDeleteAllSnapshotsRequestType<'a> {
+    fn begin(&self) -> miniserde::ser::Fragment<'_> {
+        miniserde::ser::Fragment::Map(Box::new(CnsDeleteAllSnapshotsRequestTypeSer { data: self, seq: 0 }))
+    }
+}
+
+struct CnsDeleteAllSnapshotsRequestTypeSer<'b, 'a> {
+    data: &'b CnsDeleteAllSnapshotsRequestType<'a>,
+    seq: usize,
+}
+
+impl<'b, 'a> miniserde::ser::Map for CnsDeleteAllSnapshotsRequestTypeSer<'b, 'a> {
+    fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"CnsDeleteAllSnapshotsRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("volumeId"), &self.data.volume_id as &dyn miniserde::Serialize)),
             _ => return None,
         }
     }

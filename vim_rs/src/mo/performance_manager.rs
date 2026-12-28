@@ -441,7 +441,7 @@ impl PerformanceManager {
     /// Modifies VirtualCenter Server's built-in *historical intervals*, within certain limits.
     /// 
     /// **Supported Modifications**
-    /// <table border="1"width="100%">
+    /// <table border="1" width="100%">
     /// <tr>
     /// <th>key</th>
     /// <th>samplingPeriod</th>

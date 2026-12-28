@@ -2053,6 +2053,8 @@ impl DataObjectTrait for CnsVolumeAttachResult {
 }
 impl DataObjectTrait for CnsVolumeCreateResult {
 }
+impl DataObjectTrait for CnsVolumeRelocateResult {
+}
 impl DataObjectTrait for CnsVolumePolicyReconfigSpec {
 }
 impl DataObjectTrait for CnsVolumeRelocateSpec {
@@ -4025,6 +4027,10 @@ impl DataObjectTrait for VirtualMachineDeviceRuntimeInfoVirtualEthernetCardRunti
 }
 impl DataObjectTrait for VirtualMachineDvxClassInfo {
 }
+impl DataObjectTrait for VirtualMachineExtensionCompatibilityConstraint {
+}
+impl DataObjectTrait for VirtualMachineExtensionCompatibilityConstraintSet {
+}
 impl DataObjectTrait for FaultToleranceConfigInfo {
 }
 impl DataObjectTrait for FaultTolerancePrimaryConfigInfo {
@@ -5417,6 +5423,8 @@ impl DataObjectTrait for VslmCreateSpecDiskFileBackingSpec {
 }
 impl DataObjectTrait for VslmCreateSpecRawDiskMappingBackingSpec {
 }
+impl DataObjectTrait for VStorageObjectDeleteAllSnapshotsResult {
+}
 impl DataObjectTrait for DiskCryptoSpec {
 }
 impl DataObjectTrait for Id {
@@ -6547,6 +6555,7 @@ impl<From: VimObjectTrait + ?Sized + 'static> CastFrom<From> for dyn DataObjectT
             StructType::CnsAsyncQueryResult => Some(from.as_any_ref().downcast_ref::<CnsAsyncQueryResult>()?),
             StructType::CnsVolumeAttachResult => Some(from.as_any_ref().downcast_ref::<CnsVolumeAttachResult>()?),
             StructType::CnsVolumeCreateResult => Some(from.as_any_ref().downcast_ref::<CnsVolumeCreateResult>()?),
+            StructType::CnsVolumeRelocateResult => Some(from.as_any_ref().downcast_ref::<CnsVolumeRelocateResult>()?),
             StructType::CnsVolumePolicyReconfigSpec => Some(from.as_any_ref().downcast_ref::<CnsVolumePolicyReconfigSpec>()?),
             StructType::CnsVolumeRelocateSpec => Some(from.as_any_ref().downcast_ref::<CnsVolumeRelocateSpec>()?),
             StructType::CnsBlockVolumeRelocateSpec => Some(from.as_any_ref().downcast_ref::<CnsBlockVolumeRelocateSpec>()?),
@@ -7533,6 +7542,8 @@ impl<From: VimObjectTrait + ?Sized + 'static> CastFrom<From> for dyn DataObjectT
             StructType::VirtualMachineDeviceRuntimeInfoDeviceRuntimeState => Some(from.as_any_ref().downcast_ref::<VirtualMachineDeviceRuntimeInfoDeviceRuntimeState>()?),
             StructType::VirtualMachineDeviceRuntimeInfoVirtualEthernetCardRuntimeState => Some(from.as_any_ref().downcast_ref::<VirtualMachineDeviceRuntimeInfoVirtualEthernetCardRuntimeState>()?),
             StructType::VirtualMachineDvxClassInfo => Some(from.as_any_ref().downcast_ref::<VirtualMachineDvxClassInfo>()?),
+            StructType::VirtualMachineExtensionCompatibilityConstraint => Some(from.as_any_ref().downcast_ref::<VirtualMachineExtensionCompatibilityConstraint>()?),
+            StructType::VirtualMachineExtensionCompatibilityConstraintSet => Some(from.as_any_ref().downcast_ref::<VirtualMachineExtensionCompatibilityConstraintSet>()?),
             StructType::FaultToleranceConfigInfo => Some(from.as_any_ref().downcast_ref::<FaultToleranceConfigInfo>()?),
             StructType::FaultTolerancePrimaryConfigInfo => Some(from.as_any_ref().downcast_ref::<FaultTolerancePrimaryConfigInfo>()?),
             StructType::FaultToleranceSecondaryConfigInfo => Some(from.as_any_ref().downcast_ref::<FaultToleranceSecondaryConfigInfo>()?),
@@ -8229,6 +8240,7 @@ impl<From: VimObjectTrait + ?Sized + 'static> CastFrom<From> for dyn DataObjectT
             StructType::VslmCreateSpecBackingSpec => Some(from.as_any_ref().downcast_ref::<VslmCreateSpecBackingSpec>()?),
             StructType::VslmCreateSpecDiskFileBackingSpec => Some(from.as_any_ref().downcast_ref::<VslmCreateSpecDiskFileBackingSpec>()?),
             StructType::VslmCreateSpecRawDiskMappingBackingSpec => Some(from.as_any_ref().downcast_ref::<VslmCreateSpecRawDiskMappingBackingSpec>()?),
+            StructType::VStorageObjectDeleteAllSnapshotsResult => Some(from.as_any_ref().downcast_ref::<VStorageObjectDeleteAllSnapshotsResult>()?),
             StructType::DiskCryptoSpec => Some(from.as_any_ref().downcast_ref::<DiskCryptoSpec>()?),
             StructType::Id => Some(from.as_any_ref().downcast_ref::<Id>()?),
             StructType::VslmInfrastructureObjectPolicy => Some(from.as_any_ref().downcast_ref::<VslmInfrastructureObjectPolicy>()?),
@@ -9301,6 +9313,7 @@ impl<From: VimObjectTrait + ?Sized + 'static> CastFrom<From> for dyn DataObjectT
             StructType::CnsAsyncQueryResult => Ok(from.as_any_box().downcast::<CnsAsyncQueryResult>()?),
             StructType::CnsVolumeAttachResult => Ok(from.as_any_box().downcast::<CnsVolumeAttachResult>()?),
             StructType::CnsVolumeCreateResult => Ok(from.as_any_box().downcast::<CnsVolumeCreateResult>()?),
+            StructType::CnsVolumeRelocateResult => Ok(from.as_any_box().downcast::<CnsVolumeRelocateResult>()?),
             StructType::CnsVolumePolicyReconfigSpec => Ok(from.as_any_box().downcast::<CnsVolumePolicyReconfigSpec>()?),
             StructType::CnsVolumeRelocateSpec => Ok(from.as_any_box().downcast::<CnsVolumeRelocateSpec>()?),
             StructType::CnsBlockVolumeRelocateSpec => Ok(from.as_any_box().downcast::<CnsBlockVolumeRelocateSpec>()?),
@@ -10287,6 +10300,8 @@ impl<From: VimObjectTrait + ?Sized + 'static> CastFrom<From> for dyn DataObjectT
             StructType::VirtualMachineDeviceRuntimeInfoDeviceRuntimeState => Ok(from.as_any_box().downcast::<VirtualMachineDeviceRuntimeInfoDeviceRuntimeState>()?),
             StructType::VirtualMachineDeviceRuntimeInfoVirtualEthernetCardRuntimeState => Ok(from.as_any_box().downcast::<VirtualMachineDeviceRuntimeInfoVirtualEthernetCardRuntimeState>()?),
             StructType::VirtualMachineDvxClassInfo => Ok(from.as_any_box().downcast::<VirtualMachineDvxClassInfo>()?),
+            StructType::VirtualMachineExtensionCompatibilityConstraint => Ok(from.as_any_box().downcast::<VirtualMachineExtensionCompatibilityConstraint>()?),
+            StructType::VirtualMachineExtensionCompatibilityConstraintSet => Ok(from.as_any_box().downcast::<VirtualMachineExtensionCompatibilityConstraintSet>()?),
             StructType::FaultToleranceConfigInfo => Ok(from.as_any_box().downcast::<FaultToleranceConfigInfo>()?),
             StructType::FaultTolerancePrimaryConfigInfo => Ok(from.as_any_box().downcast::<FaultTolerancePrimaryConfigInfo>()?),
             StructType::FaultToleranceSecondaryConfigInfo => Ok(from.as_any_box().downcast::<FaultToleranceSecondaryConfigInfo>()?),
@@ -10983,6 +10998,7 @@ impl<From: VimObjectTrait + ?Sized + 'static> CastFrom<From> for dyn DataObjectT
             StructType::VslmCreateSpecBackingSpec => Ok(from.as_any_box().downcast::<VslmCreateSpecBackingSpec>()?),
             StructType::VslmCreateSpecDiskFileBackingSpec => Ok(from.as_any_box().downcast::<VslmCreateSpecDiskFileBackingSpec>()?),
             StructType::VslmCreateSpecRawDiskMappingBackingSpec => Ok(from.as_any_box().downcast::<VslmCreateSpecRawDiskMappingBackingSpec>()?),
+            StructType::VStorageObjectDeleteAllSnapshotsResult => Ok(from.as_any_box().downcast::<VStorageObjectDeleteAllSnapshotsResult>()?),
             StructType::DiskCryptoSpec => Ok(from.as_any_box().downcast::<DiskCryptoSpec>()?),
             StructType::Id => Ok(from.as_any_box().downcast::<Id>()?),
             StructType::VslmInfrastructureObjectPolicy => Ok(from.as_any_box().downcast::<VslmInfrastructureObjectPolicy>()?),
@@ -19447,7 +19463,7 @@ impl<From: VimObjectTrait + ?Sized + 'static> CastFrom<From> for dyn Inheritable
 /// This class defines Network Filter configuration.
 /// 
 /// ** Supported Qualifier and Actions **
-/// <table border="1"width="100%">
+/// <table border="1" width="100%">
 /// <tr>
 /// <th>Network Filter Config</th>
 /// <th>Supported classes</th>
@@ -19585,7 +19601,7 @@ impl<From: VimObjectTrait + ?Sized + 'static> CastFrom<From> for dyn DvsFilterCo
 /// This class defines Traffic Filter configuration.
 /// 
 /// ** Supported Qualifier and Actions **
-/// <table border="1"width="100%">
+/// <table border="1" width="100%">
 /// <tr>
 /// <th>Traffic Filter Config</th>
 /// <th>Supported classes</th>
@@ -25445,6 +25461,10 @@ impl CnsVolumeOperationResultTrait for CnsVolumeCreateResult {
     fn get_cns_volume_operation_result(&self) -> &super::structs::CnsVolumeOperationResult { &self.cns_volume_operation_result_ }
     fn get_cns_volume_operation_result_mut(&mut self) -> &mut super::structs::CnsVolumeOperationResult { &mut self.cns_volume_operation_result_ }
 }
+impl CnsVolumeOperationResultTrait for CnsVolumeRelocateResult {
+    fn get_cns_volume_operation_result(&self) -> &super::structs::CnsVolumeOperationResult { &self.cns_volume_operation_result_ }
+    fn get_cns_volume_operation_result_mut(&mut self) -> &mut super::structs::CnsVolumeOperationResult { &mut self.cns_volume_operation_result_ }
+}
 impl<From: VimObjectTrait + ?Sized + 'static> CastFrom<From> for dyn CnsVolumeOperationResultTrait {
     fn from_ref<'a>(from: &'a From) -> Option<&'a Self> {
         let data_type = from.data_type();
@@ -25453,6 +25473,7 @@ impl<From: VimObjectTrait + ?Sized + 'static> CastFrom<From> for dyn CnsVolumeOp
             StructType::CnsAsyncQueryResult => Some(from.as_any_ref().downcast_ref::<CnsAsyncQueryResult>()?),
             StructType::CnsVolumeAttachResult => Some(from.as_any_ref().downcast_ref::<CnsVolumeAttachResult>()?),
             StructType::CnsVolumeCreateResult => Some(from.as_any_ref().downcast_ref::<CnsVolumeCreateResult>()?),
+            StructType::CnsVolumeRelocateResult => Some(from.as_any_ref().downcast_ref::<CnsVolumeRelocateResult>()?),
             _ => None,
         }
     }
@@ -25464,6 +25485,7 @@ impl<From: VimObjectTrait + ?Sized + 'static> CastFrom<From> for dyn CnsVolumeOp
             StructType::CnsAsyncQueryResult => Ok(from.as_any_box().downcast::<CnsAsyncQueryResult>()?),
             StructType::CnsVolumeAttachResult => Ok(from.as_any_box().downcast::<CnsVolumeAttachResult>()?),
             StructType::CnsVolumeCreateResult => Ok(from.as_any_box().downcast::<CnsVolumeCreateResult>()?),
+            StructType::CnsVolumeRelocateResult => Ok(from.as_any_box().downcast::<CnsVolumeRelocateResult>()?),
             _ => Err(from.as_any_box()),
         }
     }
