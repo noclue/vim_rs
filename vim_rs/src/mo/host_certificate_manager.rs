@@ -5,7 +5,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HostCertificateManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HostCertificateManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -236,9 +236,9 @@ impl HostCertificateManager {
         Ok(result)
     }
 }
-struct GenerateCertificateSigningRequestRequestType<'a> {
-    use_ip_address_as_common_name: bool,
-    spec: Option<&'a crate::types::structs::HostCertificateManagerCertificateSpec>,
+pub(crate) struct GenerateCertificateSigningRequestRequestType<'a> {
+    pub(crate) use_ip_address_as_common_name: bool,
+    pub(crate) spec: Option<&'a crate::types::structs::HostCertificateManagerCertificateSpec>,
 }
 
 impl<'a> miniserde::Serialize for GenerateCertificateSigningRequestRequestType<'a> {
@@ -269,9 +269,9 @@ impl<'b, 'a> miniserde::ser::Map for GenerateCertificateSigningRequestRequestTyp
         }
     }
 }
-struct GenerateCertificateSigningRequestByDnRequestType<'a> {
-    distinguished_name: &'a str,
-    spec: Option<&'a crate::types::structs::HostCertificateManagerCertificateSpec>,
+pub(crate) struct GenerateCertificateSigningRequestByDnRequestType<'a> {
+    pub(crate) distinguished_name: &'a str,
+    pub(crate) spec: Option<&'a crate::types::structs::HostCertificateManagerCertificateSpec>,
 }
 
 impl<'a> miniserde::Serialize for GenerateCertificateSigningRequestByDnRequestType<'a> {
@@ -302,8 +302,8 @@ impl<'b, 'a> miniserde::ser::Map for GenerateCertificateSigningRequestByDnReques
         }
     }
 }
-struct InstallServerCertificateRequestType<'a> {
-    cert: &'a str,
+pub(crate) struct InstallServerCertificateRequestType<'a> {
+    pub(crate) cert: &'a str,
 }
 
 impl<'a> miniserde::Serialize for InstallServerCertificateRequestType<'a> {
@@ -328,8 +328,8 @@ impl<'b, 'a> miniserde::ser::Map for InstallServerCertificateRequestTypeSer<'b, 
         }
     }
 }
-struct NotifyAffectedServicesRequestType<'a> {
-    services: Option<&'a [String]>,
+pub(crate) struct NotifyAffectedServicesRequestType<'a> {
+    pub(crate) services: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for NotifyAffectedServicesRequestType<'a> {
@@ -359,8 +359,8 @@ impl<'b, 'a> miniserde::ser::Map for NotifyAffectedServicesRequestTypeSer<'b, 'a
         }
     }
 }
-struct ProvisionServerPrivateKeyRequestType<'a> {
-    key: &'a str,
+pub(crate) struct ProvisionServerPrivateKeyRequestType<'a> {
+    pub(crate) key: &'a str,
 }
 
 impl<'a> miniserde::Serialize for ProvisionServerPrivateKeyRequestType<'a> {
@@ -385,9 +385,9 @@ impl<'b, 'a> miniserde::ser::Map for ProvisionServerPrivateKeyRequestTypeSer<'b,
         }
     }
 }
-struct ReplaceCaCertificatesAndCrLsRequestType<'a> {
-    ca_cert: &'a [String],
-    ca_crl: Option<&'a [String]>,
+pub(crate) struct ReplaceCaCertificatesAndCrLsRequestType<'a> {
+    pub(crate) ca_cert: &'a [String],
+    pub(crate) ca_crl: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for ReplaceCaCertificatesAndCrLsRequestType<'a> {

@@ -3,7 +3,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HealthUpdateManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HealthUpdateManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -571,10 +571,10 @@ impl HealthUpdateManager {
         self.client.invoke_void("", "HealthUpdateManager", &self.mo_id, "UnregisterHealthUpdateProvider", Some(&input)).await
     }
 }
-struct AddFilterRequestType<'a> {
-    provider_id: &'a str,
-    filter_name: &'a str,
-    info_ids: Option<&'a [String]>,
+pub(crate) struct AddFilterRequestType<'a> {
+    pub(crate) provider_id: &'a str,
+    pub(crate) filter_name: &'a str,
+    pub(crate) info_ids: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for AddFilterRequestType<'a> {
@@ -606,9 +606,9 @@ impl<'b, 'a> miniserde::ser::Map for AddFilterRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct AddFilterEntitiesRequestType<'a> {
-    filter_id: &'a str,
-    entities: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+pub(crate) struct AddFilterEntitiesRequestType<'a> {
+    pub(crate) filter_id: &'a str,
+    pub(crate) entities: Option<&'a [crate::types::structs::ManagedObjectReference]>,
 }
 
 impl<'a> miniserde::Serialize for AddFilterEntitiesRequestType<'a> {
@@ -639,9 +639,9 @@ impl<'b, 'a> miniserde::ser::Map for AddFilterEntitiesRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct AddMonitoredEntitiesRequestType<'a> {
-    provider_id: &'a str,
-    entities: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+pub(crate) struct AddMonitoredEntitiesRequestType<'a> {
+    pub(crate) provider_id: &'a str,
+    pub(crate) entities: Option<&'a [crate::types::structs::ManagedObjectReference]>,
 }
 
 impl<'a> miniserde::Serialize for AddMonitoredEntitiesRequestType<'a> {
@@ -672,9 +672,9 @@ impl<'b, 'a> miniserde::ser::Map for AddMonitoredEntitiesRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct HasMonitoredEntityRequestType<'a> {
-    provider_id: &'a str,
-    entity: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct HasMonitoredEntityRequestType<'a> {
+    pub(crate) provider_id: &'a str,
+    pub(crate) entity: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for HasMonitoredEntityRequestType<'a> {
@@ -700,8 +700,8 @@ impl<'b, 'a> miniserde::ser::Map for HasMonitoredEntityRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct HasProviderRequestType<'a> {
-    id: &'a str,
+pub(crate) struct HasProviderRequestType<'a> {
+    pub(crate) id: &'a str,
 }
 
 impl<'a> miniserde::Serialize for HasProviderRequestType<'a> {
@@ -726,9 +726,9 @@ impl<'b, 'a> miniserde::ser::Map for HasProviderRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct PostHealthUpdatesRequestType<'a> {
-    provider_id: &'a str,
-    updates: Option<&'a [crate::types::structs::HealthUpdate]>,
+pub(crate) struct PostHealthUpdatesRequestType<'a> {
+    pub(crate) provider_id: &'a str,
+    pub(crate) updates: Option<&'a [crate::types::structs::HealthUpdate]>,
 }
 
 impl<'a> miniserde::Serialize for PostHealthUpdatesRequestType<'a> {
@@ -759,8 +759,8 @@ impl<'b, 'a> miniserde::ser::Map for PostHealthUpdatesRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryFilterEntitiesRequestType<'a> {
-    filter_id: &'a str,
+pub(crate) struct QueryFilterEntitiesRequestType<'a> {
+    pub(crate) filter_id: &'a str,
 }
 
 impl<'a> miniserde::Serialize for QueryFilterEntitiesRequestType<'a> {
@@ -785,8 +785,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryFilterEntitiesRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryFilterInfoIdsRequestType<'a> {
-    filter_id: &'a str,
+pub(crate) struct QueryFilterInfoIdsRequestType<'a> {
+    pub(crate) filter_id: &'a str,
 }
 
 impl<'a> miniserde::Serialize for QueryFilterInfoIdsRequestType<'a> {
@@ -811,8 +811,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryFilterInfoIdsRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryFilterListRequestType<'a> {
-    provider_id: &'a str,
+pub(crate) struct QueryFilterListRequestType<'a> {
+    pub(crate) provider_id: &'a str,
 }
 
 impl<'a> miniserde::Serialize for QueryFilterListRequestType<'a> {
@@ -837,8 +837,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryFilterListRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryFilterNameRequestType<'a> {
-    filter_id: &'a str,
+pub(crate) struct QueryFilterNameRequestType<'a> {
+    pub(crate) filter_id: &'a str,
 }
 
 impl<'a> miniserde::Serialize for QueryFilterNameRequestType<'a> {
@@ -863,8 +863,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryFilterNameRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryHealthUpdateInfosRequestType<'a> {
-    provider_id: &'a str,
+pub(crate) struct QueryHealthUpdateInfosRequestType<'a> {
+    pub(crate) provider_id: &'a str,
 }
 
 impl<'a> miniserde::Serialize for QueryHealthUpdateInfosRequestType<'a> {
@@ -889,8 +889,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryHealthUpdateInfosRequestTypeSer<'b, 'a
         }
     }
 }
-struct QueryHealthUpdatesRequestType<'a> {
-    provider_id: &'a str,
+pub(crate) struct QueryHealthUpdatesRequestType<'a> {
+    pub(crate) provider_id: &'a str,
 }
 
 impl<'a> miniserde::Serialize for QueryHealthUpdatesRequestType<'a> {
@@ -915,8 +915,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryHealthUpdatesRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryMonitoredEntitiesRequestType<'a> {
-    provider_id: &'a str,
+pub(crate) struct QueryMonitoredEntitiesRequestType<'a> {
+    pub(crate) provider_id: &'a str,
 }
 
 impl<'a> miniserde::Serialize for QueryMonitoredEntitiesRequestType<'a> {
@@ -941,8 +941,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryMonitoredEntitiesRequestTypeSer<'b, 'a
         }
     }
 }
-struct QueryProviderNameRequestType<'a> {
-    id: &'a str,
+pub(crate) struct QueryProviderNameRequestType<'a> {
+    pub(crate) id: &'a str,
 }
 
 impl<'a> miniserde::Serialize for QueryProviderNameRequestType<'a> {
@@ -967,9 +967,9 @@ impl<'b, 'a> miniserde::ser::Map for QueryProviderNameRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryUnmonitoredHostsRequestType<'a> {
-    provider_id: &'a str,
-    cluster: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct QueryUnmonitoredHostsRequestType<'a> {
+    pub(crate) provider_id: &'a str,
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for QueryUnmonitoredHostsRequestType<'a> {
@@ -995,9 +995,9 @@ impl<'b, 'a> miniserde::ser::Map for QueryUnmonitoredHostsRequestTypeSer<'b, 'a>
         }
     }
 }
-struct RegisterHealthUpdateProviderRequestType<'a> {
-    name: &'a str,
-    health_update_info: Option<&'a [crate::types::structs::HealthUpdateInfo]>,
+pub(crate) struct RegisterHealthUpdateProviderRequestType<'a> {
+    pub(crate) name: &'a str,
+    pub(crate) health_update_info: Option<&'a [crate::types::structs::HealthUpdateInfo]>,
 }
 
 impl<'a> miniserde::Serialize for RegisterHealthUpdateProviderRequestType<'a> {
@@ -1028,8 +1028,8 @@ impl<'b, 'a> miniserde::ser::Map for RegisterHealthUpdateProviderRequestTypeSer<
         }
     }
 }
-struct RemoveFilterRequestType<'a> {
-    filter_id: &'a str,
+pub(crate) struct RemoveFilterRequestType<'a> {
+    pub(crate) filter_id: &'a str,
 }
 
 impl<'a> miniserde::Serialize for RemoveFilterRequestType<'a> {
@@ -1054,9 +1054,9 @@ impl<'b, 'a> miniserde::ser::Map for RemoveFilterRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RemoveFilterEntitiesRequestType<'a> {
-    filter_id: &'a str,
-    entities: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+pub(crate) struct RemoveFilterEntitiesRequestType<'a> {
+    pub(crate) filter_id: &'a str,
+    pub(crate) entities: Option<&'a [crate::types::structs::ManagedObjectReference]>,
 }
 
 impl<'a> miniserde::Serialize for RemoveFilterEntitiesRequestType<'a> {
@@ -1087,9 +1087,9 @@ impl<'b, 'a> miniserde::ser::Map for RemoveFilterEntitiesRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct RemoveMonitoredEntitiesRequestType<'a> {
-    provider_id: &'a str,
-    entities: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+pub(crate) struct RemoveMonitoredEntitiesRequestType<'a> {
+    pub(crate) provider_id: &'a str,
+    pub(crate) entities: Option<&'a [crate::types::structs::ManagedObjectReference]>,
 }
 
 impl<'a> miniserde::Serialize for RemoveMonitoredEntitiesRequestType<'a> {
@@ -1120,8 +1120,8 @@ impl<'b, 'a> miniserde::ser::Map for RemoveMonitoredEntitiesRequestTypeSer<'b, '
         }
     }
 }
-struct UnregisterHealthUpdateProviderRequestType<'a> {
-    provider_id: &'a str,
+pub(crate) struct UnregisterHealthUpdateProviderRequestType<'a> {
+    pub(crate) provider_id: &'a str,
 }
 
 impl<'a> miniserde::Serialize for UnregisterHealthUpdateProviderRequestType<'a> {

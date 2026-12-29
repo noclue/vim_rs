@@ -9,7 +9,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VsanCapabilitySystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VsanCapabilitySystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -59,8 +59,8 @@ impl VsanCapabilitySystem {
         Ok(result)
     }
 }
-struct VsanGetCapabilitiesRequestType<'a> {
-    targets: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+pub(crate) struct VsanGetCapabilitiesRequestType<'a> {
+    pub(crate) targets: Option<&'a [crate::types::structs::ManagedObjectReference]>,
 }
 
 impl<'a> miniserde::Serialize for VsanGetCapabilitiesRequestType<'a> {

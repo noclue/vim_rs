@@ -66,7 +66,7 @@ fn validate_api_database(mcp_root: &Path, workspace_root: &Path) {
     let mut stale_sources: Vec<String> = Vec::new();
 
     // Check OpenAPI spec
-    let openapi_spec = workspace_root.join("vim_build/data/vi_json_openapi_specification_v9_1_0_0.json");
+    let openapi_spec = workspace_root.join("vim_build/data/vi_json_openapi_specification_v9_1_2_0.json");
     if openapi_spec.exists() {
         println!("cargo:rerun-if-changed={}", openapi_spec.display());
         if is_newer_than(&openapi_spec, db_modified) {
@@ -152,7 +152,6 @@ fn find_rust_sources_recursive(dir: &Path, sources: &mut Vec<PathBuf>) {
         if file_name == "target"
             || file_name == ".git"
             || file_name == "perf-catalog"
-            || file_name == "vtui"
             || file_name.starts_with('.')
             || file_name == "Cargo.lock"
         {

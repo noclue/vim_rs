@@ -9,7 +9,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VsanVumSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VsanVumSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -109,9 +109,9 @@ impl VsanVumSystem {
         self.client.invoke_void("vsan", "VsanVumSystem", &self.mo_id, "VsanVcUploadReleaseDb", Some(&input)).await
     }
 }
-struct FetchIsoDepotCookieRequestType<'a> {
-    username: &'a str,
-    password: &'a str,
+pub(crate) struct FetchIsoDepotCookieRequestType<'a> {
+    pub(crate) username: &'a str,
+    pub(crate) password: &'a str,
 }
 
 impl<'a> miniserde::Serialize for FetchIsoDepotCookieRequestType<'a> {
@@ -137,8 +137,8 @@ impl<'b, 'a> miniserde::ser::Map for FetchIsoDepotCookieRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct VsanHostUpdateFirmwareRequestType<'a> {
-    host: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct VsanHostUpdateFirmwareRequestType<'a> {
+    pub(crate) host: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for VsanHostUpdateFirmwareRequestType<'a> {
@@ -163,8 +163,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanHostUpdateFirmwareRequestTypeSer<'b, 'a
         }
     }
 }
-struct VsanVcUploadReleaseDbRequestType<'a> {
-    db: &'a str,
+pub(crate) struct VsanVcUploadReleaseDbRequestType<'a> {
+    pub(crate) db: &'a str,
 }
 
 impl<'a> miniserde::Serialize for VsanVcUploadReleaseDbRequestType<'a> {

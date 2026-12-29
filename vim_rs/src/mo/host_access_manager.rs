@@ -9,7 +9,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HostAccessManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HostAccessManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -271,10 +271,10 @@ impl HostAccessManager {
         Ok(result)
     }
 }
-struct ChangeAccessModeRequestType<'a> {
-    principal: &'a str,
-    is_group: bool,
-    access_mode: crate::types::enums::HostAccessModeEnum,
+pub(crate) struct ChangeAccessModeRequestType<'a> {
+    pub(crate) principal: &'a str,
+    pub(crate) is_group: bool,
+    pub(crate) access_mode: crate::types::enums::HostAccessModeEnum,
 }
 
 impl<'a> miniserde::Serialize for ChangeAccessModeRequestType<'a> {
@@ -301,8 +301,8 @@ impl<'b, 'a> miniserde::ser::Map for ChangeAccessModeRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ChangeLockdownModeRequestType {
-    mode: crate::types::enums::HostLockdownModeEnum,
+pub(crate) struct ChangeLockdownModeRequestType {
+    pub(crate) mode: crate::types::enums::HostLockdownModeEnum,
 }
 
 impl miniserde::Serialize for ChangeLockdownModeRequestType {
@@ -327,8 +327,8 @@ impl<'b> miniserde::ser::Map for ChangeLockdownModeRequestTypeSer<'b> {
         }
     }
 }
-struct UpdateLockdownExceptionsRequestType<'a> {
-    users: Option<&'a [String]>,
+pub(crate) struct UpdateLockdownExceptionsRequestType<'a> {
+    pub(crate) users: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for UpdateLockdownExceptionsRequestType<'a> {
@@ -358,8 +358,8 @@ impl<'b, 'a> miniserde::ser::Map for UpdateLockdownExceptionsRequestTypeSer<'b, 
         }
     }
 }
-struct UpdateSystemUsersRequestType<'a> {
-    users: Option<&'a [String]>,
+pub(crate) struct UpdateSystemUsersRequestType<'a> {
+    pub(crate) users: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for UpdateSystemUsersRequestType<'a> {

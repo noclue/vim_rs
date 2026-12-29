@@ -1608,8 +1608,20 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3a3b425286980a367278453f3b6d28cdcb134b574e5a35824a6ff5eebad50bb6"
 
 [[package]]
+name = "vc_core"
+version = "0.8.0"
+dependencies = [
+ "base64 0.22.1",
+ "log",
+ "miniserde",
+ "reqwest",
+ "rustc_version",
+ "tokio",
+]
+
+[[package]]
 name = "vim_macros"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "phf",
  "proc-macro2",
@@ -1620,7 +1632,7 @@ dependencies = [
 
 [[package]]
 name = "vim_rs"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -1630,9 +1642,9 @@ dependencies = [
  "miniserde",
  "phf",
  "reqwest",
- "rustc_version",
  "thiserror",
  "tokio",
+ "vc_core",
  "vim_macros",
 ]
 

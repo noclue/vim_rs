@@ -12,11 +12,12 @@
 //! The library does not own a poll timer; callers tick and call
 //! [`PreparedQuery::fetch`](query::PreparedQuery::fetch).
 //!
-//! This module is the only public path. Enable Cargo feature `perf`. There is no `vim_rs::core::perf`.
+//! Enable Cargo feature `perf`. With the feature `blocking` or `ureq`, `vim_rs::blocking::perf` has
+//! the same without `async`. There is no `vim_rs::core::perf`.
 
 mod client;
 pub mod decode;
-mod engine;
+pub(crate) mod engine;
 pub mod entity;
 pub mod error;
 pub mod metric;

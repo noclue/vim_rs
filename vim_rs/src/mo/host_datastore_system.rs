@@ -45,7 +45,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HostDatastoreSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HostDatastoreSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -785,9 +785,9 @@ impl HostDatastoreSystem {
         }
     }
 }
-struct ConfigureDatastorePrincipalRequestType<'a> {
-    user_name: &'a str,
-    password: Option<&'a str>,
+pub(crate) struct ConfigureDatastorePrincipalRequestType<'a> {
+    pub(crate) user_name: &'a str,
+    pub(crate) password: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for ConfigureDatastorePrincipalRequestType<'a> {
@@ -818,9 +818,9 @@ impl<'b, 'a> miniserde::ser::Map for ConfigureDatastorePrincipalRequestTypeSer<'
         }
     }
 }
-struct CreateLocalDatastoreRequestType<'a> {
-    name: &'a str,
-    path: &'a str,
+pub(crate) struct CreateLocalDatastoreRequestType<'a> {
+    pub(crate) name: &'a str,
+    pub(crate) path: &'a str,
 }
 
 impl<'a> miniserde::Serialize for CreateLocalDatastoreRequestType<'a> {
@@ -846,8 +846,8 @@ impl<'b, 'a> miniserde::ser::Map for CreateLocalDatastoreRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct CreateNasDatastoreRequestType<'a> {
-    spec: &'a crate::types::structs::HostNasVolumeSpec,
+pub(crate) struct CreateNasDatastoreRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::HostNasVolumeSpec,
 }
 
 impl<'a> miniserde::Serialize for CreateNasDatastoreRequestType<'a> {
@@ -872,8 +872,8 @@ impl<'b, 'a> miniserde::ser::Map for CreateNasDatastoreRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CreateVmfsDatastoreRequestType<'a> {
-    spec: &'a crate::types::structs::VmfsDatastoreCreateSpec,
+pub(crate) struct CreateVmfsDatastoreRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::VmfsDatastoreCreateSpec,
 }
 
 impl<'a> miniserde::Serialize for CreateVmfsDatastoreRequestType<'a> {
@@ -898,8 +898,8 @@ impl<'b, 'a> miniserde::ser::Map for CreateVmfsDatastoreRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CreateVvolDatastoreRequestType<'a> {
-    spec: &'a crate::types::structs::HostDatastoreSystemVvolDatastoreSpec,
+pub(crate) struct CreateVvolDatastoreRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::HostDatastoreSystemVvolDatastoreSpec,
 }
 
 impl<'a> miniserde::Serialize for CreateVvolDatastoreRequestType<'a> {
@@ -924,8 +924,8 @@ impl<'b, 'a> miniserde::ser::Map for CreateVvolDatastoreRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct DisableClusteredVmdkSupportRequestType<'a> {
-    datastore: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct DisableClusteredVmdkSupportRequestType<'a> {
+    pub(crate) datastore: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for DisableClusteredVmdkSupportRequestType<'a> {
@@ -950,8 +950,8 @@ impl<'b, 'a> miniserde::ser::Map for DisableClusteredVmdkSupportRequestTypeSer<'
         }
     }
 }
-struct EnableClusteredVmdkSupportRequestType<'a> {
-    datastore: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct EnableClusteredVmdkSupportRequestType<'a> {
+    pub(crate) datastore: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for EnableClusteredVmdkSupportRequestType<'a> {
@@ -976,9 +976,9 @@ impl<'b, 'a> miniserde::ser::Map for EnableClusteredVmdkSupportRequestTypeSer<'b
         }
     }
 }
-struct ExpandVmfsDatastoreRequestType<'a> {
-    datastore: &'a crate::types::structs::ManagedObjectReference,
-    spec: &'a crate::types::structs::VmfsDatastoreExpandSpec,
+pub(crate) struct ExpandVmfsDatastoreRequestType<'a> {
+    pub(crate) datastore: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) spec: &'a crate::types::structs::VmfsDatastoreExpandSpec,
 }
 
 impl<'a> miniserde::Serialize for ExpandVmfsDatastoreRequestType<'a> {
@@ -1004,9 +1004,9 @@ impl<'b, 'a> miniserde::ser::Map for ExpandVmfsDatastoreRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ExtendVmfsDatastoreRequestType<'a> {
-    datastore: &'a crate::types::structs::ManagedObjectReference,
-    spec: &'a crate::types::structs::VmfsDatastoreExtendSpec,
+pub(crate) struct ExtendVmfsDatastoreRequestType<'a> {
+    pub(crate) datastore: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) spec: &'a crate::types::structs::VmfsDatastoreExtendSpec,
 }
 
 impl<'a> miniserde::Serialize for ExtendVmfsDatastoreRequestType<'a> {
@@ -1032,8 +1032,8 @@ impl<'b, 'a> miniserde::ser::Map for ExtendVmfsDatastoreRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryAvailableDisksForVmfsRequestType<'a> {
-    datastore: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct QueryAvailableDisksForVmfsRequestType<'a> {
+    pub(crate) datastore: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for QueryAvailableDisksForVmfsRequestType<'a> {
@@ -1063,8 +1063,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryAvailableDisksForVmfsRequestTypeSer<'b
         }
     }
 }
-struct QueryMaxQueueDepthRequestType<'a> {
-    datastore: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct QueryMaxQueueDepthRequestType<'a> {
+    pub(crate) datastore: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for QueryMaxQueueDepthRequestType<'a> {
@@ -1089,9 +1089,9 @@ impl<'b, 'a> miniserde::ser::Map for QueryMaxQueueDepthRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryVmfsDatastoreCreateOptionsRequestType<'a> {
-    device_path: &'a str,
-    vmfs_major_version: Option<i32>,
+pub(crate) struct QueryVmfsDatastoreCreateOptionsRequestType<'a> {
+    pub(crate) device_path: &'a str,
+    pub(crate) vmfs_major_version: Option<i32>,
 }
 
 impl<'a> miniserde::Serialize for QueryVmfsDatastoreCreateOptionsRequestType<'a> {
@@ -1122,8 +1122,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryVmfsDatastoreCreateOptionsRequestTypeS
         }
     }
 }
-struct QueryVmfsDatastoreExpandOptionsRequestType<'a> {
-    datastore: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct QueryVmfsDatastoreExpandOptionsRequestType<'a> {
+    pub(crate) datastore: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for QueryVmfsDatastoreExpandOptionsRequestType<'a> {
@@ -1148,10 +1148,10 @@ impl<'b, 'a> miniserde::ser::Map for QueryVmfsDatastoreExpandOptionsRequestTypeS
         }
     }
 }
-struct QueryVmfsDatastoreExtendOptionsRequestType<'a> {
-    datastore: &'a crate::types::structs::ManagedObjectReference,
-    device_path: &'a str,
-    suppress_expand_candidates: Option<bool>,
+pub(crate) struct QueryVmfsDatastoreExtendOptionsRequestType<'a> {
+    pub(crate) datastore: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) device_path: &'a str,
+    pub(crate) suppress_expand_candidates: Option<bool>,
 }
 
 impl<'a> miniserde::Serialize for QueryVmfsDatastoreExtendOptionsRequestType<'a> {
@@ -1183,8 +1183,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryVmfsDatastoreExtendOptionsRequestTypeS
         }
     }
 }
-struct RemoveDatastoreRequestType<'a> {
-    datastore: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct RemoveDatastoreRequestType<'a> {
+    pub(crate) datastore: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for RemoveDatastoreRequestType<'a> {
@@ -1209,8 +1209,8 @@ impl<'b, 'a> miniserde::ser::Map for RemoveDatastoreRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RemoveDatastoreExRequestType<'a> {
-    datastore: &'a [crate::types::structs::ManagedObjectReference],
+pub(crate) struct RemoveDatastoreExRequestType<'a> {
+    pub(crate) datastore: &'a [crate::types::structs::ManagedObjectReference],
 }
 
 impl<'a> miniserde::Serialize for RemoveDatastoreExRequestType<'a> {
@@ -1235,8 +1235,8 @@ impl<'b, 'a> miniserde::ser::Map for RemoveDatastoreExRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ResignatureUnresolvedVmfsVolumeRequestType<'a> {
-    resolution_spec: &'a crate::types::structs::HostUnresolvedVmfsResignatureSpec,
+pub(crate) struct ResignatureUnresolvedVmfsVolumeRequestType<'a> {
+    pub(crate) resolution_spec: &'a crate::types::structs::HostUnresolvedVmfsResignatureSpec,
 }
 
 impl<'a> miniserde::Serialize for ResignatureUnresolvedVmfsVolumeRequestType<'a> {
@@ -1261,11 +1261,11 @@ impl<'b, 'a> miniserde::ser::Map for ResignatureUnresolvedVmfsVolumeRequestTypeS
         }
     }
 }
-struct ResolveNfsServerHostNameRequestType<'a> {
-    host_name: &'a str,
-    volume_name: Option<&'a str>,
-    force: Option<bool>,
-    is_nfs_41: Option<bool>,
+pub(crate) struct ResolveNfsServerHostNameRequestType<'a> {
+    pub(crate) host_name: &'a str,
+    pub(crate) volume_name: Option<&'a str>,
+    pub(crate) force: Option<bool>,
+    pub(crate) is_nfs_41: Option<bool>,
 }
 
 impl<'a> miniserde::Serialize for ResolveNfsServerHostNameRequestType<'a> {
@@ -1304,9 +1304,9 @@ impl<'b, 'a> miniserde::ser::Map for ResolveNfsServerHostNameRequestTypeSer<'b, 
         }
     }
 }
-struct SetMaxQueueDepthRequestType<'a> {
-    datastore: &'a crate::types::structs::ManagedObjectReference,
-    max_qdepth: i64,
+pub(crate) struct SetMaxQueueDepthRequestType<'a> {
+    pub(crate) datastore: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) max_qdepth: i64,
 }
 
 impl<'a> miniserde::Serialize for SetMaxQueueDepthRequestType<'a> {
@@ -1332,8 +1332,8 @@ impl<'b, 'a> miniserde::ser::Map for SetMaxQueueDepthRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UpdateLocalSwapDatastoreRequestType<'a> {
-    datastore: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct UpdateLocalSwapDatastoreRequestType<'a> {
+    pub(crate) datastore: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for UpdateLocalSwapDatastoreRequestType<'a> {

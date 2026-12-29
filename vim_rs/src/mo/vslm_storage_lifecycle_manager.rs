@@ -10,7 +10,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VslmStorageLifecycleManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VslmStorageLifecycleManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -83,8 +83,8 @@ impl VslmStorageLifecycleManager {
         self.client.invoke_void("vslm", "VslmStorageLifecycleManager", &self.mo_id, "VslmSyncDatastore", Some(&input)).await
     }
 }
-struct VslmQueryDatastoreInfoRequestType<'a> {
-    datastore_url: &'a str,
+pub(crate) struct VslmQueryDatastoreInfoRequestType<'a> {
+    pub(crate) datastore_url: &'a str,
 }
 
 impl<'a> miniserde::Serialize for VslmQueryDatastoreInfoRequestType<'a> {
@@ -109,10 +109,10 @@ impl<'b, 'a> miniserde::ser::Map for VslmQueryDatastoreInfoRequestTypeSer<'b, 'a
         }
     }
 }
-struct VslmSyncDatastoreRequestType<'a> {
-    datastore_url: &'a str,
-    full_sync: bool,
-    fcd_id: Option<&'a crate::types::structs::Id>,
+pub(crate) struct VslmSyncDatastoreRequestType<'a> {
+    pub(crate) datastore_url: &'a str,
+    pub(crate) full_sync: bool,
+    pub(crate) fcd_id: Option<&'a crate::types::structs::Id>,
 }
 
 impl<'a> miniserde::Serialize for VslmSyncDatastoreRequestType<'a> {

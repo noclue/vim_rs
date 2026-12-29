@@ -13,7 +13,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct StoragePod {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl StoragePod {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -1335,11 +1335,11 @@ impl StoragePod {
         }
     }
 }
-struct AddStandaloneHostRequestType<'a> {
-    spec: &'a crate::types::structs::HostConnectSpec,
-    comp_res_spec: Option<&'a dyn crate::types::traits::ComputeResourceConfigSpecTrait>,
-    add_connected: bool,
-    license: Option<&'a str>,
+pub(crate) struct AddStandaloneHostRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::HostConnectSpec,
+    pub(crate) comp_res_spec: Option<&'a dyn crate::types::traits::ComputeResourceConfigSpecTrait>,
+    pub(crate) add_connected: bool,
+    pub(crate) license: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for AddStandaloneHostRequestType<'a> {
@@ -1375,12 +1375,12 @@ impl<'b, 'a> miniserde::ser::Map for AddStandaloneHostRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct BatchAddHostsToClusterRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    new_hosts: Option<&'a [crate::types::structs::FolderNewHostSpec]>,
-    existing_hosts: Option<&'a [crate::types::structs::ManagedObjectReference]>,
-    comp_res_spec: Option<&'a dyn crate::types::traits::ComputeResourceConfigSpecTrait>,
-    desired_state: Option<&'a str>,
+pub(crate) struct BatchAddHostsToClusterRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) new_hosts: Option<&'a [crate::types::structs::FolderNewHostSpec]>,
+    pub(crate) existing_hosts: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+    pub(crate) comp_res_spec: Option<&'a dyn crate::types::traits::ComputeResourceConfigSpecTrait>,
+    pub(crate) desired_state: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for BatchAddHostsToClusterRequestType<'a> {
@@ -1423,10 +1423,10 @@ impl<'b, 'a> miniserde::ser::Map for BatchAddHostsToClusterRequestTypeSer<'b, 'a
         }
     }
 }
-struct BatchAddStandaloneHostsRequestType<'a> {
-    new_hosts: Option<&'a [crate::types::structs::FolderNewHostSpec]>,
-    comp_res_spec: Option<&'a dyn crate::types::traits::ComputeResourceConfigSpecTrait>,
-    add_connected: bool,
+pub(crate) struct BatchAddStandaloneHostsRequestType<'a> {
+    pub(crate) new_hosts: Option<&'a [crate::types::structs::FolderNewHostSpec]>,
+    pub(crate) comp_res_spec: Option<&'a dyn crate::types::traits::ComputeResourceConfigSpecTrait>,
+    pub(crate) add_connected: bool,
 }
 
 impl<'a> miniserde::Serialize for BatchAddStandaloneHostsRequestType<'a> {
@@ -1461,9 +1461,9 @@ impl<'b, 'a> miniserde::ser::Map for BatchAddStandaloneHostsRequestTypeSer<'b, '
         }
     }
 }
-struct CreateClusterRequestType<'a> {
-    name: &'a str,
-    spec: &'a crate::types::structs::ClusterConfigSpec,
+pub(crate) struct CreateClusterRequestType<'a> {
+    pub(crate) name: &'a str,
+    pub(crate) spec: &'a crate::types::structs::ClusterConfigSpec,
 }
 
 impl<'a> miniserde::Serialize for CreateClusterRequestType<'a> {
@@ -1489,9 +1489,9 @@ impl<'b, 'a> miniserde::ser::Map for CreateClusterRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CreateClusterExRequestType<'a> {
-    name: &'a str,
-    spec: &'a crate::types::structs::ClusterConfigSpecEx,
+pub(crate) struct CreateClusterExRequestType<'a> {
+    pub(crate) name: &'a str,
+    pub(crate) spec: &'a crate::types::structs::ClusterConfigSpecEx,
 }
 
 impl<'a> miniserde::Serialize for CreateClusterExRequestType<'a> {
@@ -1517,8 +1517,8 @@ impl<'b, 'a> miniserde::ser::Map for CreateClusterExRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CreateDatacenterRequestType<'a> {
-    name: &'a str,
+pub(crate) struct CreateDatacenterRequestType<'a> {
+    pub(crate) name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for CreateDatacenterRequestType<'a> {
@@ -1543,8 +1543,8 @@ impl<'b, 'a> miniserde::ser::Map for CreateDatacenterRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CreateDvsRequestType<'a> {
-    spec: &'a crate::types::structs::DvsCreateSpec,
+pub(crate) struct CreateDvsRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::DvsCreateSpec,
 }
 
 impl<'a> miniserde::Serialize for CreateDvsRequestType<'a> {
@@ -1569,8 +1569,8 @@ impl<'b, 'a> miniserde::ser::Map for CreateDvsRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CreateFolderRequestType<'a> {
-    name: &'a str,
+pub(crate) struct CreateFolderRequestType<'a> {
+    pub(crate) name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for CreateFolderRequestType<'a> {
@@ -1595,8 +1595,8 @@ impl<'b, 'a> miniserde::ser::Map for CreateFolderRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CreateStoragePodRequestType<'a> {
-    name: &'a str,
+pub(crate) struct CreateStoragePodRequestType<'a> {
+    pub(crate) name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for CreateStoragePodRequestType<'a> {
@@ -1621,10 +1621,10 @@ impl<'b, 'a> miniserde::ser::Map for CreateStoragePodRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CreateVmRequestType<'a> {
-    config: &'a crate::types::structs::VirtualMachineConfigSpec,
-    pool: &'a crate::types::structs::ManagedObjectReference,
-    host: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct CreateVmRequestType<'a> {
+    pub(crate) config: &'a crate::types::structs::VirtualMachineConfigSpec,
+    pub(crate) pool: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) host: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for CreateVmRequestType<'a> {
@@ -1656,8 +1656,8 @@ impl<'b, 'a> miniserde::ser::Map for CreateVmRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct MoveIntoFolderRequestType<'a> {
-    list: &'a [crate::types::structs::ManagedObjectReference],
+pub(crate) struct MoveIntoFolderRequestType<'a> {
+    pub(crate) list: &'a [crate::types::structs::ManagedObjectReference],
 }
 
 impl<'a> miniserde::Serialize for MoveIntoFolderRequestType<'a> {
@@ -1682,12 +1682,12 @@ impl<'b, 'a> miniserde::ser::Map for MoveIntoFolderRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RegisterVmRequestType<'a> {
-    path: &'a str,
-    name: Option<&'a str>,
-    as_template: bool,
-    pool: Option<&'a crate::types::structs::ManagedObjectReference>,
-    host: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct RegisterVmRequestType<'a> {
+    pub(crate) path: &'a str,
+    pub(crate) name: Option<&'a str>,
+    pub(crate) as_template: bool,
+    pub(crate) pool: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) host: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for RegisterVmRequestType<'a> {
@@ -1727,8 +1727,8 @@ impl<'b, 'a> miniserde::ser::Map for RegisterVmRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RenameRequestType<'a> {
-    new_name: &'a str,
+pub(crate) struct RenameRequestType<'a> {
+    pub(crate) new_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for RenameRequestType<'a> {
@@ -1753,9 +1753,9 @@ impl<'b, 'a> miniserde::ser::Map for RenameRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct SetCustomValueRequestType<'a> {
-    key: &'a str,
-    value: &'a str,
+pub(crate) struct SetCustomValueRequestType<'a> {
+    pub(crate) key: &'a str,
+    pub(crate) value: &'a str,
 }
 
 impl<'a> miniserde::Serialize for SetCustomValueRequestType<'a> {

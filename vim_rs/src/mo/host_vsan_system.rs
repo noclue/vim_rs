@@ -6,7 +6,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HostVsanSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HostVsanSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -388,8 +388,8 @@ impl HostVsanSystem {
         Ok(result)
     }
 }
-struct AddDisksRequestType<'a> {
-    disk: &'a [crate::types::structs::HostScsiDisk],
+pub(crate) struct AddDisksRequestType<'a> {
+    pub(crate) disk: &'a [crate::types::structs::HostScsiDisk],
 }
 
 impl<'a> miniserde::Serialize for AddDisksRequestType<'a> {
@@ -414,9 +414,9 @@ impl<'b, 'a> miniserde::ser::Map for AddDisksRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct EvacuateVsanNodeRequestType<'a> {
-    maintenance_spec: &'a crate::types::structs::HostMaintenanceSpec,
-    timeout: i32,
+pub(crate) struct EvacuateVsanNodeRequestType<'a> {
+    pub(crate) maintenance_spec: &'a crate::types::structs::HostMaintenanceSpec,
+    pub(crate) timeout: i32,
 }
 
 impl<'a> miniserde::Serialize for EvacuateVsanNodeRequestType<'a> {
@@ -442,8 +442,8 @@ impl<'b, 'a> miniserde::ser::Map for EvacuateVsanNodeRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct InitializeDisksRequestType<'a> {
-    mapping: &'a [crate::types::structs::VsanHostDiskMapping],
+pub(crate) struct InitializeDisksRequestType<'a> {
+    pub(crate) mapping: &'a [crate::types::structs::VsanHostDiskMapping],
 }
 
 impl<'a> miniserde::Serialize for InitializeDisksRequestType<'a> {
@@ -468,8 +468,8 @@ impl<'b, 'a> miniserde::ser::Map for InitializeDisksRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryDisksForVsanRequestType<'a> {
-    canonical_name: Option<&'a [String]>,
+pub(crate) struct QueryDisksForVsanRequestType<'a> {
+    pub(crate) canonical_name: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for QueryDisksForVsanRequestType<'a> {
@@ -499,10 +499,10 @@ impl<'b, 'a> miniserde::ser::Map for QueryDisksForVsanRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RemoveDiskRequestType<'a> {
-    disk: &'a [crate::types::structs::HostScsiDisk],
-    maintenance_spec: Option<&'a crate::types::structs::HostMaintenanceSpec>,
-    timeout: Option<i32>,
+pub(crate) struct RemoveDiskRequestType<'a> {
+    pub(crate) disk: &'a [crate::types::structs::HostScsiDisk],
+    pub(crate) maintenance_spec: Option<&'a crate::types::structs::HostMaintenanceSpec>,
+    pub(crate) timeout: Option<i32>,
 }
 
 impl<'a> miniserde::Serialize for RemoveDiskRequestType<'a> {
@@ -537,10 +537,10 @@ impl<'b, 'a> miniserde::ser::Map for RemoveDiskRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RemoveDiskMappingRequestType<'a> {
-    mapping: &'a [crate::types::structs::VsanHostDiskMapping],
-    maintenance_spec: Option<&'a crate::types::structs::HostMaintenanceSpec>,
-    timeout: Option<i32>,
+pub(crate) struct RemoveDiskMappingRequestType<'a> {
+    pub(crate) mapping: &'a [crate::types::structs::VsanHostDiskMapping],
+    pub(crate) maintenance_spec: Option<&'a crate::types::structs::HostMaintenanceSpec>,
+    pub(crate) timeout: Option<i32>,
 }
 
 impl<'a> miniserde::Serialize for RemoveDiskMappingRequestType<'a> {
@@ -575,8 +575,8 @@ impl<'b, 'a> miniserde::ser::Map for RemoveDiskMappingRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UnmountDiskMappingRequestType<'a> {
-    mapping: &'a [crate::types::structs::VsanHostDiskMapping],
+pub(crate) struct UnmountDiskMappingRequestType<'a> {
+    pub(crate) mapping: &'a [crate::types::structs::VsanHostDiskMapping],
 }
 
 impl<'a> miniserde::Serialize for UnmountDiskMappingRequestType<'a> {
@@ -601,8 +601,8 @@ impl<'b, 'a> miniserde::ser::Map for UnmountDiskMappingRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UpdateVsanRequestType<'a> {
-    config: &'a dyn crate::types::traits::VsanHostConfigInfoTrait,
+pub(crate) struct UpdateVsanRequestType<'a> {
+    pub(crate) config: &'a dyn crate::types::traits::VsanHostConfigInfoTrait,
 }
 
 impl<'a> miniserde::Serialize for UpdateVsanRequestType<'a> {

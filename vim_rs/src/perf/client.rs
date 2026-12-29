@@ -6,9 +6,9 @@ use std::time::{Duration, SystemTime};
 
 use indexmap::IndexMap;
 use tokio::sync::watch;
-use tokio::task::JoinSet;
 
 use crate::core::client::{self, is_request_canceled_error, VimClientHandle};
+use crate::core::join::try_join_bounded;
 use crate::mo::PerformanceManager;
 use crate::perf::error::PerfError;
 use crate::perf::registry::{CounterRegistry, ProviderCaps};
@@ -190,7 +190,7 @@ impl PerfClient {
             }
         }
         let mut resolved: HashMap<MoTypesEnum, KindProbe> = HashMap::new();
-        let mut set = JoinSet::new();
+        let mut probes = Vec::new();
         for kind in &order {
             if let Some(caps) = self.caps_lock().get(kind).copied() {
                 resolved.insert(kind.clone(), KindProbe::Ready(caps));
@@ -203,27 +203,12 @@ impl PerfClient {
                 .collect();
             let client = self.clone();
             let kind = kind.clone();
-            set.spawn(async move {
-                let outcome = client.probe_kind(kind.clone(), of_kind).await;
-                (kind, outcome)
+            probes.push(async move {
+                let probe = client.probe_kind(kind.clone(), of_kind).await?;
+                Ok::<_, PerfError>((kind, probe))
             });
         }
-        while let Some(joined) = set.join_next().await {
-            let (kind, outcome) = joined.map_err(|err| {
-                PerfError::Client(client::Error::ParseError(format!(
-                    "provider summary task failed: {err}"
-                )))
-            })?;
-            match outcome {
-                Ok(probe) => {
-                    resolved.insert(kind, probe);
-                }
-                Err(err) => {
-                    set.abort_all();
-                    return Err(err);
-                }
-            }
-        }
+        resolved.extend(try_join_bounded(probes.len(), probes).await?);
         let mut failed = IndexMap::new();
         for kind in &order {
             if let Some(KindProbe::Failed(errors)) = resolved.remove(kind) {
@@ -392,20 +377,16 @@ pub(crate) fn is_fatal(err: &client::Error) -> bool {
         return true;
     }
     match err {
-        client::Error::MethodFault(fault) => matches!(
-            fault.type_,
-            Some(StructType::NotAuthenticated) | Some(StructType::InvalidLogin)
-        ),
-        client::Error::ParseError(_) => false,
+        client::Error::MethodFault(_) => {
+            err.is_not_authenticated() || err.is_fault(StructType::InvalidLogin)
+        }
+        client::Error::ParseError(_) | client::Error::Http(_) => false,
         _ => true,
     }
 }
 
 fn is_invalid_argument(err: &client::Error) -> bool {
-    matches!(
-        err,
-        client::Error::MethodFault(fault) if fault.type_ == Some(StructType::InvalidArgument)
-    )
+    err.is_fault(StructType::InvalidArgument)
 }
 
 pub(crate) fn clone_metric_id(id: &PerfMetricId) -> PerfMetricId {

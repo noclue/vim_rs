@@ -5,7 +5,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct PbmReplicationManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl PbmReplicationManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -53,8 +53,8 @@ impl PbmReplicationManager {
         }
     }
 }
-struct PbmQueryReplicationGroupsRequestType<'a> {
-    entities: Option<&'a [crate::types::structs::PbmServerObjectRef]>,
+pub(crate) struct PbmQueryReplicationGroupsRequestType<'a> {
+    pub(crate) entities: Option<&'a [crate::types::structs::PbmServerObjectRef]>,
 }
 
 impl<'a> miniserde::Serialize for PbmQueryReplicationGroupsRequestType<'a> {

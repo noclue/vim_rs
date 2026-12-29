@@ -18,7 +18,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VsanUpgradeSystemEx {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VsanUpgradeSystemEx {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -262,13 +262,13 @@ impl VsanUpgradeSystemEx {
         Ok(result)
     }
 }
-struct PerformVsanUpgradeExRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    perform_object_upgrade: Option<bool>,
-    downgrade_format: Option<bool>,
-    allow_reduced_redundancy: Option<bool>,
-    exclude_hosts: Option<&'a [crate::types::structs::ManagedObjectReference]>,
-    spec: Option<&'a crate::types::structs::VsanDiskFormatConversionSpec>,
+pub(crate) struct PerformVsanUpgradeExRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) perform_object_upgrade: Option<bool>,
+    pub(crate) downgrade_format: Option<bool>,
+    pub(crate) allow_reduced_redundancy: Option<bool>,
+    pub(crate) exclude_hosts: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+    pub(crate) spec: Option<&'a crate::types::structs::VsanDiskFormatConversionSpec>,
 }
 
 impl<'a> miniserde::Serialize for PerformVsanUpgradeExRequestType<'a> {
@@ -315,10 +315,10 @@ impl<'b, 'a> miniserde::ser::Map for PerformVsanUpgradeExRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct PerformVsanUpgradePreflightAsyncCheckRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    downgrade_format: Option<bool>,
-    spec: Option<&'a crate::types::structs::VsanDiskFormatConversionSpec>,
+pub(crate) struct PerformVsanUpgradePreflightAsyncCheckRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) downgrade_format: Option<bool>,
+    pub(crate) spec: Option<&'a crate::types::structs::VsanDiskFormatConversionSpec>,
 }
 
 impl<'a> miniserde::Serialize for PerformVsanUpgradePreflightAsyncCheckRequestType<'a> {
@@ -353,10 +353,10 @@ impl<'b, 'a> miniserde::ser::Map for PerformVsanUpgradePreflightAsyncCheckReques
         }
     }
 }
-struct PerformVsanUpgradePreflightCheckExRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    downgrade_format: Option<bool>,
-    spec: Option<&'a crate::types::structs::VsanDiskFormatConversionSpec>,
+pub(crate) struct PerformVsanUpgradePreflightCheckExRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) downgrade_format: Option<bool>,
+    pub(crate) spec: Option<&'a crate::types::structs::VsanDiskFormatConversionSpec>,
 }
 
 impl<'a> miniserde::Serialize for PerformVsanUpgradePreflightCheckExRequestType<'a> {
@@ -391,8 +391,8 @@ impl<'b, 'a> miniserde::ser::Map for PerformVsanUpgradePreflightCheckExRequestTy
         }
     }
 }
-struct VsanQueryUpgradeStatusExRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct VsanQueryUpgradeStatusExRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for VsanQueryUpgradeStatusExRequestType<'a> {
@@ -417,8 +417,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryUpgradeStatusExRequestTypeSer<'b, 
         }
     }
 }
-struct RetrieveSupportedVsanFormatVersionRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct RetrieveSupportedVsanFormatVersionRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for RetrieveSupportedVsanFormatVersionRequestType<'a> {

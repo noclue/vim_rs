@@ -17,7 +17,8 @@ mod private {
 /// A managed-object kind that can be named in a typed performance query.
 ///
 /// Sealed. Implemented for `VirtualMachine`, `HostSystem`, `ClusterComputeResource`,
-/// `ResourcePool`, `Datastore`, and `Datacenter`.
+/// `ResourcePool`, `Datastore`, and `Datacenter`, and with the feature `blocking` also for the types
+/// of these names in `vim_rs::blocking`.
 pub trait EntityKind: private::Sealed + 'static {
     /// VIM managed-object type.
     const MO_TYPE: MoTypesEnum;
@@ -46,6 +47,16 @@ entity_kind! {
     crate::mo::Datacenter, Datacenter, MASK_DATACENTER;
 }
 
+#[cfg(feature = "blocking")]
+entity_kind! {
+    crate::blocking::VirtualMachine, VirtualMachine, MASK_VM;
+    crate::blocking::HostSystem, HostSystem, MASK_HOST;
+    crate::blocking::ClusterComputeResource, ClusterComputeResource, MASK_CLUSTER;
+    crate::blocking::ResourcePool, ResourcePool, MASK_RESOURCE_POOL;
+    crate::blocking::Datastore, Datastore, MASK_DATASTORE;
+    crate::blocking::Datacenter, Datacenter, MASK_DATACENTER;
+}
+
 /// Implemented when scope `Self` includes entity kind `K`.
 #[diagnostic::on_unimplemented(
     message = "metric scope `{Self}` does not include `{K}` in the vCenter 8.0.3 catalog",
@@ -53,31 +64,25 @@ entity_kind! {
 )]
 pub trait Admits<K: EntityKind>: EntityScope {}
 
+macro_rules! admits {
+    ($($kind:ident: [$($flag:ident),+] => $scope:ty);+ $(;)?) => {
+        $(
+            impl<$(const $flag: bool),+> Admits<crate::mo::$kind> for $scope {}
+            #[cfg(feature = "blocking")]
+            impl<$(const $flag: bool),+> Admits<crate::blocking::$kind> for $scope {}
+        )+
+    };
+}
+
 // One impl per kind. The fixed `true` is that kind's flag. The other five
 // stay generic, so every combination that selects the kind is covered.
-impl<const HOST: bool, const CLUSTER: bool, const RP: bool, const DS: bool, const DC: bool>
-    Admits<crate::mo::VirtualMachine> for Scope<true, HOST, CLUSTER, RP, DS, DC>
-{
-}
-impl<const VM: bool, const CLUSTER: bool, const RP: bool, const DS: bool, const DC: bool>
-    Admits<crate::mo::HostSystem> for Scope<VM, true, CLUSTER, RP, DS, DC>
-{
-}
-impl<const VM: bool, const HOST: bool, const RP: bool, const DS: bool, const DC: bool>
-    Admits<crate::mo::ClusterComputeResource> for Scope<VM, HOST, true, RP, DS, DC>
-{
-}
-impl<const VM: bool, const HOST: bool, const CLUSTER: bool, const DS: bool, const DC: bool>
-    Admits<crate::mo::ResourcePool> for Scope<VM, HOST, CLUSTER, true, DS, DC>
-{
-}
-impl<const VM: bool, const HOST: bool, const CLUSTER: bool, const RP: bool, const DC: bool>
-    Admits<crate::mo::Datastore> for Scope<VM, HOST, CLUSTER, RP, true, DC>
-{
-}
-impl<const VM: bool, const HOST: bool, const CLUSTER: bool, const RP: bool, const DS: bool>
-    Admits<crate::mo::Datacenter> for Scope<VM, HOST, CLUSTER, RP, DS, true>
-{
+admits! {
+    VirtualMachine: [HOST, CLUSTER, RP, DS, DC] => Scope<true, HOST, CLUSTER, RP, DS, DC>;
+    HostSystem: [VM, CLUSTER, RP, DS, DC] => Scope<VM, true, CLUSTER, RP, DS, DC>;
+    ClusterComputeResource: [VM, HOST, RP, DS, DC] => Scope<VM, HOST, true, RP, DS, DC>;
+    ResourcePool: [VM, HOST, CLUSTER, DS, DC] => Scope<VM, HOST, CLUSTER, true, DS, DC>;
+    Datastore: [VM, HOST, CLUSTER, RP, DC] => Scope<VM, HOST, CLUSTER, RP, true, DC>;
+    Datacenter: [VM, HOST, CLUSTER, RP, DS] => Scope<VM, HOST, CLUSTER, RP, DS, true>;
 }
 
 /// A managed object whose type is `K`.

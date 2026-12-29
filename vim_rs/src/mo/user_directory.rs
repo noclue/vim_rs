@@ -26,7 +26,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct UserDirectory {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl UserDirectory {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -118,14 +118,14 @@ impl UserDirectory {
         }
     }
 }
-struct RetrieveUserGroupsRequestType<'a> {
-    domain: Option<&'a str>,
-    search_str: &'a str,
-    belongs_to_group: Option<&'a str>,
-    belongs_to_user: Option<&'a str>,
-    exact_match: bool,
-    find_users: bool,
-    find_groups: bool,
+pub(crate) struct RetrieveUserGroupsRequestType<'a> {
+    pub(crate) domain: Option<&'a str>,
+    pub(crate) search_str: &'a str,
+    pub(crate) belongs_to_group: Option<&'a str>,
+    pub(crate) belongs_to_user: Option<&'a str>,
+    pub(crate) exact_match: bool,
+    pub(crate) find_users: bool,
+    pub(crate) find_groups: bool,
 }
 
 impl<'a> miniserde::Serialize for RetrieveUserGroupsRequestType<'a> {

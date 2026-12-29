@@ -11,7 +11,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VsanResourceCheckSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VsanResourceCheckSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -159,9 +159,9 @@ impl VsanResourceCheckSystem {
         Ok(result)
     }
 }
-struct VsanGetResourceCheckStatusRequestType<'a> {
-    resource_check_spec: Option<&'a crate::types::structs::VsanResourceCheckSpec>,
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct VsanGetResourceCheckStatusRequestType<'a> {
+    pub(crate) resource_check_spec: Option<&'a crate::types::structs::VsanResourceCheckSpec>,
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for VsanGetResourceCheckStatusRequestType<'a> {
@@ -195,9 +195,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanGetResourceCheckStatusRequestTypeSer<'b
         }
     }
 }
-struct VsanPerformResourceCheckRequestType<'a> {
-    resource_check_spec: &'a crate::types::structs::VsanResourceCheckSpec,
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct VsanPerformResourceCheckRequestType<'a> {
+    pub(crate) resource_check_spec: &'a crate::types::structs::VsanResourceCheckSpec,
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for VsanPerformResourceCheckRequestType<'a> {
@@ -228,8 +228,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanPerformResourceCheckRequestTypeSer<'b, 
         }
     }
 }
-struct VsanHostPerformResourceCheckRequestType<'a> {
-    resource_check_spec: &'a crate::types::structs::VsanResourceCheckSpec,
+pub(crate) struct VsanHostPerformResourceCheckRequestType<'a> {
+    pub(crate) resource_check_spec: &'a crate::types::structs::VsanResourceCheckSpec,
 }
 
 impl<'a> miniserde::Serialize for VsanHostPerformResourceCheckRequestType<'a> {

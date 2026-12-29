@@ -20,7 +20,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct PropertyCollector {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl PropertyCollector {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -427,8 +427,8 @@ impl PropertyCollector {
         }
     }
 }
-struct CancelRetrievePropertiesExRequestType<'a> {
-    token: &'a str,
+pub(crate) struct CancelRetrievePropertiesExRequestType<'a> {
+    pub(crate) token: &'a str,
 }
 
 impl<'a> miniserde::Serialize for CancelRetrievePropertiesExRequestType<'a> {
@@ -453,8 +453,8 @@ impl<'b, 'a> miniserde::ser::Map for CancelRetrievePropertiesExRequestTypeSer<'b
         }
     }
 }
-struct CheckForUpdatesRequestType<'a> {
-    version: Option<&'a str>,
+pub(crate) struct CheckForUpdatesRequestType<'a> {
+    pub(crate) version: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for CheckForUpdatesRequestType<'a> {
@@ -484,8 +484,8 @@ impl<'b, 'a> miniserde::ser::Map for CheckForUpdatesRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ContinueRetrievePropertiesExRequestType<'a> {
-    token: &'a str,
+pub(crate) struct ContinueRetrievePropertiesExRequestType<'a> {
+    pub(crate) token: &'a str,
 }
 
 impl<'a> miniserde::Serialize for ContinueRetrievePropertiesExRequestType<'a> {
@@ -510,9 +510,9 @@ impl<'b, 'a> miniserde::ser::Map for ContinueRetrievePropertiesExRequestTypeSer<
         }
     }
 }
-struct CreateFilterRequestType<'a> {
-    spec: &'a crate::types::structs::PropertyFilterSpec,
-    partial_updates: bool,
+pub(crate) struct CreateFilterRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::PropertyFilterSpec,
+    pub(crate) partial_updates: bool,
 }
 
 impl<'a> miniserde::Serialize for CreateFilterRequestType<'a> {
@@ -538,8 +538,8 @@ impl<'b, 'a> miniserde::ser::Map for CreateFilterRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RetrievePropertiesRequestType<'a> {
-    spec_set: &'a [crate::types::structs::PropertyFilterSpec],
+pub(crate) struct RetrievePropertiesRequestType<'a> {
+    pub(crate) spec_set: &'a [crate::types::structs::PropertyFilterSpec],
 }
 
 impl<'a> miniserde::Serialize for RetrievePropertiesRequestType<'a> {
@@ -564,9 +564,9 @@ impl<'b, 'a> miniserde::ser::Map for RetrievePropertiesRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RetrievePropertiesExRequestType<'a> {
-    spec_set: &'a [crate::types::structs::PropertyFilterSpec],
-    options: &'a crate::types::structs::RetrieveOptions,
+pub(crate) struct RetrievePropertiesExRequestType<'a> {
+    pub(crate) spec_set: &'a [crate::types::structs::PropertyFilterSpec],
+    pub(crate) options: &'a crate::types::structs::RetrieveOptions,
 }
 
 impl<'a> miniserde::Serialize for RetrievePropertiesExRequestType<'a> {
@@ -592,8 +592,8 @@ impl<'b, 'a> miniserde::ser::Map for RetrievePropertiesExRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct WaitForUpdatesRequestType<'a> {
-    version: Option<&'a str>,
+pub(crate) struct WaitForUpdatesRequestType<'a> {
+    pub(crate) version: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for WaitForUpdatesRequestType<'a> {
@@ -623,9 +623,9 @@ impl<'b, 'a> miniserde::ser::Map for WaitForUpdatesRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct WaitForUpdatesExRequestType<'a> {
-    version: Option<&'a str>,
-    options: Option<&'a crate::types::structs::WaitOptions>,
+pub(crate) struct WaitForUpdatesExRequestType<'a> {
+    pub(crate) version: Option<&'a str>,
+    pub(crate) options: Option<&'a crate::types::structs::WaitOptions>,
 }
 
 impl<'a> miniserde::Serialize for WaitForUpdatesExRequestType<'a> {

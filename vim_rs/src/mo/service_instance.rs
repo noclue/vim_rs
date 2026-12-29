@@ -58,7 +58,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct ServiceInstance {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl ServiceInstance {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -274,10 +274,10 @@ impl ServiceInstance {
         Ok(result)
     }
 }
-struct QueryVMotionCompatibilityRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    host: &'a [crate::types::structs::ManagedObjectReference],
-    compatibility: Option<&'a [String]>,
+pub(crate) struct QueryVMotionCompatibilityRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) host: &'a [crate::types::structs::ManagedObjectReference],
+    pub(crate) compatibility: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for QueryVMotionCompatibilityRequestType<'a> {
@@ -309,12 +309,12 @@ impl<'b, 'a> miniserde::ser::Map for QueryVMotionCompatibilityRequestTypeSer<'b,
         }
     }
 }
-struct ValidateMigrationRequestType<'a> {
-    vm: &'a [crate::types::structs::ManagedObjectReference],
-    state: Option<crate::types::enums::VirtualMachinePowerStateEnum>,
-    test_type: Option<&'a [String]>,
-    pool: Option<&'a crate::types::structs::ManagedObjectReference>,
-    host: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct ValidateMigrationRequestType<'a> {
+    pub(crate) vm: &'a [crate::types::structs::ManagedObjectReference],
+    pub(crate) state: Option<crate::types::enums::VirtualMachinePowerStateEnum>,
+    pub(crate) test_type: Option<&'a [String]>,
+    pub(crate) pool: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) host: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for ValidateMigrationRequestType<'a> {

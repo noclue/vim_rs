@@ -7,7 +7,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HostSpecificationManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HostSpecificationManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -185,8 +185,8 @@ impl HostSpecificationManager {
         self.client.invoke_void("", "HostSpecificationManager", &self.mo_id, "UpdateHostSubSpecification", Some(&input)).await
     }
 }
-struct DeleteHostSpecificationRequestType<'a> {
-    host: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct DeleteHostSpecificationRequestType<'a> {
+    pub(crate) host: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for DeleteHostSpecificationRequestType<'a> {
@@ -211,9 +211,9 @@ impl<'b, 'a> miniserde::ser::Map for DeleteHostSpecificationRequestTypeSer<'b, '
         }
     }
 }
-struct DeleteHostSubSpecificationRequestType<'a> {
-    host: &'a crate::types::structs::ManagedObjectReference,
-    sub_spec_name: &'a str,
+pub(crate) struct DeleteHostSubSpecificationRequestType<'a> {
+    pub(crate) host: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) sub_spec_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for DeleteHostSubSpecificationRequestType<'a> {
@@ -239,9 +239,9 @@ impl<'b, 'a> miniserde::ser::Map for DeleteHostSubSpecificationRequestTypeSer<'b
         }
     }
 }
-struct HostSpecGetUpdatedHostsRequestType<'a> {
-    start_change_id: Option<&'a str>,
-    end_change_id: Option<&'a str>,
+pub(crate) struct HostSpecGetUpdatedHostsRequestType<'a> {
+    pub(crate) start_change_id: Option<&'a str>,
+    pub(crate) end_change_id: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for HostSpecGetUpdatedHostsRequestType<'a> {
@@ -275,9 +275,9 @@ impl<'b, 'a> miniserde::ser::Map for HostSpecGetUpdatedHostsRequestTypeSer<'b, '
         }
     }
 }
-struct RetrieveHostSpecificationRequestType<'a> {
-    host: &'a crate::types::structs::ManagedObjectReference,
-    from_host: bool,
+pub(crate) struct RetrieveHostSpecificationRequestType<'a> {
+    pub(crate) host: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) from_host: bool,
 }
 
 impl<'a> miniserde::Serialize for RetrieveHostSpecificationRequestType<'a> {
@@ -303,9 +303,9 @@ impl<'b, 'a> miniserde::ser::Map for RetrieveHostSpecificationRequestTypeSer<'b,
         }
     }
 }
-struct UpdateHostSpecificationRequestType<'a> {
-    host: &'a crate::types::structs::ManagedObjectReference,
-    host_spec: &'a crate::types::structs::HostSpecification,
+pub(crate) struct UpdateHostSpecificationRequestType<'a> {
+    pub(crate) host: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) host_spec: &'a crate::types::structs::HostSpecification,
 }
 
 impl<'a> miniserde::Serialize for UpdateHostSpecificationRequestType<'a> {
@@ -331,9 +331,9 @@ impl<'b, 'a> miniserde::ser::Map for UpdateHostSpecificationRequestTypeSer<'b, '
         }
     }
 }
-struct UpdateHostSubSpecificationRequestType<'a> {
-    host: &'a crate::types::structs::ManagedObjectReference,
-    host_sub_spec: &'a crate::types::structs::HostSubSpecification,
+pub(crate) struct UpdateHostSubSpecificationRequestType<'a> {
+    pub(crate) host: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) host_sub_spec: &'a crate::types::structs::HostSubSpecification,
 }
 
 impl<'a> miniserde::Serialize for UpdateHostSubSpecificationRequestType<'a> {

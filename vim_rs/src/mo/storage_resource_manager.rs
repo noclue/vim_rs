@@ -5,7 +5,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct StorageResourceManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl StorageResourceManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -386,9 +386,9 @@ impl StorageResourceManager {
         }
     }
 }
-struct ConfigureDatastoreIormRequestType<'a> {
-    datastore: &'a crate::types::structs::ManagedObjectReference,
-    spec: &'a crate::types::structs::StorageIormConfigSpec,
+pub(crate) struct ConfigureDatastoreIormRequestType<'a> {
+    pub(crate) datastore: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) spec: &'a crate::types::structs::StorageIormConfigSpec,
 }
 
 impl<'a> miniserde::Serialize for ConfigureDatastoreIormRequestType<'a> {
@@ -414,8 +414,8 @@ impl<'b, 'a> miniserde::ser::Map for ConfigureDatastoreIormRequestTypeSer<'b, 'a
         }
     }
 }
-struct QueryIormConfigOptionRequestType<'a> {
-    host: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct QueryIormConfigOptionRequestType<'a> {
+    pub(crate) host: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for QueryIormConfigOptionRequestType<'a> {
@@ -440,8 +440,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryIormConfigOptionRequestTypeSer<'b, 'a>
         }
     }
 }
-struct ApplyStorageDrsRecommendationRequestType<'a> {
-    key: &'a [String],
+pub(crate) struct ApplyStorageDrsRecommendationRequestType<'a> {
+    pub(crate) key: &'a [String],
 }
 
 impl<'a> miniserde::Serialize for ApplyStorageDrsRecommendationRequestType<'a> {
@@ -466,9 +466,9 @@ impl<'b, 'a> miniserde::ser::Map for ApplyStorageDrsRecommendationRequestTypeSer
         }
     }
 }
-struct ApplyStorageDrsRecommendationToPodRequestType<'a> {
-    pod: &'a crate::types::structs::ManagedObjectReference,
-    key: &'a str,
+pub(crate) struct ApplyStorageDrsRecommendationToPodRequestType<'a> {
+    pub(crate) pod: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) key: &'a str,
 }
 
 impl<'a> miniserde::Serialize for ApplyStorageDrsRecommendationToPodRequestType<'a> {
@@ -494,8 +494,8 @@ impl<'b, 'a> miniserde::ser::Map for ApplyStorageDrsRecommendationToPodRequestTy
         }
     }
 }
-struct CancelStorageDrsRecommendationRequestType<'a> {
-    key: &'a [String],
+pub(crate) struct CancelStorageDrsRecommendationRequestType<'a> {
+    pub(crate) key: &'a [String],
 }
 
 impl<'a> miniserde::Serialize for CancelStorageDrsRecommendationRequestType<'a> {
@@ -520,10 +520,10 @@ impl<'b, 'a> miniserde::ser::Map for CancelStorageDrsRecommendationRequestTypeSe
         }
     }
 }
-struct ConfigureStorageDrsForPodRequestType<'a> {
-    pod: &'a crate::types::structs::ManagedObjectReference,
-    spec: &'a crate::types::structs::StorageDrsConfigSpec,
-    modify: bool,
+pub(crate) struct ConfigureStorageDrsForPodRequestType<'a> {
+    pub(crate) pod: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) spec: &'a crate::types::structs::StorageDrsConfigSpec,
+    pub(crate) modify: bool,
 }
 
 impl<'a> miniserde::Serialize for ConfigureStorageDrsForPodRequestType<'a> {
@@ -550,8 +550,8 @@ impl<'b, 'a> miniserde::ser::Map for ConfigureStorageDrsForPodRequestTypeSer<'b,
         }
     }
 }
-struct QueryDatastorePerformanceSummaryRequestType<'a> {
-    datastore: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct QueryDatastorePerformanceSummaryRequestType<'a> {
+    pub(crate) datastore: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for QueryDatastorePerformanceSummaryRequestType<'a> {
@@ -576,8 +576,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryDatastorePerformanceSummaryRequestType
         }
     }
 }
-struct RecommendDatastoresRequestType<'a> {
-    storage_spec: &'a crate::types::structs::StoragePlacementSpec,
+pub(crate) struct RecommendDatastoresRequestType<'a> {
+    pub(crate) storage_spec: &'a crate::types::structs::StoragePlacementSpec,
 }
 
 impl<'a> miniserde::Serialize for RecommendDatastoresRequestType<'a> {
@@ -602,8 +602,8 @@ impl<'b, 'a> miniserde::ser::Map for RecommendDatastoresRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RefreshStorageDrsRecommendationRequestType<'a> {
-    pod: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct RefreshStorageDrsRecommendationRequestType<'a> {
+    pub(crate) pod: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for RefreshStorageDrsRecommendationRequestType<'a> {
@@ -628,8 +628,8 @@ impl<'b, 'a> miniserde::ser::Map for RefreshStorageDrsRecommendationRequestTypeS
         }
     }
 }
-struct RefreshStorageDrsRecommendationsForPodRequestType<'a> {
-    pod: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct RefreshStorageDrsRecommendationsForPodRequestType<'a> {
+    pub(crate) pod: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for RefreshStorageDrsRecommendationsForPodRequestType<'a> {
@@ -654,9 +654,9 @@ impl<'b, 'a> miniserde::ser::Map for RefreshStorageDrsRecommendationsForPodReque
         }
     }
 }
-struct ValidateStoragePodConfigRequestType<'a> {
-    pod: &'a crate::types::structs::ManagedObjectReference,
-    spec: &'a crate::types::structs::StorageDrsConfigSpec,
+pub(crate) struct ValidateStoragePodConfigRequestType<'a> {
+    pub(crate) pod: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) spec: &'a crate::types::structs::StorageDrsConfigSpec,
 }
 
 impl<'a> miniserde::Serialize for ValidateStoragePodConfigRequestType<'a> {

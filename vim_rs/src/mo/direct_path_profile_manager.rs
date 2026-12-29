@@ -6,7 +6,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct DirectPathProfileManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl DirectPathProfileManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -169,8 +169,8 @@ impl DirectPathProfileManager {
         self.client.invoke_void("", "DirectPathProfileManager", &self.mo_id, "DirectPathProfileManagerUpdate", Some(&input)).await
     }
 }
-struct DirectPathProfileManagerCreateRequestType<'a> {
-    spec: &'a crate::types::structs::DirectPathProfileManagerCreateSpec,
+pub(crate) struct DirectPathProfileManagerCreateRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::DirectPathProfileManagerCreateSpec,
 }
 
 impl<'a> miniserde::Serialize for DirectPathProfileManagerCreateRequestType<'a> {
@@ -195,8 +195,8 @@ impl<'b, 'a> miniserde::ser::Map for DirectPathProfileManagerCreateRequestTypeSe
         }
     }
 }
-struct DirectPathProfileManagerDeleteRequestType<'a> {
-    id: &'a str,
+pub(crate) struct DirectPathProfileManagerDeleteRequestType<'a> {
+    pub(crate) id: &'a str,
 }
 
 impl<'a> miniserde::Serialize for DirectPathProfileManagerDeleteRequestType<'a> {
@@ -221,8 +221,8 @@ impl<'b, 'a> miniserde::ser::Map for DirectPathProfileManagerDeleteRequestTypeSe
         }
     }
 }
-struct DirectPathProfileManagerListRequestType<'a> {
-    filter_spec: &'a crate::types::structs::DirectPathProfileManagerFilterSpec,
+pub(crate) struct DirectPathProfileManagerListRequestType<'a> {
+    pub(crate) filter_spec: &'a crate::types::structs::DirectPathProfileManagerFilterSpec,
 }
 
 impl<'a> miniserde::Serialize for DirectPathProfileManagerListRequestType<'a> {
@@ -247,9 +247,9 @@ impl<'b, 'a> miniserde::ser::Map for DirectPathProfileManagerListRequestTypeSer<
         }
     }
 }
-struct DirectPathProfileManagerQueryCapacityRequestType<'a> {
-    target: &'a dyn crate::types::traits::DirectPathProfileManagerTargetEntityTrait,
-    query_spec: Option<&'a [Box<dyn crate::types::traits::DirectPathProfileManagerCapacityQuerySpecTrait>]>,
+pub(crate) struct DirectPathProfileManagerQueryCapacityRequestType<'a> {
+    pub(crate) target: &'a dyn crate::types::traits::DirectPathProfileManagerTargetEntityTrait,
+    pub(crate) query_spec: Option<&'a [Box<dyn crate::types::traits::DirectPathProfileManagerCapacityQuerySpecTrait>]>,
 }
 
 impl<'a> miniserde::Serialize for DirectPathProfileManagerQueryCapacityRequestType<'a> {
@@ -280,9 +280,9 @@ impl<'b, 'a> miniserde::ser::Map for DirectPathProfileManagerQueryCapacityReques
         }
     }
 }
-struct DirectPathProfileManagerUpdateRequestType<'a> {
-    id: &'a str,
-    spec: &'a crate::types::structs::DirectPathProfileManagerUpdateSpec,
+pub(crate) struct DirectPathProfileManagerUpdateRequestType<'a> {
+    pub(crate) id: &'a str,
+    pub(crate) spec: &'a crate::types::structs::DirectPathProfileManagerUpdateSpec,
 }
 
 impl<'a> miniserde::Serialize for DirectPathProfileManagerUpdateRequestType<'a> {

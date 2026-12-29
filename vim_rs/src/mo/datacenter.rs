@@ -21,7 +21,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct Datacenter {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl Datacenter {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -771,8 +771,8 @@ impl Datacenter {
         Ok(result)
     }
 }
-struct BatchQueryConnectInfoRequestType<'a> {
-    host_specs: Option<&'a [crate::types::structs::HostConnectSpec]>,
+pub(crate) struct BatchQueryConnectInfoRequestType<'a> {
+    pub(crate) host_specs: Option<&'a [crate::types::structs::HostConnectSpec]>,
 }
 
 impl<'a> miniserde::Serialize for BatchQueryConnectInfoRequestType<'a> {
@@ -802,9 +802,9 @@ impl<'b, 'a> miniserde::ser::Map for BatchQueryConnectInfoRequestTypeSer<'b, 'a>
         }
     }
 }
-struct PowerOnMultiVmRequestType<'a> {
-    vm: &'a [crate::types::structs::ManagedObjectReference],
-    option: Option<&'a [Box<dyn crate::types::traits::OptionValueTrait>]>,
+pub(crate) struct PowerOnMultiVmRequestType<'a> {
+    pub(crate) vm: &'a [crate::types::structs::ManagedObjectReference],
+    pub(crate) option: Option<&'a [Box<dyn crate::types::traits::OptionValueTrait>]>,
 }
 
 impl<'a> miniserde::Serialize for PowerOnMultiVmRequestType<'a> {
@@ -835,13 +835,13 @@ impl<'b, 'a> miniserde::ser::Map for PowerOnMultiVmRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryConnectionInfoRequestType<'a> {
-    hostname: &'a str,
-    port: i32,
-    username: &'a str,
-    password: &'a str,
-    ssl_thumbprint: Option<&'a str>,
-    ssl_certificate: Option<&'a str>,
+pub(crate) struct QueryConnectionInfoRequestType<'a> {
+    pub(crate) hostname: &'a str,
+    pub(crate) port: i32,
+    pub(crate) username: &'a str,
+    pub(crate) password: &'a str,
+    pub(crate) ssl_thumbprint: Option<&'a str>,
+    pub(crate) ssl_certificate: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for QueryConnectionInfoRequestType<'a> {
@@ -879,8 +879,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryConnectionInfoRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryConnectionInfoViaSpecRequestType<'a> {
-    spec: &'a crate::types::structs::HostConnectSpec,
+pub(crate) struct QueryConnectionInfoViaSpecRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::HostConnectSpec,
 }
 
 impl<'a> miniserde::Serialize for QueryConnectionInfoViaSpecRequestType<'a> {
@@ -905,9 +905,9 @@ impl<'b, 'a> miniserde::ser::Map for QueryConnectionInfoViaSpecRequestTypeSer<'b
         }
     }
 }
-struct ReconfigureDatacenterRequestType<'a> {
-    spec: &'a crate::types::structs::DatacenterConfigSpec,
-    modify: bool,
+pub(crate) struct ReconfigureDatacenterRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::DatacenterConfigSpec,
+    pub(crate) modify: bool,
 }
 
 impl<'a> miniserde::Serialize for ReconfigureDatacenterRequestType<'a> {
@@ -933,8 +933,8 @@ impl<'b, 'a> miniserde::ser::Map for ReconfigureDatacenterRequestTypeSer<'b, 'a>
         }
     }
 }
-struct RenameRequestType<'a> {
-    new_name: &'a str,
+pub(crate) struct RenameRequestType<'a> {
+    pub(crate) new_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for RenameRequestType<'a> {
@@ -959,9 +959,9 @@ impl<'b, 'a> miniserde::ser::Map for RenameRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct SetCustomValueRequestType<'a> {
-    key: &'a str,
-    value: &'a str,
+pub(crate) struct SetCustomValueRequestType<'a> {
+    pub(crate) key: &'a str,
+    pub(crate) value: &'a str,
 }
 
 impl<'a> miniserde::Serialize for SetCustomValueRequestType<'a> {

@@ -1,38 +1,48 @@
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use super::super::types::structs;
 use super::wire_log;
 use log::{debug, trace, warn};
-use tokio::sync::RwLock;
+use vc_core::{
+    Api, Connection, HttpError, Limits, Method, Request, Response, SessionKind, TransportError,
+};
 
 use crate::mo;
 use crate::types::struct_enum::StructType;
 use crate::types::structs::{ManagedObjectReference, ServiceContent};
 use bytes::Bytes;
-use std::ffi::OsStr;
 use std::future::Future;
 use std::pin::Pin;
 
-const LIB_NAME: &str = env!("CARGO_PKG_NAME");
-const LIB_VERSION: &str = env!("CARGO_PKG_VERSION");
-// See build.rs for the RUSTC_VERSION
-const RUSTC_VERSION: &str = env!("RUSTC_VERSION");
-
-/// Compatible API releases i.e. current and older API releases that can be negotiated with a server
-pub const COMPATIBLE_API_RELEASES: [&str; 5] =
-    ["9.1.0.0", "9.0.0.0", "8.0.3.0", "8.0.2.0", "8.0.1.0"];
+/// The releases that can be negotiated with a server, newest first. VI JSON begins with 8.0.1.0.
+pub const COMPATIBLE_API_RELEASES: &[&str] = json_releases();
 
 /// The default API version found in the OpenAPI specification
-pub const API_RELEASE: &str = "9.1.0.0";
+pub const API_RELEASE: &str = vc_core::RELEASES[0];
 
-/// The header key for the session key
-const AUTHN_HEADER: &str = "vmware-api-session-id";
+const fn json_releases() -> &'static [&'static str] {
+    const FIRST: &[u8] = b"8.0.1.0";
+    let mut end = 0;
+    loop {
+        // Fails the build if the list doesn't have it.
+        let release = vc_core::RELEASES[end].as_bytes();
+        end += 1;
+        let mut same = 0;
+        while same < FIRST.len() && same < release.len() && release[same] == FIRST[same] {
+            same += 1;
+        }
+        if same == FIRST.len() && same == release.len() {
+            return vc_core::RELEASES.split_at(end).0;
+        }
+    }
+}
 
 const SERVICE_INSTANCE_MOID: &str = "ServiceInstance";
 
+/// New variants are not a breaking change.
 #[derive(Debug, Clone, thiserror::Error)]
+#[non_exhaustive]
 pub enum Error {
     /// A typed vSphere API fault returned by the server.
     ///
@@ -50,24 +60,37 @@ pub enum Error {
     /// is unchanged.
     #[error("MethodFault: {0:?}")]
     MethodFault(Arc<structs::MethodFault>),
-    /// HTTP or transport failure from the underlying client.
+    /// No usable HTTP answer.
     ///
-    /// The error is reference-counted, so [`Error`] can be cloned and tasks
-    /// that share one error keep the original `reqwest::Error`. The payload
-    /// is an [`Arc`]. Methods such as `error.status()` are unchanged through
-    /// `Deref`.
-    #[error("Reqwest error: {0}")]
-    ReqwestError(#[source] Arc<reqwest::Error>),
+    /// [`TransportError::kind`] tells what went wrong, and
+    /// [`TransportError::may_have_been_sent`] whether the call may have run on the server. The
+    /// error of the HTTP library is available through `source()` of the [`TransportError`].
+    /// Its type can change in any release.
+    #[error("Transport error: {0}")]
+    Transport(#[source] TransportError),
+    /// An HTTP error without a fault in it, such as the 503 page of a proxy.
+    #[error("{0}")]
+    Http(#[source] HttpError),
+    /// The connection has no session for the VIM API. Add
+    /// [`ClientBuilder::basic_authn`] to log in.
+    #[error("The VIM API needs a login of its own")]
+    LoginRequired,
+    /// Rejected here. Nothing was sent.
+    #[error("Invalid argument: {0}")]
+    InvalidArgument(String),
     /// A parse error returned by the server.
     ///
     /// This is produced when the server's response is not valid XML or JSON.
     /// This is also produced when the server's response is a SOAP envelope fault.
     #[error("Parse error: {0}")]
     ParseError(String),
+    /// The server didn't send a usable session ID after the login.
     #[error("Missing or Invalid session key")]
     MissingOrInvalidSessionKey,
+    /// A reference has another type than the managed object: the actual and the expected one.
     #[error("Invalid object type {0} expected: {1}")]
     InvalidObjectType(String, String),
+    /// The server accepts none of these releases.
     #[error("Cannot negotiate compatible API release. Attempted with: {0:?}")]
     CannotNegotiateAPIRelease(Vec<String>),
 }
@@ -75,22 +98,91 @@ pub enum Error {
 /// Convenience alias used in generated MO stubs for error construction.
 pub type VimError = Error;
 
+/// The result of a call to the server.
 pub type Result<T> = std::result::Result<T, Error>;
 
-impl From<reqwest::Error> for Error {
-    fn from(err: reqwest::Error) -> Self {
-        Error::ReqwestError(Arc::new(err))
+impl Error {
+    /// The session has ended, or there is none.
+    #[must_use]
+    pub fn is_not_authenticated(&self) -> bool {
+        self.is_fault(StructType::NotAuthenticated)
     }
+
+    /// Whether the server returned this fault or a subtype of it.
+    pub(crate) fn is_fault(&self, base: StructType) -> bool {
+        matches!(self, Error::MethodFault(fault) if fault_is(fault, base))
+    }
+}
+
+/// Whether a fault is `base` or a subtype of it. Don't compare `type_` with `==`: that misses
+/// subtypes, also those that a later API release adds.
+pub(crate) fn fault_is(fault: &structs::MethodFault, base: StructType) -> bool {
+    fault.type_.is_some_and(|actual| actual.child_of(base))
+}
+
+impl From<TransportError> for Error {
+    fn from(err: TransportError) -> Self {
+        Error::Transport(err)
+    }
+}
+
+/// Of calls that `vc_core` makes itself, such as the logout.
+impl From<vc_core::Error> for Error {
+    fn from(err: vc_core::Error) -> Self {
+        match err {
+            vc_core::Error::Transport(err) => Error::Transport(err),
+            vc_core::Error::Http(err) => {
+                let body = String::from_utf8_lossy(err.body());
+                let fault = json_fault(&body);
+                #[cfg(feature = "xml")]
+                let fault = fault.or_else(|| crate::xml::client::extract_soap_method_fault(&body));
+                match fault {
+                    Some(fault) => Error::MethodFault(Arc::new(fault)),
+                    None => Error::Http(err),
+                }
+            }
+            vc_core::Error::LoginRequired => Error::LoginRequired,
+            vc_core::Error::Argument { name, reason, .. } => {
+                Error::InvalidArgument(format!("{name}: {reason}"))
+            }
+            other => Error::InvalidArgument(other.to_string()),
+        }
+    }
+}
+
+/// Errors of other services are JSON objects too, but have no `_typeName`.
+fn json_fault(body: &str) -> Option<structs::MethodFault> {
+    if !body.contains("\"_typeName\"") {
+        return None;
+    }
+    miniserde::json::from_str(body).ok()
+}
+
+/// The start of a text, for logs.
+pub(crate) fn head(text: &str, mut max: usize) -> &str {
+    if max >= text.len() {
+        return text;
+    }
+    while !text.is_char_boundary(max) {
+        max -= 1;
+    }
+    &text[..max]
+}
+
+/// Faults can be large, and answers have no limit.
+pub(crate) fn limits(timeout: Option<Duration>) -> Limits {
+    let mut limits = Limits::default();
+    limits.timeout = timeout;
+    limits.error_body = 1024 * 1024;
+    limits.success_body = usize::MAX;
+    limits
 }
 
 /// Returns `true` if `err` is a `RequestCanceled` SOAP fault (for example after
 /// [`crate::mo::PropertyCollector::cancel_wait_for_updates`]).
 #[must_use]
 pub fn is_request_canceled_error(err: &Error) -> bool {
-    matches!(
-        err,
-        Error::MethodFault(f) if f.type_ == Some(StructType::RequestCanceled)
-    )
+    err.is_fault(StructType::RequestCanceled)
 }
 
 #[cfg(test)]
@@ -119,6 +211,28 @@ mod is_request_canceled_tests {
     }
 
     #[test]
+    fn a_subtype_counts_as_its_base() {
+        let error = |type_| {
+            Error::MethodFault(Arc::new(MethodFault {
+                fault_cause: None,
+                fault_message: None,
+                type_,
+                extra_fields_: Default::default(),
+            }))
+        };
+        let expired = error(Some(StructType::PasswordExpired));
+        assert!(expired.is_fault(StructType::PasswordExpired));
+        assert!(expired.is_fault(StructType::InvalidLogin));
+        assert!(!expired.is_fault(StructType::NoPermission));
+
+        // The other direction doesn't hold, and siblings differ.
+        assert!(error(Some(StructType::NotAuthenticated)).is_not_authenticated());
+        assert!(!error(Some(StructType::NoPermission)).is_not_authenticated());
+        assert!(!error(Some(StructType::InvalidSession)).is_not_authenticated());
+        assert!(!error(None).is_not_authenticated());
+    }
+
+    #[test]
     fn rejects_non_fault_errors() {
         assert!(!is_request_canceled_error(&Error::ParseError("x".into())));
     }
@@ -130,7 +244,9 @@ pub type BoxFuture<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
 /// Transport protocol used by a `VimClient` instance.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Transport {
+    /// VI JSON.
     Json,
+    /// SOAP/XML.
     #[cfg(feature = "xml")]
     Soap,
 }
@@ -141,6 +257,7 @@ pub enum Transport {
 /// parsed as [`crate::types::vim_any::VimAny`] from `RetrievePropertiesEx` (no re-serialization).
 #[derive(Debug)]
 pub enum PropertyValue {
+    /// The JSON text of the value.
     Json(Bytes),
     #[cfg(feature = "xml")]
     Parsed(crate::types::vim_any::VimAny),
@@ -225,51 +342,30 @@ pub trait VimClient: Send + Sync {
         property: &'a str,
     ) -> BoxFuture<'a, Result<Option<PropertyValue>>>;
 
+    /// The same client, with a time limit for each request, or `None` if it can't have one.
+    ///
+    /// The [hub](crate::core::hub) uses this, so that a connection that goes silent doesn't hang
+    /// it. The default is `None`.
+    fn with_timeout(&self, timeout: Duration) -> Option<VimClientHandle> {
+        let _ = timeout;
+        None
+    }
+
     /// End the vSphere session if one is active.
     ///
     /// Non-consuming and **idempotent**: other clones of the handle may still exist. A second
     /// `close` is `Ok` and does not send another Logout. Prefer this over destructor logout.
     ///
-    /// Dropping the last inner transport handle still logs out on the **multi-thread**
-    /// Tokio runtime if `close` was never called. On a `current_thread` runtime that fallback
-    /// only emits a warning (it panics in 0.6.0).
+    /// This logs out all clients of the same [`Connection`], also those for the Automation API.
+    ///
+    /// When the last user of the connection is dropped and `close` was never called, the
+    /// destructor logs out. With reqwest that needs a **multi-thread** Tokio runtime. On a
+    /// `current_thread` runtime it only emits a warning.
     ///
     /// Built-in JSON and SOAP clients override this. The default is a no-op so mocks compile
     /// without a `close` method.
     fn close(&self) -> BoxFuture<'_, Result<()>> {
         Box::pin(async { Ok(()) })
-    }
-}
-
-/// Destructor logout: `block_in_place` on the multi-thread runtime only.
-///
-/// Returns a Tokio handle when the caller should `block_in_place(|| handle.block_on(logout))`.
-/// `current_thread` / no runtime: warn and return `None` (do not panic). Claims `session_ended`
-/// before returning the handle so a racing `close` does not send a second Logout.
-pub(crate) fn drop_logout_on_runtime(
-    session_ended: &AtomicBool,
-    should_attempt: bool,
-) -> Option<tokio::runtime::Handle> {
-    if !should_attempt || session_ended.load(Ordering::Acquire) {
-        return None;
-    }
-    match tokio::runtime::Handle::try_current() {
-        Ok(handle) if handle.runtime_flavor() == tokio::runtime::RuntimeFlavor::MultiThread => {
-            if session_ended
-                .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
-                .is_err()
-            {
-                return None;
-            }
-            Some(handle)
-        }
-        _ => {
-            warn!(
-                "VimClient dropped with an active session; call Client::close().await to log out. \
-                 Destructor logout runs only on a multi-thread Tokio runtime."
-            );
-            None
-        }
     }
 }
 
@@ -324,7 +420,7 @@ where
 /// vSphere uses this shape for paginated reads such as *ReadNextEvents*, *ReadPreviousEvents*,
 /// *QueryEvents*, *ReadNextTasks*, *ReadPreviousTasks*, and *ReadNextTasksByViewSpec*. For those
 /// APIs, do **not** use [`unmarshal`] with `Vec<…>` on SOAP: [`unmarshal`] only drives the first
-/// `<returnval>` via [`crate::xml::soap::vim_response`].
+/// `<returnval>` via `crate::xml::soap::vim_response`.
 #[cfg(not(feature = "xml"))]
 pub fn unmarshal_array<U: miniserde::Deserialize>(
     transport: Transport,
@@ -416,125 +512,120 @@ impl WireLoggingMode {
     }
 }
 
+/// Where the HTTP stack comes from. The last setting wins.
+type HttpSetting =
+    Box<dyn FnOnce(vc_core::ConnectionBuilder) -> vc_core::ConnectionBuilder + Send + Sync>;
+
+/// Creates a [`Client`]: with [`new`](Self::new) on a connection of its own, or with
+/// [`from_connection`](Self::from_connection) on one that other clients use too.
 pub struct ClientBuilder {
-    server_address: String,
+    base: Base,
+    http: Option<HttpSetting>,
+    /// A setting that a given connection already has.
+    misplaced: Option<&'static str>,
     compatible_api_releases: Option<Vec<String>>,
     api_release: Option<String>,
-    http_client: Option<reqwest::Client>,
-    #[cfg(feature = "default-client")]
-    insecure: Option<bool>,
-    app_name: Option<String>,
-    app_version: Option<String>,
-    user_name: Option<String>,
-    password: Option<String>,
-    locale: Option<String>,
+    credentials: Option<(String, String)>,
     transport_mode: TransportMode,
     wire_logging: WireLoggingMode,
 }
 
-/// Build a `reqwest::Client` when the `default-client` feature is enabled (turnkey path).
-#[cfg(feature = "default-client")]
-fn build_default_http_client(
-    insecure: Option<bool>,
-    _cookie_store: bool,
-) -> Result<reqwest::Client> {
-    let mut builder = reqwest::Client::builder();
-    #[cfg(feature = "xml")]
-    if _cookie_store {
-        builder = builder.cookie_store(true);
-    }
-    if let Some(insecure) = insecure {
-        builder = builder
-            .danger_accept_invalid_certs(insecure)
-            .danger_accept_invalid_hostnames(insecure);
-    }
-    Ok(builder.build()?)
-}
-
-#[cfg(feature = "default-client")]
-fn obtain_http_client(
-    existing: Option<reqwest::Client>,
-    insecure: Option<bool>,
-    cookie_store: bool,
-) -> Result<reqwest::Client> {
-    match existing {
-        Some(client) => Ok(client),
-        None => build_default_http_client(insecure, cookie_store),
-    }
-}
-
-#[cfg(not(feature = "default-client"))]
-fn obtain_http_client(existing: Option<reqwest::Client>) -> Result<reqwest::Client> {
-    existing.ok_or_else(|| {
-        Error::ParseError(
-            "ClientBuilder requires a reqwest::Client from new(server, http_client)".into(),
-        )
-    })
+enum Base {
+    New(vc_core::ConnectionBuilder),
+    Existing { conn: Connection, is_new: bool },
 }
 
 impl ClientBuilder {
-    fn new_common(server_address: &str, http_client: Option<reqwest::Client>) -> Self {
+    /// Create a client builder for the server with this FQDN or IP address. A port is allowed:
+    /// `vc.example.com:8443`.
+    ///
+    /// With the feature `default-client` (default), [`Self::build`] creates the HTTP client.
+    /// Without it, set one with `http_client` or [`Self::http_transport`].
+    pub fn new(server_address: &str) -> Self {
+        Self::on(Base::New(Connection::builder(server_address)))
+    }
+
+    /// Create a client on a connection that already exists, for example after a login to the
+    /// Automation API.
+    ///
+    /// From vCenter 8.0 U3 the client uses the connection's session. Older servers need a
+    /// second one: set [`Self::basic_authn`], which logs in only if needed. Without it
+    /// [`Self::build`] fails with [`Error::LoginRequired`] there.
+    ///
+    /// HTTP client, TLS, [`Self::app_details`] and [`Self::locale`] belong to the connection.
+    /// Setting them here fails with [`Error::InvalidArgument`].
+    pub fn from_connection(connection: &Connection) -> Self {
+        Self::on(Base::Existing {
+            conn: connection.clone(),
+            is_new: false,
+        })
+    }
+
+    /// For the blocking builder, which creates the connection itself.
+    #[cfg(feature = "blocking")]
+    pub(crate) fn on_connection(mut self, conn: &Connection, is_new: bool) -> Self {
+        let conn = conn.clone();
+        self.base = Base::Existing { conn, is_new };
+        self
+    }
+
+    fn on(base: Base) -> Self {
         Self {
-            server_address: server_address.to_string(),
+            base,
+            http: None,
+            misplaced: None,
             compatible_api_releases: None,
             api_release: None,
-            http_client,
-            #[cfg(feature = "default-client")]
-            insecure: None,
-            app_name: None,
-            app_version: None,
-            user_name: None,
-            password: None,
-            locale: None,
+            credentials: None,
             transport_mode: TransportMode::default(),
             wire_logging: WireLoggingMode::default(),
         }
     }
-}
 
-#[cfg(feature = "default-client")]
-impl ClientBuilder {
-    /// Create a client builder for a VI/JSON (or SOAP with `xml`) API at the given FQDN or IP.
-    ///
-    /// When the `default-client` feature is enabled (default), a `reqwest::Client` is created
-    /// automatically at [`Self::build`] unless one is supplied via [`Self::http_client`].
-    pub fn new(server_address: &str) -> Self {
-        Self::new_common(server_address, None)
+    /// Changes a setting of the connection.
+    fn connection(
+        mut self,
+        name: &'static str,
+        set: impl FnOnce(vc_core::ConnectionBuilder) -> vc_core::ConnectionBuilder,
+    ) -> Self {
+        match self.base {
+            Base::New(builder) => self.base = Base::New(set(builder)),
+            Base::Existing { .. } => self.misplaced = Some(name),
+        }
+        self
     }
 
-    /// Set the reqwest::Client instance to use for HTTP requests.
+    fn http(mut self, name: &'static str, http: HttpSetting) -> Self {
+        self.http = Some(http);
+        self.connection(name, |builder| builder)
+    }
+
+    /// Use your own `reqwest::Client`, with its TLS and proxy settings.
     ///
-    /// Resets the [`Self::insecure`] flag; configure TLS on the supplied client instead.
-    pub fn http_client(mut self, http_client: reqwest::Client) -> Self {
-        self.http_client = Some(http_client);
-        self.insecure = None;
-        self
+    /// Replaces an earlier `insecure` or [`Self::http_transport`]. SOAP doesn't need a cookie
+    /// store.
+    #[cfg(feature = "reqwest")]
+    pub fn http_client(self, http_client: reqwest::Client) -> Self {
+        let transport = vc_core::ReqwestTransport::from_client(http_client);
+        self.http("http_client", Box::new(|b| b.transport(transport)))
+    }
+
+    /// Use another HTTP stack. Replaces an earlier `http_client` or `insecure`.
+    pub fn http_transport(self, transport: impl vc_core::Transport) -> Self {
+        self.http("http_transport", Box::new(|b| b.transport(transport)))
     }
 
     /// Allow invalid TLS certificates and hostnames on an auto-created client.
     ///
-    /// Resets a previously set [`Self::http_client`]; a new client is built at [`Self::build`].
-    pub fn insecure(mut self, insecure: bool) -> Self {
-        warn!("!!! WARNING !!! Insecure mode enabled. TLS certificate and hostname verification is disabled. !!! WARNING !!!");
-        self.insecure = Some(insecure);
-        self.http_client = None;
-        self
+    /// Replaces an earlier [`Self::http_client`] or [`Self::http_transport`].
+    #[cfg(feature = "default-client")]
+    pub fn insecure(self, insecure: bool) -> Self {
+        if insecure {
+            warn!("!!! WARNING !!! Insecure mode enabled. TLS certificate and hostname verification is disabled. !!! WARNING !!!");
+        }
+        self.http("insecure", Box::new(move |b| b.insecure(insecure)))
     }
-}
 
-#[cfg(not(feature = "default-client"))]
-impl ClientBuilder {
-    /// Create a client builder with a caller-supplied `reqwest::Client`.
-    ///
-    /// Requires `default-features = false` on the `vim_rs` dependency (disables `default-client`).
-    /// Configure TLS, proxies, and (for SOAP) [`reqwest::ClientBuilder::cookie_store`] on your
-    /// client before passing it here.
-    pub fn new(server_address: &str, http_client: reqwest::Client) -> Self {
-        Self::new_common(server_address, Some(http_client))
-    }
-}
-
-impl ClientBuilder {
     /// Opt-in transport logging on dedicated log targets (`vim_rs::wire::json`, `vim_rs::wire::soap`).
     ///
     /// Defaults to [`WireLoggingMode::Off`]. Summary records use [`log::Level::Debug`]; full bodies in
@@ -580,26 +671,22 @@ impl ClientBuilder {
     /// ```
     /// * `app_name` - Name of the application
     /// * `app_version` - Version of the application
-    pub fn app_details(mut self, app_name: &str, app_version: &str) -> Self {
-        self.app_name = Some(app_name.to_string());
-        self.app_version = Some(app_version.to_string());
-        self
+    pub fn app_details(self, app_name: &str, app_version: &str) -> Self {
+        self.connection("app_details", |b| b.app_details(app_name, app_version))
     }
 
     /// Set the username and password for basic login.
     /// * `user_name` - Username for login
     /// * `password` - Password for login
     pub fn basic_authn(mut self, user_name: &str, password: &str) -> Self {
-        self.user_name = Some(user_name.to_string());
-        self.password = Some(password.to_string());
+        self.credentials = Some((user_name.to_string(), password.to_string()));
         self
     }
 
-    /// Set the locale for the session. The default is "en".
-    /// * `locale` - Locale for the session
-    pub fn locale(mut self, locale: &str) -> Self {
-        self.locale = Some(locale.to_string());
-        self
+    /// Set the language of the server's messages: `de`, `de_DE` or `de-DE`. The default is
+    /// `en_US`. A locale that the server doesn't accept fails the login with `InvalidLocale`.
+    pub fn locale(self, locale: &str) -> Self {
+        self.connection("locale", |b| b.locale(locale))
     }
 
     /// Build a connected [`Client`] facade for the configured [`TransportMode`].
@@ -608,307 +695,248 @@ impl ClientBuilder {
     /// - **Soap** (`xml` feature): SOAP/XML to `/sdk`.
     /// - **Auto** (`xml` feature): Hello System first; falls back to SOAP if unavailable.
     pub async fn build(self) -> Result<Arc<Client>> {
-        #[cfg(feature = "xml")]
-        {
-            match self.transport_mode {
-                TransportMode::Soap => return Self::build_soap_facade(self).await,
-                TransportMode::Auto => return Self::build_auto_facade(self).await,
-                TransportMode::Json => {}
-            }
+        if let Some(name) = self.misplaced {
+            return Err(Error::InvalidArgument(format!(
+                "{name}: set it on the connection instead"
+            )));
         }
-        Self::build_json(self).await
+        let (conn, is_new) = match self.base {
+            Base::New(builder) => {
+                let builder = match self.http {
+                    Some(set) => set(builder),
+                    None => builder,
+                };
+                (builder.build()?, true)
+            }
+            Base::Existing { conn, is_new } => (conn, is_new),
+        };
+        let setup = Setup {
+            conn,
+            is_new,
+            credentials: self.credentials,
+            wire: self.wire_logging,
+        };
+        let releases = self.compatible_api_releases.unwrap_or_else(|| {
+            let releases = COMPATIBLE_API_RELEASES.iter();
+            releases.map(|s| s.to_string()).collect()
+        });
+        let inner = match self.transport_mode {
+            TransportMode::Json => {
+                let release = match self.api_release {
+                    Some(release) => release,
+                    None => setup.negotiate("negotiate", releases).await?,
+                };
+                setup.json(release).await?
+            }
+            #[cfg(feature = "xml")]
+            TransportMode::Soap => setup.soap(self.api_release).await?,
+            #[cfg(feature = "xml")]
+            TransportMode::Auto => match setup.negotiate("probe", releases).await {
+                Ok(release) => {
+                    debug!("Auto mode: Hello API succeeded, using JSON transport");
+                    setup.json(self.api_release.unwrap_or(release)).await?
+                }
+                Err(err) => {
+                    debug!("Auto mode: Hello API unavailable, falling back to SOAP: {err}");
+                    setup.soap(self.api_release).await?
+                }
+            },
+        };
+        Ok(Arc::new(Client {
+            inner,
+            connection: setup.conn,
+        }))
     }
+}
 
-    async fn build_json(self) -> Result<Arc<Client>> {
-        let wire_logging = self.wire_logging;
-        #[cfg(feature = "default-client")]
-        let http_client = obtain_http_client(self.http_client, self.insecure, false)?;
-        #[cfg(not(feature = "default-client"))]
-        let http_client = obtain_http_client(self.http_client)?;
-        let session_key = Arc::new(RwLock::new(None));
+/// What the client is built from.
+struct Setup {
+    conn: Connection,
+    /// Created for this client, so it has no session yet.
+    is_new: bool,
+    credentials: Option<(String, String)>,
+    wire: WireLoggingMode,
+}
 
-        let user_agent = user_agent(self.app_name.as_deref(), self.app_version.as_deref());
-
-        // Negotiate the API release if not set
-        let api_release = match self.api_release {
-            Some(release) => release,
-            None => {
-                let releases = self.compatible_api_releases.unwrap_or_else(|| {
-                    COMPATIBLE_API_RELEASES
-                        .iter()
-                        .map(|s| s.to_string())
-                        .collect()
-                });
-                let spec = HelloSpec {
-                    api_releases: &releases,
-                };
-                let path = format!(
-                    "https://{}/api/vcenter/system?action=hello",
-                    self.server_address
-                );
-                let json_body = miniserde::json::to_string(&spec);
-                let started = Instant::now();
-                if wire_logging.is_enabled() {
-                    let mode_l = wire_log::wire_mode_label(wire_logging, "");
-                    let msg = format!(
-                        "wire=json mode={} phase=request kind=negotiate path={} body_bytes={}",
-                        mode_l,
-                        path,
-                        json_body.len()
-                    );
-                    wire_log::log_json_line(wire_logging, "", false, &msg);
-                }
-                let req = http_client
-                    .post(&path)
-                    .header("Content-Type", "application/json")
-                    .header("User-Agent", &user_agent)
-                    .body(json_body);
-                let res = match req.send().await {
-                    Ok(r) => r,
-                    Err(e) => {
-                        wire_log::log_json_negotiate_transport_failure(
-                            wire_logging,
-                            &path,
-                            started.elapsed(),
-                            &e,
-                        );
-                        return Err(Error::from(e));
-                    }
-                };
-                let status = res.status();
-                // Same classification as `Response::error_for_status()` (4xx/5xx → reqwest::Error).
-                let http_err = res.error_for_status_ref().err();
-                let body = res.text().await.map_err(Error::from)?;
-                let elapsed = started.elapsed();
-                if wire_logging.is_enabled() {
-                    let mode_l = wire_log::wire_mode_label(wire_logging, "");
-                    let detailed = wire_logging.is_detailed();
-                    let mut msg = format!(
-                        "wire=json mode={} phase=response kind=negotiate path={} status={} body_bytes={} duration_ms={}",
-                        mode_l,
-                        path,
-                        status.as_u16(),
-                        body.len(),
-                        elapsed.as_millis()
-                    );
-                    if detailed {
-                        msg.push_str(&format!(" body={}", body));
-                    }
-                    wire_log::log_json_line(wire_logging, "", detailed, &msg);
-                }
-                if let Some(e) = http_err {
-                    return Err(Error::from(e));
-                }
-                let result: HelloResult = miniserde::json::from_str(&body)
-                    .map_err(|_| Error::ParseError("Failed to parse HelloResult".to_string()))?;
-                let api_release = result.api_release;
-                // Throw error if api_release is empty string indicating no compatible API release
-                // was found.
-                if api_release.is_empty() {
-                    return Err(Error::CannotNegotiateAPIRelease(releases));
-                }
-                debug!("Negotiated API release: {}", api_release);
-                api_release
+impl Setup {
+    /// Asks the server for a release that both sides know. `kind` is for the wire log.
+    async fn negotiate(&self, kind: &str, releases: Vec<String>) -> Result<String> {
+        let wire = self.wire;
+        let mode = wire_log::wire_mode_label(wire, "");
+        let path = format!("{}/api/vcenter/system?action=hello", self.conn.__origin());
+        let log = |phase: &str, detailed: bool, rest: String| {
+            if wire.is_enabled() {
+                let msg =
+                    format!("wire=json mode={mode} phase={phase} kind={kind} path={path} {rest}");
+                wire_log::log_json_line(wire, "", detailed, &msg);
             }
         };
-
-        let base_url = format!("https://{}/sdk/vim25/{}", self.server_address, api_release);
-
-        let bootstrap = Arc::new(JsonClient {
-            http_client: http_client.clone(),
-            session_key: session_key.clone(),
-            api_release: api_release.clone(),
-            base_url: base_url.clone(),
-            user_agent: user_agent.clone(),
-            service_content: None,
-            wire_logging: wire_logging,
-            session_ended: AtomicBool::new(false),
+        let body = miniserde::json::to_string(&HelloSpec {
+            api_releases: &releases,
         });
+        log("request", false, format!("body_bytes={}", body.len()));
+        let started = Instant::now();
+        let response = match self.conn.__hello(body).await {
+            Ok(response) => response,
+            Err(err) => {
+                let took = started.elapsed().as_millis();
+                let rest = format!("error=transport body_bytes=0 duration_ms={took} detail={err}");
+                log("response", false, rest);
+                return Err(err.into());
+            }
+        };
+        let body = String::from_utf8_lossy(response.body());
+        let mut rest = format!(
+            "status={} body_bytes={} duration_ms={}",
+            response.status(),
+            body.len(),
+            started.elapsed().as_millis()
+        );
+        if wire.is_detailed() {
+            rest.push_str(&format!(" body={body}"));
+        }
+        log("response", wire.is_detailed(), rest);
+        if !response.is_success() {
+            return Err(Error::Http(HttpError::from(&response)));
+        }
+        let result: HelloResult = miniserde::json::from_str(&body)
+            .map_err(|_| Error::ParseError("Failed to parse HelloResult".to_string()))?;
+        // An empty release means that there is none in common.
+        if result.api_release.is_empty() {
+            return Err(Error::CannotNegotiateAPIRelease(releases));
+        }
+        debug!("Negotiated API release: {}", result.api_release);
+        Ok(result.api_release)
+    }
 
-        let service_instance = mo::ServiceInstance::new(bootstrap.clone(), SERVICE_INSTANCE_MOID);
+    async fn json(&self, release: String) -> Result<Arc<dyn VimClient>> {
+        let bootstrap = Arc::new(JsonClient::new(&self.conn, &release, None, self.wire));
+        let service_instance = mo::ServiceInstance::new(bootstrap, SERVICE_INSTANCE_MOID);
         let content = service_instance.content().await?;
         debug!(
             "ServiceInstance content obtained from: {}",
             content.about.full_name
         );
         trace!("ServiceInstance content: {:?}", content);
+        self.conn.__note_release(&release);
 
-        let sm_id = content
-            .session_manager
-            .as_ref()
-            .map(|moid| moid.value.clone());
-        let json = Arc::new(JsonClient {
-            http_client: http_client.clone(),
-            session_key: session_key.clone(),
-            api_release: api_release.clone(),
-            base_url: base_url.clone(),
-            user_agent: user_agent.clone(),
-            service_content: Some(content),
-            wire_logging: wire_logging,
-            session_ended: AtomicBool::new(false),
-        });
-
-        if let (Some(ref sm_id), Some(ref user_name), Some(ref password)) =
-            (sm_id, self.user_name, self.password)
-        {
-            let sm = mo::SessionManager::new(json.clone(), sm_id);
-            let session = sm
-                .login(user_name, password, self.locale.as_deref())
-                .await?;
-            debug!("Session created for: {:?}", session.user_name);
+        let sm = content.session_manager.clone();
+        let json = JsonClient::new(&self.conn, &release, Some(content), self.wire);
+        if !self.needs_session(SessionKind::Header).await? {
+            return Ok(Arc::new(json));
         }
-        Ok(Arc::new(Client { inner: json }))
+        self.conn.__start_session(Api::Vim, SessionKind::Header)?;
+        let logout = sm.map(|sm| {
+            let path = json_method_path("", "SessionManager", &sm.value, "Logout");
+            let request = json.request(Method::Post, &path, None);
+            (sm.value, request)
+        });
+        let json: Arc<dyn VimClient> = Arc::new(json);
+        if let Some((sm_id, request)) = logout {
+            let place = format!("path={}{}", self.conn.__origin(), request.target);
+            self.login(&json, &sm_id).await?;
+            let observer =
+                wire_log::logout_observer(self.wire, wire_log::TARGET_JSON, &sm_id, place);
+            self.conn.__set_logout(Api::Vim, request, observer);
+        }
+        Ok(json)
     }
 
     #[cfg(feature = "xml")]
-    async fn build_soap_facade(self) -> Result<Arc<Client>> {
-        #[cfg(feature = "default-client")]
-        let http_client = obtain_http_client(self.http_client, self.insecure, true)?;
-        #[cfg(not(feature = "default-client"))]
-        let http_client = obtain_http_client(self.http_client)?;
-        let ua = user_agent(self.app_name.as_deref(), self.app_version.as_deref());
-        let api_release = match self.api_release {
-            Some(release) => release.clone(),
-            None => API_RELEASE.to_string(),
-        };
-        let mut soap = crate::xml::client::SoapClient::new(
-            http_client,
-            &self.server_address,
-            &api_release,
-            &ua,
-            self.wire_logging,
-        );
+    async fn soap(&self, release: Option<String>) -> Result<Arc<dyn VimClient>> {
+        // First, because the server can hand out a cookie before the login.
+        let needs_session = self.needs_session(SessionKind::SoapCookie).await?;
+        if needs_session {
+            self.conn
+                .__start_session(Api::Vim, SessionKind::SoapCookie)?;
+        }
+        let result = self.soap_session(release, needs_session).await;
+        if result.is_err() && needs_session {
+            // Without the login its cookie is no session.
+            let _ = self.conn.__start_session(Api::Vim, SessionKind::SoapCookie);
+        }
+        result
+    }
+
+    #[cfg(feature = "xml")]
+    async fn soap_session(
+        &self,
+        release: Option<String>,
+        needs_session: bool,
+    ) -> Result<Arc<dyn VimClient>> {
+        let release = release.unwrap_or_else(|| API_RELEASE.to_string());
+        let mut soap = crate::xml::client::SoapClient::new(&self.conn, &release, self.wire);
         soap.bootstrap().await?;
-
-        let sm_id = soap
-            .service_content()
-            .session_manager
-            .as_ref()
-            .map(|m| m.value.clone());
-        let soap = Arc::new(soap);
-
-        if let (Some(ref sm_id), Some(ref user_name), Some(ref password)) =
-            (sm_id, self.user_name, self.password)
-        {
-            let sm = mo::SessionManager::new(soap.clone(), sm_id);
-            let session = sm
-                .login(user_name, password, self.locale.as_deref())
-                .await?;
-            debug!("SOAP session created for: {:?}", session.user_name);
+        let sm = soap.service_content().session_manager.clone();
+        let logout = sm.map(|sm| (soap.logout_request(&sm.value), sm.value));
+        let soap: Arc<dyn VimClient> = Arc::new(soap);
+        if let (true, Some((request, sm_id))) = (needs_session, logout) {
+            let place = format!("endpoint={}{}", self.conn.__origin(), request.target);
+            self.login(&soap, &sm_id).await?;
+            let observer =
+                wire_log::logout_observer(self.wire, wire_log::TARGET_SOAP, &sm_id, place);
+            self.conn.__set_logout(Api::Vim, request, observer);
         }
-        Ok(Arc::new(Client { inner: soap }))
+        Ok(soap)
     }
 
-    #[cfg(feature = "xml")]
-    async fn build_auto_facade(self) -> Result<Arc<Client>> {
-        let wl = self.wire_logging;
-        let ua = user_agent(self.app_name.as_deref(), self.app_version.as_deref());
-        #[cfg(feature = "default-client")]
-        let http_client_for_probe =
-            obtain_http_client(self.http_client.clone(), self.insecure, false)?;
-        #[cfg(not(feature = "default-client"))]
-        let http_client_for_probe = obtain_http_client(self.http_client.clone())?;
-
-        let releases = self.compatible_api_releases.clone().unwrap_or_else(|| {
-            COMPATIBLE_API_RELEASES
-                .iter()
-                .map(|s| s.to_string())
-                .collect()
-        });
-        let hello_url = format!(
-            "https://{}/api/vcenter/system?action=hello",
-            self.server_address
-        );
-        let spec = HelloSpec {
-            api_releases: &releases,
-        };
-        let json_body = miniserde::json::to_string(&spec);
-        let started = Instant::now();
-        if wl.is_enabled() {
-            let mode_l = wire_log::wire_mode_label(wl, "");
-            let msg = format!(
-                "wire=json mode={} phase=request kind=probe path={} body_bytes={}",
-                mode_l,
-                hello_url,
-                json_body.len()
-            );
-            wire_log::log_json_line(wl, "", false, &msg);
+    /// `false` if the connection already has a session for this client.
+    async fn needs_session(&self, kind: SessionKind) -> Result<bool> {
+        if self.is_new {
+            return Ok(true);
         }
-
-        let hello_ok = match http_client_for_probe
-            .post(&hello_url)
-            .header("Content-Type", "application/json")
-            .header("User-Agent", &ua)
-            .body(json_body)
-            .send()
-            .await
-        {
-            Ok(res) => {
-                let status = res.status();
-                let body = res.text().await.unwrap_or_default();
-                let elapsed = started.elapsed();
-                if wl.is_enabled() {
-                    let mode_l = wire_log::wire_mode_label(wl, "");
-                    let detailed = wl.is_detailed();
-                    let mut msg = format!(
-                        "wire=json mode={} phase=response kind=probe path={} status={} body_bytes={} duration_ms={}",
-                        mode_l,
-                        hello_url,
-                        status.as_u16(),
-                        body.len(),
-                        elapsed.as_millis()
-                    );
-                    if detailed {
-                        msg.push_str(&format!(" body={}", body));
-                    }
-                    wire_log::log_json_line(wl, "", detailed, &msg);
-                }
-                if status.is_success() {
-                    miniserde::json::from_str::<HelloResult>(&body)
-                        .ok()
-                        .filter(|r| !r.api_release.is_empty())
-                } else {
-                    None
-                }
-            }
-            Err(e) => {
-                if wl.is_enabled() {
-                    let mode_l = wire_log::wire_mode_label(wl, "");
-                    let msg = format!(
-                        "wire=json mode={} phase=response kind=probe path={} error=transport body_bytes=0 duration_ms={} detail={}",
-                        mode_l,
-                        hello_url,
-                        started.elapsed().as_millis(),
-                        e
-                    );
-                    wire_log::log_json_line(wl, "", false, &msg);
-                }
-                None
-            }
-        };
-
-        if hello_ok.is_some() {
-            debug!("Auto mode: Hello API succeeded, using JSON transport");
-            Self::build_json(self.transport(TransportMode::Json)).await
-        } else {
-            debug!("Auto mode: Hello API unavailable, falling back to SOAP");
-            Self::build_soap_facade(self).await
+        match self.conn.__attach(Api::Vim, kind).await {
+            Ok(()) => Ok(false),
+            Err(vc_core::Error::LoginRequired) if self.credentials.is_some() => Ok(true),
+            Err(err) => Err(err.into()),
         }
+    }
+
+    /// Without credentials the client stays logged out, and the application can log in itself.
+    async fn login(&self, client: &Arc<dyn VimClient>, sm_id: &str) -> Result<()> {
+        let Some((user, password)) = &self.credentials else {
+            return Ok(());
+        };
+        let sm = mo::SessionManager::new(client.clone(), sm_id);
+        let (locale, explicit) = self.conn.__locale();
+        let session = match sm.login(user, password, Some(locale)).await {
+            // Our default must never prevent a login.
+            Err(err) if !explicit && err.is_fault(StructType::InvalidLocale) => {
+                sm.login(user, password, None).await?
+            }
+            other => other?,
+        };
+        debug!("Session created for: {:?}", session.user_name);
+        Ok(())
     }
 }
 
-/// User-facing session handle: **only** the public methods that existed on `Client` in vim_rs **0.4.0**
-/// (`service_content`, `api_release`, `fetch_property`), plus [`Client::close`] (0.6.1).
+/// Handle to the VIM API of one server. Create it with [`ClientBuilder`], or with
+/// [`Client::from_connection`] on a connection that you already have.
 ///
-/// Internally holds an [`Arc`] to a [`VimClient`] implementation (crate-private JSON or SOAP
-/// client). Call [`Client::close`] to end the session. If `close` is never called, dropping
-/// the last strong reference to the inner client still logs out on a **multi-thread**
-/// Tokio runtime. On `current_thread` that path warns and does not log out.
+/// Call [`Client::close`] to end the session. If `close` is never called, dropping the last
+/// user of the connection still logs out. With reqwest that needs a **multi-thread** Tokio
+/// runtime. On `current_thread` that path warns and does not log out.
 pub struct Client {
     inner: Arc<dyn VimClient>,
+    connection: Connection,
 }
 
 impl Client {
+    /// Uses the session of this connection, for example of a login to the Automation API.
+    ///
+    /// Fails with [`Error::LoginRequired`] if the server doesn't share sessions between the two
+    /// APIs, which vCenter does from 8.0 U3. [`ClientBuilder::from_connection`] can log in then.
+    pub async fn from_connection(connection: &Connection) -> Result<Arc<Self>> {
+        ClientBuilder::from_connection(connection).build().await
+    }
+
+    /// The connection, to attach a client for the Automation API. While you keep it, dropping
+    /// this client doesn't log out.
+    pub fn connection(&self) -> Connection {
+        self.connection.clone()
+    }
+
     /// Get the VIM service instance content. This is the main part of the VI JSON API that contains
     /// the core virtualization objects and services. There are additional storage APIs under VSAN,
     /// PBM, VSLM and SMS. There is also ESX Agent Manager API for managing agent virtual machines.
@@ -942,7 +970,8 @@ impl Client {
         extract_property(pv)
     }
 
-    /// End the vSphere session. Non-consuming and idempotent; see [`VimClient::close`].
+    /// End the vSphere session, for all clients of the same connection. Non-consuming and
+    /// idempotent; see [`VimClient::close`].
     pub async fn close(&self) -> Result<()> {
         self.inner.close().await
     }
@@ -951,6 +980,10 @@ impl Client {
 impl VimClient for Client {
     fn service_content(&self) -> &ServiceContent {
         self.inner.service_content()
+    }
+
+    fn with_timeout(&self, timeout: Duration) -> Option<VimClientHandle> {
+        self.inner.with_timeout(timeout)
     }
 
     fn transport(&self) -> Transport {
@@ -1028,361 +1061,196 @@ fn json_method_path(svc: &str, mo_type: &str, mo_id: &str, method_name: &str) ->
     }
 }
 
+/// VI JSON API implementation (`/sdk/vim25/{release}`). Crate-private; users hold [`Client`].
+/// The session belongs to the connection.
+#[derive(Clone)]
 pub(crate) struct JsonClient {
-    http_client: reqwest::Client,
-    session_key: Arc<RwLock<Option<String>>>,
+    connection: Connection,
     api_release: String,
-    base_url: String,
-    user_agent: String,
-    service_content: Option<ServiceContent>,
+    service_content: Option<Arc<ServiceContent>>,
     wire_logging: WireLoggingMode,
-    session_ended: AtomicBool,
+    timeout: Option<Duration>,
 }
 
-/// VI JSON API implementation (Hello + `/sdk/vim25/{release}`). Crate-private; users hold [`Client`].
-///
-/// Manages the session key header. Call [`VimClient::close`] to log out; dropping the last [`Arc`]
-/// still logs out on a multi-thread Tokio runtime. On `current_thread` that path warns.
 impl JsonClient {
-    pub(crate) fn service_content(&self) -> &ServiceContent {
-        self.service_content
-            .as_ref()
-            .expect("JsonClient missing ServiceContent")
+    fn new(
+        connection: &Connection,
+        api_release: &str,
+        service_content: Option<ServiceContent>,
+        wire_logging: WireLoggingMode,
+    ) -> Self {
+        Self {
+            connection: connection.clone(),
+            api_release: api_release.to_string(),
+            service_content: service_content.map(Arc::new),
+            wire_logging,
+            timeout: None,
+        }
     }
 
-    pub(crate) fn api_release(&self) -> String {
-        self.api_release.clone()
+    fn request(&self, method: Method, path: &str, json: Option<String>) -> Request {
+        let mut headers = Vec::new();
+        if json.is_some() {
+            headers.push(("content-type", "application/json".to_string()));
+        }
+        Request {
+            method,
+            target: format!("/sdk/vim25/{}{path}", self.api_release),
+            headers,
+            body: json.map(String::into_bytes),
+        }
     }
 
-    fn get_request(&self, path: &str) -> reqwest::RequestBuilder {
-        debug!("GET request: {}", path);
-        let url = format!("{}{}", self.base_url, path);
-        self.http_client.get(&url)
-    }
-
-    /// Prepare POST request without a body
-    pub(crate) fn post_bare(&self, path: &str) -> reqwest::RequestBuilder {
-        debug!("POST request (void): {}", path);
-        let url = format!("{}{}", self.base_url, path);
-        self.http_client.post(&url)
-    }
-
-    fn build_post_request(
+    async fn post(
         &self,
         svc: &str,
         mo_type: &str,
         mo_id: &str,
         method_name: &str,
         params: Option<&(dyn miniserde::Serialize + Send + Sync)>,
-    ) -> reqwest::RequestBuilder {
-        let path = if svc.is_empty() {
-            format!("/{mo_type}/{mo_id}/{method_name}")
-        } else {
-            format!("/{svc}/{mo_type}/{mo_id}/{method_name}")
+    ) -> Result<Vec<u8>> {
+        let path = json_method_path(svc, mo_type, mo_id, method_name);
+        debug!("POST request: {path}");
+        let ctx = JsonWireCtx {
+            svc,
+            mo_type,
+            mo_id,
+            name: method_name,
+            path: &path,
+            is_property_get: false,
         };
-        match params {
-            Some(payload) => {
-                debug!("POST request: {}", path);
-                let json_body = miniserde::json::to_string(payload);
-                if self.wire_logging.is_enabled() {
-                    let mode_l = wire_log::wire_mode_label(self.wire_logging, mo_type);
-                    let deny = wire_log::body_logging_note(self.wire_logging, mo_type);
-                    let deny_s = deny.unwrap_or("");
-                    let deny_sep = if deny_s.is_empty() { "" } else { " " };
-                    let mut msg = format!(
-                        "wire=json mode={} phase=request svc=\"{}\" mo={} id={} method={} path={} body_bytes={}{}{}",
-                        mode_l,
-                        svc,
-                        mo_type,
-                        mo_id,
-                        method_name,
-                        path,
-                        json_body.len(),
-                        deny_sep,
-                        deny_s
-                    );
-                    if wire_log::bodies_allowed(self.wire_logging, mo_type) {
-                        msg.push_str(&format!(" body={}", json_body));
-                    }
-                    wire_log::log_json_line(
-                        self.wire_logging,
-                        mo_type,
-                        wire_log::bodies_allowed(self.wire_logging, mo_type),
-                        &msg,
-                    );
-                } else if log::log_enabled!(log::Level::Trace)
-                    && !wire_log::suppress_legacy_transport_trace(self.wire_logging)
-                {
-                    trace!("POST payload: {}", json_body);
-                }
-                let url = format!("{}{}", self.base_url, path);
-                self.http_client
-                    .post(&url)
-                    .header("Content-Type", "application/json")
-                    .body(json_body)
-            }
-            None => {
-                if self.wire_logging.is_enabled() {
-                    let mode_l = wire_log::wire_mode_label(self.wire_logging, mo_type);
-                    let deny = wire_log::body_logging_note(self.wire_logging, mo_type);
-                    let deny_s = deny.unwrap_or("");
-                    let deny_sep = if deny_s.is_empty() { "" } else { " " };
-                    let msg = format!(
-                        "wire=json mode={} phase=request svc=\"{}\" mo={} id={} method={} path={} body_bytes=0{}{}",
-                        mode_l,
-                        svc,
-                        mo_type,
-                        mo_id,
-                        method_name,
-                        path,
-                        deny_sep,
-                        deny_s
-                    );
-                    wire_log::log_json_line(self.wire_logging, mo_type, false, &msg);
-                }
-                self.post_bare(&path)
-            }
-        }
+        let json = params.map(miniserde::json::to_string);
+        self.exchange(Method::Post, ctx, json).await
     }
 
-    /// Execute a request that does not return a response body
-    pub(crate) async fn execute_void(
+    /// Sends one request and returns the body of a successful answer.
+    async fn exchange(
         &self,
-        mut req: reqwest::RequestBuilder,
-        ctx: Option<JsonWireCtx<'_>>,
-        started: Instant,
-    ) -> Result<()> {
-        req = self.prepare(req).await;
-        let res = match req.send().await {
-            Ok(r) => r,
-            Err(e) => {
-                if self.wire_logging.is_enabled() {
-                    if let Some(c) = ctx.as_ref() {
-                        wire_log::log_json_transport_failure(
-                            self.wire_logging,
-                            c.svc,
-                            c.mo_type,
-                            c.mo_id,
-                            c.name,
-                            c.path,
-                            c.is_property_get,
-                            started.elapsed(),
-                            &e,
-                        );
-                    }
-                }
-                return Err(Error::from(e));
-            }
-        };
-        let res = self
-            .process_response(res, Some(started), ctx.as_ref())
-            .await?;
-        if self.wire_logging.is_enabled() {
-            if let Some(c) = ctx.as_ref() {
-                let mode_l = wire_log::wire_mode_label(self.wire_logging, c.mo_type);
-                let deny = wire_log::body_logging_note(self.wire_logging, c.mo_type);
-                let deny_s = deny.unwrap_or("");
-                let deny_sep = if deny_s.is_empty() { "" } else { " " };
-                let name_field = format!("method={}", c.name);
-                let msg = format!(
-                    "wire=json mode={} phase=response svc=\"{}\" mo={} id={} {} path={} status={} body_bytes=0 duration_ms={}{}{}",
-                    mode_l,
+        method: Method,
+        c: JsonWireCtx<'_>,
+        json: Option<String>,
+    ) -> Result<Vec<u8>> {
+        let wire = self.wire_logging;
+        self.log_body(
+            &c,
+            "request",
+            String::new(),
+            json.as_deref().unwrap_or(""),
+            "",
+        );
+        let started = Instant::now();
+        let request = self.request(method, c.path, json);
+        let limits = limits(self.timeout);
+        let sent = self.connection.__send(Api::Vim, request, limits).await;
+        let (response, used) = match sent {
+            Ok(answer) => answer,
+            Err(err) => {
+                wire_log::log_json_transport_failure(
+                    wire,
                     c.svc,
                     c.mo_type,
                     c.mo_id,
-                    name_field,
+                    c.name,
                     c.path,
-                    res.status().as_u16(),
-                    started.elapsed().as_millis(),
-                    deny_sep,
-                    deny_s
+                    c.is_property_get,
+                    started.elapsed(),
+                    &err,
                 );
-                wire_log::log_json_line(self.wire_logging, c.mo_type, false, &msg);
+                return Err(err.into());
             }
-        }
-        Ok(())
-    }
-
-    /// Add authn header to request
-    async fn prepare(&self, mut req: reqwest::RequestBuilder) -> reqwest::RequestBuilder {
-        let session_key = self.session_key.read().await;
-        if let Some(value) = session_key.as_ref() {
-            req = req.header(AUTHN_HEADER, value);
-        }
-        req = req.header("User-Agent", &self.user_agent);
-        req
-    }
-
-    /// Handle authn header update and error unmarsalling
-    async fn process_response(
-        &self,
-        res: reqwest::Response,
-        started: Option<Instant>,
-        ctx: Option<&JsonWireCtx<'_>>,
-    ) -> Result<reqwest::Response> {
-        if res.status().is_success() && res.headers().contains_key(AUTHN_HEADER) {
-            let session_key = res
-                .headers()
-                .get(AUTHN_HEADER)
-                .unwrap()
-                .to_str()
-                .map_err(|_| Error::MissingOrInvalidSessionKey)?
-                .to_string();
-            let mut key_holder = self.session_key.write().await;
-            *key_holder = Some(session_key);
-        }
-        if !res.status().is_success() {
-            warn!("HTTP error: {}", res.status());
-            let status = res.status();
-            let body = res.text().await?;
-            if let (Some(start), Some(c)) = (started, ctx) {
-                if self.wire_logging.is_enabled() {
-                    wire_log::log_json_http_error(
-                        self.wire_logging,
-                        c.svc,
-                        c.mo_type,
-                        c.mo_id,
-                        c.name,
-                        c.path,
-                        c.is_property_get,
-                        status,
-                        &body,
-                        start.elapsed(),
-                    );
-                }
-            }
-            let fault: structs::MethodFault = miniserde::json::from_str(&body).map_err(|_| {
-                Error::ParseError(format!(
-                    "Failed to parse MethodFault from error response: {}",
-                    &body[..body.len().min(200)]
-                ))
-            })?;
-            return Err(Error::MethodFault(Arc::new(fault)));
-        }
-        Ok(res)
-    }
-
-    async fn close_session(&self) -> Result<()> {
-        if self
-            .session_ended
-            .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
-            .is_err()
-        {
-            return Ok(());
-        }
-        let result = self.logout_session().await;
-        self.session_key.write().await.take();
-        result
-    }
-
-    async fn logout_session(&self) -> Result<()> {
-        debug!("Terminating VIM session as needed.");
-        let Some(sm_id) = self.service_content.as_ref().and_then(|content| {
-            content
-                .session_manager
-                .as_ref()
-                .map(|moid| moid.value.clone())
-        }) else {
-            debug!("No session manager found. Skipping logout.");
-            return Ok(());
         };
-        let key = { self.session_key.read().await.clone() };
-        let Some(key) = key else {
-            debug!("No session key present. Skipping logout.");
-            return Ok(());
-        };
-        debug!("Session is present. Sending logout request...");
-
-        let path = format!(
-            "{base_url}/SessionManager/{moId}/Logout",
-            base_url = self.base_url,
-            moId = sm_id
-        );
-        let wire_logging = self.wire_logging;
-        if wire_logging.is_enabled() {
-            let mode_l = wire_log::wire_mode_label(wire_logging, "SessionManager");
-            let msg = format!(
-                "wire=json mode={} phase=request kind=logout mo=SessionManager id={} method=Logout path={} body_bytes=0 body_logging=denylisted",
-                mode_l, sm_id, path
+        if !response.is_success() {
+            let body = String::from_utf8_lossy(response.body());
+            warn!("HTTP error: {}", response.status());
+            wire_log::log_json_http_error(
+                wire,
+                c.svc,
+                c.mo_type,
+                c.mo_id,
+                c.name,
+                c.path,
+                c.is_property_get,
+                response.status(),
+                &body,
+                started.elapsed(),
             );
-            wire_log::log_json_line(wire_logging, "SessionManager", false, &msg);
-        }
-        let req = self.http_client.post(&path).header(AUTHN_HEADER, key);
-        let started = Instant::now();
-        match req.send().await {
-            Ok(resp) => {
-                let status = resp.status();
-                let body = resp.text().await.unwrap_or_default();
-                let dur = started.elapsed();
-                if wire_logging.is_enabled() {
-                    let mode_l = wire_log::wire_mode_label(wire_logging, "SessionManager");
-                    let http_note = if status.is_success() {
-                        ""
-                    } else {
-                        " error=http_failure"
-                    };
-                    let msg = format!(
-                        "wire=json mode={} phase=response kind=logout mo=SessionManager id={} method=Logout status={} body_bytes={} duration_ms={} body_logging=denylisted{}",
-                        mode_l,
-                        sm_id,
-                        status.as_u16(),
-                        body.len(),
-                        dur.as_millis(),
-                        http_note
-                    );
-                    wire_log::log_json_line(wire_logging, "SessionManager", false, &msg);
-                }
-                if status.is_success() {
-                    debug!("Session logged out successfully");
-                    Ok(())
-                } else {
-                    match miniserde::json::from_str::<structs::MethodFault>(&body) {
-                        Ok(fault) => {
-                            warn!(
-                                "Failed to logout session(HTTP code: {}). MethodFault: {:?}",
-                                status, fault
-                            );
-                            Err(Error::MethodFault(Arc::new(fault)))
-                        }
-                        Err(_) => {
-                            warn!(
-                                "Failed to logout session(HTTP code: {}). Cannot parse MethodFault: {}",
-                                status,
-                                &body[..body.len().min(200)]
-                            );
-                            Err(Error::ParseError(format!(
-                                "Logout HTTP {}",
-                                status.as_u16()
-                            )))
-                        }
-                    }
-                }
+            let err = match json_fault(&body) {
+                Some(fault) => Error::MethodFault(Arc::new(fault)),
+                None => Error::Http(HttpError::from(&response)),
+            };
+            if err.is_not_authenticated() {
+                self.connection.__reject(&used);
             }
-            Err(e) => {
-                if wire_logging.is_enabled() {
-                    let mode_l = wire_log::wire_mode_label(wire_logging, "SessionManager");
-                    let msg = format!(
-                        "wire=json mode={} phase=response kind=logout mo=SessionManager id={} method=Logout error=transport duration_ms={} body_logging=denylisted detail={}",
-                        mode_l,
-                        sm_id,
-                        started.elapsed().as_millis(),
-                        e
-                    );
-                    wire_log::log_json_line(wire_logging, "SessionManager", false, &msg);
-                }
-                warn!(
-                    "Failed to logout session. Cannot execute logout request: {}",
-                    e
+            return Err(err);
+        }
+        self.log_response(&c, response, started)
+    }
+
+    fn log_response(
+        &self,
+        c: &JsonWireCtx<'_>,
+        response: Response,
+        started: Instant,
+    ) -> Result<Vec<u8>> {
+        let status = format!(" status={}", response.status());
+        let took = format!(" duration_ms={}", started.elapsed().as_millis());
+        let body = response.into_body();
+        if self.wire_logging.is_enabled() || log::log_enabled!(log::Level::Trace) {
+            let text = wire_log::sanitize_utf8(&body);
+            self.log_body(c, "response", status, &text, &took);
+        }
+        Ok(body)
+    }
+
+    fn log_body(&self, c: &JsonWireCtx<'_>, phase: &str, status: String, body: &str, took: &str) {
+        let wire = self.wire_logging;
+        if !wire.is_enabled() {
+            // Bodies of SessionManager contain passwords and session keys.
+            if !body.is_empty() && c.mo_type != "SessionManager" {
+                trace!(
+                    "JSON {phase} {}/{}: {}",
+                    c.mo_type,
+                    c.name,
+                    head(body, 2000)
                 );
-                Err(Error::from(e))
             }
+            return;
         }
+        let bodies = !body.is_empty() && wire_log::bodies_allowed(wire, c.mo_type);
+        let mut msg = format!(
+            "wire=json mode={} phase={phase} svc=\"{}\" mo={} id={} {}={} path={}{status} body_bytes={}{took}",
+            wire_log::wire_mode_label(wire, c.mo_type),
+            c.svc,
+            c.mo_type,
+            c.mo_id,
+            if c.is_property_get { "property" } else { "method" },
+            c.name,
+            c.path,
+            body.len(),
+        );
+        if let Some(note) = wire_log::body_logging_note(wire, c.mo_type) {
+            msg.push(' ');
+            msg.push_str(note);
+        }
+        if bodies {
+            msg.push_str(&format!(" body={body}"));
+        }
+        wire_log::log_json_line(wire, c.mo_type, bodies, &msg);
     }
 }
 
 impl VimClient for JsonClient {
     fn service_content(&self) -> &ServiceContent {
-        JsonClient::service_content(self)
+        self.service_content
+            .as_ref()
+            .expect("JsonClient missing ServiceContent")
+    }
+
+    fn with_timeout(&self, timeout: Duration) -> Option<VimClientHandle> {
+        Some(Arc::new(Self {
+            timeout: Some(timeout),
+            ..self.clone()
+        }))
     }
 
     fn transport(&self) -> Transport {
@@ -1390,7 +1258,7 @@ impl VimClient for JsonClient {
     }
 
     fn api_release(&self) -> String {
-        JsonClient::api_release(self)
+        self.api_release.clone()
     }
 
     fn invoke<'a>(
@@ -1402,81 +1270,8 @@ impl VimClient for JsonClient {
         params: Option<&'a (dyn miniserde::Serialize + Send + Sync)>,
     ) -> BoxFuture<'a, Result<Bytes>> {
         Box::pin(async move {
-            let path_str = json_method_path(svc, mo_type, mo_id, method_name);
-            let ctx = JsonWireCtx {
-                svc,
-                mo_type,
-                mo_id,
-                name: method_name,
-                path: path_str.as_str(),
-                is_property_get: false,
-            };
-            let started = Instant::now();
-            let req = self.build_post_request(svc, mo_type, mo_id, method_name, params);
-            let req = self.prepare(req).await;
-            let res = match req.send().await {
-                Ok(r) => r,
-                Err(e) => {
-                    wire_log::log_json_transport_failure(
-                        self.wire_logging,
-                        svc,
-                        mo_type,
-                        mo_id,
-                        method_name,
-                        path_str.as_str(),
-                        false,
-                        started.elapsed(),
-                        &e,
-                    );
-                    return Err(Error::from(e));
-                }
-            };
-            let res = self
-                .process_response(res, Some(started), Some(&ctx))
-                .await?;
-            let http_status = res.status();
-            let bytes = res.bytes().await?;
-            if self.wire_logging.is_enabled() {
-                let mode_l = wire_log::wire_mode_label(self.wire_logging, mo_type);
-                let deny = wire_log::body_logging_note(self.wire_logging, mo_type);
-                let deny_s = deny.unwrap_or("");
-                let deny_sep = if deny_s.is_empty() { "" } else { " " };
-                let body_lossy = wire_log::sanitize_utf8(&bytes);
-                let mut msg = format!(
-                    "wire=json mode={} phase=response svc=\"{}\" mo={} id={} method={} path={} status={} body_bytes={} duration_ms={}{}{}",
-                    mode_l,
-                    svc,
-                    mo_type,
-                    mo_id,
-                    method_name,
-                    path_str,
-                    http_status.as_u16(),
-                    bytes.len(),
-                    started.elapsed().as_millis(),
-                    deny_sep,
-                    deny_s
-                );
-                if wire_log::bodies_allowed(self.wire_logging, mo_type) {
-                    msg.push_str(&format!(" body={}", body_lossy));
-                }
-                wire_log::log_json_line(
-                    self.wire_logging,
-                    mo_type,
-                    wire_log::bodies_allowed(self.wire_logging, mo_type),
-                    &msg,
-                );
-            } else if log::log_enabled!(log::Level::Trace)
-                && !wire_log::suppress_legacy_transport_trace(self.wire_logging)
-            {
-                let body = String::from_utf8_lossy(&bytes);
-                trace!(
-                    "JSON response from {}/{}: {}...",
-                    mo_type,
-                    method_name,
-                    &body[..body.len().min(2000)]
-                );
-            }
-            Ok(bytes)
+            let body = self.post(svc, mo_type, mo_id, method_name, params).await?;
+            Ok(Bytes::from(body))
         })
     }
 
@@ -1489,86 +1284,8 @@ impl VimClient for JsonClient {
         params: Option<&'a (dyn miniserde::Serialize + Send + Sync)>,
     ) -> BoxFuture<'a, Result<Option<Bytes>>> {
         Box::pin(async move {
-            let path_str = json_method_path(svc, mo_type, mo_id, method_name);
-            let ctx = JsonWireCtx {
-                svc,
-                mo_type,
-                mo_id,
-                name: method_name,
-                path: path_str.as_str(),
-                is_property_get: false,
-            };
-            let started = Instant::now();
-            let req = self.build_post_request(svc, mo_type, mo_id, method_name, params);
-            let req = self.prepare(req).await;
-            let res = match req.send().await {
-                Ok(r) => r,
-                Err(e) => {
-                    wire_log::log_json_transport_failure(
-                        self.wire_logging,
-                        svc,
-                        mo_type,
-                        mo_id,
-                        method_name,
-                        path_str.as_str(),
-                        false,
-                        started.elapsed(),
-                        &e,
-                    );
-                    return Err(Error::from(e));
-                }
-            };
-            let res = self
-                .process_response(res, Some(started), Some(&ctx))
-                .await?;
-            let http_status = res.status();
-            let bytes = res.bytes().await?;
-            if self.wire_logging.is_enabled() && !bytes.is_empty() {
-                let mode_l = wire_log::wire_mode_label(self.wire_logging, mo_type);
-                let deny = wire_log::body_logging_note(self.wire_logging, mo_type);
-                let deny_s = deny.unwrap_or("");
-                let deny_sep = if deny_s.is_empty() { "" } else { " " };
-                let body_lossy = wire_log::sanitize_utf8(&bytes);
-                let mut msg = format!(
-                    "wire=json mode={} phase=response svc=\"{}\" mo={} id={} method={} path={} status={} body_bytes={} duration_ms={}{}{}",
-                    mode_l,
-                    svc,
-                    mo_type,
-                    mo_id,
-                    method_name,
-                    path_str,
-                    http_status.as_u16(),
-                    bytes.len(),
-                    started.elapsed().as_millis(),
-                    deny_sep,
-                    deny_s
-                );
-                if wire_log::bodies_allowed(self.wire_logging, mo_type) {
-                    msg.push_str(&format!(" body={}", body_lossy));
-                }
-                wire_log::log_json_line(
-                    self.wire_logging,
-                    mo_type,
-                    wire_log::bodies_allowed(self.wire_logging, mo_type),
-                    &msg,
-                );
-            } else if log::log_enabled!(log::Level::Trace)
-                && !bytes.is_empty()
-                && !wire_log::suppress_legacy_transport_trace(self.wire_logging)
-            {
-                let body = String::from_utf8_lossy(&bytes);
-                trace!(
-                    "JSON response from {}/{}: {}...",
-                    mo_type,
-                    method_name,
-                    &body[..body.len().min(2000)]
-                );
-            }
-            if bytes.is_empty() {
-                Ok(None)
-            } else {
-                Ok(Some(bytes))
-            }
+            let body = self.post(svc, mo_type, mo_id, method_name, params).await?;
+            Ok((!body.is_empty()).then(|| Bytes::from(body)))
         })
     }
 
@@ -1581,18 +1298,8 @@ impl VimClient for JsonClient {
         params: Option<&'a (dyn miniserde::Serialize + Send + Sync)>,
     ) -> BoxFuture<'a, Result<()>> {
         Box::pin(async move {
-            let path_str = json_method_path(svc, mo_type, mo_id, method_name);
-            let ctx = JsonWireCtx {
-                svc,
-                mo_type,
-                mo_id,
-                name: method_name,
-                path: path_str.as_str(),
-                is_property_get: false,
-            };
-            let started = Instant::now();
-            let req = self.build_post_request(svc, mo_type, mo_id, method_name, params);
-            JsonClient::execute_void(self, req, Some(ctx), started).await
+            self.post(svc, mo_type, mo_id, method_name, params).await?;
+            Ok(())
         })
     }
 
@@ -1604,182 +1311,24 @@ impl VimClient for JsonClient {
         property: &'a str,
     ) -> BoxFuture<'a, Result<Option<PropertyValue>>> {
         Box::pin(async move {
-            let path = if svc.is_empty() {
-                format!("/{mo_type}/{mo_id}/{property}")
-            } else {
-                format!("/{svc}/{mo_type}/{mo_id}/{property}")
-            };
+            let path = json_method_path(svc, mo_type, mo_id, property);
+            debug!("GET request: {path}");
             let ctx = JsonWireCtx {
                 svc,
                 mo_type,
                 mo_id,
                 name: property,
-                path: path.as_str(),
+                path: &path,
                 is_property_get: true,
             };
-            let started = Instant::now();
-            if self.wire_logging.is_enabled() {
-                let mode_l = wire_log::wire_mode_label(self.wire_logging, mo_type);
-                let deny = wire_log::body_logging_note(self.wire_logging, mo_type);
-                let deny_s = deny.unwrap_or("");
-                let deny_sep = if deny_s.is_empty() { "" } else { " " };
-                let msg = format!(
-                    "wire=json mode={} phase=request svc=\"{}\" mo={} id={} property={} path={} body_bytes=0{}{}",
-                    mode_l,
-                    svc,
-                    mo_type,
-                    mo_id,
-                    property,
-                    path,
-                    deny_sep,
-                    deny_s
-                );
-                wire_log::log_json_line(self.wire_logging, mo_type, false, &msg);
-            }
-            let req = self.get_request(&path);
-            let req = self.prepare(req).await;
-            let res = match req.send().await {
-                Ok(r) => r,
-                Err(e) => {
-                    wire_log::log_json_transport_failure(
-                        self.wire_logging,
-                        svc,
-                        mo_type,
-                        mo_id,
-                        property,
-                        path.as_str(),
-                        true,
-                        started.elapsed(),
-                        &e,
-                    );
-                    return Err(Error::from(e));
-                }
-            };
-            let res = self
-                .process_response(res, Some(started), Some(&ctx))
-                .await?;
-            let http_status = res.status();
-            let bytes = res.bytes().await?;
-            if self.wire_logging.is_enabled() && !bytes.is_empty() {
-                let mode_l = wire_log::wire_mode_label(self.wire_logging, mo_type);
-                let deny = wire_log::body_logging_note(self.wire_logging, mo_type);
-                let deny_s = deny.unwrap_or("");
-                let deny_sep = if deny_s.is_empty() { "" } else { " " };
-                let body_lossy = wire_log::sanitize_utf8(&bytes);
-                let mut msg = format!(
-                    "wire=json mode={} phase=response svc=\"{}\" mo={} id={} property={} path={} status={} body_bytes={} duration_ms={}{}{}",
-                    mode_l,
-                    svc,
-                    mo_type,
-                    mo_id,
-                    property,
-                    path,
-                    http_status.as_u16(),
-                    bytes.len(),
-                    started.elapsed().as_millis(),
-                    deny_sep,
-                    deny_s
-                );
-                if wire_log::bodies_allowed(self.wire_logging, mo_type) {
-                    msg.push_str(&format!(" body={}", body_lossy));
-                }
-                wire_log::log_json_line(
-                    self.wire_logging,
-                    mo_type,
-                    wire_log::bodies_allowed(self.wire_logging, mo_type),
-                    &msg,
-                );
-            } else if log::log_enabled!(log::Level::Trace)
-                && !bytes.is_empty()
-                && !wire_log::suppress_legacy_transport_trace(self.wire_logging)
-            {
-                let body = String::from_utf8_lossy(&bytes);
-                trace!(
-                    "JSON fetch_property_raw {}/{}: {}...",
-                    mo_type,
-                    property,
-                    &body[..body.len().min(2000)]
-                );
-            }
-            if bytes.is_empty() {
-                Ok(None)
-            } else {
-                Ok(Some(PropertyValue::Json(bytes)))
-            }
+            let body = self.exchange(Method::Get, ctx, None).await?;
+            Ok((!body.is_empty()).then(|| PropertyValue::Json(Bytes::from(body))))
         })
     }
 
-    fn close<'a>(&'a self) -> Pin<Box<dyn Future<Output = Result<()>> + Send + 'a>> {
-        Box::pin(async { self.close_session().await })
+    fn close(&self) -> BoxFuture<'_, Result<()>> {
+        Box::pin(async { Ok(self.connection.close().await?) })
     }
-}
-
-/// Log out the JSON session when the last strong reference to this [`JsonClient`] is dropped.
-///
-/// On a multi-thread Tokio runtime this logs out when `close` was never called. Prefer
-/// [`Client::close`] / [`VimClient::close`]. On `current_thread` the destructor warns.
-impl Drop for JsonClient {
-    fn drop(&mut self) {
-        debug!("Disposing VIM client.");
-        let has_session_manager = self
-            .service_content
-            .as_ref()
-            .and_then(|content| content.session_manager.as_ref())
-            .is_some();
-        let has_session_key = self
-            .session_key
-            .try_read()
-            .map(|guard| guard.is_some())
-            .unwrap_or(true);
-        if let Some(handle) =
-            drop_logout_on_runtime(&self.session_ended, has_session_manager && has_session_key)
-        {
-            tokio::task::block_in_place(|| {
-                handle.block_on(async {
-                    let _ = self.logout_session().await;
-                    self.session_key.write().await.take();
-                });
-            });
-        }
-    }
-}
-
-fn user_agent(app_name: Option<&str>, app_version: Option<&str>) -> String {
-    let app_name: String = if app_name.is_some() {
-        app_name.unwrap().to_string()
-    } else {
-        get_executable_name().unwrap_or_else(|| "unknown".to_string())
-    };
-    let Some(appv) = app_version else {
-        return format!(
-            "{} ({}/{}; {}; {}; rustc/{})",
-            app_name,
-            LIB_NAME,
-            LIB_VERSION,
-            std::env::consts::OS,
-            std::env::consts::ARCH,
-            RUSTC_VERSION
-        );
-    };
-    format!(
-        "{}/{} ({}/{}; {}; {}; rustc/{})",
-        app_name,
-        appv,
-        LIB_NAME,
-        LIB_VERSION,
-        std::env::consts::OS,
-        std::env::consts::ARCH,
-        RUSTC_VERSION
-    )
-}
-
-fn get_executable_name() -> Option<String> {
-    std::env::current_exe()
-        .ok()
-        .as_ref()
-        .and_then(|path| path.file_name())
-        .and_then(OsStr::to_str)
-        .map(|s| s.to_owned())
 }
 
 /// The Hello System API request. This is not full-fledged binding but a simple request to
@@ -1879,33 +1428,33 @@ impl std::fmt::Debug for HelloResult {
     }
 }
 
-/// Shared by wire-logging transport tests (`core` + `xml` client).
-#[cfg(test)]
+#[cfg(all(test, feature = "reqwest"))]
 pub(crate) fn test_dead_port_http_client() -> reqwest::Client {
-    #[cfg(feature = "xml")]
-    {
-        return reqwest::Client::builder()
-            .cookie_store(true)
-            .connect_timeout(std::time::Duration::from_millis(500))
-            .timeout(std::time::Duration::from_secs(3))
-            .build()
-            .expect("reqwest test client");
+    reqwest::Client::builder()
+        .connect_timeout(std::time::Duration::from_millis(500))
+        .timeout(std::time::Duration::from_secs(3))
+        .build()
+        .expect("reqwest test client")
+}
+
+/// A connection to `origin`, with a VIM session if `session` is set.
+#[cfg(all(test, feature = "reqwest"))]
+pub(crate) fn test_connection(origin: &str, session: Option<&str>) -> Connection {
+    let transport = vc_core::ReqwestTransport::from_client(test_dead_port_http_client());
+    let builder = Connection::builder(origin).transport(transport);
+    match session {
+        Some(id) => builder.session(Api::Vim, id),
+        None => builder,
     }
-    #[cfg(not(feature = "xml"))]
-    {
-        reqwest::Client::builder()
-            .connect_timeout(std::time::Duration::from_millis(500))
-            .timeout(std::time::Duration::from_secs(3))
-            .build()
-            .expect("reqwest test client")
-    }
+    .build()
+    .expect("test connection")
 }
 
 /// Unbound TCP address used to force `send()` transport failures quickly.
-#[cfg(test)]
+#[cfg(all(test, feature = "reqwest"))]
 pub(crate) const TEST_WIRE_DEAD_ADDR: &str = "127.0.0.1:65433";
 
-#[cfg(test)]
+#[cfg(all(test, feature = "reqwest"))]
 pub(crate) fn test_minimal_service_content_for_tests() -> ServiceContent {
     let json = r#"{
         "_typeName": "ServiceContent",
@@ -1928,23 +1477,18 @@ pub(crate) fn test_minimal_service_content_for_tests() -> ServiceContent {
     miniserde::json::from_str(json).expect("fixture ServiceContent")
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "reqwest"))]
 pub(crate) fn test_json_client_wire_transport() -> Arc<JsonClient> {
-    let base_url = format!("https://{}/sdk/vim25/{}", TEST_WIRE_DEAD_ADDR, API_RELEASE);
-    Arc::new(JsonClient {
-        http_client: test_dead_port_http_client(),
-        session_key: Arc::new(RwLock::new(None)),
-        api_release: API_RELEASE.to_string(),
-        base_url,
-        user_agent: "wire-transport-test".to_string(),
-        service_content: Some(test_minimal_service_content_for_tests()),
-        wire_logging: WireLoggingMode::Summary,
-        session_ended: AtomicBool::new(false),
-    })
+    Arc::new(JsonClient::new(
+        &test_connection(TEST_WIRE_DEAD_ADDR, None),
+        API_RELEASE,
+        Some(test_minimal_service_content_for_tests()),
+        WireLoggingMode::Summary,
+    ))
 }
 
 /// [`ServiceContent`] with `sessionManager` set (for JSON logout-on-`Drop` tests).
-#[cfg(test)]
+#[cfg(all(test, feature = "reqwest"))]
 pub(crate) fn test_service_content_with_session_manager_for_tests() -> ServiceContent {
     let json = r#"{
         "_typeName": "ServiceContent",
@@ -1969,41 +1513,34 @@ pub(crate) fn test_service_content_with_session_manager_for_tests() -> ServiceCo
 }
 
 /// JSON VI client pointing at `http_origin` (e.g. `http://127.0.0.1:PORT`) for local stub servers.
-#[cfg(test)]
+#[cfg(all(test, feature = "reqwest"))]
 pub(crate) fn test_json_client_http_origin(
     http_origin: &str,
     session_key: Option<String>,
 ) -> Arc<JsonClient> {
-    let base_url = format!("{http_origin}/sdk/vim25/{API_RELEASE}");
-    Arc::new(JsonClient {
-        http_client: reqwest::Client::builder()
-            .timeout(std::time::Duration::from_secs(5))
-            .build()
-            .expect("reqwest test client"),
-        session_key: Arc::new(RwLock::new(session_key)),
-        api_release: API_RELEASE.to_string(),
-        base_url,
-        user_agent: "wire-http-test".to_string(),
-        service_content: Some(test_service_content_with_session_manager_for_tests()),
-        wire_logging: WireLoggingMode::Summary,
-        session_ended: AtomicBool::new(false),
-    })
+    let conn = test_connection(http_origin, session_key.as_deref());
+    let content = test_service_content_with_session_manager_for_tests();
+    let wire = WireLoggingMode::Summary;
+    let json = JsonClient::new(&conn, API_RELEASE, Some(content), wire);
+    let logout = json.request(Method::Post, "/SessionManager/sm-wire-test/Logout", None);
+    let place = format!("path={}", logout.target);
+    let observer = wire_log::logout_observer(wire, wire_log::TARGET_JSON, "sm-wire-test", place);
+    conn.__set_logout(Api::Vim, logout, observer);
+    Arc::new(json)
 }
 
 /// Wire logging integration tests: transport failures, HTTP error responses (`log_json_http_error`),
 /// logout-on-`Drop` (multi-thread), and explicit [`VimClient::close`] (JSON + SOAP). Multi-thread
 /// tests use `block_in_place` in Drop; `current_thread` tests assert Drop does not panic. Serializes
 /// tests that share the global `log` sink and a localhost HTTP stub on a background OS thread.
-#[cfg(test)]
+#[cfg(all(test, feature = "reqwest"))]
 mod wire_logging_transport_tests {
     use std::sync::{Mutex, Once};
-
-    use std::time::Instant;
 
     use super::super::wire_log;
     use super::{
         test_dead_port_http_client, test_json_client_wire_transport, ClientBuilder, Error,
-        JsonClient, VimClient, WireLoggingMode, TEST_WIRE_DEAD_ADDR,
+        VimClient, WireLoggingMode, TEST_WIRE_DEAD_ADDR,
     };
     use miniserde::Serialize;
 
@@ -2066,15 +1603,7 @@ mod wire_logging_transport_tests {
     }
 
     fn client_builder_for_wire_dead_addr() -> ClientBuilder {
-        let http = test_dead_port_http_client();
-        #[cfg(feature = "default-client")]
-        {
-            ClientBuilder::new(TEST_WIRE_DEAD_ADDR).http_client(http)
-        }
-        #[cfg(not(feature = "default-client"))]
-        {
-            ClientBuilder::new(TEST_WIRE_DEAD_ADDR, http)
-        }
+        ClientBuilder::new(TEST_WIRE_DEAD_ADDR).http_client(test_dead_port_http_client())
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
@@ -2094,10 +1623,11 @@ mod wire_logging_transport_tests {
         };
         let cloned = hello_err.clone();
         match (hello_err, &cloned) {
-            (Error::ReqwestError(original), Error::ReqwestError(shared)) => {
-                assert!(std::sync::Arc::ptr_eq(original, shared));
+            (Error::Transport(original), Error::Transport(shared)) => {
+                assert_eq!(original.kind(), shared.kind());
+                assert!(!original.may_have_been_sent());
             }
-            _ => panic!("expected ReqwestError, got {hello_err:?}"),
+            _ => panic!("expected Transport, got {hello_err:?}"),
         }
         assert!(
             std::error::Error::source(hello_err).is_some(),
@@ -2126,7 +1656,7 @@ mod wire_logging_transport_tests {
                 Some(&empty as &(dyn Serialize + Send + Sync)),
             )
             .await;
-        assert!(matches!(invoke_err, Err(Error::ReqwestError(_))));
+        assert!(matches!(invoke_err, Err(Error::Transport(_))));
         let out = joined_wire_output();
         assert!(
             out.contains("phase=request") && out.contains("method=RefreshStorageInfo"),
@@ -2147,7 +1677,7 @@ mod wire_logging_transport_tests {
                 Some(&empty as &(dyn Serialize + Send + Sync)),
             )
             .await;
-        assert!(matches!(opt_err, Err(Error::ReqwestError(_))));
+        assert!(matches!(opt_err, Err(Error::Transport(_))));
         let out = joined_wire_output();
         assert!(out.contains("error=transport"), "invoke_optional: {out}");
 
@@ -2155,7 +1685,7 @@ mod wire_logging_transport_tests {
         let void_err = jc
             .invoke_void("", "VirtualMachine", "vm-1", "Destroy", None)
             .await;
-        assert!(matches!(void_err, Err(Error::ReqwestError(_))));
+        assert!(matches!(void_err, Err(Error::Transport(_))));
         let out = joined_wire_output();
         assert!(
             out.contains("phase=request") && out.contains("body_bytes=0"),
@@ -2167,39 +1697,11 @@ mod wire_logging_transport_tests {
         let fetch_err = jc
             .fetch_property_raw("", "VirtualMachine", "vm-1", "name")
             .await;
-        assert!(matches!(fetch_err, Err(Error::ReqwestError(_))));
+        assert!(matches!(fetch_err, Err(Error::Transport(_))));
         let out = joined_wire_output();
         assert!(
             out.contains("property=name") && out.contains("error=transport"),
             "fetch_property_raw: {out}"
-        );
-    }
-
-    #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-    async fn json_execute_void_helper_logs_transport_failure() {
-        let _serial = SERIAL.lock().expect("serial");
-        init_wire_capture();
-        clear_wire_lines();
-
-        let jc = test_json_client_wire_transport();
-        let path_str = super::json_method_path("", "Folder", "group-d1", "Destroy");
-        let ctx = super::JsonWireCtx {
-            svc: "",
-            mo_type: "Folder",
-            mo_id: "group-d1",
-            name: "Destroy",
-            path: path_str.as_str(),
-            is_property_get: false,
-        };
-        let started = Instant::now();
-        let req = jc.build_post_request("", "Folder", "group-d1", "Destroy", None);
-        let req = jc.prepare(req).await;
-        let err = JsonClient::execute_void(jc.as_ref(), req, Some(ctx), started).await;
-        assert!(matches!(err, Err(Error::ReqwestError(_))));
-        let out = joined_wire_output();
-        assert!(
-            out.contains("method=Destroy") && out.contains("error=transport"),
-            "{out}"
         );
     }
 
@@ -2376,15 +1878,10 @@ mod wire_logging_transport_tests {
 
         use crate::xml::client::SoapClient;
 
-        let mut soap = SoapClient::new(
-            test_dead_port_http_client(),
-            TEST_WIRE_DEAD_ADDR,
-            super::API_RELEASE,
-            "soap-bootstrap-wire-test",
-            WireLoggingMode::Summary,
-        );
+        let conn = super::test_connection(TEST_WIRE_DEAD_ADDR, None);
+        let mut soap = SoapClient::new(&conn, super::API_RELEASE, WireLoggingMode::Summary);
         let err = soap.bootstrap().await;
-        assert!(matches!(err, Err(Error::ReqwestError(_))));
+        assert!(matches!(err, Err(Error::Transport(_))));
         let out = joined_wire_output();
         assert!(
             out.contains("RetrieveServiceContent")
@@ -2413,7 +1910,7 @@ mod wire_logging_transport_tests {
             None,
         )
         .await;
-        assert!(matches!(err, Err(Error::ReqwestError(_))));
+        assert!(matches!(err, Err(Error::Transport(_))));
         let out = joined_wire_output();
         assert!(
             out.contains("RefreshStorageInfo") && out.contains("error=transport"),
@@ -2429,14 +1926,7 @@ mod wire_logging_transport_tests {
         clear_wire_lines();
 
         let (origin, stub) = spawn_http_stub_once(200, b"");
-        let endpoint = format!("{}/sdk", origin.trim_end_matches('/'));
-        let soap = crate::xml::client::soap_test_client_for_logout_drop(
-            reqwest::Client::builder()
-                .timeout(std::time::Duration::from_secs(5))
-                .build()
-                .unwrap(),
-            endpoint,
-        );
+        let soap = crate::xml::client::soap_test_client_for_logout_drop(&origin);
         drop(soap);
         stub.join().expect("stub thread");
         let out = joined_wire_output();
@@ -2457,14 +1947,7 @@ mod wire_logging_transport_tests {
         clear_wire_lines();
 
         let (origin, stub) = spawn_http_stub_once(502, b"err");
-        let endpoint = format!("{}/sdk", origin.trim_end_matches('/'));
-        let soap = crate::xml::client::soap_test_client_for_logout_drop(
-            reqwest::Client::builder()
-                .timeout(std::time::Duration::from_secs(5))
-                .build()
-                .unwrap(),
-            endpoint,
-        );
+        let soap = crate::xml::client::soap_test_client_for_logout_drop(&origin);
         drop(soap);
         stub.join().expect("stub thread");
         let out = joined_wire_output();
@@ -2481,14 +1964,8 @@ mod wire_logging_transport_tests {
         init_wire_capture();
         clear_wire_lines();
 
-        let endpoint = format!("http://{}/sdk", super::TEST_WIRE_DEAD_ADDR);
-        let soap = crate::xml::client::soap_test_client_for_logout_drop(
-            reqwest::Client::builder()
-                .timeout(std::time::Duration::from_secs(2))
-                .build()
-                .unwrap(),
-            endpoint,
-        );
+        let origin = format!("http://{}", super::TEST_WIRE_DEAD_ADDR);
+        let soap = crate::xml::client::soap_test_client_for_logout_drop(&origin);
         drop(soap);
         let out = joined_wire_output();
         assert!(
@@ -2646,14 +2123,7 @@ mod wire_logging_transport_tests {
         clear_wire_lines();
 
         let (origin, stub) = spawn_http_stub_once(200, b"");
-        let endpoint = format!("{}/sdk", origin.trim_end_matches('/'));
-        let soap = crate::xml::client::soap_test_client_for_logout_drop(
-            reqwest::Client::builder()
-                .timeout(std::time::Duration::from_secs(5))
-                .build()
-                .unwrap(),
-            endpoint,
-        );
+        let soap = crate::xml::client::soap_test_client_for_logout_drop(&origin);
         soap.close().await.expect("soap close");
         stub.join().expect("stub thread");
         let out = joined_wire_output();
@@ -2674,14 +2144,7 @@ mod wire_logging_transport_tests {
         clear_wire_lines();
 
         let (origin, stub) = spawn_http_stub_once(502, b"err");
-        let endpoint = format!("{}/sdk", origin.trim_end_matches('/'));
-        let soap = crate::xml::client::soap_test_client_for_logout_drop(
-            reqwest::Client::builder()
-                .timeout(std::time::Duration::from_secs(5))
-                .build()
-                .unwrap(),
-            endpoint,
-        );
+        let soap = crate::xml::client::soap_test_client_for_logout_drop(&origin);
         let err = soap.close().await;
         assert!(err.is_err(), "expected soap logout HTTP error, got {err:?}");
         stub.join().expect("stub thread");
@@ -2699,14 +2162,8 @@ mod wire_logging_transport_tests {
         init_wire_capture();
         clear_wire_lines();
 
-        let endpoint = format!("http://{}/sdk", super::TEST_WIRE_DEAD_ADDR);
-        let soap = crate::xml::client::soap_test_client_for_logout_drop(
-            reqwest::Client::builder()
-                .timeout(std::time::Duration::from_secs(2))
-                .build()
-                .unwrap(),
-            endpoint,
-        );
+        let origin = format!("http://{}", super::TEST_WIRE_DEAD_ADDR);
+        let soap = crate::xml::client::soap_test_client_for_logout_drop(&origin);
         let err = soap.close().await;
         assert!(
             err.is_err(),
@@ -2727,13 +2184,8 @@ mod wire_logging_transport_tests {
         clear_wire_lines();
 
         let (origin, stub) = spawn_http_stub_once(200, b"");
-        let endpoint = format!("{}/sdk", origin.trim_end_matches('/'));
         let soap = std::sync::Arc::new(crate::xml::client::soap_test_client_for_logout_drop(
-            reqwest::Client::builder()
-                .timeout(std::time::Duration::from_secs(5))
-                .build()
-                .unwrap(),
-            endpoint,
+            &origin,
         ));
         soap.close().await.expect("first soap close");
         soap.close().await.expect("second soap close");
@@ -2750,14 +2202,8 @@ mod wire_logging_transport_tests {
         init_wire_capture();
         clear_wire_lines();
 
-        let endpoint = format!("http://{}/sdk", super::TEST_WIRE_DEAD_ADDR);
-        let soap = crate::xml::client::soap_test_client_for_logout_drop(
-            reqwest::Client::builder()
-                .timeout(std::time::Duration::from_secs(2))
-                .build()
-                .unwrap(),
-            endpoint,
-        );
+        let origin = format!("http://{}", super::TEST_WIRE_DEAD_ADDR);
+        let soap = crate::xml::client::soap_test_client_for_logout_drop(&origin);
         drop(soap);
         let out = joined_wire_output();
         assert!(
@@ -2774,14 +2220,7 @@ mod wire_logging_transport_tests {
         clear_wire_lines();
 
         let (origin, stub) = spawn_http_stub_once(200, b"");
-        let endpoint = format!("{}/sdk", origin.trim_end_matches('/'));
-        let soap = crate::xml::client::soap_test_client_for_logout_drop(
-            reqwest::Client::builder()
-                .timeout(std::time::Duration::from_secs(5))
-                .build()
-                .unwrap(),
-            endpoint,
-        );
+        let soap = crate::xml::client::soap_test_client_for_logout_drop(&origin);
         soap.close().await.expect("soap close");
         drop(soap);
         stub.join().expect("stub thread");

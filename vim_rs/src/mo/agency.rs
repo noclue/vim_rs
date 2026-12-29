@@ -63,7 +63,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct Agency {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl Agency {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -455,8 +455,8 @@ impl Agency {
         Ok(result)
     }
 }
-struct AddIssueRequestType<'a> {
-    issue: &'a dyn crate::types::traits::IssueTrait,
+pub(crate) struct AddIssueRequestType<'a> {
+    pub(crate) issue: &'a dyn crate::types::traits::IssueTrait,
 }
 
 impl<'a> miniserde::Serialize for AddIssueRequestType<'a> {
@@ -481,8 +481,8 @@ impl<'b, 'a> miniserde::ser::Map for AddIssueRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryIssueRequestType<'a> {
-    issue_key: Option<&'a [i32]>,
+pub(crate) struct QueryIssueRequestType<'a> {
+    pub(crate) issue_key: Option<&'a [i32]>,
 }
 
 impl<'a> miniserde::Serialize for QueryIssueRequestType<'a> {
@@ -512,8 +512,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryIssueRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RegisterAgentVmRequestType<'a> {
-    agent_vm: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct RegisterAgentVmRequestType<'a> {
+    pub(crate) agent_vm: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for RegisterAgentVmRequestType<'a> {
@@ -538,8 +538,8 @@ impl<'b, 'a> miniserde::ser::Map for RegisterAgentVmRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ResolveRequestType<'a> {
-    issue_key: &'a [i32],
+pub(crate) struct ResolveRequestType<'a> {
+    pub(crate) issue_key: &'a [i32],
 }
 
 impl<'a> miniserde::Serialize for ResolveRequestType<'a> {
@@ -564,8 +564,8 @@ impl<'b, 'a> miniserde::ser::Map for ResolveRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UnregisterAgentVmRequestType<'a> {
-    agent_vm: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct UnregisterAgentVmRequestType<'a> {
+    pub(crate) agent_vm: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for UnregisterAgentVmRequestType<'a> {
@@ -590,8 +590,8 @@ impl<'b, 'a> miniserde::ser::Map for UnregisterAgentVmRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UpdateRequestType<'a> {
-    config: &'a crate::types::structs::AgencyConfigInfo,
+pub(crate) struct UpdateRequestType<'a> {
+    pub(crate) config: &'a crate::types::structs::AgencyConfigInfo,
 }
 
 impl<'a> miniserde::Serialize for UpdateRequestType<'a> {

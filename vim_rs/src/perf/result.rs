@@ -110,7 +110,7 @@ impl RawSeries {
         })
     }
 
-    /// Newest valid sample, scaled with [`AnyDimension`] to an `f64`.
+    /// Newest valid sample, scaled with `AnyDimension` to an `f64`.
     pub fn last_scaled(&self) -> Option<(Timestamp, f64)> {
         let sample = self.last()?;
         crate::perf::units::AnyDimension::scale(sample.value, &self.counter.unit.0)

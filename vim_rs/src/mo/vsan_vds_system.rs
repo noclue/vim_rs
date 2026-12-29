@@ -8,7 +8,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VsanVdsSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VsanVdsSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -288,8 +288,8 @@ impl VsanVdsSystem {
         Ok(result)
     }
 }
-struct VsanRollbackVdsToVssRequestType<'a> {
-    task: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct VsanRollbackVdsToVssRequestType<'a> {
+    pub(crate) task: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for VsanRollbackVdsToVssRequestType<'a> {
@@ -314,14 +314,14 @@ impl<'b, 'a> miniserde::ser::Map for VsanRollbackVdsToVssRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct VsanVdsGetMigrationPlanRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    vswitch_name: Option<&'a str>,
-    vds_name: Option<&'a str>,
-    vmnic_devices: Option<&'a [String]>,
-    infra_vm: Option<&'a [crate::types::structs::ManagedObjectReference]>,
-    vds: Option<&'a crate::types::structs::ManagedObjectReference>,
-    hosts: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+pub(crate) struct VsanVdsGetMigrationPlanRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) vswitch_name: Option<&'a str>,
+    pub(crate) vds_name: Option<&'a str>,
+    pub(crate) vmnic_devices: Option<&'a [String]>,
+    pub(crate) infra_vm: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+    pub(crate) vds: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) hosts: Option<&'a [crate::types::structs::ManagedObjectReference]>,
 }
 
 impl<'a> miniserde::Serialize for VsanVdsGetMigrationPlanRequestType<'a> {
@@ -372,15 +372,15 @@ impl<'b, 'a> miniserde::ser::Map for VsanVdsGetMigrationPlanRequestTypeSer<'b, '
         }
     }
 }
-struct VsanVdsMigrateVssRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    migration_plan: Option<&'a crate::types::structs::VsanVdsMigrationPlan>,
-    vswitch_name: Option<&'a str>,
-    vds_name: Option<&'a str>,
-    vmnic_devices: Option<&'a [String]>,
-    infra_vm: Option<&'a [crate::types::structs::ManagedObjectReference]>,
-    vds: Option<&'a crate::types::structs::ManagedObjectReference>,
-    hosts: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+pub(crate) struct VsanVdsMigrateVssRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) migration_plan: Option<&'a crate::types::structs::VsanVdsMigrationPlan>,
+    pub(crate) vswitch_name: Option<&'a str>,
+    pub(crate) vds_name: Option<&'a str>,
+    pub(crate) vmnic_devices: Option<&'a [String]>,
+    pub(crate) infra_vm: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+    pub(crate) vds: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) hosts: Option<&'a [crate::types::structs::ManagedObjectReference]>,
 }
 
 impl<'a> miniserde::Serialize for VsanVdsMigrateVssRequestType<'a> {
@@ -435,13 +435,13 @@ impl<'b, 'a> miniserde::ser::Map for VsanVdsMigrateVssRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct VsanVssMigrateVdsRequestType<'a> {
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
-    hosts: Option<&'a [crate::types::structs::ManagedObjectReference]>,
-    vds: &'a crate::types::structs::ManagedObjectReference,
-    vswitch_name: Option<&'a str>,
-    vmnic_devices: Option<&'a [String]>,
-    infra_vm: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+pub(crate) struct VsanVssMigrateVdsRequestType<'a> {
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) hosts: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+    pub(crate) vds: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) vswitch_name: Option<&'a str>,
+    pub(crate) vmnic_devices: Option<&'a [String]>,
+    pub(crate) infra_vm: Option<&'a [crate::types::structs::ManagedObjectReference]>,
 }
 
 impl<'a> miniserde::Serialize for VsanVssMigrateVdsRequestType<'a> {

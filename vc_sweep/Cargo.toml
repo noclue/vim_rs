@@ -1,0 +1,11 @@
+[package]
+name = "vc_sweep"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Read-only sweep of vCenter Automation GET operations"
+
+[dependencies]
+vc_auto = { path = "../vc_auto", default-features = false, features = ["ureq"] }
+ureq = { version = "3", default-features = false, features = ["rustls"] }
+dotenvy = "0.15"

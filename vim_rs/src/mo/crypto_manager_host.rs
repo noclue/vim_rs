@@ -3,7 +3,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct CryptoManagerHost {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl CryptoManagerHost {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -233,8 +233,8 @@ impl CryptoManagerHost {
         Ok(result)
     }
 }
-struct AddKeyRequestType<'a> {
-    key: &'a crate::types::structs::CryptoKeyPlain,
+pub(crate) struct AddKeyRequestType<'a> {
+    pub(crate) key: &'a crate::types::structs::CryptoKeyPlain,
 }
 
 impl<'a> miniserde::Serialize for AddKeyRequestType<'a> {
@@ -259,8 +259,8 @@ impl<'b, 'a> miniserde::ser::Map for AddKeyRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct AddKeysRequestType<'a> {
-    keys: Option<&'a [crate::types::structs::CryptoKeyPlain]>,
+pub(crate) struct AddKeysRequestType<'a> {
+    pub(crate) keys: Option<&'a [crate::types::structs::CryptoKeyPlain]>,
 }
 
 impl<'a> miniserde::Serialize for AddKeysRequestType<'a> {
@@ -290,8 +290,8 @@ impl<'b, 'a> miniserde::ser::Map for AddKeysRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ChangeKeyRequestType<'a> {
-    new_key: &'a crate::types::structs::CryptoKeyPlain,
+pub(crate) struct ChangeKeyRequestType<'a> {
+    pub(crate) new_key: &'a crate::types::structs::CryptoKeyPlain,
 }
 
 impl<'a> miniserde::Serialize for ChangeKeyRequestType<'a> {
@@ -316,8 +316,8 @@ impl<'b, 'a> miniserde::ser::Map for ChangeKeyRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CryptoManagerHostEnableRequestType<'a> {
-    initial_key: &'a crate::types::structs::CryptoKeyPlain,
+pub(crate) struct CryptoManagerHostEnableRequestType<'a> {
+    pub(crate) initial_key: &'a crate::types::structs::CryptoKeyPlain,
 }
 
 impl<'a> miniserde::Serialize for CryptoManagerHostEnableRequestType<'a> {
@@ -342,8 +342,8 @@ impl<'b, 'a> miniserde::ser::Map for CryptoManagerHostEnableRequestTypeSer<'b, '
         }
     }
 }
-struct GetCryptoKeyStatusRequestType<'a> {
-    keys: Option<&'a [crate::types::structs::CryptoKeyId]>,
+pub(crate) struct GetCryptoKeyStatusRequestType<'a> {
+    pub(crate) keys: Option<&'a [crate::types::structs::CryptoKeyId]>,
 }
 
 impl<'a> miniserde::Serialize for GetCryptoKeyStatusRequestType<'a> {
@@ -373,8 +373,8 @@ impl<'b, 'a> miniserde::ser::Map for GetCryptoKeyStatusRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ListKeysRequestType {
-    limit: Option<i32>,
+pub(crate) struct ListKeysRequestType {
+    pub(crate) limit: Option<i32>,
 }
 
 impl miniserde::Serialize for ListKeysRequestType {
@@ -404,9 +404,9 @@ impl<'b> miniserde::ser::Map for ListKeysRequestTypeSer<'b> {
         }
     }
 }
-struct RemoveKeyRequestType<'a> {
-    key: &'a crate::types::structs::CryptoKeyId,
-    force: bool,
+pub(crate) struct RemoveKeyRequestType<'a> {
+    pub(crate) key: &'a crate::types::structs::CryptoKeyId,
+    pub(crate) force: bool,
 }
 
 impl<'a> miniserde::Serialize for RemoveKeyRequestType<'a> {
@@ -432,9 +432,9 @@ impl<'b, 'a> miniserde::ser::Map for RemoveKeyRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RemoveKeysRequestType<'a> {
-    keys: Option<&'a [crate::types::structs::CryptoKeyId]>,
-    force: bool,
+pub(crate) struct RemoveKeysRequestType<'a> {
+    pub(crate) keys: Option<&'a [crate::types::structs::CryptoKeyId]>,
+    pub(crate) force: bool,
 }
 
 impl<'a> miniserde::Serialize for RemoveKeysRequestType<'a> {

@@ -7,6 +7,8 @@
 
 use crate::core::client::WireLoggingMode;
 use log::Level;
+use std::sync::Arc;
+use vc_core::{LogoutEvent, LogoutObserver, TransportError};
 
 pub const TARGET_JSON: &str = "vim_rs::wire::json";
 #[cfg(feature = "xml")]
@@ -90,12 +92,6 @@ pub(crate) fn sanitize_utf8(bytes: &[u8]) -> std::borrow::Cow<'_, str> {
     String::from_utf8_lossy(bytes)
 }
 
-/// Legacy transport `trace!` lines: omit when dedicated wire logging handles the same path.
-#[inline]
-pub(crate) fn suppress_legacy_transport_trace(wire: WireLoggingMode) -> bool {
-    wire.is_enabled()
-}
-
 pub(crate) fn log_json_http_error(
     wire: WireLoggingMode,
     svc: &str,
@@ -104,7 +100,7 @@ pub(crate) fn log_json_http_error(
     name: &str,
     path: &str,
     is_property_get: bool,
-    status: reqwest::StatusCode,
+    status: u16,
     body: &str,
     duration: std::time::Duration,
 ) {
@@ -133,7 +129,7 @@ pub(crate) fn log_json_http_error(
         mo_id,
         name_field,
         path,
-        status.as_u16(),
+        status,
         body.len(),
         duration.as_millis(),
         deny_sep,
@@ -154,7 +150,7 @@ pub(crate) fn log_json_transport_failure(
     path: &str,
     is_property_get: bool,
     duration: std::time::Duration,
-    err: &reqwest::Error,
+    err: &TransportError,
 ) {
     if !wire.is_enabled() {
         return;
@@ -185,26 +181,62 @@ pub(crate) fn log_json_transport_failure(
     log::log!(target: TARGET_JSON, level, "{}", msg);
 }
 
-/// Hello negotiation (`build_json`): request was logged; pair with this on transport failure.
-pub(crate) fn log_json_negotiate_transport_failure(
+/// Writes the lines for a logout, which `vc_core` sends. `place` is `path=…` for JSON and
+/// `endpoint=…` for SOAP.
+pub(crate) fn logout_observer(
     wire: WireLoggingMode,
-    path: &str,
-    duration: std::time::Duration,
-    err: &reqwest::Error,
-) {
+    target: &'static str,
+    sm_id: &str,
+    place: String,
+) -> Option<LogoutObserver> {
     if !wire.is_enabled() {
-        return;
+        return None;
     }
-    let mode_label = wire_mode_label(wire, "");
-    let msg = format!(
-        "wire=json mode={} phase=response kind=negotiate path={} error=transport body_bytes=0 duration_ms={} detail={}",
-        mode_label,
-        path,
-        duration.as_millis(),
-        err
-    );
-    let level = level_for_wire_record(wire, "", false);
-    log::log!(target: TARGET_JSON, level, "{}", msg);
+    let protocol = target.rsplit(':').next().unwrap_or_default();
+    let mode = wire_mode_label(wire, "SessionManager");
+    let line = move |phase: &str, sm_id: &str, rest: String| {
+        log::log!(
+            target: target,
+            Level::Debug,
+            "wire={protocol} mode={mode} phase={phase} kind=logout mo=SessionManager id={sm_id} method=Logout {rest}"
+        );
+    };
+    let sm_id = sm_id.to_string();
+    Some(Arc::new(move |event| match event {
+        LogoutEvent::Request(request) => {
+            let bytes = request.body.as_ref().map_or(0, Vec::len);
+            line(
+                "request",
+                &sm_id,
+                format!("{place} body_bytes={bytes} body_logging=denylisted"),
+            );
+        }
+        LogoutEvent::Response(response, took) => {
+            let note = if response.is_success() {
+                ""
+            } else {
+                " error=http_failure"
+            };
+            line(
+                "response",
+                &sm_id,
+                format!(
+                    "status={} body_bytes={} duration_ms={} body_logging=denylisted{note}",
+                    response.status(),
+                    response.body().len(),
+                    took.as_millis()
+                ),
+            );
+        }
+        LogoutEvent::Failed(err, took) => line(
+            "response",
+            &sm_id,
+            format!(
+                "error=transport duration_ms={} body_logging=denylisted detail={err}",
+                took.as_millis()
+            ),
+        ),
+    }))
 }
 
 #[cfg(feature = "xml")]
@@ -214,7 +246,7 @@ pub(crate) fn log_soap_transport_failure(
     mo_id: &str,
     method_name: &str,
     duration: std::time::Duration,
-    err: &reqwest::Error,
+    err: &TransportError,
 ) {
     if !wire.is_enabled() {
         return;

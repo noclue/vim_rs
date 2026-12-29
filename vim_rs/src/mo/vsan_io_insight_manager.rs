@@ -10,7 +10,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VsanIoInsightManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VsanIoInsightManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -272,9 +272,9 @@ impl VsanIoInsightManager {
         Ok(result)
     }
 }
-struct DeleteIoInsightInstanceRequestType<'a> {
-    run_name: &'a str,
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct DeleteIoInsightInstanceRequestType<'a> {
+    pub(crate) run_name: &'a str,
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for DeleteIoInsightInstanceRequestType<'a> {
@@ -305,9 +305,9 @@ impl<'b, 'a> miniserde::ser::Map for DeleteIoInsightInstanceRequestTypeSer<'b, '
         }
     }
 }
-struct QueryIoInsightInstancesRequestType<'a> {
-    query_spec: &'a crate::types::structs::VsanIoInsightInstanceQuerySpec,
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct QueryIoInsightInstancesRequestType<'a> {
+    pub(crate) query_spec: &'a crate::types::structs::VsanIoInsightInstanceQuerySpec,
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for QueryIoInsightInstancesRequestType<'a> {
@@ -338,10 +338,10 @@ impl<'b, 'a> miniserde::ser::Map for QueryIoInsightInstancesRequestTypeSer<'b, '
         }
     }
 }
-struct RenameIoInsightInstanceRequestType<'a> {
-    old_run_name: &'a str,
-    new_run_name: &'a str,
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct RenameIoInsightInstanceRequestType<'a> {
+    pub(crate) old_run_name: &'a str,
+    pub(crate) new_run_name: &'a str,
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for RenameIoInsightInstanceRequestType<'a> {
@@ -373,12 +373,12 @@ impl<'b, 'a> miniserde::ser::Map for RenameIoInsightInstanceRequestTypeSer<'b, '
         }
     }
 }
-struct StartIoInsightRequestType<'a> {
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
-    run_name: Option<&'a str>,
-    duration_sec: Option<i64>,
-    target_hosts: Option<&'a [crate::types::structs::ManagedObjectReference]>,
-    target_v_ms: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+pub(crate) struct StartIoInsightRequestType<'a> {
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) run_name: Option<&'a str>,
+    pub(crate) duration_sec: Option<i64>,
+    pub(crate) target_hosts: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+    pub(crate) target_v_ms: Option<&'a [crate::types::structs::ManagedObjectReference]>,
 }
 
 impl<'a> miniserde::Serialize for StartIoInsightRequestType<'a> {
@@ -424,10 +424,10 @@ impl<'b, 'a> miniserde::ser::Map for StartIoInsightRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct StopIoInsightRequestType<'a> {
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
-    run_name: Option<&'a str>,
-    hosts_io_insight_infos: Option<&'a [crate::types::structs::VsanHostIoInsightInfo]>,
+pub(crate) struct StopIoInsightRequestType<'a> {
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) run_name: Option<&'a str>,
+    pub(crate) hosts_io_insight_infos: Option<&'a [crate::types::structs::VsanHostIoInsightInfo]>,
 }
 
 impl<'a> miniserde::Serialize for StopIoInsightRequestType<'a> {

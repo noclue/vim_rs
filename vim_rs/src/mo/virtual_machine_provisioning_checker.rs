@@ -5,7 +5,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VirtualMachineProvisioningChecker {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VirtualMachineProvisioningChecker {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -205,6 +205,7 @@ impl VirtualMachineProvisioningChecker {
     /// against, otherwise each connected host in the cluster that is
     /// not in maintenance mode represented by the target pool is tested
     /// as a target host.
+    /// Note that `spec.skipExtensionCompatibilityChecks` is ignored.
     ///
     /// ### test_type
     /// The set of tests to run. If this argument is not set, all
@@ -278,12 +279,12 @@ impl VirtualMachineProvisioningChecker {
         Ok(result)
     }
 }
-struct CheckCloneRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    folder: &'a crate::types::structs::ManagedObjectReference,
-    name: &'a str,
-    spec: &'a crate::types::structs::VirtualMachineCloneSpec,
-    test_type: Option<&'a [String]>,
+pub(crate) struct CheckCloneRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) folder: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) name: &'a str,
+    pub(crate) spec: &'a crate::types::structs::VirtualMachineCloneSpec,
+    pub(crate) test_type: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for CheckCloneRequestType<'a> {
@@ -317,10 +318,10 @@ impl<'b, 'a> miniserde::ser::Map for CheckCloneRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CheckInstantCloneRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    spec: &'a crate::types::structs::VirtualMachineInstantCloneSpec,
-    test_type: Option<&'a [String]>,
+pub(crate) struct CheckInstantCloneRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) spec: &'a crate::types::structs::VirtualMachineInstantCloneSpec,
+    pub(crate) test_type: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for CheckInstantCloneRequestType<'a> {
@@ -352,12 +353,12 @@ impl<'b, 'a> miniserde::ser::Map for CheckInstantCloneRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CheckMigrateRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    host: Option<&'a crate::types::structs::ManagedObjectReference>,
-    pool: Option<&'a crate::types::structs::ManagedObjectReference>,
-    state: Option<crate::types::enums::VirtualMachinePowerStateEnum>,
-    test_type: Option<&'a [String]>,
+pub(crate) struct CheckMigrateRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) host: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) pool: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) state: Option<crate::types::enums::VirtualMachinePowerStateEnum>,
+    pub(crate) test_type: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for CheckMigrateRequestType<'a> {
@@ -400,10 +401,10 @@ impl<'b, 'a> miniserde::ser::Map for CheckMigrateRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CheckRelocateRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    spec: &'a crate::types::structs::VirtualMachineRelocateSpec,
-    test_type: Option<&'a [String]>,
+pub(crate) struct CheckRelocateRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) spec: &'a crate::types::structs::VirtualMachineRelocateSpec,
+    pub(crate) test_type: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for CheckRelocateRequestType<'a> {
@@ -435,9 +436,9 @@ impl<'b, 'a> miniserde::ser::Map for CheckRelocateRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryVMotionCompatibilityExRequestType<'a> {
-    vm: &'a [crate::types::structs::ManagedObjectReference],
-    host: &'a [crate::types::structs::ManagedObjectReference],
+pub(crate) struct QueryVMotionCompatibilityExRequestType<'a> {
+    pub(crate) vm: &'a [crate::types::structs::ManagedObjectReference],
+    pub(crate) host: &'a [crate::types::structs::ManagedObjectReference],
 }
 
 impl<'a> miniserde::Serialize for QueryVMotionCompatibilityExRequestType<'a> {

@@ -12,7 +12,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VsanSiteMaintenanceSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VsanSiteMaintenanceSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -184,9 +184,9 @@ impl VsanSiteMaintenanceSystem {
         }
     }
 }
-struct VsanEnterSiteMaintenanceModeRequestType<'a> {
-    fault_domain_name: &'a str,
-    cluster: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct VsanEnterSiteMaintenanceModeRequestType<'a> {
+    pub(crate) fault_domain_name: &'a str,
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for VsanEnterSiteMaintenanceModeRequestType<'a> {
@@ -212,9 +212,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanEnterSiteMaintenanceModeRequestTypeSer<
         }
     }
 }
-struct VsanExitSiteMaintenanceModeRequestType<'a> {
-    fault_domain_name: &'a str,
-    cluster: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct VsanExitSiteMaintenanceModeRequestType<'a> {
+    pub(crate) fault_domain_name: &'a str,
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for VsanExitSiteMaintenanceModeRequestType<'a> {
@@ -240,9 +240,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanExitSiteMaintenanceModeRequestTypeSer<'
         }
     }
 }
-struct VsanGetSiteMaintenancePrecheckStatusRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    fault_domain_name: &'a str,
+pub(crate) struct VsanGetSiteMaintenancePrecheckStatusRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) fault_domain_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for VsanGetSiteMaintenancePrecheckStatusRequestType<'a> {
@@ -268,9 +268,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanGetSiteMaintenancePrecheckStatusRequest
         }
     }
 }
-struct VsanPerformSiteMaintenancePrecheckRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    spec: &'a crate::types::structs::VsanSiteMaintenanceSpec,
+pub(crate) struct VsanPerformSiteMaintenancePrecheckRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) spec: &'a crate::types::structs::VsanSiteMaintenanceSpec,
 }
 
 impl<'a> miniserde::Serialize for VsanPerformSiteMaintenancePrecheckRequestType<'a> {
@@ -296,8 +296,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanPerformSiteMaintenancePrecheckRequestTy
         }
     }
 }
-struct VsanQueryClusterSiteMaintenanceStateRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct VsanQueryClusterSiteMaintenanceStateRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for VsanQueryClusterSiteMaintenanceStateRequestType<'a> {

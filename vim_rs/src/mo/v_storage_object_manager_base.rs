@@ -4,7 +4,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VStorageObjectManagerBase {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VStorageObjectManagerBase {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -29,6 +29,8 @@ impl VStorageObjectManagerBase {
     /// ### datastore
     /// The datastore where the source virtual storage object
     /// is located.
+    /// 
+    /// ***Required privileges:*** Datastore.FileManagement
     /// 
     /// Refers instance of *Datastore*.
     ///
@@ -67,6 +69,52 @@ impl VStorageObjectManagerBase {
         let result: crate::types::structs::ManagedObjectReference = crate::core::client::unmarshal(self.client.transport(), &bytes)?;
         Ok(result)
     }
+    /// Delete all snapshots of a VStorageObject.
+    /// 
+    /// Requires Datastore.FileManagement privilege.
+    /// 
+    /// ***Since:*** vSphere API Release 9.1.2.0
+    /// 
+    /// ***Required privileges:*** System.View
+    ///
+    /// ## Parameters:
+    ///
+    /// ### id
+    /// The ID of the virtual storage object.
+    ///
+    /// ### datastore
+    /// The datastore where the virtual storage object is
+    /// located.
+    /// 
+    /// ***Required privileges:*** Datastore.FileManagement
+    /// 
+    /// Refers instance of *Datastore*.
+    ///
+    /// ### delete_only_vanilla_disks
+    /// If set to true, then deleteAllSnapshots task will
+    /// try to consolidate only vanilla disk chain.
+    ///
+    /// ## Returns:
+    ///
+    /// Refers instance of *Task*.
+    ///
+    /// ## Errors:
+    ///
+    /// ***FileFault***: If an error occurs while deleting any snapshot of the
+    /// virtual storage object.
+    /// 
+    /// ***InvalidDatastore***: If the operation cannot be performed on the
+    /// specified datastore.
+    /// 
+    /// ***InvalidState***: If the operation cannot be performed on the disk.
+    /// 
+    /// ***NotFound***: If specified virtual storage object cannot be found.
+    pub async fn v_storage_object_delete_all_snapshots_task(&self, id: &crate::types::structs::Id, datastore: &crate::types::structs::ManagedObjectReference, delete_only_vanilla_disks: Option<bool>) -> Result<crate::types::structs::ManagedObjectReference> {
+        let input = VStorageObjectDeleteAllSnapshotsRequestType {id, datastore, delete_only_vanilla_disks, };
+        let bytes = self.client.invoke("", "VStorageObjectManagerBase", &self.mo_id, "VStorageObjectDeleteAllSnapshots_Task", Some(&input)).await?;
+        let result: crate::types::structs::ManagedObjectReference = crate::core::client::unmarshal(self.client.transport(), &bytes)?;
+        Ok(result)
+    }
     /// Deletes a given snapshot of a VStorageObject.
     /// 
     /// Requires Datastore.FileManagement privilege.
@@ -83,6 +131,8 @@ impl VStorageObjectManagerBase {
     /// ### datastore
     /// The datastore where the source virtual storage object
     /// is located.
+    /// 
+    /// ***Required privileges:*** Datastore.FileManagement
     /// 
     /// Refers instance of *Datastore*.
     ///
@@ -115,6 +165,8 @@ impl VStorageObjectManagerBase {
     /// Requires Datastore.FileManagement privilege.
     /// 
     /// ***Since:*** vSphere API Release 9.0.0.0
+    /// 
+    /// ***Required privileges:*** System.View
     ///
     /// ## Parameters:
     ///
@@ -124,6 +176,8 @@ impl VStorageObjectManagerBase {
     /// ### datastore
     /// The datastore where the source virtual storage object
     /// is located.
+    /// 
+    /// ***Required privileges:*** Datastore.FileManagement
     /// 
     /// Refers instance of *Datastore*.
     ///
@@ -167,6 +221,8 @@ impl VStorageObjectManagerBase {
     /// \- A thin-provisioned disk will always be extended as a thin-provisioned
     /// disk.
     /// 
+    /// Requires Datastore.FileManagement privilege.
+    /// 
     /// ***Since:*** vSphere API Release 8.0.2.0
     /// 
     /// ***Required privileges:*** System.View
@@ -178,6 +234,8 @@ impl VStorageObjectManagerBase {
     ///
     /// ### datastore
     /// The datastore where the virtual disk is located.
+    /// 
+    /// ***Required privileges:*** Datastore.FileManagement
     /// 
     /// Refers instance of *Datastore*.
     ///
@@ -213,6 +271,8 @@ impl VStorageObjectManagerBase {
     }
     /// Rename a virtual storage object.
     /// 
+    /// Requires Datastore.FileManagement privilege.
+    /// 
     /// ***Since:*** vSphere API Release 8.0.2.0
     /// 
     /// ***Required privileges:*** System.View
@@ -225,6 +285,8 @@ impl VStorageObjectManagerBase {
     /// ### datastore
     /// The datastore where the virtual storage object is
     /// located.
+    /// 
+    /// ***Required privileges:*** Datastore.FileManagement
     /// 
     /// Refers instance of *Datastore*.
     ///
@@ -323,6 +385,8 @@ impl VStorageObjectManagerBase {
     /// The datastore where the source virtual storage object
     /// is located.
     /// 
+    /// ***Required privileges:*** Datastore.FileManagement
+    /// 
     /// Refers instance of *Datastore*.
     ///
     /// ### snapshot_id
@@ -350,6 +414,8 @@ impl VStorageObjectManagerBase {
         Ok(result)
     }
     /// Convert FCD disk to legacy disk.
+    /// 
+    /// Requires Datastore.FileManagement privilege.
     /// 
     /// ***Since:*** vSphere API Release 9.1.0.0
     ///
@@ -392,11 +458,11 @@ impl VStorageObjectManagerBase {
         Ok(result)
     }
 }
-struct VStorageObjectCreateSnapshotExRequestType<'a> {
-    id: &'a crate::types::structs::Id,
-    datastore: &'a crate::types::structs::ManagedObjectReference,
-    description: &'a str,
-    snapshot_id: Option<&'a crate::types::structs::Id>,
+pub(crate) struct VStorageObjectCreateSnapshotExRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
+    pub(crate) datastore: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) description: &'a str,
+    pub(crate) snapshot_id: Option<&'a crate::types::structs::Id>,
 }
 
 impl<'a> miniserde::Serialize for VStorageObjectCreateSnapshotExRequestType<'a> {
@@ -429,10 +495,45 @@ impl<'b, 'a> miniserde::ser::Map for VStorageObjectCreateSnapshotExRequestTypeSe
         }
     }
 }
-struct VStorageObjectDeleteSnapshotExRequestType<'a> {
-    id: &'a crate::types::structs::Id,
-    datastore: &'a crate::types::structs::ManagedObjectReference,
-    snapshot_id: &'a crate::types::structs::Id,
+pub(crate) struct VStorageObjectDeleteAllSnapshotsRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
+    pub(crate) datastore: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) delete_only_vanilla_disks: Option<bool>,
+}
+
+impl<'a> miniserde::Serialize for VStorageObjectDeleteAllSnapshotsRequestType<'a> {
+    fn begin(&self) -> miniserde::ser::Fragment<'_> {
+        miniserde::ser::Fragment::Map(Box::new(VStorageObjectDeleteAllSnapshotsRequestTypeSer { data: self, seq: 0 }))
+    }
+}
+
+struct VStorageObjectDeleteAllSnapshotsRequestTypeSer<'b, 'a> {
+    data: &'b VStorageObjectDeleteAllSnapshotsRequestType<'a>,
+    seq: usize,
+}
+
+impl<'b, 'a> miniserde::ser::Map for VStorageObjectDeleteAllSnapshotsRequestTypeSer<'b, 'a> {
+    fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
+        loop {
+            let seq = self.seq;
+            self.seq += 1;
+            match seq {
+                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VStorageObjectDeleteAllSnapshotsRequestType")),
+                1 => return Some((std::borrow::Cow::Borrowed("id"), &self.data.id as &dyn miniserde::Serialize)),
+                2 => return Some((std::borrow::Cow::Borrowed("datastore"), &self.data.datastore as &dyn miniserde::Serialize)),
+                3 => {
+                    let Some(ref val) = self.data.delete_only_vanilla_disks else { continue; };
+                    return Some((std::borrow::Cow::Borrowed("deleteOnlyVanillaDisks"), val as &dyn miniserde::Serialize));
+                }
+                _ => return None,
+            }
+        }
+    }
+}
+pub(crate) struct VStorageObjectDeleteSnapshotExRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
+    pub(crate) datastore: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) snapshot_id: &'a crate::types::structs::Id,
 }
 
 impl<'a> miniserde::Serialize for VStorageObjectDeleteSnapshotExRequestType<'a> {
@@ -459,10 +560,10 @@ impl<'b, 'a> miniserde::ser::Map for VStorageObjectDeleteSnapshotExRequestTypeSe
         }
     }
 }
-struct VStorageObjectDeleteSnapshotEx2RequestType<'a> {
-    id: &'a crate::types::structs::Id,
-    datastore: &'a crate::types::structs::ManagedObjectReference,
-    snapshot_id: &'a crate::types::structs::Id,
+pub(crate) struct VStorageObjectDeleteSnapshotEx2RequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
+    pub(crate) datastore: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) snapshot_id: &'a crate::types::structs::Id,
 }
 
 impl<'a> miniserde::Serialize for VStorageObjectDeleteSnapshotEx2RequestType<'a> {
@@ -489,10 +590,10 @@ impl<'b, 'a> miniserde::ser::Map for VStorageObjectDeleteSnapshotEx2RequestTypeS
         }
     }
 }
-struct VStorageObjectExtendDiskExRequestType<'a> {
-    id: &'a crate::types::structs::Id,
-    datastore: &'a crate::types::structs::ManagedObjectReference,
-    new_capacity_in_mb: i64,
+pub(crate) struct VStorageObjectExtendDiskExRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
+    pub(crate) datastore: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) new_capacity_in_mb: i64,
 }
 
 impl<'a> miniserde::Serialize for VStorageObjectExtendDiskExRequestType<'a> {
@@ -519,10 +620,10 @@ impl<'b, 'a> miniserde::ser::Map for VStorageObjectExtendDiskExRequestTypeSer<'b
         }
     }
 }
-struct RenameVStorageObjectExRequestType<'a> {
-    id: &'a crate::types::structs::Id,
-    datastore: &'a crate::types::structs::ManagedObjectReference,
-    name: &'a str,
+pub(crate) struct RenameVStorageObjectExRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
+    pub(crate) datastore: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for RenameVStorageObjectExRequestType<'a> {
@@ -549,9 +650,9 @@ impl<'b, 'a> miniserde::ser::Map for RenameVStorageObjectExRequestTypeSer<'b, 'a
         }
     }
 }
-struct RepairVStorageObjectChainRequestType<'a> {
-    id: &'a crate::types::structs::Id,
-    datastore: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct RepairVStorageObjectChainRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
+    pub(crate) datastore: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for RepairVStorageObjectChainRequestType<'a> {
@@ -577,10 +678,10 @@ impl<'b, 'a> miniserde::ser::Map for RepairVStorageObjectChainRequestTypeSer<'b,
         }
     }
 }
-struct RevertVStorageObjectExRequestType<'a> {
-    id: &'a crate::types::structs::Id,
-    datastore: &'a crate::types::structs::ManagedObjectReference,
-    snapshot_id: &'a crate::types::structs::Id,
+pub(crate) struct RevertVStorageObjectExRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
+    pub(crate) datastore: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) snapshot_id: &'a crate::types::structs::Id,
 }
 
 impl<'a> miniserde::Serialize for RevertVStorageObjectExRequestType<'a> {
@@ -607,9 +708,9 @@ impl<'b, 'a> miniserde::ser::Map for RevertVStorageObjectExRequestTypeSer<'b, 'a
         }
     }
 }
-struct UnregisterDiskRequestType<'a> {
-    id: &'a crate::types::structs::Id,
-    datastore: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct UnregisterDiskRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
+    pub(crate) datastore: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for UnregisterDiskRequestType<'a> {

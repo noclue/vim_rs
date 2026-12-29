@@ -12,7 +12,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HostDiagnosticSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HostDiagnosticSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -182,8 +182,8 @@ impl HostDiagnosticSystem {
         }
     }
 }
-struct CreateDiagnosticPartitionRequestType<'a> {
-    spec: &'a crate::types::structs::HostDiagnosticPartitionCreateSpec,
+pub(crate) struct CreateDiagnosticPartitionRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::HostDiagnosticPartitionCreateSpec,
 }
 
 impl<'a> miniserde::Serialize for CreateDiagnosticPartitionRequestType<'a> {
@@ -208,9 +208,9 @@ impl<'b, 'a> miniserde::ser::Map for CreateDiagnosticPartitionRequestTypeSer<'b,
         }
     }
 }
-struct QueryPartitionCreateDescRequestType<'a> {
-    disk_uuid: &'a str,
-    diagnostic_type: &'a str,
+pub(crate) struct QueryPartitionCreateDescRequestType<'a> {
+    pub(crate) disk_uuid: &'a str,
+    pub(crate) diagnostic_type: &'a str,
 }
 
 impl<'a> miniserde::Serialize for QueryPartitionCreateDescRequestType<'a> {
@@ -236,9 +236,9 @@ impl<'b, 'a> miniserde::ser::Map for QueryPartitionCreateDescRequestTypeSer<'b, 
         }
     }
 }
-struct QueryPartitionCreateOptionsRequestType<'a> {
-    storage_type: &'a str,
-    diagnostic_type: &'a str,
+pub(crate) struct QueryPartitionCreateOptionsRequestType<'a> {
+    pub(crate) storage_type: &'a str,
+    pub(crate) diagnostic_type: &'a str,
 }
 
 impl<'a> miniserde::Serialize for QueryPartitionCreateOptionsRequestType<'a> {
@@ -264,8 +264,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryPartitionCreateOptionsRequestTypeSer<'
         }
     }
 }
-struct SelectActivePartitionRequestType<'a> {
-    partition: Option<&'a crate::types::structs::HostScsiDiskPartition>,
+pub(crate) struct SelectActivePartitionRequestType<'a> {
+    pub(crate) partition: Option<&'a crate::types::structs::HostScsiDiskPartition>,
 }
 
 impl<'a> miniserde::Serialize for SelectActivePartitionRequestType<'a> {

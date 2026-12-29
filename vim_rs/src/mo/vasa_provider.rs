@@ -5,7 +5,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VasaProvider {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VasaProvider {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -633,8 +633,8 @@ impl VasaProvider {
         Ok(result)
     }
 }
-struct FailoverReplicationGroupRequestType<'a> {
-    failover_param: &'a dyn crate::types::traits::FailoverParamTrait,
+pub(crate) struct FailoverReplicationGroupRequestType<'a> {
+    pub(crate) failover_param: &'a dyn crate::types::traits::FailoverParamTrait,
 }
 
 impl<'a> miniserde::Serialize for FailoverReplicationGroupRequestType<'a> {
@@ -659,8 +659,8 @@ impl<'b, 'a> miniserde::ser::Map for FailoverReplicationGroupRequestTypeSer<'b, 
         }
     }
 }
-struct PrepareFailoverReplicationGroupRequestType<'a> {
-    group_id: Option<&'a [crate::types::structs::ReplicationGroupId]>,
+pub(crate) struct PrepareFailoverReplicationGroupRequestType<'a> {
+    pub(crate) group_id: Option<&'a [crate::types::structs::ReplicationGroupId]>,
 }
 
 impl<'a> miniserde::Serialize for PrepareFailoverReplicationGroupRequestType<'a> {
@@ -690,8 +690,8 @@ impl<'b, 'a> miniserde::ser::Map for PrepareFailoverReplicationGroupRequestTypeS
         }
     }
 }
-struct PromoteReplicationGroupRequestType<'a> {
-    promote_param: &'a crate::types::structs::PromoteParam,
+pub(crate) struct PromoteReplicationGroupRequestType<'a> {
+    pub(crate) promote_param: &'a crate::types::structs::PromoteParam,
 }
 
 impl<'a> miniserde::Serialize for PromoteReplicationGroupRequestType<'a> {
@@ -716,8 +716,8 @@ impl<'b, 'a> miniserde::ser::Map for PromoteReplicationGroupRequestTypeSer<'b, '
         }
     }
 }
-struct QueryActiveAlarmRequestType<'a> {
-    alarm_filter: Option<&'a crate::types::structs::AlarmFilter>,
+pub(crate) struct QueryActiveAlarmRequestType<'a> {
+    pub(crate) alarm_filter: Option<&'a crate::types::structs::AlarmFilter>,
 }
 
 impl<'a> miniserde::Serialize for QueryActiveAlarmRequestType<'a> {
@@ -747,9 +747,9 @@ impl<'b, 'a> miniserde::ser::Map for QueryActiveAlarmRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryPointInTimeReplicaRequestType<'a> {
-    group_id: Option<&'a [crate::types::structs::ReplicationGroupId]>,
-    query_param: Option<&'a crate::types::structs::QueryPointInTimeReplicaParam>,
+pub(crate) struct QueryPointInTimeReplicaRequestType<'a> {
+    pub(crate) group_id: Option<&'a [crate::types::structs::ReplicationGroupId]>,
+    pub(crate) query_param: Option<&'a crate::types::structs::QueryPointInTimeReplicaParam>,
 }
 
 impl<'a> miniserde::Serialize for QueryPointInTimeReplicaRequestType<'a> {
@@ -783,8 +783,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryPointInTimeReplicaRequestTypeSer<'b, '
         }
     }
 }
-struct QueryReplicationGroupRequestType<'a> {
-    group_id: Option<&'a [crate::types::structs::ReplicationGroupId]>,
+pub(crate) struct QueryReplicationGroupRequestType<'a> {
+    pub(crate) group_id: Option<&'a [crate::types::structs::ReplicationGroupId]>,
 }
 
 impl<'a> miniserde::Serialize for QueryReplicationGroupRequestType<'a> {
@@ -814,8 +814,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryReplicationGroupRequestTypeSer<'b, 'a>
         }
     }
 }
-struct QueryReplicationPeerRequestType<'a> {
-    fault_domain_id: Option<&'a [Box<dyn crate::types::traits::FaultDomainIdTrait>]>,
+pub(crate) struct QueryReplicationPeerRequestType<'a> {
+    pub(crate) fault_domain_id: Option<&'a [Box<dyn crate::types::traits::FaultDomainIdTrait>]>,
 }
 
 impl<'a> miniserde::Serialize for QueryReplicationPeerRequestType<'a> {
@@ -845,8 +845,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryReplicationPeerRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct ReverseReplicateGroupRequestType<'a> {
-    group_id: Option<&'a [crate::types::structs::ReplicationGroupId]>,
+pub(crate) struct ReverseReplicateGroupRequestType<'a> {
+    pub(crate) group_id: Option<&'a [crate::types::structs::ReplicationGroupId]>,
 }
 
 impl<'a> miniserde::Serialize for ReverseReplicateGroupRequestType<'a> {
@@ -876,8 +876,8 @@ impl<'b, 'a> miniserde::ser::Map for ReverseReplicateGroupRequestTypeSer<'b, 'a>
         }
     }
 }
-struct VasaProviderSyncRequestType<'a> {
-    array_id: Option<&'a str>,
+pub(crate) struct VasaProviderSyncRequestType<'a> {
+    pub(crate) array_id: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for VasaProviderSyncRequestType<'a> {
@@ -907,9 +907,9 @@ impl<'b, 'a> miniserde::ser::Map for VasaProviderSyncRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct SyncReplicationGroupRequestType<'a> {
-    group_id: Option<&'a [crate::types::structs::ReplicationGroupId]>,
-    pit_name: &'a str,
+pub(crate) struct SyncReplicationGroupRequestType<'a> {
+    pub(crate) group_id: Option<&'a [crate::types::structs::ReplicationGroupId]>,
+    pub(crate) pit_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for SyncReplicationGroupRequestType<'a> {
@@ -940,8 +940,8 @@ impl<'b, 'a> miniserde::ser::Map for SyncReplicationGroupRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct TestFailoverReplicationGroupStartRequestType<'a> {
-    test_failover_param: &'a crate::types::structs::TestFailoverParam,
+pub(crate) struct TestFailoverReplicationGroupStartRequestType<'a> {
+    pub(crate) test_failover_param: &'a crate::types::structs::TestFailoverParam,
 }
 
 impl<'a> miniserde::Serialize for TestFailoverReplicationGroupStartRequestType<'a> {
@@ -966,9 +966,9 @@ impl<'b, 'a> miniserde::ser::Map for TestFailoverReplicationGroupStartRequestTyp
         }
     }
 }
-struct TestFailoverReplicationGroupStopRequestType<'a> {
-    group_id: Option<&'a [crate::types::structs::ReplicationGroupId]>,
-    force: bool,
+pub(crate) struct TestFailoverReplicationGroupStopRequestType<'a> {
+    pub(crate) group_id: Option<&'a [crate::types::structs::ReplicationGroupId]>,
+    pub(crate) force: bool,
 }
 
 impl<'a> miniserde::Serialize for TestFailoverReplicationGroupStopRequestType<'a> {

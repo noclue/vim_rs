@@ -6,7 +6,7 @@ use crate::types::structs::{ManagedObjectReference, ObjectContent, ObjectSpec};
 
 use log::error;
 /// A trait for objects that can be retrieved using the PropertyCollector utilities. In essence they
-/// provide a `PropertySpec` for the object type and implement TryFrom<ObjectContent> to convert
+/// provide a `PropertySpec` for the object type and implement `TryFrom<ObjectContent>` to convert
 /// from the `PropertyCollector::retrieve_properties_ex` API response to the object instances.
 pub trait Retrievable: Queriable + TryFrom<ObjectContent>
 where
@@ -14,7 +14,7 @@ where
 {
 }
 
-/// Blanket implementation for Retrievable for all Queriable types that implement TryFrom<ObjectContent>.
+/// Blanket implementation for Retrievable for all Queriable types that implement `TryFrom<ObjectContent>`.
 impl<T: Queriable + TryFrom<ObjectContent, Error = E>, E: BoxableError> Retrievable for T {}
 
 /// The ObjectRetriever struct is responsible for retrieving objects from the vSphere API using the

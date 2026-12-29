@@ -7,7 +7,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HostNvdimmSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HostNvdimmSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -227,8 +227,8 @@ impl HostNvdimmSystem {
         Ok(result)
     }
 }
-struct CreateNvdimmNamespaceRequestType<'a> {
-    create_spec: &'a crate::types::structs::NvdimmNamespaceCreateSpec,
+pub(crate) struct CreateNvdimmNamespaceRequestType<'a> {
+    pub(crate) create_spec: &'a crate::types::structs::NvdimmNamespaceCreateSpec,
 }
 
 impl<'a> miniserde::Serialize for CreateNvdimmNamespaceRequestType<'a> {
@@ -253,8 +253,8 @@ impl<'b, 'a> miniserde::ser::Map for CreateNvdimmNamespaceRequestTypeSer<'b, 'a>
         }
     }
 }
-struct CreateNvdimmPMemNamespaceRequestType<'a> {
-    create_spec: &'a crate::types::structs::NvdimmPMemNamespaceCreateSpec,
+pub(crate) struct CreateNvdimmPMemNamespaceRequestType<'a> {
+    pub(crate) create_spec: &'a crate::types::structs::NvdimmPMemNamespaceCreateSpec,
 }
 
 impl<'a> miniserde::Serialize for CreateNvdimmPMemNamespaceRequestType<'a> {
@@ -279,8 +279,8 @@ impl<'b, 'a> miniserde::ser::Map for CreateNvdimmPMemNamespaceRequestTypeSer<'b,
         }
     }
 }
-struct DeleteNvdimmNamespaceRequestType<'a> {
-    delete_spec: &'a crate::types::structs::NvdimmNamespaceDeleteSpec,
+pub(crate) struct DeleteNvdimmNamespaceRequestType<'a> {
+    pub(crate) delete_spec: &'a crate::types::structs::NvdimmNamespaceDeleteSpec,
 }
 
 impl<'a> miniserde::Serialize for DeleteNvdimmNamespaceRequestType<'a> {

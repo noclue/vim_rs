@@ -8,7 +8,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct DataProtectionHealthSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl DataProtectionHealthSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -187,8 +187,8 @@ impl DataProtectionHealthSystem {
         Ok(result)
     }
 }
-struct VsanGetDpClusterSilentChecksRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct VsanGetDpClusterSilentChecksRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for VsanGetDpClusterSilentChecksRequestType<'a> {
@@ -213,8 +213,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanGetDpClusterSilentChecksRequestTypeSer<
         }
     }
 }
-struct VsanQueryHealthSummaryRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct VsanQueryHealthSummaryRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for VsanQueryHealthSummaryRequestType<'a> {
@@ -239,8 +239,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryHealthSummaryRequestTypeSer<'b, 'a
         }
     }
 }
-struct VsanQueryHistoricalHealthRequestType<'a> {
-    spec: &'a crate::types::structs::VsanHistoricalHealthQuerySpec,
+pub(crate) struct VsanQueryHistoricalHealthRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::VsanHistoricalHealthQuerySpec,
 }
 
 impl<'a> miniserde::Serialize for VsanQueryHistoricalHealthRequestType<'a> {
@@ -265,10 +265,10 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryHistoricalHealthRequestTypeSer<'b,
         }
     }
 }
-struct VsanSetDpClusterSilentChecksRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    add_silent_checks: Option<&'a [String]>,
-    remove_silent_checks: Option<&'a [String]>,
+pub(crate) struct VsanSetDpClusterSilentChecksRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) add_silent_checks: Option<&'a [String]>,
+    pub(crate) remove_silent_checks: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for VsanSetDpClusterSilentChecksRequestType<'a> {

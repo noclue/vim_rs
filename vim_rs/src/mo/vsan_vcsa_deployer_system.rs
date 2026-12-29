@@ -8,7 +8,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VsanVcsaDeployerSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VsanVcsaDeployerSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -31,6 +31,10 @@ impl VsanVcsaDeployerSystem {
     /// the same. If user choose to invoke APIs for cluster setup, please explicitly
     /// invoke *ClusterComputeResource.AbandonHciWorkflow* API to opt out
     /// the system HCI workflow after the cluster is fully configured.
+    /// Note: Since 9.1.1.0, *HostConnectSpec.sslThumbprint* is no longer
+    /// accepted in *VsanVcPostDeployConfigSpec.firstHost* or
+    /// *VsanVcPostDeployConfigSpec.hostsToAdd*. Callers must use
+    /// *HostConnectSpec.sslCertificate* instead.
     /// 
     /// ***Required privileges:*** Host.Inventory.EditCluster
     ///
@@ -48,7 +52,10 @@ impl VsanVcsaDeployerSystem {
     ///
     /// ***NotFound***: when specified cluster doesn't exist.
     /// 
-    /// ***VsanFault***: when there are too many tasks running.
+    /// ***VsanFault***: when there are too many tasks running, or
+    /// when *HostConnectSpec.sslThumbprint* is set in
+    /// *VsanVcPostDeployConfigSpec.firstHost* or
+    /// *VsanVcPostDeployConfigSpec.hostsToAdd*.
     pub async fn vsan_post_config_for_vcsa(&self, spec: &crate::types::structs::VsanVcPostDeployConfigSpec) -> Result<Option<String>> {
         let input = VsanPostConfigForVcsaRequestType {spec, };
         let bytes_opt = self.client.invoke_optional("vsan", "VsanVcsaDeployerSystem", &self.mo_id, "VsanPostConfigForVcsa", Some(&input)).await?;
@@ -115,8 +122,8 @@ impl VsanVcsaDeployerSystem {
         Ok(result)
     }
 }
-struct VsanPostConfigForVcsaRequestType<'a> {
-    spec: &'a crate::types::structs::VsanVcPostDeployConfigSpec,
+pub(crate) struct VsanPostConfigForVcsaRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::VsanVcPostDeployConfigSpec,
 }
 
 impl<'a> miniserde::Serialize for VsanPostConfigForVcsaRequestType<'a> {
@@ -141,8 +148,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanPostConfigForVcsaRequestTypeSer<'b, 'a>
         }
     }
 }
-struct VsanPrepareVsanForVcsaRequestType<'a> {
-    spec: &'a crate::types::structs::VsanPrepareVsanForVcsaSpec,
+pub(crate) struct VsanPrepareVsanForVcsaRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::VsanPrepareVsanForVcsaSpec,
 }
 
 impl<'a> miniserde::Serialize for VsanPrepareVsanForVcsaRequestType<'a> {
@@ -167,8 +174,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanPrepareVsanForVcsaRequestTypeSer<'b, 'a
         }
     }
 }
-struct VsanVcsaGetBootstrapProgressRequestType<'a> {
-    task_id: &'a [String],
+pub(crate) struct VsanVcsaGetBootstrapProgressRequestType<'a> {
+    pub(crate) task_id: &'a [String],
 }
 
 impl<'a> miniserde::Serialize for VsanVcsaGetBootstrapProgressRequestType<'a> {

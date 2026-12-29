@@ -16,7 +16,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct OptionManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl OptionManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -109,8 +109,8 @@ impl OptionManager {
         }
     }
 }
-struct QueryOptionsRequestType<'a> {
-    name: Option<&'a str>,
+pub(crate) struct QueryOptionsRequestType<'a> {
+    pub(crate) name: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for QueryOptionsRequestType<'a> {
@@ -140,8 +140,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryOptionsRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UpdateOptionsRequestType<'a> {
-    changed_value: &'a [Box<dyn crate::types::traits::OptionValueTrait>],
+pub(crate) struct UpdateOptionsRequestType<'a> {
+    pub(crate) changed_value: &'a [Box<dyn crate::types::traits::OptionValueTrait>],
 }
 
 impl<'a> miniserde::Serialize for UpdateOptionsRequestType<'a> {

@@ -23,10 +23,9 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime};
 
 use indexmap::IndexMap;
-use tokio::sync::Semaphore;
-use tokio::task::JoinSet;
 
 use crate::core::client::{self, Transport};
+use crate::core::join::try_join_bounded;
 use crate::perf::client::{self as session, PerfClient};
 use crate::perf::decode::{self, decode_metrics};
 use crate::perf::entity::{mo_type_bit, EntityScope, MASK_ALL};
@@ -144,8 +143,8 @@ impl QuerySpec {
 /// `QueryPerf`. [`Self::fetch`] consumes the builder and does not cache
 /// counter resolution. [`Self::typed_entities`] replaces the entity list and
 /// continues as a [`TypedPerfQuery`].
-pub struct PerfQuery {
-    client: PerfClient,
+pub struct PerfQuery<C = PerfClient> {
+    client: C,
     pub(crate) spec: QuerySpec,
     entities: Vec<ManagedObjectReference>,
 }
@@ -155,8 +154,8 @@ pub struct PerfQuery {
 /// [`Self::build`] does not call the server. This builder has `since_ago` and
 /// no absolute `since` or `between`; those bounds are [`PreparedQuery::fetch_since`].
 /// `since_ago` is stored and subtracted from the clock at fetch time.
-pub struct PreparedQueryBuilder {
-    client: PerfClient,
+pub struct PreparedQueryBuilder<C = PerfClient> {
+    client: C,
     spec: QuerySpec,
 }
 
@@ -165,8 +164,8 @@ pub struct PreparedQueryBuilder {
 /// The cache is reused while [`crate::perf::CounterRegistry`] keeps the same
 /// generation. [`Self::fetch`] takes the objects for that call, so the inventory
 /// can change between ticks. This type does not sleep; the caller owns the timer.
-pub struct PreparedQuery {
-    client: PerfClient,
+pub struct PreparedQuery<C = PerfClient> {
+    client: C,
     spec: QuerySpec,
     cache: Mutex<Option<CachedResolve>>,
 }
@@ -184,8 +183,8 @@ pub struct PreparedQuery {
 /// [`Self::time_chunk`], [`Self::concurrency`], and [`Self::all_available`] do not
 /// change that. [`Self::latest`] truncates each decoded series after the call;
 /// `max_sample` is not sent.
-pub struct CompositeQuery {
-    client: PerfClient,
+pub struct CompositeQuery<C = PerfClient> {
+    client: C,
     host: ManagedObjectReference,
     spec: QuerySpec,
 }
@@ -197,11 +196,23 @@ pub struct CompositeQuery {
 /// [`Self::metric`] compiles only when the counter scope [`crate::perf::typed::Admits`] `K`.
 /// [`Self::metric_unchecked`] skips that check for a counter outside the generated scope.
 /// [`Self::fetch`] consumes the builder, like [`PerfQuery::fetch`].
-pub struct TypedPerfQuery<K: EntityKind> {
-    client: PerfClient,
+pub struct TypedPerfQuery<K: EntityKind, C = PerfClient> {
+    client: C,
     spec: QuerySpec,
     entities: Vec<ManagedObjectReference>,
     _k: PhantomData<fn() -> K>,
+}
+
+/// The client that a query runs on: this module's, or the one of `blocking::perf`. The builders
+/// work with both. Only `fetch` differs.
+pub(crate) trait Handle {
+    fn shared(&self) -> &PerfClient;
+}
+
+impl Handle for PerfClient {
+    fn shared(&self) -> &PerfClient {
+        self
+    }
 }
 
 macro_rules! common_methods {
@@ -379,8 +390,8 @@ macro_rules! absolute_time {
     };
 }
 
-impl PerfQuery {
-    pub(crate) fn new(client: PerfClient) -> Self {
+impl<C> PerfQuery<C> {
+    pub(crate) fn new(client: C) -> Self {
         Self {
             client,
             spec: QuerySpec::default(),
@@ -407,7 +418,7 @@ impl PerfQuery {
     /// Replace the entity list with one typed object and continue as a [`TypedPerfQuery`].
     ///
     /// Any objects already added with [`Self::entity`] are discarded.
-    pub fn typed_entity<K: EntityKind>(self, entity: Entity<K>) -> TypedPerfQuery<K> {
+    pub fn typed_entity<K: EntityKind>(self, entity: Entity<K>) -> TypedPerfQuery<K, C> {
         self.typed_entities(std::slice::from_ref(&entity))
     }
 
@@ -415,7 +426,7 @@ impl PerfQuery {
     ///
     /// Further [`TypedPerfQuery::entity`] calls must use that same kind. Any objects
     /// already added are discarded.
-    pub fn typed_entities<K: EntityKind>(self, entities: &[Entity<K>]) -> TypedPerfQuery<K> {
+    pub fn typed_entities<K: EntityKind>(self, entities: &[Entity<K>]) -> TypedPerfQuery<K, C> {
         TypedPerfQuery {
             client: self.client,
             spec: self.spec,
@@ -426,29 +437,24 @@ impl PerfQuery {
             _k: PhantomData,
         }
     }
+}
 
+impl PerfQuery {
     /// Resolve counters, probe provider support per kind, and run `QueryPerf`.
     ///
     /// Every requested object is in the result. An object the server omits is
     /// [`crate::perf::EntityStatus::NoSamples`]. The builder is consumed and counter
     /// resolution is not cached; use [`PreparedQuery`] to poll.
     pub async fn fetch(self) -> Result<PerfResult, PerfError> {
-        execute(
-            &self.client,
-            &self.spec,
-            &self.entities,
-            WindowOverride::FromSpec,
-            None,
-        )
-        .await
+        self.run().await
     }
 }
-common_methods!(impl PerfQuery);
-metric_methods!(impl PerfQuery);
-absolute_time!(impl PerfQuery);
+common_methods!(impl<C> PerfQuery<C>);
+metric_methods!(impl<C> PerfQuery<C>);
+absolute_time!(impl<C> PerfQuery<C>);
 
-impl PreparedQueryBuilder {
-    pub(crate) fn new(client: PerfClient) -> Self {
+impl<C> PreparedQueryBuilder<C> {
+    pub(crate) fn new(client: C) -> Self {
         Self {
             client,
             spec: QuerySpec::default(),
@@ -459,7 +465,7 @@ impl PreparedQueryBuilder {
     ///
     /// Metric names are resolved on the first fetch and reused until
     /// [`crate::perf::PerfClient::refresh_registry`] replaces the catalog.
-    pub fn build(self) -> PreparedQuery {
+    pub fn build(self) -> PreparedQuery<C> {
         PreparedQuery {
             client: self.client,
             spec: self.spec,
@@ -467,15 +473,17 @@ impl PreparedQueryBuilder {
         }
     }
 }
-common_methods!(impl PreparedQueryBuilder);
-metric_methods!(impl PreparedQueryBuilder);
+common_methods!(impl<C> PreparedQueryBuilder<C>);
+metric_methods!(impl<C> PreparedQueryBuilder<C>);
 
-impl PreparedQuery {
+impl<C> PreparedQuery<C> {
     /// Client that owns the registry, provider-cap cache, and availability cache.
-    pub fn client(&self) -> &PerfClient {
+    pub fn client(&self) -> &C {
         &self.client
     }
+}
 
+impl PreparedQuery {
     /// Fetch `entities` with the built interval and window.
     ///
     /// `since_ago` is subtracted from the clock on this call, not when the query
@@ -484,14 +492,7 @@ impl PreparedQuery {
         &self,
         entities: &[ManagedObjectReference],
     ) -> Result<PerfResult, PerfError> {
-        execute(
-            &self.client,
-            &self.spec,
-            entities,
-            WindowOverride::FromSpec,
-            Some(&self.cache),
-        )
-        .await
+        self.run(entities).await
     }
 
     /// One exclusive start for every object. Overrides `since_ago`.
@@ -503,14 +504,7 @@ impl PreparedQuery {
         entities: &[ManagedObjectReference],
         since: SystemTime,
     ) -> Result<PerfResult, PerfError> {
-        execute(
-            &self.client,
-            &self.spec,
-            entities,
-            WindowOverride::Since(since),
-            Some(&self.cache),
-        )
-        .await
+        self.run_since(entities, since).await
     }
 
     /// Per-object start from [`crate::perf::SampleWatermark::entity_high_water`].
@@ -526,53 +520,34 @@ impl PreparedQuery {
         entities: &[ManagedObjectReference],
         watermark: &crate::perf::watermark::SampleWatermark,
     ) -> Result<PerfResult, PerfError> {
-        let marks = entities
-            .iter()
-            .filter_map(|entity| {
-                watermark
-                    .entity_high_water(entity)
-                    .map(|ts| (entity.clone(), ts))
-            })
-            .collect();
-        execute(
-            &self.client,
-            &self.spec,
-            entities,
-            WindowOverride::Incremental(marks),
-            Some(&self.cache),
-        )
-        .await
+        self.run_incremental(entities, watermark).await
     }
 }
 
-impl CompositeQuery {
-    pub(crate) fn new(client: PerfClient, host: ManagedObjectReference) -> Self {
+impl<C> CompositeQuery<C> {
+    pub(crate) fn new(client: C, host: ManagedObjectReference) -> Self {
         Self {
             client,
             host,
             spec: QuerySpec::default(),
         }
     }
+}
 
+impl CompositeQuery {
     /// Run `QueryPerfComposite`.
     ///
     /// A host whose type is not `HostSystem` returns
     /// [`crate::perf::PerfError::EntityKindMismatch`] and does not call the server.
     pub async fn fetch(self) -> Result<crate::perf::result::CompositePerfResult, PerfError> {
-        if self.host.r#type != MoTypesEnum::HostSystem {
-            return Err(PerfError::EntityKindMismatch {
-                expected: MoTypesEnum::HostSystem,
-                actual: self.host.r#type,
-            });
-        }
-        execute_composite(&self.client, &self.spec, &self.host).await
+        self.run().await
     }
 }
-common_methods!(impl CompositeQuery);
-metric_methods!(impl CompositeQuery);
-absolute_time!(impl CompositeQuery);
+common_methods!(impl<C> CompositeQuery<C>);
+metric_methods!(impl<C> CompositeQuery<C>);
+absolute_time!(impl<C> CompositeQuery<C>);
 
-impl<K: EntityKind> TypedPerfQuery<K> {
+impl<K: EntityKind, C> TypedPerfQuery<K, C> {
     /// Append one object of kind `K`.
     pub fn entity(mut self, entity: &Entity<K>) -> Self {
         self.entities.push(entity.as_moref().clone());
@@ -634,30 +609,25 @@ impl<K: EntityKind> TypedPerfQuery<K> {
         self.spec.push(metric, Some(instance));
         self
     }
+}
 
+impl<K: EntityKind> TypedPerfQuery<K> {
     /// Resolve counters and run `QueryPerf` for the stored `K` objects.
     ///
     /// Consumed, like [`PerfQuery::fetch`]. Counter resolution is not cached.
     pub async fn fetch(self) -> Result<PerfResult, PerfError> {
-        execute(
-            &self.client,
-            &self.spec,
-            &self.entities,
-            WindowOverride::FromSpec,
-            None,
-        )
-        .await
+        self.run().await
     }
 }
-common_methods!(impl<K: EntityKind> TypedPerfQuery<K>);
-absolute_time!(impl<K: EntityKind> TypedPerfQuery<K>);
+common_methods!(impl<K: EntityKind, C> TypedPerfQuery<K, C>);
+absolute_time!(impl<K: EntityKind, C> TypedPerfQuery<K, C>);
 
 struct BatchGroup {
     spec: QuerySpec,
     entities: Vec<ManagedObjectReference>,
 }
 
-impl PerfQuery {
+impl<C> PerfQuery<C> {
     fn into_group(self) -> BatchGroup {
         BatchGroup {
             spec: self.spec,
@@ -666,7 +636,7 @@ impl PerfQuery {
     }
 }
 
-impl<K: EntityKind> TypedPerfQuery<K> {
+impl<K: EntityKind, C> TypedPerfQuery<K, C> {
     fn into_group(self) -> BatchGroup {
         BatchGroup {
             spec: self.spec,
@@ -690,16 +660,16 @@ impl<K: EntityKind> TypedPerfQuery<K> {
 /// the whole batch. The same methods on a group builder are ignored.
 /// [`PerfQuery::time_chunk`] on a group still slices that group’s window.
 /// [`WireFormat::Auto`] sends CSV, including when a group uses `latest(1)`.
-pub struct PerfBatch {
-    client: PerfClient,
+pub struct PerfBatch<C = PerfClient> {
+    client: C,
     groups: Vec<BatchGroup>,
     format: WireFormat,
     chunk_size: usize,
     concurrency: usize,
 }
 
-impl PerfBatch {
-    pub(crate) fn new(client: PerfClient) -> Self {
+impl<C: Clone> PerfBatch<C> {
+    pub(crate) fn new(client: C) -> Self {
         let defaults = QuerySpec::default();
         Self {
             client,
@@ -715,7 +685,7 @@ impl PerfBatch {
     /// The closure receives an empty query. Return it after setting objects,
     /// counters, and the interval. [`PerfQuery::format`], [`PerfQuery::chunk_size`],
     /// and [`PerfQuery::concurrency`] do not affect the batch.
-    pub fn group(mut self, build: impl FnOnce(PerfQuery) -> PerfQuery) -> Self {
+    pub fn group(mut self, build: impl FnOnce(PerfQuery<C>) -> PerfQuery<C>) -> Self {
         self.groups
             .push(build(PerfQuery::new(self.client.clone())).into_group());
         self
@@ -730,7 +700,7 @@ impl PerfBatch {
     /// closure are ignored.
     pub fn typed_group<K: EntityKind>(
         mut self,
-        build: impl FnOnce(PerfQuery) -> TypedPerfQuery<K>,
+        build: impl FnOnce(PerfQuery<C>) -> TypedPerfQuery<K, C>,
     ) -> Self {
         self.groups
             .push(build(PerfQuery::new(self.client.clone())).into_group());
@@ -758,7 +728,9 @@ impl PerfBatch {
         self.concurrency = n.max(1);
         self
     }
+}
 
+impl PerfBatch {
     /// Plan every group and run `QueryPerf`.
     ///
     /// An empty batch, or a group with no objects, returns
@@ -766,8 +738,129 @@ impl PerfBatch {
     /// [`crate::perf::PerfError::NoMetrics`]. The result lists each object once,
     /// in the order groups and objects were added.
     pub async fn fetch(self) -> Result<PerfResult, PerfError> {
+        self.run().await
+    }
+}
+
+// The fetches, for both kinds of client.
+
+impl<C> PerfQuery<C> {
+    pub(crate) async fn run(self) -> Result<PerfResult, PerfError>
+    where
+        C: Handle,
+    {
+        execute(
+            self.client.shared(),
+            &self.spec,
+            &self.entities,
+            WindowOverride::FromSpec,
+            None,
+        )
+        .await
+    }
+}
+
+impl<C> PreparedQuery<C> {
+    pub(crate) async fn run(
+        &self,
+        entities: &[ManagedObjectReference],
+    ) -> Result<PerfResult, PerfError>
+    where
+        C: Handle,
+    {
+        execute(
+            self.client.shared(),
+            &self.spec,
+            entities,
+            WindowOverride::FromSpec,
+            Some(&self.cache),
+        )
+        .await
+    }
+
+    pub(crate) async fn run_since(
+        &self,
+        entities: &[ManagedObjectReference],
+        since: SystemTime,
+    ) -> Result<PerfResult, PerfError>
+    where
+        C: Handle,
+    {
+        execute(
+            self.client.shared(),
+            &self.spec,
+            entities,
+            WindowOverride::Since(since),
+            Some(&self.cache),
+        )
+        .await
+    }
+
+    pub(crate) async fn run_incremental(
+        &self,
+        entities: &[ManagedObjectReference],
+        watermark: &crate::perf::watermark::SampleWatermark,
+    ) -> Result<PerfResult, PerfError>
+    where
+        C: Handle,
+    {
+        let marks = entities
+            .iter()
+            .filter_map(|entity| {
+                watermark
+                    .entity_high_water(entity)
+                    .map(|ts| (entity.clone(), ts))
+            })
+            .collect();
+        execute(
+            self.client.shared(),
+            &self.spec,
+            entities,
+            WindowOverride::Incremental(marks),
+            Some(&self.cache),
+        )
+        .await
+    }
+}
+
+impl<C> CompositeQuery<C> {
+    pub(crate) async fn run(self) -> Result<crate::perf::result::CompositePerfResult, PerfError>
+    where
+        C: Handle,
+    {
+        if self.host.r#type != MoTypesEnum::HostSystem {
+            return Err(PerfError::EntityKindMismatch {
+                expected: MoTypesEnum::HostSystem,
+                actual: self.host.r#type,
+            });
+        }
+        execute_composite(self.client.shared(), &self.spec, &self.host).await
+    }
+}
+
+impl<K: EntityKind, C> TypedPerfQuery<K, C> {
+    pub(crate) async fn run(self) -> Result<PerfResult, PerfError>
+    where
+        C: Handle,
+    {
+        execute(
+            self.client.shared(),
+            &self.spec,
+            &self.entities,
+            WindowOverride::FromSpec,
+            None,
+        )
+        .await
+    }
+}
+
+impl<C> PerfBatch<C> {
+    pub(crate) async fn run(self) -> Result<PerfResult, PerfError>
+    where
+        C: Handle,
+    {
         execute_batch(
-            &self.client,
+            self.client.shared(),
             &self.groups,
             self.format,
             self.chunk_size,
@@ -1597,38 +1690,17 @@ async fn fetch_available(
     concurrency: usize,
 ) -> Result<HashMap<ManagedObjectReference, Result<Option<Vec<PerfMetricId>>, PerfError>>, PerfError>
 {
-    let mut out = HashMap::with_capacity(jobs.len());
-    if jobs.is_empty() {
-        return Ok(out);
-    }
-    let sem = Arc::new(Semaphore::new(concurrency.max(1)));
-    let mut set = JoinSet::new();
-    for (entity, interval_id) in jobs {
+    let queries = jobs.into_iter().map(|(entity, interval_id)| {
         let client = client.clone();
-        let sem = Arc::clone(&sem);
-        set.spawn(async move {
-            let _permit = sem.acquire_owned().await.expect("semaphore open");
-            let result = client.available_metrics(&entity, interval_id).await;
-            (entity, result)
-        });
-    }
-    while let Some(joined) = set.join_next().await {
-        let (entity, result) = joined.map_err(|err| {
-            PerfError::Client(client::Error::ParseError(format!(
-                "availability query task failed: {err}"
-            )))
-        })?;
-        match result {
-            Err(err) if is_fatal_perf(&err) => {
-                set.abort_all();
-                return Err(err);
-            }
-            other => {
-                out.insert(entity, other);
+        async move {
+            match client.available_metrics(&entity, interval_id).await {
+                Err(err) if is_fatal_perf(&err) => Err(err),
+                other => Ok((entity, other)),
             }
         }
-    }
-    Ok(out)
+    });
+    let out = try_join_bounded(concurrency, queries).await?;
+    Ok(out.into_iter().collect())
 }
 
 fn is_fatal_perf(err: &PerfError) -> bool {
@@ -2115,43 +2187,23 @@ async fn run_chunks(
             failed: IndexMap::new(),
         });
     }
-    let sem = Arc::new(Semaphore::new(concurrency.max(1)));
-    let mut set = JoinSet::new();
-    for (index, chunk) in chunks.into_iter().enumerate() {
+    let queries = chunks.into_iter().map(|chunk| {
         let manager = client.manager().clone();
-        let sem = Arc::clone(&sem);
-        set.spawn(async move {
-            let _permit = sem.acquire_owned().await.expect("semaphore open");
-            let result = manager.query_perf(&chunk.specs).await;
-            (index, chunk.members, result)
-        });
-    }
-    let mut pending = Vec::new();
-    while let Some(joined) = set.join_next().await {
-        let (index, chunk_members, result) = joined.map_err(|err| {
-            PerfError::Client(client::Error::ParseError(format!(
-                "performance query task failed: {err}"
-            )))
-        })?;
-        if let Err(err) = &result {
-            if session::is_fatal(err) {
-                set.abort_all();
-                let Err(err) = result else {
-                    unreachable!("fatal error")
-                };
-                return Err(err.into());
+        async move {
+            match manager.query_perf(&chunk.specs).await {
+                Err(err) if session::is_fatal(&err) => Err(PerfError::from(err)),
+                result => Ok((chunk.members, result)),
             }
         }
-        pending.push((index, chunk_members, result));
-    }
-    pending.sort_by_key(|(index, _, _)| *index);
+    });
+    let replies = try_join_bounded(concurrency, queries).await?;
     let mut gather = FetchGather {
         succeeded: HashSet::new(),
         payloads: IndexMap::new(),
         failed: IndexMap::new(),
     };
-    let mut chunk_errors: Vec<(usize, Arc<PerfError>)> = Vec::new();
-    for (index, chunk_members, result) in pending {
+    let mut first_error = None;
+    for (chunk_members, result) in replies {
         // A payload of an unknown subtype has no object to file it under. It fails
         // the chunk as a parse error.
         let result = result.and_then(|payload| {
@@ -2175,7 +2227,7 @@ async fn run_chunks(
             }
             Err(err) => {
                 let err = Arc::new(PerfError::from(err));
-                chunk_errors.push((index, Arc::clone(&err)));
+                first_error.get_or_insert_with(|| Arc::clone(&err));
                 for member in &chunk_members {
                     gather
                         .failed
@@ -2185,11 +2237,10 @@ async fn run_chunks(
             }
         }
     }
-    if gather.succeeded.is_empty() && !chunk_errors.is_empty() {
-        chunk_errors.sort_by_key(|(index, _)| *index);
-        return Err(Arc::unwrap_or_clone(chunk_errors.remove(0).1));
+    match first_error {
+        Some(err) if gather.succeeded.is_empty() => Err(Arc::unwrap_or_clone(err)),
+        _ => Ok(gather),
     }
-    Ok(gather)
 }
 
 fn assemble(

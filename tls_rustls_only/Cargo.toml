@@ -6,13 +6,12 @@ license = "Apache-2.0"
 publish = false
 
 [dependencies]
-vim_rs = { path = "../vim_rs", default-features = false }
+vim_rs = { path = "../vim_rs", default-features = false, features = ["reqwest"] }
 reqwest = { version = "0.13", default-features = false, features = [
     "rustls-no-provider",
     "charset",
     "http2",
-    "system-proxy",
-    "cookies"
+    "system-proxy"
 ] }
 rustls = { version = "0.23", default-features = false, features = ["ring"] }
 

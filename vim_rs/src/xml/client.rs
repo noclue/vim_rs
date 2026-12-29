@@ -1,17 +1,18 @@
 use std::borrow::Cow;
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use bytes::Bytes;
 use log::{debug, trace, warn};
+use vc_core::{Api, Connection, HttpError, Method, Request, Response, SessionUse, TransportError};
 
 use crate::core::client::WireLoggingMode;
 use crate::core::wire_log;
+use miniserde::json::Value;
 use miniserde::ser::{Fragment, Map as SerMap, Serialize};
 
 use crate::core::client::{
-    drop_logout_on_runtime, BoxFuture, Error, PropertyValue, Result, Transport, VimClient,
+    limits, BoxFuture, Error, PropertyValue, Result, Transport, VimClient, VimClientHandle,
 };
 use crate::types::enums::MoTypesEnum;
 use crate::types::structs::{
@@ -19,7 +20,7 @@ use crate::types::structs::{
     RetrieveOptions, ServiceContent,
 };
 use crate::types::vim_any::VimAny;
-const SOAP_ACTION: &str = "urn:vim25/9.1.0.0";
+const ENDPOINT: &str = "/sdk";
 const CONTENT_TYPE: &str = "text/xml; charset=utf-8";
 
 // ============================================================================
@@ -86,7 +87,8 @@ fn push_this(out: &mut String, mo_type: &str, mo_id: &str) {
     out.push_str("<_this type=\"");
     out.push_str(mo_type);
     out.push_str("\">");
-    out.push_str(mo_id);
+    // An ESXi host builds the IDs of NFS datastores from the path of the share.
+    out.push_str(&quick_xml::escape::escape(mo_id));
     out.push_str("</_this>");
 }
 
@@ -137,6 +139,8 @@ fn extract_soap_fault(body: &str) -> Option<String> {
 /// `<detail>` element and handing its first child element (with `xsi:type`)
 /// to the generic XML deserializer.
 ///
+/// The text of `<faultstring>` becomes the extra field `faultstring`, as over JSON.
+///
 /// Returns `None` if the body is not a SOAP fault, the `<detail>` element is
 /// missing/empty, or the inner fault element fails to deserialize.
 ///
@@ -156,7 +160,7 @@ fn extract_soap_fault(body: &str) -> Option<String> {
 /// The `<faultstring>` is often empty (notably on `vcsim`), so relying on it
 /// to surface a typed fault is not viable. Reading `<detail>` makes
 /// [`crate::core::client::is_request_canceled_error`] work for XML transport.
-fn extract_soap_method_fault(body: &str) -> Option<MethodFault> {
+pub(crate) fn extract_soap_method_fault(body: &str) -> Option<MethodFault> {
     use quick_xml::events::Event;
     use quick_xml::reader::Reader;
 
@@ -207,7 +211,13 @@ fn extract_soap_method_fault(body: &str) -> Option<MethodFault> {
     if slice.is_empty() {
         return None;
     }
-    super::de::from_xml::<MethodFault>(slice).ok()
+    let mut fault = super::de::from_xml::<MethodFault>(slice).ok()?;
+    if let Some(text) = extract_soap_fault(body).filter(|text| !text.is_empty()) {
+        fault
+            .extra_fields_
+            .insert("faultstring".to_string(), Value::String(text));
+    }
+    Some(fault)
 }
 
 /// Classify a SOAP HTTP error body into the most specific `Error` variant
@@ -218,63 +228,71 @@ fn extract_soap_method_fault(body: &str) -> Option<MethodFault> {
 ///    (e.g. `RequestCanceled`, `InvalidLogin`, `VAppPropertyFault`), so
 ///    `type_` is preserved and matchers like
 ///    [`crate::core::client::is_request_canceled_error`] work.
-/// 2. `<faultstring>` only, no typed `<detail>` child → [`Error::SoapFault`].
+/// 2. `<faultstring>` only, no typed `<detail>` child → [`Error::ParseError`].
 ///    This is a SOAP 1.1 envelope-level fault (e.g. `VersionMismatch`,
 ///    `MustUnderstand`, front-end auth rejection before the API dispatcher
 ///    runs, or an infrastructure error). Synthesizing a [`MethodFault`]
 ///    here would lie about the value coming from the API.
-/// 3. Neither recognisable → [`Error::ParseError`] — the body isn't a SOAP
-///    fault we can interpret.
-///
-/// `context` is a short prefix used for the `ParseError` fallback so
-/// operators can tell apart bootstrap failures from ordinary method calls.
-fn soap_error_from_body(body: &str, status: reqwest::StatusCode, context: &str) -> Error {
-    if let Some(fault) = extract_soap_method_fault(body) {
+/// 3. Neither recognisable → [`Error::Http`], such as the 503 page of a proxy.
+fn soap_error(response: &Response) -> Error {
+    let body = String::from_utf8_lossy(response.body());
+    if let Some(fault) = extract_soap_method_fault(&body) {
         return Error::MethodFault(Arc::new(fault));
     }
-    if let Some(faultstring) = extract_soap_fault(body) {
+    if let Some(faultstring) = extract_soap_fault(&body) {
         return Error::ParseError(faultstring);
     }
-    Error::ParseError(format!(
-        "HTTP {status} ({context}): no SOAP fault recognised"
-    ))
+    Error::Http(HttpError::from(response))
 }
 
 // ============================================================================
 // SoapClient
 // ============================================================================
 
-/// VIM SOAP/XML client. Uses cookie-based session management and communicates
-/// with the `/sdk` endpoint.
+/// VIM SOAP/XML client for the `/sdk` endpoint. The session cookie belongs to the connection.
+#[derive(Clone)]
 pub(crate) struct SoapClient {
-    http_client: reqwest::Client,
-    endpoint: String,
-    user_agent: String,
+    connection: Connection,
     api_release: String,
-    service_content: Option<ServiceContent>,
+    service_content: Option<Arc<ServiceContent>>,
     wire_logging: WireLoggingMode,
-    session_ended: AtomicBool,
+    timeout: Option<Duration>,
 }
 
 impl SoapClient {
-    /// Create a new SoapClient. The `http_client` must be built with
-    /// `.cookie_store(true)` for session management.
     pub(crate) fn new(
-        http_client: reqwest::Client,
-        server_address: &str,
+        connection: &Connection,
         api_release: &str,
-        user_agent: &str,
         wire_logging: WireLoggingMode,
     ) -> Self {
         Self {
-            http_client,
-            endpoint: format!("https://{server_address}/sdk"),
-            user_agent: user_agent.to_string(),
+            connection: connection.clone(),
             api_release: api_release.to_string(),
             service_content: None,
             wire_logging,
-            session_ended: AtomicBool::new(false),
+            timeout: None,
         }
+    }
+
+    fn endpoint(&self) -> String {
+        format!("{}{ENDPOINT}", self.connection.__origin())
+    }
+
+    fn request(&self, soap_body: &str) -> Request {
+        Request {
+            method: Method::Post,
+            target: ENDPOINT.to_string(),
+            headers: vec![
+                ("content-type", CONTENT_TYPE.to_string()),
+                ("soapaction", format!("urn:vim25/{}", self.api_release)),
+            ],
+            body: Some(soap_body.as_bytes().to_vec()),
+        }
+    }
+
+    pub(crate) fn logout_request(&self, sm_id: &str) -> Request {
+        let method_xml = build_soap_method_xml("Logout", "SessionManager", sm_id, None);
+        self.request(&super::soap::envelope(&method_xml))
     }
 
     /// Bootstrap the client by fetching ServiceContent via SOAP.
@@ -293,12 +311,12 @@ impl SoapClient {
             let msg = format!(
                 "wire=soap mode={} phase=request mo=ServiceInstance id=ServiceInstance method=RetrieveServiceContent endpoint={} body_bytes={}",
                 mode_l,
-                self.endpoint,
+                self.endpoint(),
                 soap_body.len()
             );
             wire_log::log_soap_line(self.wire_logging, "ServiceInstance", false, &msg);
         }
-        let resp = match self.soap_send_raw(&soap_body).await {
+        let (resp, used) = match self.soap_send_raw(&soap_body).await {
             Ok(r) => r,
             Err(e) => {
                 if self.wire_logging.is_enabled() {
@@ -315,13 +333,13 @@ impl SoapClient {
             }
         };
         let status = resp.status();
-        let body = resp.text().await.map_err(Error::from)?;
+        let body = String::from_utf8_lossy(resp.body());
         if self.wire_logging.is_enabled() {
             let mode_l = wire_log::wire_mode_label(self.wire_logging, "ServiceInstance");
             let mut msg = format!(
                 "wire=soap mode={} phase=response mo=ServiceInstance id=ServiceInstance method=RetrieveServiceContent status={} body_bytes={} duration_ms={}",
                 mode_l,
-                status.as_u16(),
+                status,
                 body.len(),
                 started.elapsed().as_millis()
             );
@@ -335,8 +353,8 @@ impl SoapClient {
                 &msg,
             );
         }
-        if !status.is_success() {
-            let err = soap_error_from_body(&body, status, "bootstrap");
+        if !resp.is_success() {
+            let err = self.soap_failure(&resp, &used);
             if let Error::MethodFault(f) = &err {
                 warn!("SOAP bootstrap fault: typed={:?}", f.type_);
             }
@@ -345,22 +363,25 @@ impl SoapClient {
         let sc: ServiceContent = super::soap::vim_response_internal(&body)
             .map_err(|_| Error::ParseError("Failed to parse ServiceContent".to_string()))?;
         debug!("SOAP ServiceContent obtained from: {}", sc.about.full_name);
-        self.service_content = Some(sc);
+        self.service_content = Some(Arc::new(sc));
         Ok(())
     }
 
     async fn soap_send_raw(
         &self,
         soap_body: &str,
-    ) -> std::result::Result<reqwest::Response, reqwest::Error> {
-        self.http_client
-            .post(&self.endpoint)
-            .header("Content-Type", CONTENT_TYPE)
-            .header("SOAPAction", format!("urn:vim25/{}", self.api_release))
-            .header("User-Agent", &self.user_agent)
-            .body(soap_body.to_owned())
-            .send()
-            .await
+    ) -> std::result::Result<(Response, SessionUse), TransportError> {
+        let request = self.request(soap_body);
+        let limits = limits(self.timeout);
+        self.connection.__send(Api::Vim, request, limits).await
+    }
+
+    fn soap_failure(&self, response: &Response, used: &SessionUse) -> Error {
+        let err = soap_error(response);
+        if err.is_not_authenticated() {
+            self.connection.__reject(used);
+        }
+        err
     }
 
     async fn soap_invoke(
@@ -370,6 +391,19 @@ impl SoapClient {
         mo_id: &str,
         params: Option<&(dyn Serialize + Send + Sync)>,
     ) -> Result<String> {
+        let (body, _) = self
+            .soap_exchange(method_name, mo_type, mo_id, params)
+            .await?;
+        Ok(body)
+    }
+
+    async fn soap_exchange(
+        &self,
+        method_name: &str,
+        mo_type: &str,
+        mo_id: &str,
+        params: Option<&(dyn Serialize + Send + Sync)>,
+    ) -> Result<(String, SessionUse)> {
         let method_xml = build_soap_method_xml(method_name, mo_type, mo_id, params);
         let soap_body = super::soap::envelope(&method_xml);
         let started = Instant::now();
@@ -384,7 +418,7 @@ impl SoapClient {
                 mo_type,
                 mo_id,
                 method_name,
-                self.endpoint,
+                self.endpoint(),
                 soap_body.len(),
                 deny_sep,
                 deny_s
@@ -398,12 +432,10 @@ impl SoapClient {
                 wire_log::bodies_allowed(self.wire_logging, mo_type),
                 &msg,
             );
-        } else if log::log_enabled!(log::Level::Trace)
-            && !wire_log::suppress_legacy_transport_trace(self.wire_logging)
-        {
+        } else if log::log_enabled!(log::Level::Trace) && mo_type != "SessionManager" {
             trace!("SOAP request for {}: {}", method_name, &soap_body);
         }
-        let resp = match self.soap_send_raw(&soap_body).await {
+        let (resp, used) = match self.soap_send_raw(&soap_body).await {
             Ok(r) => r,
             Err(e) => {
                 if self.wire_logging.is_enabled() {
@@ -420,7 +452,7 @@ impl SoapClient {
             }
         };
         let status = resp.status();
-        let body = resp.text().await.map_err(Error::from)?;
+        let body = String::from_utf8_lossy(resp.body());
         if self.wire_logging.is_enabled() {
             let mode_l = wire_log::wire_mode_label(self.wire_logging, mo_type);
             let deny = wire_log::body_logging_note(self.wire_logging, mo_type);
@@ -432,7 +464,7 @@ impl SoapClient {
                 mo_type,
                 mo_id,
                 method_name,
-                status.as_u16(),
+                status,
                 body.len(),
                 started.elapsed().as_millis(),
                 deny_sep,
@@ -447,13 +479,11 @@ impl SoapClient {
                 wire_log::bodies_allowed(self.wire_logging, mo_type),
                 &msg,
             );
-        } else if log::log_enabled!(log::Level::Trace)
-            && !wire_log::suppress_legacy_transport_trace(self.wire_logging)
-        {
+        } else if log::log_enabled!(log::Level::Trace) && mo_type != "SessionManager" {
             trace!("SOAP response {} from {}: {}", status, method_name, &body);
         }
-        if !status.is_success() {
-            let err = soap_error_from_body(&body, status, method_name);
+        if !resp.is_success() {
+            let err = self.soap_failure(&resp, &used);
             match &err {
                 Error::MethodFault(f) => {
                     warn!("SOAP fault from {}: typed={:?}", method_name, f.type_);
@@ -468,7 +498,7 @@ impl SoapClient {
             }
             return Err(err);
         }
-        Ok(body)
+        Ok((body.into_owned(), used))
     }
 
     fn pc_mor(&self) -> Result<&ManagedObjectReference> {
@@ -509,8 +539,8 @@ impl SoapClient {
             spec_set: &[spec],
             options: &options,
         };
-        let body = self
-            .soap_invoke(
+        let (body, used) = self
+            .soap_exchange(
                 "RetrievePropertiesEx",
                 "PropertyCollector",
                 &pc.value,
@@ -526,107 +556,20 @@ impl SoapClient {
             return Ok(None);
         }
         let obj_content = result.objects.into_iter().next().unwrap();
+        // A property that can't be read comes with status 200. The JSON API returns its fault.
+        if let Some(missing) = obj_content.missing_set.into_iter().flatten().next() {
+            let err = Error::MethodFault(Arc::new(missing.fault));
+            if err.is_not_authenticated() {
+                self.connection.__reject(&used);
+            }
+            return Err(err);
+        }
         let prop_set = match obj_content.prop_set {
             Some(ps) if !ps.is_empty() => ps,
             _ => return Ok(None),
         };
         let val = prop_set.into_iter().next().unwrap().val;
         Ok(Some(val))
-    }
-
-    async fn close_session(&self) -> Result<()> {
-        if self
-            .session_ended
-            .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
-            .is_err()
-        {
-            return Ok(());
-        }
-        self.logout_session().await
-    }
-
-    async fn logout_session(&self) -> Result<()> {
-        let Some(ref sc) = self.service_content else {
-            return Ok(());
-        };
-        let Some(ref sm) = sc.session_manager else {
-            debug!("No session manager. Skipping logout.");
-            return Ok(());
-        };
-        let sm_value = sm.value.clone();
-        let method_xml = build_soap_method_xml("Logout", "SessionManager", &sm_value, None);
-        let soap_body = super::soap::envelope(&method_xml);
-        if self.wire_logging.is_enabled() {
-            let mode_l = wire_log::wire_mode_label(self.wire_logging, "SessionManager");
-            let msg = format!(
-                "wire=soap mode={} phase=request kind=logout mo=SessionManager id={} method=Logout endpoint={} body_bytes={} body_logging=denylisted",
-                mode_l,
-                sm_value,
-                self.endpoint,
-                soap_body.len()
-            );
-            wire_log::log_soap_line(self.wire_logging, "SessionManager", false, &msg);
-        }
-        let started = Instant::now();
-        match self
-            .http_client
-            .post(&self.endpoint)
-            .header("Content-Type", CONTENT_TYPE)
-            .header("SOAPAction", SOAP_ACTION)
-            .header("User-Agent", &self.user_agent)
-            .body(soap_body)
-            .send()
-            .await
-        {
-            Ok(resp) => {
-                let status = resp.status();
-                let body = resp.text().await.unwrap_or_default();
-                let dur = started.elapsed();
-                if self.wire_logging.is_enabled() {
-                    let mode_l = wire_log::wire_mode_label(self.wire_logging, "SessionManager");
-                    let http_note = if status.is_success() {
-                        ""
-                    } else {
-                        " error=http_failure"
-                    };
-                    let msg = format!(
-                        "wire=soap mode={} phase=response kind=logout mo=SessionManager id={} method=Logout status={} body_bytes={} duration_ms={} body_logging=denylisted{}",
-                        mode_l,
-                        sm_value,
-                        status.as_u16(),
-                        body.len(),
-                        dur.as_millis(),
-                        http_note
-                    );
-                    wire_log::log_soap_line(self.wire_logging, "SessionManager", false, &msg);
-                }
-                if status.is_success() {
-                    debug!("SOAP session logged out successfully");
-                    Ok(())
-                } else {
-                    warn!("SOAP logout failed (HTTP {})", status);
-                    Err(Error::ParseError(format!(
-                        "Logout HTTP {}",
-                        status.as_u16()
-                    )))
-                }
-            }
-            Err(e) => {
-                if self.wire_logging.is_enabled() {
-                    let mode_l = wire_log::wire_mode_label(self.wire_logging, "SessionManager");
-                    let msg = format!(
-                        "wire=soap mode={} phase=response kind=logout mo=SessionManager id={} method=Logout error=transport duration_ms={} body_logging=denylisted detail={}",
-                        mode_l,
-                        sm_value,
-                        started.elapsed().as_millis(),
-                        e
-                    );
-                    wire_log::log_soap_line(self.wire_logging, "SessionManager", false, &msg);
-                }
-                warn!("SOAP logout request failed: {}", e);
-                Err(Error::from(e))
-            }
-        }
     }
 }
 
@@ -635,6 +578,13 @@ impl VimClient for SoapClient {
         self.service_content
             .as_ref()
             .expect("ServiceContent not initialized")
+    }
+
+    fn with_timeout(&self, timeout: Duration) -> Option<VimClientHandle> {
+        Some(Arc::new(Self {
+            timeout: Some(timeout),
+            ..self.clone()
+        }))
     }
 
     fn transport(&self) -> Transport {
@@ -737,25 +687,7 @@ impl VimClient for SoapClient {
     }
 
     fn close<'a>(&'a self) -> BoxFuture<'a, Result<()>> {
-        Box::pin(async { self.close_session().await })
-    }
-}
-
-impl Drop for SoapClient {
-    fn drop(&mut self) {
-        debug!("Disposing SOAP client.");
-        let should_attempt = self
-            .service_content
-            .as_ref()
-            .and_then(|sc| sc.session_manager.as_ref())
-            .is_some();
-        if let Some(handle) = drop_logout_on_runtime(&self.session_ended, should_attempt) {
-            tokio::task::block_in_place(|| {
-                handle.block_on(async {
-                    let _ = self.logout_session().await;
-                });
-            });
-        }
+        Box::pin(async { Ok(self.connection.close().await?) })
     }
 }
 
@@ -804,45 +736,49 @@ impl<'a> SerMap for FetchPropertyRequestMap<'a> {
     }
 }
 
-#[cfg(all(test, feature = "xml"))]
+#[cfg(all(test, feature = "reqwest"))]
 pub(crate) fn soap_test_client_with_service_content() -> SoapClient {
-    use crate::core::client::{test_dead_port_http_client, test_minimal_service_content_for_tests};
-    use crate::core::client::{WireLoggingMode, API_RELEASE, TEST_WIRE_DEAD_ADDR};
-    let mut c = SoapClient::new(
-        test_dead_port_http_client(),
-        TEST_WIRE_DEAD_ADDR,
-        API_RELEASE,
-        "wire-soap-transport-test",
-        WireLoggingMode::Summary,
-    );
-    c.service_content = Some(test_minimal_service_content_for_tests());
+    use crate::core::client::{
+        test_connection, test_minimal_service_content_for_tests, API_RELEASE, TEST_WIRE_DEAD_ADDR,
+    };
+    let conn = test_connection(TEST_WIRE_DEAD_ADDR, None);
+    let mut c = SoapClient::new(&conn, API_RELEASE, WireLoggingMode::Summary);
+    c.service_content = Some(Arc::new(test_minimal_service_content_for_tests()));
     c
 }
 
-/// SOAP client with `service_content` + `sessionManager` and a caller-supplied endpoint (for logout `Drop` tests).
-#[cfg(all(test, feature = "xml"))]
-pub(crate) fn soap_test_client_for_logout_drop(
-    http_client: reqwest::Client,
-    endpoint: String,
-) -> SoapClient {
-    use crate::core::client::WireLoggingMode;
-    SoapClient {
-        http_client,
-        endpoint,
-        user_agent: "soap-logout-wire-test".to_string(),
-        api_release: crate::core::client::API_RELEASE.to_string(),
-        service_content: Some(
-            crate::core::client::test_service_content_with_session_manager_for_tests(),
-        ),
-        wire_logging: WireLoggingMode::Summary,
-        session_ended: std::sync::atomic::AtomicBool::new(false),
-    }
+/// SOAP client that is logged in as far as the connection knows, for logout tests.
+#[cfg(all(test, feature = "reqwest"))]
+pub(crate) fn soap_test_client_for_logout_drop(origin: &str) -> SoapClient {
+    use crate::core::client::{
+        test_connection, test_service_content_with_session_manager_for_tests, API_RELEASE,
+    };
+    let conn = test_connection(origin, Some("soap-session"));
+    let wire = WireLoggingMode::Summary;
+    let mut c = SoapClient::new(&conn, API_RELEASE, wire);
+    c.service_content = Some(Arc::new(
+        test_service_content_with_session_manager_for_tests(),
+    ));
+    let observer = wire_log::logout_observer(
+        wire,
+        wire_log::TARGET_SOAP,
+        "sm-wire-test",
+        format!("endpoint={}", c.endpoint()),
+    );
+    conn.__set_logout(Api::Vim, c.logout_request("sm-wire-test"), observer);
+    c
 }
 
-#[cfg(all(test, feature = "xml"))]
+#[cfg(test)]
 mod fault_extraction_tests {
     use super::{extract_soap_fault, extract_soap_method_fault};
     use crate::types::struct_enum::StructType;
+
+    fn soap_error(status: u16, body: &str) -> crate::core::client::Error {
+        let limits = vc_core::Limits::default();
+        let body = body.as_bytes().to_vec();
+        super::soap_error(&vc_core::Response::from_parts(status, vec![], body, limits))
+    }
 
     /// Real `vcsim` payload for an interrupted `WaitForUpdatesEx`: empty
     /// `faultstring`, typed `RequestCanceled` in `<detail>`.
@@ -850,10 +786,17 @@ mod fault_extraction_tests {
 <soapenv:Envelope xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><soapenv:Body><soapenv:Fault><faultcode>ServerFaultCode</faultcode><faultstring></faultstring><detail><RequestCanceledFault xmlns="urn:vim25" xsi:type="RequestCanceled"></RequestCanceledFault></detail></soapenv:Fault></soapenv:Body></soapenv:Envelope>"#;
 
     #[test]
+    fn object_ids_are_escaped() {
+        let xml = super::build_soap_method_xml("Refresh", "Datastore", "nas:/a&b<c", None);
+        assert!(xml.contains(r#"<_this type="Datastore">nas:/a&amp;b&lt;c</_this>"#));
+    }
+
+    #[test]
     fn extracts_request_canceled_from_vcsim_fault() {
         let fault = extract_soap_method_fault(VCSIM_REQUEST_CANCELED)
             .expect("detail/RequestCanceled must parse as MethodFault");
         assert_eq!(fault.type_, Some(StructType::RequestCanceled));
+        assert!(!fault.extra_fields_.contains_key("faultstring"));
     }
 
     #[test]
@@ -901,6 +844,10 @@ mod fault_extraction_tests {
 <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><soapenv:Body><soapenv:Fault><faultcode>ServerFaultCode</faultcode><faultstring>missing</faultstring><detail><VAppPropertyFaultFault xmlns="urn:vim25" xsi:type="VAppPropertyFault"><id>config.product.version</id><category>string</category><label>Product Version</label><type>string</type><value>1.0.0</value></VAppPropertyFaultFault></detail></soapenv:Fault></soapenv:Body></soapenv:Envelope>"#;
         let fault = extract_soap_method_fault(body).expect("typed VAppPropertyFault must parse");
         assert_eq!(fault.type_, Some(StructType::VAppPropertyFault));
+        match fault.extra_fields_.get("faultstring") {
+            Some(miniserde::json::Value::String(text)) => assert_eq!(text, "missing"),
+            other => panic!("{other:?}"),
+        }
     }
 
     /// Faultstring-only body (no typed `<detail>`): SOAP envelope-level
@@ -910,12 +857,11 @@ mod fault_extraction_tests {
     /// strictly scoped to the typed VIM hierarchy.
     #[test]
     fn soap_error_faultstring_only_maps_to_soap_envelope_fault() {
-        use super::soap_error_from_body;
         use crate::core::client::{is_request_canceled_error, Error};
 
         let body = r#"<?xml version="1.0" encoding="UTF-8"?>
 <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"><soapenv:Body><soapenv:Fault><faultcode>ServerFaultCode</faultcode><faultstring>invalid argument</faultstring></soapenv:Fault></soapenv:Body></soapenv:Envelope>"#;
-        let err = soap_error_from_body(body, reqwest::StatusCode::INTERNAL_SERVER_ERROR, "test");
+        let err = soap_error(500, body);
         match &err {
             Error::ParseError(s) => assert_eq!(s, "invalid argument"),
             other => panic!("expected SoapFault, got {:?}", other),
@@ -926,31 +872,23 @@ mod fault_extraction_tests {
         );
     }
 
-    /// Body with neither `<faultstring>` nor `<detail>` → `ParseError`.
-    /// That's the one path where we genuinely cannot characterise the
-    /// failure as a method fault.
+    /// Body with neither `<faultstring>` nor `<detail>` → `Http`, with the status.
     #[test]
-    fn soap_error_unrecognised_body_maps_to_parse_error() {
-        use super::soap_error_from_body;
+    fn soap_error_unrecognised_body_maps_to_http() {
         use crate::core::client::Error;
 
         let body = "<html><body>Bad Gateway</body></html>";
-        let err = soap_error_from_body(body, reqwest::StatusCode::BAD_GATEWAY, "test");
-        assert!(matches!(err, Error::ParseError(_)));
+        let err = soap_error(502, body);
+        assert!(matches!(err, Error::Http(e) if e.status() == 502));
     }
 
     /// Typed fault still yields `MethodFault` with preserved discriminator —
     /// makes `is_request_canceled_error` work through the unified entry.
     #[test]
     fn soap_error_typed_detail_preserves_type() {
-        use super::soap_error_from_body;
         use crate::core::client::{is_request_canceled_error, Error};
 
-        let err = soap_error_from_body(
-            VCSIM_REQUEST_CANCELED,
-            reqwest::StatusCode::INTERNAL_SERVER_ERROR,
-            "WaitForUpdatesEx",
-        );
+        let err = soap_error(500, VCSIM_REQUEST_CANCELED);
         match &err {
             Error::MethodFault(f) => {
                 assert_eq!(f.type_, Some(StructType::RequestCanceled));

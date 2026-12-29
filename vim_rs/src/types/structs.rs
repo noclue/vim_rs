@@ -28987,13 +28987,13 @@ pub struct PbmServerObjectRef {
     /// on the <code>objectType</code>.
     ///   
     ///   
-    /// <table border="1"cellpadding="5">
+    /// <table border="1" cellpadding="5">
     /// <tr><td>**PbmObjectType**</td><td>**key value**</td></tr>
     /// <tr><td>virtualMachine</td><td>_virtual-machine-MOR_</td></tr>
     /// <tr><td>virtualDiskId</td>
     /// <td>_virtual-disk-MOR_:_VirtualDisk.key_</td></tr>
     /// <tr><td>datastore</td><td>_datastore-MOR_</td></tr>
-    /// <tr><td colspan="2"align="right">MOR = ManagedObjectReference</td></tr>
+    /// <tr><td colspan="2" align="right">MOR = ManagedObjectReference</td></tr>
     /// </table>
     pub key: String,
     /// vCenter Server UUID; the <code>ServiceContent.about.instanceUuid</code>
@@ -36002,7 +36002,7 @@ pub struct PbmCapabilityProfile {
     /// These names shouldn't be used as a K8s `StorageClass`'s name associated with any other
     /// profiles.
     /// Note that, it doesn't indicate that `StorageClass` with following names actually exists,
-    /// i.e. it's not a profile-K8s `StorageClass` association data. These are used to keep
+    /// i.e. it's not a profile->K8s `StorageClass` association data. These are used to keep
     /// track of all the reserved K8s compliant names which can't be used for any other profile and
     /// used to avoid any K8s compliant name collision when a profile is being created.
     /// It can include the following:
@@ -76632,7 +76632,7 @@ impl FieldsBuilder for HealthUpdateInfoFields<'static> {
 ///   
 /// For ESX systems, a single instance of this data object exists. It cannot
 /// be modified. It has these properties:
-/// <table border="1"width="100%">
+/// <table border="1" width="100%">
 /// <tr>
 /// <th>key</th>
 /// <th>samplingPeriod</th>
@@ -76678,7 +76678,7 @@ impl FieldsBuilder for HealthUpdateInfoFields<'static> {
 ///    
 /// Default properties for the four built-in historical intervals
 /// include:
-/// <table border="1"width="100%">
+/// <table border="1" width="100%">
 /// <tr>
 /// <th>key</th>
 /// <th>samplingPeriod</th>
@@ -78367,6 +78367,9 @@ pub struct HttpNfcLeaseManifestEntry {
     /// Key used to match this entry with the corresponding *HttpNfcLeaseDeviceUrl*
     /// entry in *HttpNfcLease.info*.
     pub key: String,
+    /// Deprecated as of VCF 9.2, use *HttpNfcLeaseManifestEntry.checksum* and *HttpNfcLeaseManifestEntry.checksumType*,
+    /// which should have a supported *HttpNfcLeaseManifestEntryChecksumType_enum* value, instead.
+    /// 
     /// SHA-1 checksum of the data stream sent from the server.
     /// 
     /// This can be used
@@ -80168,7 +80171,7 @@ impl FieldsBuilder for StringPolicyFields<'static> {
 /// This class defines Network Filter configuration.
 /// 
 /// ** Supported Qualifier and Actions **
-/// <table border="1"width="100%">
+/// <table border="1" width="100%">
 /// <tr>
 /// <th>Network Filter Config</th>
 /// <th>Supported classes</th>
@@ -80633,7 +80636,7 @@ impl FieldsBuilder for DvsFilterConfigSpecFields<'static> {
 /// This class defines Traffic Filter configuration.
 /// 
 /// ** Supported Qualifier and Actions **
-/// <table border="1"width="100%">
+/// <table border="1" width="100%">
 /// <tr>
 /// <th>Traffic Filter Config</th>
 /// <th>Supported classes</th>
@@ -86670,7 +86673,7 @@ pub struct LicenseServerSource {
     /// server is listening on. A trailing colon ':' without a port number
     /// is a valid expression.
     /// Host can either be an IPv4 address in dotted quad
-    /// format or a resolvable DNS name &leq;254 characters. See RFC 3696.
+    /// format or a resolvable DNS name up to 254 characters. See RFC 3696.
     pub license_server: String,
 }
 impl std::fmt::Debug for LicenseServerSource {
@@ -90711,7 +90714,7 @@ pub struct OvfImportParams {
     /// directly from source. This flag only applies to vCenter as ESXi
     /// can only pull directly if *OvfManager.DeployVm_Task* is invoked
     /// on ESX itself.
-    /// See (@link vim.HttpNfcLease#pullFromUrls) for more on Pull mode.
+    /// See *HttpNfcLease.HttpNfcLeasePullFromUrls_Task* for more on Pull mode.
     /// The default/Default: false
     pub push_mode: Option<bool>,
     /// Require that the OVF package has a signed certificate and manifest
@@ -129048,11 +129051,11 @@ pub struct ClusterDasAdvancedRuntimeInfoVmcpCapabilityInfo {
     // Fields of ClusterDasAdvancedRuntimeInfoVmcpCapabilityInfo
     /// If all hosts in the cluster support the reaction of VM Component Protection
     /// to storage All Paths Down timeout
-    /// (@link vim.host.MountInfo.InaccessibleReason#AllPathsDown\_Timeout}
+    /// *AllPathsDown_Timeout*
     pub storage_apd_supported: bool,
     /// If all hosts in the cluster support the reaction of VM Component Protection
     /// to storage Permanent Device Loss
-    /// (@link vim.host.MountInfo.InaccessibleReason#PermanentDeviceLoss}
+    /// *PermanentDeviceLoss*
     pub storage_pdl_supported: bool,
 }
 impl std::fmt::Debug for ClusterDasAdvancedRuntimeInfoVmcpCapabilityInfo {
@@ -131169,7 +131172,7 @@ pub struct ClusterDpmConfigInfo {
     /// specified rating.
     /// 
     /// Ratings vary from 1 to 5. This setting applies
-    /// to both manual and automated (@link DpmBehavior) DPM clusters.
+    /// to both manual and automated *DpmBehavior_enum* DPM clusters.
     pub host_power_action_rate: Option<i32>,
     /// Deprecated as of vSphere API 4.1, use
     /// *ClusterDrsConfigInfo.option*.
@@ -140752,7 +140755,7 @@ pub struct ClusterVmComponentProtectionSettings {
     /// *clusterDefault* for per-VM setting.
     /// 
     /// When an APD condition happens and the host begins timing out I/Os
-    /// (@link vim.host.MountInfo.InaccessibleReason#AllPathsDown\_Timeout}, VM Component
+    /// *AllPathsDown_Timeout*, VM Component
     /// Protection service will react based on the specific value of this property:
     /// - ***disabled***, no reaction, i.e., no
     ///   VM failover and no event reporting for the failures.
@@ -147983,9 +147986,9 @@ pub struct VsanClusterNetworkHealthResult {
     /// True if the ping test for network latency using small-sized packets is successful
     /// between all connected hosts.  
     /// The network latency test fails when:
-    /// - The ping latency between any two data hosts 5ms or
-    /// - The ping latency between a data site and a witness(non-ROBO) 200ms or
-    /// - The ping latency between a data site and a witness(ROBO) 500ms
+    /// - The ping latency between any two data hosts > 5ms or
+    /// - The ping latency between a data site and a witness(non-ROBO) > 200ms or
+    /// - The ping latency between a data site and a witness(ROBO) > 500ms
     pub host_latency_check_success: Option<bool>,
     /// True if the vSAN cluster has potential multicast issue if any one
     /// of the checks fails including if there is vSAN partition, any ping
@@ -161177,7 +161180,7 @@ pub struct VsanPerfMasterInformation {
     pub stats_directory_percent_free: Option<i64>,
     /// Verbose mode By default, performance service run with verbose mode disabled.
     /// 
-    /// It only collects the statistics in the 'alway collect' categories. Users can
+    /// It only collects the statistics in the 'always collect' categories. Users can
     /// configure performance via API or vSphere Web Client to enable/disable
     /// verbose mode.
     /// In verbose mode, performance service collects extra stats for support cases.
@@ -169124,6 +169127,17 @@ pub struct CnsQueryFilter {
     /// This will be one of the health status exposed by SPBM.
     /// See *PbmEntityHealthStatus.healthStatus*.
     pub health_status: Option<String>,
+    /// Relocation status of the volume.
+    /// 
+    ///   
+    /// See *CnsVolumeRelocationStatus_enum* for supported values.
+    pub relocation_status: Option<String>,
+    /// Attachment status of the volume, indicating whether it is currently
+    /// attached to a VM.
+    /// 
+    ///   
+    /// See *CnsVolumeAttachmentStatus_enum* for supported values.
+    pub attachment_status: Option<String>,
 }
 impl std::fmt::Debug for CnsQueryFilter {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -169199,6 +169213,14 @@ impl<'a> miniserde::ser::Map for CnsQueryFilterSerializer<'a> {
                     let Some(ref val) = self.data.health_status else { continue; };
                     return Some((Cow::Borrowed("healthStatus"), val as &dyn miniserde::Serialize));
                 }
+                11 => {
+                    let Some(ref val) = self.data.relocation_status else { continue; };
+                    return Some((Cow::Borrowed("relocationStatus"), val as &dyn miniserde::Serialize));
+                }
+                12 => {
+                    let Some(ref val) = self.data.attachment_status else { continue; };
+                    return Some((Cow::Borrowed("attachmentStatus"), val as &dyn miniserde::Serialize));
+                }
                 _ => return None,
             }
         }
@@ -169228,6 +169250,8 @@ pub struct CnsQueryFilterFields<'a> {
     f7: Option<String>, // datastore_accessibility_status
     f8: Option<super::structs::CnsCursor>, // cursor
     f9: Option<String>, // health_status
+    f10: Option<String>, // relocation_status
+    f11: Option<String>, // attachment_status
     __out: Option<&'a mut Option<CnsQueryFilter>>,
 }
 
@@ -169244,6 +169268,8 @@ impl CnsQueryFilterFields<'_> {
             f7: None,
             f8: None,
             f9: None,
+            f10: None,
+            f11: None,
             __out: None,
         }
     }
@@ -169262,6 +169288,8 @@ impl<'a> CnsQueryFilterFields<'a> {
             f7: None,
             f8: None,
             f9: None,
+            f10: None,
+            f11: None,
             __out: Some(out),
         }
     }
@@ -169277,6 +169305,8 @@ impl<'a> CnsQueryFilterFields<'a> {
         let datastore_accessibility_status = self.f7.take();
         let cursor = self.f8.take();
         let health_status = self.f9.take();
+        let relocation_status = self.f10.take();
+        let attachment_status = self.f11.take();
         Ok(CnsQueryFilter {
             volume_ids: volume_ids,
             names: names,
@@ -169288,6 +169318,8 @@ impl<'a> CnsQueryFilterFields<'a> {
             datastore_accessibility_status: datastore_accessibility_status,
             cursor: cursor,
             health_status: health_status,
+            relocation_status: relocation_status,
+            attachment_status: attachment_status,
         })
     }
 }
@@ -169306,6 +169338,8 @@ impl miniserde::de::Map for CnsQueryFilterFields<'_> {
             "datastoreAccessibilityStatus" => Ok(miniserde::Deserialize::begin(&mut self.f7)),
             "cursor" => Ok(miniserde::Deserialize::begin(&mut self.f8)),
             "healthStatus" => Ok(miniserde::Deserialize::begin(&mut self.f9)),
+            "relocationStatus" => Ok(miniserde::Deserialize::begin(&mut self.f10)),
+            "attachmentStatus" => Ok(miniserde::Deserialize::begin(&mut self.f11)),
             _ => Ok(<dyn miniserde::de::Visitor>::ignore()),
         }
     }
@@ -169431,18 +169465,26 @@ impl<'a> miniserde::ser::Map for CnsKubernetesQueryFilterSerializer<'a> {
                     return Some((Cow::Borrowed("healthStatus"), val as &dyn miniserde::Serialize));
                 }
                 11 => {
+                    let Some(ref val) = self.data.cns_query_filter_.relocation_status else { continue; };
+                    return Some((Cow::Borrowed("relocationStatus"), val as &dyn miniserde::Serialize));
+                }
+                12 => {
+                    let Some(ref val) = self.data.cns_query_filter_.attachment_status else { continue; };
+                    return Some((Cow::Borrowed("attachmentStatus"), val as &dyn miniserde::Serialize));
+                }
+                13 => {
                     let Some(ref val) = self.data.namespaces else { continue; };
                     return Some((Cow::Borrowed("namespaces"), val as &dyn miniserde::Serialize));
                 }
-                12 => {
+                14 => {
                     let Some(ref val) = self.data.pod_names else { continue; };
                     return Some((Cow::Borrowed("podNames"), val as &dyn miniserde::Serialize));
                 }
-                13 => {
+                15 => {
                     let Some(ref val) = self.data.pvc_names else { continue; };
                     return Some((Cow::Borrowed("pvcNames"), val as &dyn miniserde::Serialize));
                 }
-                14 => {
+                16 => {
                     let Some(ref val) = self.data.pv_names else { continue; };
                     return Some((Cow::Borrowed("pvNames"), val as &dyn miniserde::Serialize));
                 }
@@ -169475,10 +169517,12 @@ pub struct CnsKubernetesQueryFilterFields<'a> {
     f7: Option<String>, // datastore_accessibility_status
     f8: Option<super::structs::CnsCursor>, // cursor
     f9: Option<String>, // health_status
-    f10: Option<Vec<String>>, // namespaces
-    f11: Option<Vec<String>>, // pod_names
-    f12: Option<Vec<String>>, // pvc_names
-    f13: Option<Vec<String>>, // pv_names
+    f10: Option<String>, // relocation_status
+    f11: Option<String>, // attachment_status
+    f12: Option<Vec<String>>, // namespaces
+    f13: Option<Vec<String>>, // pod_names
+    f14: Option<Vec<String>>, // pvc_names
+    f15: Option<Vec<String>>, // pv_names
     __out: Option<&'a mut Option<CnsKubernetesQueryFilter>>,
 }
 
@@ -169499,6 +169543,8 @@ impl CnsKubernetesQueryFilterFields<'_> {
             f11: None,
             f12: None,
             f13: None,
+            f14: None,
+            f15: None,
             __out: None,
         }
     }
@@ -169521,6 +169567,8 @@ impl<'a> CnsKubernetesQueryFilterFields<'a> {
             f11: None,
             f12: None,
             f13: None,
+            f14: None,
+            f15: None,
             __out: Some(out),
         }
     }
@@ -169536,10 +169584,12 @@ impl<'a> CnsKubernetesQueryFilterFields<'a> {
         let datastore_accessibility_status = self.f7.take();
         let cursor = self.f8.take();
         let health_status = self.f9.take();
-        let namespaces = self.f10.take();
-        let pod_names = self.f11.take();
-        let pvc_names = self.f12.take();
-        let pv_names = self.f13.take();
+        let relocation_status = self.f10.take();
+        let attachment_status = self.f11.take();
+        let namespaces = self.f12.take();
+        let pod_names = self.f13.take();
+        let pvc_names = self.f14.take();
+        let pv_names = self.f15.take();
         let cns_query_filter_temp = CnsQueryFilter {
             volume_ids: volume_ids,
             names: names,
@@ -169551,6 +169601,8 @@ impl<'a> CnsKubernetesQueryFilterFields<'a> {
             datastore_accessibility_status: datastore_accessibility_status,
             cursor: cursor,
             health_status: health_status,
+            relocation_status: relocation_status,
+            attachment_status: attachment_status,
         };
 
         Ok(CnsKubernetesQueryFilter {
@@ -169577,10 +169629,12 @@ impl miniserde::de::Map for CnsKubernetesQueryFilterFields<'_> {
             "datastoreAccessibilityStatus" => Ok(miniserde::Deserialize::begin(&mut self.f7)),
             "cursor" => Ok(miniserde::Deserialize::begin(&mut self.f8)),
             "healthStatus" => Ok(miniserde::Deserialize::begin(&mut self.f9)),
-            "namespaces" => Ok(miniserde::Deserialize::begin(&mut self.f10)),
-            "podNames" => Ok(miniserde::Deserialize::begin(&mut self.f11)),
-            "pvcNames" => Ok(miniserde::Deserialize::begin(&mut self.f12)),
-            "pvNames" => Ok(miniserde::Deserialize::begin(&mut self.f13)),
+            "relocationStatus" => Ok(miniserde::Deserialize::begin(&mut self.f10)),
+            "attachmentStatus" => Ok(miniserde::Deserialize::begin(&mut self.f11)),
+            "namespaces" => Ok(miniserde::Deserialize::begin(&mut self.f12)),
+            "podNames" => Ok(miniserde::Deserialize::begin(&mut self.f13)),
+            "pvcNames" => Ok(miniserde::Deserialize::begin(&mut self.f14)),
+            "pvNames" => Ok(miniserde::Deserialize::begin(&mut self.f15)),
             _ => Ok(<dyn miniserde::de::Visitor>::ignore()),
         }
     }
@@ -170604,6 +170658,17 @@ pub struct CnsVolume {
     /// This will be one of the health status exposed by SPBM.
     /// See *PbmEntityHealthStatus.healthStatus*.
     pub health_status: Option<String>,
+    /// Relocation status of the volume.
+    /// 
+    ///   
+    /// See *CnsVolumeRelocationStatus_enum* for supported values.
+    pub relocation_status: Option<String>,
+    /// Attachment status of the volume, indicating whether it is currently
+    /// attached to a VM.
+    /// 
+    ///   
+    /// See *CnsVolumeAttachmentStatus_enum* for supported values.
+    pub attachment_status: Option<String>,
 }
 impl std::fmt::Debug for CnsVolume {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -170676,6 +170741,14 @@ impl<'a> miniserde::ser::Map for CnsVolumeSerializer<'a> {
                     let Some(ref val) = self.data.health_status else { continue; };
                     return Some((Cow::Borrowed("healthStatus"), val as &dyn miniserde::Serialize));
                 }
+                11 => {
+                    let Some(ref val) = self.data.relocation_status else { continue; };
+                    return Some((Cow::Borrowed("relocationStatus"), val as &dyn miniserde::Serialize));
+                }
+                12 => {
+                    let Some(ref val) = self.data.attachment_status else { continue; };
+                    return Some((Cow::Borrowed("attachmentStatus"), val as &dyn miniserde::Serialize));
+                }
                 _ => return None,
             }
         }
@@ -170705,6 +170778,8 @@ pub struct CnsVolumeFields<'a> {
     f7: Option<String>, // compliance_status
     f8: Option<String>, // datastore_accessibility_status
     f9: Option<String>, // health_status
+    f10: Option<String>, // relocation_status
+    f11: Option<String>, // attachment_status
     __out: Option<&'a mut Option<CnsVolume>>,
 }
 
@@ -170721,6 +170796,8 @@ impl CnsVolumeFields<'_> {
             f7: None,
             f8: None,
             f9: None,
+            f10: None,
+            f11: None,
             __out: None,
         }
     }
@@ -170739,6 +170816,8 @@ impl<'a> CnsVolumeFields<'a> {
             f7: None,
             f8: None,
             f9: None,
+            f10: None,
+            f11: None,
             __out: Some(out),
         }
     }
@@ -170758,6 +170837,8 @@ impl<'a> CnsVolumeFields<'a> {
         let compliance_status = self.f7.take();
         let datastore_accessibility_status = self.f8.take();
         let health_status = self.f9.take();
+        let relocation_status = self.f10.take();
+        let attachment_status = self.f11.take();
         Ok(CnsVolume {
             volume_id: volume_id,
             datastore_url: datastore_url,
@@ -170769,6 +170850,8 @@ impl<'a> CnsVolumeFields<'a> {
             compliance_status: compliance_status,
             datastore_accessibility_status: datastore_accessibility_status,
             health_status: health_status,
+            relocation_status: relocation_status,
+            attachment_status: attachment_status,
         })
     }
 }
@@ -170787,6 +170870,8 @@ impl miniserde::de::Map for CnsVolumeFields<'_> {
             "complianceStatus" => Ok(miniserde::Deserialize::begin(&mut self.f7)),
             "datastoreAccessibilityStatus" => Ok(miniserde::Deserialize::begin(&mut self.f8)),
             "healthStatus" => Ok(miniserde::Deserialize::begin(&mut self.f9)),
+            "relocationStatus" => Ok(miniserde::Deserialize::begin(&mut self.f10)),
+            "attachmentStatus" => Ok(miniserde::Deserialize::begin(&mut self.f11)),
             _ => Ok(<dyn miniserde::de::Visitor>::ignore()),
         }
     }
@@ -171749,12 +171834,12 @@ impl FieldsBuilder for CnsVolumeExtendSpecFields<'static> {
 ///
 /// ### How to access
 /// - `CnsVolumeManager::cns_delete_volume(volume_ids)`
+/// - `CnsVolumeManager::cns_delete_all_snapshots(volume_id)`
 /// - `CnsVolumeManager::cns_attach_volume(attach_specs).volume_id`
 /// - `CnsVolumeManager::cns_configure_volume_ac_ls(acl_config_specs).volume_id`
 /// - `CnsVolumeManager::cns_create_volume(create_specs).volume_id?`
-/// - `CnsVolumeManager::cns_create_snapshots(snapshot_specs).volume_id`
 /// 
-/// *(5 of 19 paths)*
+/// *(5 of 20 paths)*
 pub struct CnsVolumeId {
     // Fields of CnsVolumeId
     /// Unique identifier of the volume.
@@ -172941,6 +173026,177 @@ impl miniserde::de::Map for CnsVolumeCreateResultFields<'_> {
 }
 
 impl FieldsBuilder for CnsVolumeCreateResultFields<'static> {
+    fn build_boxed(&mut self) -> miniserde::Result<Box<dyn super::vim_object_trait::VimObjectTrait>> {
+        Ok(Box::new(self.build()?))
+    }
+}
+
+/// Data object for returning result of relocate operation.
+/// 
+/// This structure may be used only with operations rendered under `/vsan`.
+pub struct CnsVolumeRelocateResult {
+    // Parent field
+    pub cns_volume_operation_result_: super::structs::CnsVolumeOperationResult,
+    // Fields of CnsVolumeRelocateResult
+    /// Storage policy associated with the volume after relocation.
+    /// 
+    ///   
+    /// ProfileSpec size is limited to 1. See *VirtualMachineProfileSpec* and its child-classes.
+    /// ProfileSpec is a generic vSphere SPBM construct that allows multiple
+    /// solution-specific profiles to be attached to a single entity; CNS only
+    /// integrates with the storage policy solution, so only one element is
+    /// ever meaningful here.
+    ///   
+    /// This is set only if the volume's storage policy changed as a result of
+    /// the relocation, for example when *CnsVolumeRelocateSpec.profile*
+    /// was unset and the destination datastore's default policy was applied
+    /// instead of the volume's current policy.
+    /// This field will be set only in case of a successful relocate operation.
+    /// When fault field is set, this value will not be set and should be ignored.
+    pub profile: Option<Vec<Box<dyn super::traits::VirtualMachineProfileSpecTrait>>>,
+}
+impl std::ops::Deref for CnsVolumeRelocateResult {
+    type Target = super::structs::CnsVolumeOperationResult;
+
+    fn deref(&self) -> &Self::Target {
+        &self.cns_volume_operation_result_
+    }
+}
+
+impl std::ops::DerefMut for CnsVolumeRelocateResult {
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        &mut self.cns_volume_operation_result_
+    }
+}
+
+impl std::fmt::Debug for CnsVolumeRelocateResult {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let json = miniserde::json::to_string(self);
+        crate::types::mini_helpers::write_pretty_json(f, &json)
+    }
+}
+
+impl miniserde::Serialize for CnsVolumeRelocateResult {
+    fn begin(&self) -> Fragment<'_> {
+        Fragment::Map(Box::new(CnsVolumeRelocateResultSerializer::new(self)))
+    }
+}
+
+struct CnsVolumeRelocateResultSerializer<'a> {
+    data: &'a CnsVolumeRelocateResult,
+    seq: usize,
+}
+
+impl<'a> CnsVolumeRelocateResultSerializer<'a> {
+    fn new(data: &'a CnsVolumeRelocateResult) -> Self {
+        Self {
+            data,
+            seq: 0,
+        }
+    }
+}
+
+impl<'a> miniserde::ser::Map for CnsVolumeRelocateResultSerializer<'a> {
+    fn next(&mut self) -> Option<(Cow<'_, str>, &dyn miniserde::Serialize)> {
+        loop {
+            let seq = self.seq;
+            self.seq += 1;
+            match seq {
+                0 => return Some((Cow::Borrowed("_typeName"), &"CnsVolumeRelocateResult")),
+                1 => {
+                    let Some(ref val) = self.data.cns_volume_operation_result_.volume_id else { continue; };
+                    return Some((Cow::Borrowed("volumeId"), val as &dyn miniserde::Serialize));
+                }
+                2 => {
+                    let Some(ref val) = self.data.cns_volume_operation_result_.fault else { continue; };
+                    return Some((Cow::Borrowed("fault"), val as &dyn miniserde::Serialize));
+                }
+                3 => {
+                    let Some(ref val) = self.data.profile else { continue; };
+                    return Some((Cow::Borrowed("profile"), val as &dyn miniserde::Serialize));
+                }
+                _ => return None,
+            }
+        }
+    }
+}
+
+impl miniserde::Deserialize for CnsVolumeRelocateResult {
+    fn begin(out: &mut Option<Self>) -> &mut dyn miniserde::de::Visitor {
+        Place::new(out)
+    }
+}
+
+impl miniserde::de::Visitor for Place<CnsVolumeRelocateResult> {
+    fn map(&mut self) -> miniserde::Result<Box<dyn miniserde::de::Map + '_>> {
+        Ok(Box::new(CnsVolumeRelocateResultFields::with_output(&mut self.out)))
+    }
+}
+
+pub struct CnsVolumeRelocateResultFields<'a> {
+    f0: Option<super::structs::CnsVolumeId>, // volume_id
+    f1: Option<super::structs::MethodFault>, // fault
+    f2: Option<Vec<Box<dyn super::traits::VirtualMachineProfileSpecTrait>>>, // profile
+    __out: Option<&'a mut Option<CnsVolumeRelocateResult>>,
+}
+
+impl CnsVolumeRelocateResultFields<'_> {
+    pub fn new() -> CnsVolumeRelocateResultFields<'static> {
+        CnsVolumeRelocateResultFields {
+            f0: None,
+            f1: None,
+            f2: None,
+            __out: None,
+        }
+    }
+}
+
+impl<'a> CnsVolumeRelocateResultFields<'a> {
+    fn with_output(out: &'a mut Option<CnsVolumeRelocateResult>) -> Self {
+        CnsVolumeRelocateResultFields {
+            f0: None,
+            f1: None,
+            f2: None,
+            __out: Some(out),
+        }
+    }
+
+    fn build(&mut self) -> miniserde::Result<CnsVolumeRelocateResult> {
+        let volume_id = self.f0.take();
+        let fault = self.f1.take();
+        let profile = self.f2.take();
+        let cns_volume_operation_result_temp = CnsVolumeOperationResult {
+            volume_id: volume_id,
+            fault: fault,
+        };
+
+        Ok(CnsVolumeRelocateResult {
+            profile: profile,
+            cns_volume_operation_result_: cns_volume_operation_result_temp,
+        })
+    }
+}
+
+impl miniserde::de::Map for CnsVolumeRelocateResultFields<'_> {
+    fn key(&mut self, key: &str) -> miniserde::Result<&mut dyn miniserde::de::Visitor> {
+        match key {
+            "_typeName" => Ok(<dyn miniserde::de::Visitor>::ignore()),
+            "volumeId" => Ok(miniserde::Deserialize::begin(&mut self.f0)),
+            "fault" => Ok(miniserde::Deserialize::begin(&mut self.f1)),
+            "profile" => Ok(miniserde::Deserialize::begin(&mut self.f2)),
+            _ => Ok(<dyn miniserde::de::Visitor>::ignore()),
+        }
+    }
+    fn finish(&mut self) -> miniserde::Result<()> {
+        let result = self.build()?;
+        if let Some(out) = self.__out.take() {
+            *out = Some(result);
+        }
+        Ok(())
+    }
+}
+
+impl FieldsBuilder for CnsVolumeRelocateResultFields<'static> {
     fn build_boxed(&mut self) -> miniserde::Result<Box<dyn super::vim_object_trait::VimObjectTrait>> {
         Ok(Box::new(self.build()?))
     }
@@ -207161,7 +207417,7 @@ pub struct HostCapability {
     /// ***Since:*** vSphere API Release 7.0.2.0
     pub suspend_to_memory_supported: Option<bool>,
     /// Indicates whether this host uses vmFeatures for compatibility checking
-    /// of old (&leq;8) virtual hardware version VMs.
+    /// of old (8 or lower) virtual hardware version VMs.
     pub use_feature_reqs_for_old_h_wv: Option<bool>,
     /// Indicates whether this host supports marking specified LUN as
     /// perennially reserved.
@@ -257297,6 +257553,21 @@ pub struct HostPatchManagerPatchManagerOperationSpec {
     /// trusted channel.
     pub password: Option<String>,
     /// Possible command line options when calling esxupdate.
+    /// 
+    /// Only the following options are accepted (tokens separated by ", "):
+    /// \--timeout=N or --timeout N
+    /// Timeout in seconds to wait for a remote download to complete.
+    /// N must be a non-negative decimal integer.
+    /// \--retry=N or --retry N
+    /// Number of times to retry a failed download before giving up.
+    /// N must be a non-negative decimal integer.
+    /// \--cachesize=N or --cachesize N
+    /// Maximum size of the local VIB cache in bytes.
+    /// N must be a non-negative decimal integer.
+    /// \--cleancache
+    /// Purge the local VIB cache before the operation begins.
+    /// Any other token causes the operation to be rejected with
+    /// *InvalidArgument*.
     pub cmd_option: Option<String>,
 }
 impl std::fmt::Debug for HostPatchManagerPatchManagerOperationSpec {
@@ -262311,8 +262582,7 @@ pub struct HostPlugStoreTopologyPath {
     /// Use this property to correlate this path object to other
     /// path objects.
     /// 
-    /// The state of the Path can be retrieved from the data object (@link
-    /// vim.host.MultipathStateInfo.Path} on the *HostMultipathStateInfo* data object.
+    /// The state of the Path can be retrieved from the data object *HostMultipathStateInfoPath* on the *HostMultipathStateInfo* data object.
     /// 
     /// Use this name to configure LogicalUnit multipathing policy using *HostStorageSystem.EnableMultipathPath* and *HostStorageSystem.DisableMultipathPath*.
     pub name: String,
@@ -344761,6 +345031,19 @@ pub struct VirtualMachineConfigInfo {
     /// 
     /// ***Since:*** vSphere API Release 9.1.0.0
     pub guest_architecture: Option<String>,
+    /// The full set of extension compatibility constraints registered on this
+    /// virtual machine by its managing extension.
+    /// 
+    /// See
+    /// *VirtualMachineExtensionCompatibilityConstraint* and
+    /// *VirtualMachineConfigSpec.extensionCompatibilityConstraint* for how
+    /// constraints are registered and what they mean.
+    /// 
+    /// When unset, no extension compatibility constraints are registered on the
+    /// virtual machine.
+    /// 
+    /// ***Since:*** vSphere API Release 9.1.2.0
+    pub extension_compatibility_constraint: Option<super::structs::VirtualMachineExtensionCompatibilityConstraintSet>,
 }
 impl std::fmt::Debug for VirtualMachineConfigInfo {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -345108,6 +345391,10 @@ impl<'a> miniserde::ser::Map for VirtualMachineConfigInfoSerializer<'a> {
                     let Some(ref val) = self.data.guest_architecture else { continue; };
                     return Some((Cow::Borrowed("guestArchitecture"), val as &dyn miniserde::Serialize));
                 }
+                88 => {
+                    let Some(ref val) = self.data.extension_compatibility_constraint else { continue; };
+                    return Some((Cow::Borrowed("extensionCompatibilityConstraint"), val as &dyn miniserde::Serialize));
+                }
                 _ => return None,
             }
         }
@@ -345214,6 +345501,7 @@ pub struct VirtualMachineConfigInfoFields<'a> {
     f84: Option<bool>, // tdx_enabled
     f85: Option<bool>, // sev_snp_enabled
     f86: Option<String>, // guest_architecture
+    f87: Option<super::structs::VirtualMachineExtensionCompatibilityConstraintSet>, // extension_compatibility_constraint
     __out: Option<&'a mut Option<VirtualMachineConfigInfo>>,
 }
 
@@ -345307,6 +345595,7 @@ impl VirtualMachineConfigInfoFields<'_> {
             f84: None,
             f85: None,
             f86: None,
+            f87: None,
             __out: None,
         }
     }
@@ -345402,6 +345691,7 @@ impl<'a> VirtualMachineConfigInfoFields<'a> {
             f84: None,
             f85: None,
             f86: None,
+            f87: None,
             __out: Some(out),
         }
     }
@@ -345502,6 +345792,7 @@ impl<'a> VirtualMachineConfigInfoFields<'a> {
         let tdx_enabled = self.f84.take();
         let sev_snp_enabled = self.f85.take();
         let guest_architecture = self.f86.take();
+        let extension_compatibility_constraint = self.f87.take();
         Ok(VirtualMachineConfigInfo {
             change_version: change_version,
             modified: modified,
@@ -345590,6 +345881,7 @@ impl<'a> VirtualMachineConfigInfoFields<'a> {
             tdx_enabled: tdx_enabled,
             sev_snp_enabled: sev_snp_enabled,
             guest_architecture: guest_architecture,
+            extension_compatibility_constraint: extension_compatibility_constraint,
         })
     }
 }
@@ -345685,6 +345977,7 @@ impl miniserde::de::Map for VirtualMachineConfigInfoFields<'_> {
             "tdxEnabled" => Ok(miniserde::Deserialize::begin(&mut self.f84)),
             "sevSnpEnabled" => Ok(miniserde::Deserialize::begin(&mut self.f85)),
             "guestArchitecture" => Ok(miniserde::Deserialize::begin(&mut self.f86)),
+            "extensionCompatibilityConstraint" => Ok(miniserde::Deserialize::begin(&mut self.f87)),
             _ => Ok(<dyn miniserde::de::Visitor>::ignore()),
         }
     }
@@ -346797,6 +347090,8 @@ pub struct VirtualMachineConfigSpec {
     /// 
     /// Note this may become deprecated in the future releases. We
     /// discourage any unnecessary dependency on this field.
+    /// 
+    /// Reconfigure privilege: VirtualMachine.Hbr.ConfigureReplication
     pub rep_config: Option<super::structs::ReplicationConfigSpec>,
     /// Set to true, if the vApp configuration should be removed
     /// 
@@ -346855,6 +347150,49 @@ pub struct VirtualMachineConfigSpec {
     /// 
     /// Reconfigure privilege: VirtualMachine.Config.ManagedBy
     pub managed_by: Option<super::structs::ManagedByInfo>,
+    /// The full set of extension compatibility constraints for this virtual
+    /// machine, declared by its managing extension (see *VirtualMachineConfigSpec.managedBy*) so
+    /// that vCenter can protect the VM's properties during operations that would
+    /// change them.
+    /// 
+    /// See *VirtualMachineExtensionCompatibilityConstraint* for the
+    /// meaning of an individual constraint.
+    /// 
+    /// When present, *VirtualMachineExtensionCompatibilityConstraintSet.constraint* is the
+    /// full desired constraint set and is persisted by the same operation that
+    /// creates or reconfigures the VM:
+    /// - At create time, constraints are persisted atomically with the VM.
+    /// - At reconfigure time, the set fully replaces the existing set,
+    ///   including clearing it entirely if
+    ///   *VirtualMachineExtensionCompatibilityConstraintSet.constraint* is an empty
+    ///   array. Omitting this field (leaving it unset) leaves the existing
+    ///   set unchanged.
+    ///   
+    /// The constraints in the set are evaluated independently; an operation is
+    /// compatible only if it satisfies every constraint in the set (they are
+    /// logically ANDed). Order is not significant.
+    /// 
+    /// Reconfigure privilege: VirtualMachine.Config.ExtensionCompatibility (also
+    /// required at create time, where it is evaluated against the target folder
+    /// rather than the VM).
+    /// 
+    /// ***Since:*** vSphere API Release 9.1.2.0
+    pub extension_compatibility_constraint: Option<super::structs::VirtualMachineExtensionCompatibilityConstraintSet>,
+    /// Whether to skip enforcement of the *extension compatibility constraints* registered on this virtual machine for
+    /// this reconfigure operation.
+    /// 
+    /// Intended for a managing extension's service accounts, so they can
+    /// reconfigure the VMs they manage without being blocked by the constraints
+    /// they registered. Honored only when the caller holds the
+    /// VirtualMachine.ExtensionCompatibility.Bypass privilege on the virtual machine;
+    /// otherwise the operation is rejected. Built-in compatibility checks (host
+    /// compatibility, SPBM, and so on) are still enforced.
+    /// 
+    /// When unset, the value is treated as false and the registered constraints
+    /// are enforced.
+    /// 
+    /// ***Since:*** vSphere API Release 9.1.2.0
+    pub skip_extension_compatibility_checks: Option<bool>,
     /// If set true, memory resource reservation for this virtual machine will always be
     /// equal to the virtual machine's memory size; increases in memory size will be
     /// rejected when a corresponding reservation increase is not possible.
@@ -346896,6 +347234,8 @@ pub struct VirtualMachineConfigSpec {
     pub vm_profile: Option<Vec<Box<dyn super::traits::VirtualMachineProfileSpecTrait>>>,
     /// Whether to allow tunneling of clients from the guest VM into the
     /// common message bus on the host network.
+    /// 
+    /// Reconfigure privilege: VirtualMachine.Config.Settings
     pub message_bus_tunnel_enabled: Option<bool>,
     /// Virtual Machine cryptographic options.
     /// 
@@ -346919,6 +347259,8 @@ pub struct VirtualMachineConfigSpec {
     /// required for an encrypted VM.
     /// \- If this property is unset, the mode of encrypted Fault Tolerance
     /// will be set to opportunistic.
+    /// 
+    /// Reconfigure privilege: VirtualMachine.Config.Settings
     /// 
     /// ***Since:*** vSphere API Release 7.0.2.0
     pub ft_encryption_mode: Option<String>,
@@ -347350,118 +347692,126 @@ impl<'a> miniserde::ser::Map for VirtualMachineConfigSpecSerializer<'a> {
                     return Some((Cow::Borrowed("managedBy"), val as &dyn miniserde::Serialize));
                 }
                 55 => {
+                    let Some(ref val) = self.data.extension_compatibility_constraint else { continue; };
+                    return Some((Cow::Borrowed("extensionCompatibilityConstraint"), val as &dyn miniserde::Serialize));
+                }
+                56 => {
+                    let Some(ref val) = self.data.skip_extension_compatibility_checks else { continue; };
+                    return Some((Cow::Borrowed("skipExtensionCompatibilityChecks"), val as &dyn miniserde::Serialize));
+                }
+                57 => {
                     let Some(ref val) = self.data.memory_reservation_locked_to_max else { continue; };
                     return Some((Cow::Borrowed("memoryReservationLockedToMax"), val as &dyn miniserde::Serialize));
                 }
-                56 => {
+                58 => {
                     let Some(ref val) = self.data.nested_hv_enabled else { continue; };
                     return Some((Cow::Borrowed("nestedHVEnabled"), val as &dyn miniserde::Serialize));
                 }
-                57 => {
+                59 => {
                     let Some(ref val) = self.data.v_pmc_enabled else { continue; };
                     return Some((Cow::Borrowed("vPMCEnabled"), val as &dyn miniserde::Serialize));
                 }
-                58 => {
+                60 => {
                     let Some(ref val) = self.data.scheduled_hardware_upgrade_info else { continue; };
                     return Some((Cow::Borrowed("scheduledHardwareUpgradeInfo"), val as &dyn miniserde::Serialize));
                 }
-                59 => {
+                61 => {
                     let Some(ref val) = self.data.vm_profile else { continue; };
                     return Some((Cow::Borrowed("vmProfile"), val as &dyn miniserde::Serialize));
                 }
-                60 => {
+                62 => {
                     let Some(ref val) = self.data.message_bus_tunnel_enabled else { continue; };
                     return Some((Cow::Borrowed("messageBusTunnelEnabled"), val as &dyn miniserde::Serialize));
                 }
-                61 => {
+                63 => {
                     let Some(ref val) = self.data.crypto else { continue; };
                     return Some((Cow::Borrowed("crypto"), val as &dyn miniserde::Serialize));
                 }
-                62 => {
+                64 => {
                     let Some(ref val) = self.data.migrate_encryption else { continue; };
                     return Some((Cow::Borrowed("migrateEncryption"), val as &dyn miniserde::Serialize));
                 }
-                63 => {
+                65 => {
                     let Some(ref val) = self.data.sgx_info else { continue; };
                     return Some((Cow::Borrowed("sgxInfo"), val as &dyn miniserde::Serialize));
                 }
-                64 => {
+                66 => {
                     let Some(ref val) = self.data.ft_encryption_mode else { continue; };
                     return Some((Cow::Borrowed("ftEncryptionMode"), val as &dyn miniserde::Serialize));
                 }
-                65 => {
+                67 => {
                     let Some(ref val) = self.data.guest_monitoring_mode_info else { continue; };
                     return Some((Cow::Borrowed("guestMonitoringModeInfo"), val as &dyn miniserde::Serialize));
                 }
-                66 => {
+                68 => {
                     let Some(ref val) = self.data.sev_enabled else { continue; };
                     return Some((Cow::Borrowed("sevEnabled"), val as &dyn miniserde::Serialize));
                 }
-                67 => {
+                69 => {
                     let Some(ref val) = self.data.virtual_numa else { continue; };
                     return Some((Cow::Borrowed("virtualNuma"), val as &dyn miniserde::Serialize));
                 }
-                68 => {
+                70 => {
                     let Some(ref val) = self.data.motherboard_layout else { continue; };
                     return Some((Cow::Borrowed("motherboardLayout"), val as &dyn miniserde::Serialize));
                 }
-                69 => {
+                71 => {
                     let Some(ref val) = self.data.pmem_failover_enabled else { continue; };
                     return Some((Cow::Borrowed("pmemFailoverEnabled"), val as &dyn miniserde::Serialize));
                 }
-                70 => {
+                72 => {
                     let Some(ref val) = self.data.vmx_stats_collection_enabled else { continue; };
                     return Some((Cow::Borrowed("vmxStatsCollectionEnabled"), val as &dyn miniserde::Serialize));
                 }
-                71 => {
+                73 => {
                     let Some(ref val) = self.data.vm_op_notification_to_app_enabled else { continue; };
                     return Some((Cow::Borrowed("vmOpNotificationToAppEnabled"), val as &dyn miniserde::Serialize));
                 }
-                72 => {
+                74 => {
                     let Some(ref val) = self.data.vm_op_notification_timeout else { continue; };
                     return Some((Cow::Borrowed("vmOpNotificationTimeout"), val as &dyn miniserde::Serialize));
                 }
-                73 => {
+                75 => {
                     let Some(ref val) = self.data.device_swap else { continue; };
                     return Some((Cow::Borrowed("deviceSwap"), val as &dyn miniserde::Serialize));
                 }
-                74 => {
+                76 => {
                     let Some(ref val) = self.data.simultaneous_threads else { continue; };
                     return Some((Cow::Borrowed("simultaneousThreads"), val as &dyn miniserde::Serialize));
                 }
-                75 => {
+                77 => {
                     let Some(ref val) = self.data.pmem else { continue; };
                     return Some((Cow::Borrowed("pmem"), val as &dyn miniserde::Serialize));
                 }
-                76 => {
+                78 => {
                     let Some(ref val) = self.data.device_groups else { continue; };
                     return Some((Cow::Borrowed("deviceGroups"), val as &dyn miniserde::Serialize));
                 }
-                77 => {
+                79 => {
                     let Some(ref val) = self.data.fixed_passthru_hot_plug_enabled else { continue; };
                     return Some((Cow::Borrowed("fixedPassthruHotPlugEnabled"), val as &dyn miniserde::Serialize));
                 }
-                78 => {
+                80 => {
                     let Some(ref val) = self.data.metro_ft_enabled else { continue; };
                     return Some((Cow::Borrowed("metroFtEnabled"), val as &dyn miniserde::Serialize));
                 }
-                79 => {
+                81 => {
                     let Some(ref val) = self.data.metro_ft_host_group else { continue; };
                     return Some((Cow::Borrowed("metroFtHostGroup"), val as &dyn miniserde::Serialize));
                 }
-                80 => {
+                82 => {
                     let Some(ref val) = self.data.tdx_enabled else { continue; };
                     return Some((Cow::Borrowed("tdxEnabled"), val as &dyn miniserde::Serialize));
                 }
-                81 => {
+                83 => {
                     let Some(ref val) = self.data.sev_snp_enabled else { continue; };
                     return Some((Cow::Borrowed("sevSnpEnabled"), val as &dyn miniserde::Serialize));
                 }
-                82 => {
+                84 => {
                     let Some(ref val) = self.data.tag_specs else { continue; };
                     return Some((Cow::Borrowed("tagSpecs"), val as &dyn miniserde::Serialize));
                 }
-                83 => {
+                85 => {
                     let Some(ref val) = self.data.vm_placement_policies else { continue; };
                     return Some((Cow::Borrowed("vmPlacementPolicies"), val as &dyn miniserde::Serialize));
                 }
@@ -347538,35 +347888,37 @@ pub struct VirtualMachineConfigSpecFields<'a> {
     f51: Option<i32>, // max_mks_connections
     f52: Option<bool>, // guest_auto_lock_enabled
     f53: Option<super::structs::ManagedByInfo>, // managed_by
-    f54: Option<bool>, // memory_reservation_locked_to_max
-    f55: Option<bool>, // nested_hv_enabled
-    f56: Option<bool>, // v_pmc_enabled
-    f57: Option<super::structs::ScheduledHardwareUpgradeInfo>, // scheduled_hardware_upgrade_info
-    f58: Option<Vec<Box<dyn super::traits::VirtualMachineProfileSpecTrait>>>, // vm_profile
-    f59: Option<bool>, // message_bus_tunnel_enabled
-    f60: Option<VimObjectHolder>, // crypto
-    f61: Option<String>, // migrate_encryption
-    f62: Option<super::structs::VirtualMachineSgxInfo>, // sgx_info
-    f63: Option<String>, // ft_encryption_mode
-    f64: Option<super::structs::VirtualMachineGuestMonitoringModeInfo>, // guest_monitoring_mode_info
-    f65: Option<bool>, // sev_enabled
-    f66: Option<super::structs::VirtualMachineVirtualNuma>, // virtual_numa
-    f67: Option<String>, // motherboard_layout
-    f68: Option<bool>, // pmem_failover_enabled
-    f69: Option<bool>, // vmx_stats_collection_enabled
-    f70: Option<bool>, // vm_op_notification_to_app_enabled
-    f71: Option<i64>, // vm_op_notification_timeout
-    f72: Option<super::structs::VirtualMachineVirtualDeviceSwap>, // device_swap
-    f73: Option<i32>, // simultaneous_threads
-    f74: Option<super::structs::VirtualMachineVirtualPMem>, // pmem
-    f75: Option<super::structs::VirtualMachineVirtualDeviceGroups>, // device_groups
-    f76: Option<bool>, // fixed_passthru_hot_plug_enabled
-    f77: Option<bool>, // metro_ft_enabled
-    f78: Option<String>, // metro_ft_host_group
-    f79: Option<bool>, // tdx_enabled
-    f80: Option<bool>, // sev_snp_enabled
-    f81: Option<Vec<super::structs::TagSpec>>, // tag_specs
-    f82: Option<Vec<Box<dyn super::traits::VmPlacementPolicyTrait>>>, // vm_placement_policies
+    f54: Option<super::structs::VirtualMachineExtensionCompatibilityConstraintSet>, // extension_compatibility_constraint
+    f55: Option<bool>, // skip_extension_compatibility_checks
+    f56: Option<bool>, // memory_reservation_locked_to_max
+    f57: Option<bool>, // nested_hv_enabled
+    f58: Option<bool>, // v_pmc_enabled
+    f59: Option<super::structs::ScheduledHardwareUpgradeInfo>, // scheduled_hardware_upgrade_info
+    f60: Option<Vec<Box<dyn super::traits::VirtualMachineProfileSpecTrait>>>, // vm_profile
+    f61: Option<bool>, // message_bus_tunnel_enabled
+    f62: Option<VimObjectHolder>, // crypto
+    f63: Option<String>, // migrate_encryption
+    f64: Option<super::structs::VirtualMachineSgxInfo>, // sgx_info
+    f65: Option<String>, // ft_encryption_mode
+    f66: Option<super::structs::VirtualMachineGuestMonitoringModeInfo>, // guest_monitoring_mode_info
+    f67: Option<bool>, // sev_enabled
+    f68: Option<super::structs::VirtualMachineVirtualNuma>, // virtual_numa
+    f69: Option<String>, // motherboard_layout
+    f70: Option<bool>, // pmem_failover_enabled
+    f71: Option<bool>, // vmx_stats_collection_enabled
+    f72: Option<bool>, // vm_op_notification_to_app_enabled
+    f73: Option<i64>, // vm_op_notification_timeout
+    f74: Option<super::structs::VirtualMachineVirtualDeviceSwap>, // device_swap
+    f75: Option<i32>, // simultaneous_threads
+    f76: Option<super::structs::VirtualMachineVirtualPMem>, // pmem
+    f77: Option<super::structs::VirtualMachineVirtualDeviceGroups>, // device_groups
+    f78: Option<bool>, // fixed_passthru_hot_plug_enabled
+    f79: Option<bool>, // metro_ft_enabled
+    f80: Option<String>, // metro_ft_host_group
+    f81: Option<bool>, // tdx_enabled
+    f82: Option<bool>, // sev_snp_enabled
+    f83: Option<Vec<super::structs::TagSpec>>, // tag_specs
+    f84: Option<Vec<Box<dyn super::traits::VmPlacementPolicyTrait>>>, // vm_placement_policies
     __out: Option<&'a mut Option<VirtualMachineConfigSpec>>,
 }
 
@@ -347633,9 +347985,9 @@ impl VirtualMachineConfigSpecFields<'_> {
             f57: None,
             f58: None,
             f59: None,
-            f60: Some(VimObjectHolder { out: None, default_type_name: Some("CryptoSpec") }),
+            f60: None,
             f61: None,
-            f62: None,
+            f62: Some(VimObjectHolder { out: None, default_type_name: Some("CryptoSpec") }),
             f63: None,
             f64: None,
             f65: None,
@@ -347656,6 +348008,8 @@ impl VirtualMachineConfigSpecFields<'_> {
             f80: None,
             f81: None,
             f82: None,
+            f83: None,
+            f84: None,
             __out: None,
         }
     }
@@ -347724,9 +348078,9 @@ impl<'a> VirtualMachineConfigSpecFields<'a> {
             f57: None,
             f58: None,
             f59: None,
-            f60: Some(VimObjectHolder { out: None, default_type_name: Some("CryptoSpec") }),
+            f60: None,
             f61: None,
-            f62: None,
+            f62: Some(VimObjectHolder { out: None, default_type_name: Some("CryptoSpec") }),
             f63: None,
             f64: None,
             f65: None,
@@ -347747,6 +348101,8 @@ impl<'a> VirtualMachineConfigSpecFields<'a> {
             f80: None,
             f81: None,
             f82: None,
+            f83: None,
+            f84: None,
             __out: Some(out),
         }
     }
@@ -347814,39 +348170,41 @@ impl<'a> VirtualMachineConfigSpecFields<'a> {
         let max_mks_connections = self.f51.take();
         let guest_auto_lock_enabled = self.f52.take();
         let managed_by = self.f53.take();
-        let memory_reservation_locked_to_max = self.f54.take();
-        let nested_hv_enabled = self.f55.take();
-        let v_pmc_enabled = self.f56.take();
-        let scheduled_hardware_upgrade_info = self.f57.take();
-        let vm_profile = self.f58.take();
-        let message_bus_tunnel_enabled = self.f59.take();
-        let crypto: Option<Box<dyn super::traits::CryptoSpecTrait>> = if let Some(holder) = self.f60.take() {
+        let extension_compatibility_constraint = self.f54.take();
+        let skip_extension_compatibility_checks = self.f55.take();
+        let memory_reservation_locked_to_max = self.f56.take();
+        let nested_hv_enabled = self.f57.take();
+        let v_pmc_enabled = self.f58.take();
+        let scheduled_hardware_upgrade_info = self.f59.take();
+        let vm_profile = self.f60.take();
+        let message_bus_tunnel_enabled = self.f61.take();
+        let crypto: Option<Box<dyn super::traits::CryptoSpecTrait>> = if let Some(holder) = self.f62.take() {
             if let Some(vim_obj) = holder.out {
                 Some(<dyn super::traits::CryptoSpecTrait>::from_box(vim_obj).map_err(|_| miniserde::Error)?)
             } else { None }
         } else { None };
-        let migrate_encryption = self.f61.take();
-        let sgx_info = self.f62.take();
-        let ft_encryption_mode = self.f63.take();
-        let guest_monitoring_mode_info = self.f64.take();
-        let sev_enabled = self.f65.take();
-        let virtual_numa = self.f66.take();
-        let motherboard_layout = self.f67.take();
-        let pmem_failover_enabled = self.f68.take();
-        let vmx_stats_collection_enabled = self.f69.take();
-        let vm_op_notification_to_app_enabled = self.f70.take();
-        let vm_op_notification_timeout = self.f71.take();
-        let device_swap = self.f72.take();
-        let simultaneous_threads = self.f73.take();
-        let pmem = self.f74.take();
-        let device_groups = self.f75.take();
-        let fixed_passthru_hot_plug_enabled = self.f76.take();
-        let metro_ft_enabled = self.f77.take();
-        let metro_ft_host_group = self.f78.take();
-        let tdx_enabled = self.f79.take();
-        let sev_snp_enabled = self.f80.take();
-        let tag_specs = self.f81.take();
-        let vm_placement_policies = self.f82.take();
+        let migrate_encryption = self.f63.take();
+        let sgx_info = self.f64.take();
+        let ft_encryption_mode = self.f65.take();
+        let guest_monitoring_mode_info = self.f66.take();
+        let sev_enabled = self.f67.take();
+        let virtual_numa = self.f68.take();
+        let motherboard_layout = self.f69.take();
+        let pmem_failover_enabled = self.f70.take();
+        let vmx_stats_collection_enabled = self.f71.take();
+        let vm_op_notification_to_app_enabled = self.f72.take();
+        let vm_op_notification_timeout = self.f73.take();
+        let device_swap = self.f74.take();
+        let simultaneous_threads = self.f75.take();
+        let pmem = self.f76.take();
+        let device_groups = self.f77.take();
+        let fixed_passthru_hot_plug_enabled = self.f78.take();
+        let metro_ft_enabled = self.f79.take();
+        let metro_ft_host_group = self.f80.take();
+        let tdx_enabled = self.f81.take();
+        let sev_snp_enabled = self.f82.take();
+        let tag_specs = self.f83.take();
+        let vm_placement_policies = self.f84.take();
         Ok(VirtualMachineConfigSpec {
             change_version: change_version,
             name: name,
@@ -347902,6 +348260,8 @@ impl<'a> VirtualMachineConfigSpecFields<'a> {
             max_mks_connections: max_mks_connections,
             guest_auto_lock_enabled: guest_auto_lock_enabled,
             managed_by: managed_by,
+            extension_compatibility_constraint: extension_compatibility_constraint,
+            skip_extension_compatibility_checks: skip_extension_compatibility_checks,
             memory_reservation_locked_to_max: memory_reservation_locked_to_max,
             nested_hv_enabled: nested_hv_enabled,
             v_pmc_enabled: v_pmc_enabled,
@@ -347993,35 +348353,37 @@ impl miniserde::de::Map for VirtualMachineConfigSpecFields<'_> {
             "maxMksConnections" => Ok(miniserde::Deserialize::begin(&mut self.f51)),
             "guestAutoLockEnabled" => Ok(miniserde::Deserialize::begin(&mut self.f52)),
             "managedBy" => Ok(miniserde::Deserialize::begin(&mut self.f53)),
-            "memoryReservationLockedToMax" => Ok(miniserde::Deserialize::begin(&mut self.f54)),
-            "nestedHVEnabled" => Ok(miniserde::Deserialize::begin(&mut self.f55)),
-            "vPMCEnabled" => Ok(miniserde::Deserialize::begin(&mut self.f56)),
-            "scheduledHardwareUpgradeInfo" => Ok(miniserde::Deserialize::begin(&mut self.f57)),
-            "vmProfile" => Ok(miniserde::Deserialize::begin(&mut self.f58)),
-            "messageBusTunnelEnabled" => Ok(miniserde::Deserialize::begin(&mut self.f59)),
-            "crypto" => Ok(miniserde::Deserialize::begin(&mut self.f60)),
-            "migrateEncryption" => Ok(miniserde::Deserialize::begin(&mut self.f61)),
-            "sgxInfo" => Ok(miniserde::Deserialize::begin(&mut self.f62)),
-            "ftEncryptionMode" => Ok(miniserde::Deserialize::begin(&mut self.f63)),
-            "guestMonitoringModeInfo" => Ok(miniserde::Deserialize::begin(&mut self.f64)),
-            "sevEnabled" => Ok(miniserde::Deserialize::begin(&mut self.f65)),
-            "virtualNuma" => Ok(miniserde::Deserialize::begin(&mut self.f66)),
-            "motherboardLayout" => Ok(miniserde::Deserialize::begin(&mut self.f67)),
-            "pmemFailoverEnabled" => Ok(miniserde::Deserialize::begin(&mut self.f68)),
-            "vmxStatsCollectionEnabled" => Ok(miniserde::Deserialize::begin(&mut self.f69)),
-            "vmOpNotificationToAppEnabled" => Ok(miniserde::Deserialize::begin(&mut self.f70)),
-            "vmOpNotificationTimeout" => Ok(miniserde::Deserialize::begin(&mut self.f71)),
-            "deviceSwap" => Ok(miniserde::Deserialize::begin(&mut self.f72)),
-            "simultaneousThreads" => Ok(miniserde::Deserialize::begin(&mut self.f73)),
-            "pmem" => Ok(miniserde::Deserialize::begin(&mut self.f74)),
-            "deviceGroups" => Ok(miniserde::Deserialize::begin(&mut self.f75)),
-            "fixedPassthruHotPlugEnabled" => Ok(miniserde::Deserialize::begin(&mut self.f76)),
-            "metroFtEnabled" => Ok(miniserde::Deserialize::begin(&mut self.f77)),
-            "metroFtHostGroup" => Ok(miniserde::Deserialize::begin(&mut self.f78)),
-            "tdxEnabled" => Ok(miniserde::Deserialize::begin(&mut self.f79)),
-            "sevSnpEnabled" => Ok(miniserde::Deserialize::begin(&mut self.f80)),
-            "tagSpecs" => Ok(miniserde::Deserialize::begin(&mut self.f81)),
-            "vmPlacementPolicies" => Ok(miniserde::Deserialize::begin(&mut self.f82)),
+            "extensionCompatibilityConstraint" => Ok(miniserde::Deserialize::begin(&mut self.f54)),
+            "skipExtensionCompatibilityChecks" => Ok(miniserde::Deserialize::begin(&mut self.f55)),
+            "memoryReservationLockedToMax" => Ok(miniserde::Deserialize::begin(&mut self.f56)),
+            "nestedHVEnabled" => Ok(miniserde::Deserialize::begin(&mut self.f57)),
+            "vPMCEnabled" => Ok(miniserde::Deserialize::begin(&mut self.f58)),
+            "scheduledHardwareUpgradeInfo" => Ok(miniserde::Deserialize::begin(&mut self.f59)),
+            "vmProfile" => Ok(miniserde::Deserialize::begin(&mut self.f60)),
+            "messageBusTunnelEnabled" => Ok(miniserde::Deserialize::begin(&mut self.f61)),
+            "crypto" => Ok(miniserde::Deserialize::begin(&mut self.f62)),
+            "migrateEncryption" => Ok(miniserde::Deserialize::begin(&mut self.f63)),
+            "sgxInfo" => Ok(miniserde::Deserialize::begin(&mut self.f64)),
+            "ftEncryptionMode" => Ok(miniserde::Deserialize::begin(&mut self.f65)),
+            "guestMonitoringModeInfo" => Ok(miniserde::Deserialize::begin(&mut self.f66)),
+            "sevEnabled" => Ok(miniserde::Deserialize::begin(&mut self.f67)),
+            "virtualNuma" => Ok(miniserde::Deserialize::begin(&mut self.f68)),
+            "motherboardLayout" => Ok(miniserde::Deserialize::begin(&mut self.f69)),
+            "pmemFailoverEnabled" => Ok(miniserde::Deserialize::begin(&mut self.f70)),
+            "vmxStatsCollectionEnabled" => Ok(miniserde::Deserialize::begin(&mut self.f71)),
+            "vmOpNotificationToAppEnabled" => Ok(miniserde::Deserialize::begin(&mut self.f72)),
+            "vmOpNotificationTimeout" => Ok(miniserde::Deserialize::begin(&mut self.f73)),
+            "deviceSwap" => Ok(miniserde::Deserialize::begin(&mut self.f74)),
+            "simultaneousThreads" => Ok(miniserde::Deserialize::begin(&mut self.f75)),
+            "pmem" => Ok(miniserde::Deserialize::begin(&mut self.f76)),
+            "deviceGroups" => Ok(miniserde::Deserialize::begin(&mut self.f77)),
+            "fixedPassthruHotPlugEnabled" => Ok(miniserde::Deserialize::begin(&mut self.f78)),
+            "metroFtEnabled" => Ok(miniserde::Deserialize::begin(&mut self.f79)),
+            "metroFtHostGroup" => Ok(miniserde::Deserialize::begin(&mut self.f80)),
+            "tdxEnabled" => Ok(miniserde::Deserialize::begin(&mut self.f81)),
+            "sevSnpEnabled" => Ok(miniserde::Deserialize::begin(&mut self.f82)),
+            "tagSpecs" => Ok(miniserde::Deserialize::begin(&mut self.f83)),
+            "vmPlacementPolicies" => Ok(miniserde::Deserialize::begin(&mut self.f84)),
             _ => Ok(<dyn miniserde::de::Visitor>::ignore()),
         }
     }
@@ -350204,6 +350566,345 @@ impl miniserde::de::Map for VirtualMachineDvxClassInfoFields<'_> {
 }
 
 impl FieldsBuilder for VirtualMachineDvxClassInfoFields<'static> {
+    fn build_boxed(&mut self) -> miniserde::Result<Box<dyn super::vim_object_trait::VimObjectTrait>> {
+        Ok(Box::new(self.build()?))
+    }
+}
+
+/// A compatibility constraint declared by a managing extension on a virtual
+/// machine it manages.
+/// 
+/// Constraints let a managing extension (identified by
+/// *managedBy*) tell vCenter which properties of a
+/// managed virtual machine must be protected during operations that would change
+/// them (for example, relocate or reconfigure). vCenter enforces the constraints
+/// in the compatibility-check pipeline so that operations which would break the
+/// extension's assumptions are rejected.
+/// 
+/// Enforcement is a vCenter mechanism. Operations invoked directly against an
+/// ESXi host bypass vCenter's compatibility-check pipeline, so these constraints
+/// are not evaluated on that path.
+/// 
+/// A constraint has two orthogonal dimensions:
+/// - *VirtualMachineExtensionCompatibilityConstraint.constraintType* identifies _what property_ is constrained
+///   (for example, the resource pool or the storage policy).
+/// - *VirtualMachineExtensionCompatibilityConstraint.constraintKind* identifies _how_ the constraint is
+///   evaluated (for example, the property must not change).
+///   
+/// The same property can therefore be constrained in different ways without
+/// changing this type.
+/// 
+/// Within a single virtual machine, a constraint's identity is the combination
+/// of its *VirtualMachineExtensionCompatibilityConstraint.constraintType* and *VirtualMachineExtensionCompatibilityConstraint.constraintKind*; that pair is what
+/// vCenter evaluates against. A virtual machine may carry at most one constraint
+/// per (constraintType, constraintKind): supplying more than one with the same
+/// pair is rejected as invalid input rather than silently collapsed.
+/// *VirtualMachineExtensionCompatibilityConstraint.constraintName* plays no part in this identity.
+/// 
+/// ***Since:*** vSphere API Release 9.1.2.0
+///
+/// ### How to access
+/// - `VirtualMachine::config.extension_compatibility_constraint?.constraint?[*]`
+/// - `StoragePod::pod_storage_drs_entry.recommendation?[*].action?[*]→ClusterClusterInitialPlacementAction.config_spec?.extension_compatibility_constraint?.constraint?[*]`
+/// - `StoragePod::pod_storage_drs_entry.action_history?[*].action→ClusterClusterInitialPlacementAction.config_spec?.extension_compatibility_constraint?.constraint?[*]`
+/// - `ClusterComputeResource::action_history.action→ClusterClusterInitialPlacementAction.config_spec?.extension_compatibility_constraint?.constraint?[*]`
+/// - `ClusterComputeResource::recommendation.action?[*]→ClusterClusterInitialPlacementAction.config_spec?.extension_compatibility_constraint?.constraint?[*]`
+/// - `VirtualMachineSnapshot::config.extension_compatibility_constraint?.constraint?[*]`
+/// - `VirtualMachine::reconfig_vm_task(spec).extension_compatibility_constraint?.constraint?[*]`
+/// - `VirtualMachine::clone_vm_task(spec).config?.extension_compatibility_constraint?.constraint?[*]`
+/// - `HostSystem::query_memory_overhead_ex(vm_config_info).extension_compatibility_constraint?.constraint?[*]`
+/// - `Folder::create_vm_task(config).extension_compatibility_constraint?.constraint?[*]`
+/// 
+/// *(10 of 26 paths)*
+pub struct VirtualMachineExtensionCompatibilityConstraint {
+    // Fields of VirtualMachineExtensionCompatibilityConstraint
+    /// An optional descriptive label for the constraint, chosen by the managing
+    /// extension (for example, "pool-invariant"), used for identification and
+    /// diagnostics such as constraint reads and violation messages.
+    /// 
+    /// The name is descriptive only. It is not required to be unique (extensions
+    /// typically reuse the same names across all the virtual machines they
+    /// manage) and it is not used to evaluate or identify the constraint; the
+    /// constraint's identity is its *VirtualMachineExtensionCompatibilityConstraint.constraintType* and
+    /// *VirtualMachineExtensionCompatibilityConstraint.constraintKind*.
+    pub constraint_name: Option<String>,
+    /// The property that this constraint protects.
+    /// 
+    /// The values defined today are
+    /// enumerated by *VirtualMachineExtensionCompatibilityConstraintType_enum* (for example,
+    /// *POOL*). An unrecognized value causes the create or
+    /// reconfigure operation that registers the constraint to fail.
+    pub constraint_type: String,
+    /// How the constraint is evaluated.
+    /// 
+    /// The only kind defined today is
+    /// *INVARIANT*, which asserts that the
+    /// *property* must not change from the virtual
+    /// machine's current value. This field is required and must be set
+    /// explicitly so that a constraint's (constraintType, constraintKind)
+    /// identity is always unambiguous. An unrecognized value causes the create
+    /// or reconfigure operation that registers the constraint to fail.
+    pub constraint_kind: String,
+}
+impl std::fmt::Debug for VirtualMachineExtensionCompatibilityConstraint {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let json = miniserde::json::to_string(self);
+        crate::types::mini_helpers::write_pretty_json(f, &json)
+    }
+}
+
+impl miniserde::Serialize for VirtualMachineExtensionCompatibilityConstraint {
+    fn begin(&self) -> Fragment<'_> {
+        Fragment::Map(Box::new(VirtualMachineExtensionCompatibilityConstraintSerializer::new(self)))
+    }
+}
+
+struct VirtualMachineExtensionCompatibilityConstraintSerializer<'a> {
+    data: &'a VirtualMachineExtensionCompatibilityConstraint,
+    seq: usize,
+}
+
+impl<'a> VirtualMachineExtensionCompatibilityConstraintSerializer<'a> {
+    fn new(data: &'a VirtualMachineExtensionCompatibilityConstraint) -> Self {
+        Self {
+            data,
+            seq: 0,
+        }
+    }
+}
+
+impl<'a> miniserde::ser::Map for VirtualMachineExtensionCompatibilityConstraintSerializer<'a> {
+    fn next(&mut self) -> Option<(Cow<'_, str>, &dyn miniserde::Serialize)> {
+        loop {
+            let seq = self.seq;
+            self.seq += 1;
+            match seq {
+                0 => return Some((Cow::Borrowed("_typeName"), &"VirtualMachineExtensionCompatibilityConstraint")),
+                1 => {
+                    let Some(ref val) = self.data.constraint_name else { continue; };
+                    return Some((Cow::Borrowed("constraintName"), val as &dyn miniserde::Serialize));
+                }
+                2 => return Some((Cow::Borrowed("constraintType"), &self.data.constraint_type as &dyn miniserde::Serialize)),
+                3 => return Some((Cow::Borrowed("constraintKind"), &self.data.constraint_kind as &dyn miniserde::Serialize)),
+                _ => return None,
+            }
+        }
+    }
+}
+
+impl miniserde::Deserialize for VirtualMachineExtensionCompatibilityConstraint {
+    fn begin(out: &mut Option<Self>) -> &mut dyn miniserde::de::Visitor {
+        Place::new(out)
+    }
+}
+
+impl miniserde::de::Visitor for Place<VirtualMachineExtensionCompatibilityConstraint> {
+    fn map(&mut self) -> miniserde::Result<Box<dyn miniserde::de::Map + '_>> {
+        Ok(Box::new(VirtualMachineExtensionCompatibilityConstraintFields::with_output(&mut self.out)))
+    }
+}
+
+pub struct VirtualMachineExtensionCompatibilityConstraintFields<'a> {
+    f0: Option<String>, // constraint_name
+    f1: Option<String>, // constraint_type
+    f2: Option<String>, // constraint_kind
+    __out: Option<&'a mut Option<VirtualMachineExtensionCompatibilityConstraint>>,
+}
+
+impl VirtualMachineExtensionCompatibilityConstraintFields<'_> {
+    pub fn new() -> VirtualMachineExtensionCompatibilityConstraintFields<'static> {
+        VirtualMachineExtensionCompatibilityConstraintFields {
+            f0: None,
+            f1: None,
+            f2: None,
+            __out: None,
+        }
+    }
+}
+
+impl<'a> VirtualMachineExtensionCompatibilityConstraintFields<'a> {
+    fn with_output(out: &'a mut Option<VirtualMachineExtensionCompatibilityConstraint>) -> Self {
+        VirtualMachineExtensionCompatibilityConstraintFields {
+            f0: None,
+            f1: None,
+            f2: None,
+            __out: Some(out),
+        }
+    }
+
+    fn build(&mut self) -> miniserde::Result<VirtualMachineExtensionCompatibilityConstraint> {
+        let constraint_name = self.f0.take();
+        let constraint_type = self.f1.take().ok_or(miniserde::Error)?;
+        let constraint_kind = self.f2.take().ok_or(miniserde::Error)?;
+        Ok(VirtualMachineExtensionCompatibilityConstraint {
+            constraint_name: constraint_name,
+            constraint_type: constraint_type,
+            constraint_kind: constraint_kind,
+        })
+    }
+}
+
+impl miniserde::de::Map for VirtualMachineExtensionCompatibilityConstraintFields<'_> {
+    fn key(&mut self, key: &str) -> miniserde::Result<&mut dyn miniserde::de::Visitor> {
+        match key {
+            "_typeName" => Ok(<dyn miniserde::de::Visitor>::ignore()),
+            "constraintName" => Ok(miniserde::Deserialize::begin(&mut self.f0)),
+            "constraintType" => Ok(miniserde::Deserialize::begin(&mut self.f1)),
+            "constraintKind" => Ok(miniserde::Deserialize::begin(&mut self.f2)),
+            _ => Ok(<dyn miniserde::de::Visitor>::ignore()),
+        }
+    }
+    fn finish(&mut self) -> miniserde::Result<()> {
+        let result = self.build()?;
+        if let Some(out) = self.__out.take() {
+            *out = Some(result);
+        }
+        Ok(())
+    }
+}
+
+impl FieldsBuilder for VirtualMachineExtensionCompatibilityConstraintFields<'static> {
+    fn build_boxed(&mut self) -> miniserde::Result<Box<dyn super::vim_object_trait::VimObjectTrait>> {
+        Ok(Box::new(self.build()?))
+    }
+}
+
+/// Represents the set of *VirtualMachineExtensionCompatibilityConstraint* objects
+/// declared on a virtual machine.
+/// 
+/// An empty *VirtualMachineExtensionCompatibilityConstraintSet.constraint* array means no
+/// constraints are declared. See the field using this type (for example
+/// *VirtualMachineConfigSpec.extensionCompatibilityConstraint*) for how this
+/// type is used during create and reconfigure.
+/// 
+/// ***Since:*** vSphere API Release 9.1.2.0
+///
+/// ### How to access
+/// - `VirtualMachine::config.extension_compatibility_constraint?`
+/// - `StoragePod::pod_storage_drs_entry.recommendation?[*].action?[*]→ClusterClusterInitialPlacementAction.config_spec?.extension_compatibility_constraint?`
+/// - `StoragePod::pod_storage_drs_entry.action_history?[*].action→ClusterClusterInitialPlacementAction.config_spec?.extension_compatibility_constraint?`
+/// - `ClusterComputeResource::action_history.action→ClusterClusterInitialPlacementAction.config_spec?.extension_compatibility_constraint?`
+/// - `ClusterComputeResource::recommendation.action?[*]→ClusterClusterInitialPlacementAction.config_spec?.extension_compatibility_constraint?`
+/// - `VirtualMachineSnapshot::config.extension_compatibility_constraint?`
+/// - `VirtualMachine::reconfig_vm_task(spec).extension_compatibility_constraint?`
+/// - `VirtualMachine::clone_vm_task(spec).config?.extension_compatibility_constraint?`
+/// - `HostSystem::query_memory_overhead_ex(vm_config_info).extension_compatibility_constraint?`
+/// - `Folder::create_vm_task(config).extension_compatibility_constraint?`
+/// 
+/// *(10 of 26 paths)*
+pub struct VirtualMachineExtensionCompatibilityConstraintSet {
+    // Fields of VirtualMachineExtensionCompatibilityConstraintSet
+    /// The extension compatibility constraints in this set.
+    /// 
+    /// See
+    /// *VirtualMachineExtensionCompatibilityConstraint* for the meaning of an
+    /// individual constraint.
+    pub constraint: Option<Vec<super::structs::VirtualMachineExtensionCompatibilityConstraint>>,
+}
+impl std::fmt::Debug for VirtualMachineExtensionCompatibilityConstraintSet {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let json = miniserde::json::to_string(self);
+        crate::types::mini_helpers::write_pretty_json(f, &json)
+    }
+}
+
+impl miniserde::Serialize for VirtualMachineExtensionCompatibilityConstraintSet {
+    fn begin(&self) -> Fragment<'_> {
+        Fragment::Map(Box::new(VirtualMachineExtensionCompatibilityConstraintSetSerializer::new(self)))
+    }
+}
+
+struct VirtualMachineExtensionCompatibilityConstraintSetSerializer<'a> {
+    data: &'a VirtualMachineExtensionCompatibilityConstraintSet,
+    seq: usize,
+}
+
+impl<'a> VirtualMachineExtensionCompatibilityConstraintSetSerializer<'a> {
+    fn new(data: &'a VirtualMachineExtensionCompatibilityConstraintSet) -> Self {
+        Self {
+            data,
+            seq: 0,
+        }
+    }
+}
+
+impl<'a> miniserde::ser::Map for VirtualMachineExtensionCompatibilityConstraintSetSerializer<'a> {
+    fn next(&mut self) -> Option<(Cow<'_, str>, &dyn miniserde::Serialize)> {
+        loop {
+            let seq = self.seq;
+            self.seq += 1;
+            match seq {
+                0 => return Some((Cow::Borrowed("_typeName"), &"VirtualMachineExtensionCompatibilityConstraintSet")),
+                1 => {
+                    let Some(ref val) = self.data.constraint else { continue; };
+                    return Some((Cow::Borrowed("constraint"), val as &dyn miniserde::Serialize));
+                }
+                _ => return None,
+            }
+        }
+    }
+}
+
+impl miniserde::Deserialize for VirtualMachineExtensionCompatibilityConstraintSet {
+    fn begin(out: &mut Option<Self>) -> &mut dyn miniserde::de::Visitor {
+        Place::new(out)
+    }
+}
+
+impl miniserde::de::Visitor for Place<VirtualMachineExtensionCompatibilityConstraintSet> {
+    fn map(&mut self) -> miniserde::Result<Box<dyn miniserde::de::Map + '_>> {
+        Ok(Box::new(VirtualMachineExtensionCompatibilityConstraintSetFields::with_output(&mut self.out)))
+    }
+}
+
+pub struct VirtualMachineExtensionCompatibilityConstraintSetFields<'a> {
+    f0: Option<Vec<super::structs::VirtualMachineExtensionCompatibilityConstraint>>, // constraint
+    __out: Option<&'a mut Option<VirtualMachineExtensionCompatibilityConstraintSet>>,
+}
+
+impl VirtualMachineExtensionCompatibilityConstraintSetFields<'_> {
+    pub fn new() -> VirtualMachineExtensionCompatibilityConstraintSetFields<'static> {
+        VirtualMachineExtensionCompatibilityConstraintSetFields {
+            f0: None,
+            __out: None,
+        }
+    }
+}
+
+impl<'a> VirtualMachineExtensionCompatibilityConstraintSetFields<'a> {
+    fn with_output(out: &'a mut Option<VirtualMachineExtensionCompatibilityConstraintSet>) -> Self {
+        VirtualMachineExtensionCompatibilityConstraintSetFields {
+            f0: None,
+            __out: Some(out),
+        }
+    }
+
+    fn build(&mut self) -> miniserde::Result<VirtualMachineExtensionCompatibilityConstraintSet> {
+        let constraint = self.f0.take();
+        Ok(VirtualMachineExtensionCompatibilityConstraintSet {
+            constraint: constraint,
+        })
+    }
+}
+
+impl miniserde::de::Map for VirtualMachineExtensionCompatibilityConstraintSetFields<'_> {
+    fn key(&mut self, key: &str) -> miniserde::Result<&mut dyn miniserde::de::Visitor> {
+        match key {
+            "_typeName" => Ok(<dyn miniserde::de::Visitor>::ignore()),
+            "constraint" => Ok(miniserde::Deserialize::begin(&mut self.f0)),
+            _ => Ok(<dyn miniserde::de::Visitor>::ignore()),
+        }
+    }
+    fn finish(&mut self) -> miniserde::Result<()> {
+        let result = self.build()?;
+        if let Some(out) = self.__out.take() {
+            *out = Some(result);
+        }
+        Ok(())
+    }
+}
+
+impl FieldsBuilder for VirtualMachineExtensionCompatibilityConstraintSetFields<'static> {
     fn build_boxed(&mut self) -> miniserde::Result<Box<dyn super::vim_object_trait::VimObjectTrait>> {
         Ok(Box::new(self.build()?))
     }
@@ -359480,6 +360181,18 @@ pub struct VirtualMachineRelocateSpec {
     /// 
     /// ***Since:*** vSphere API Release 9.1.0.0
     pub vm_placement_policies: Option<Vec<Box<dyn super::traits::VmPlacementPolicyTrait>>>,
+    /// Whether to skip enforcement of the *extension compatibility constraints* registered on the virtual machine for
+    /// this relocate operation.
+    /// 
+    /// Intended for a managing extension's service accounts, so they can relocate
+    /// the VMs they manage without being blocked by the constraints they
+    /// registered. Honored only when the caller holds the
+    /// VirtualMachine.ExtensionCompatibility.Bypass privilege on the virtual machine;
+    /// otherwise the operation is rejected. Built-in compatibility checks (host
+    /// compatibility, SPBM, and so on) are still enforced.
+    /// 
+    /// ***Since:*** vSphere API Release 9.1.2.0
+    pub skip_extension_compatibility_checks: Option<bool>,
 }
 impl std::fmt::Debug for VirtualMachineRelocateSpec {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -359567,6 +360280,10 @@ impl<'a> miniserde::ser::Map for VirtualMachineRelocateSpecSerializer<'a> {
                     let Some(ref val) = self.data.vm_placement_policies else { continue; };
                     return Some((Cow::Borrowed("vmPlacementPolicies"), val as &dyn miniserde::Serialize));
                 }
+                14 => {
+                    let Some(ref val) = self.data.skip_extension_compatibility_checks else { continue; };
+                    return Some((Cow::Borrowed("skipExtensionCompatibilityChecks"), val as &dyn miniserde::Serialize));
+                }
                 _ => return None,
             }
         }
@@ -359599,6 +360316,7 @@ pub struct VirtualMachineRelocateSpecFields<'a> {
     f10: Option<VimObjectHolder>, // crypto_spec
     f11: Option<Vec<super::structs::TagSpec>>, // tag_specs
     f12: Option<Vec<Box<dyn super::traits::VmPlacementPolicyTrait>>>, // vm_placement_policies
+    f13: Option<bool>, // skip_extension_compatibility_checks
     __out: Option<&'a mut Option<VirtualMachineRelocateSpec>>,
 }
 
@@ -359618,6 +360336,7 @@ impl VirtualMachineRelocateSpecFields<'_> {
             f10: Some(VimObjectHolder { out: None, default_type_name: Some("CryptoSpec") }),
             f11: None,
             f12: None,
+            f13: None,
             __out: None,
         }
     }
@@ -359639,6 +360358,7 @@ impl<'a> VirtualMachineRelocateSpecFields<'a> {
             f10: Some(VimObjectHolder { out: None, default_type_name: Some("CryptoSpec") }),
             f11: None,
             f12: None,
+            f13: None,
             __out: Some(out),
         }
     }
@@ -359661,6 +360381,7 @@ impl<'a> VirtualMachineRelocateSpecFields<'a> {
         } else { None };
         let tag_specs = self.f11.take();
         let vm_placement_policies = self.f12.take();
+        let skip_extension_compatibility_checks = self.f13.take();
         Ok(VirtualMachineRelocateSpec {
             service: service,
             folder: folder,
@@ -359675,6 +360396,7 @@ impl<'a> VirtualMachineRelocateSpecFields<'a> {
             crypto_spec: crypto_spec,
             tag_specs: tag_specs,
             vm_placement_policies: vm_placement_policies,
+            skip_extension_compatibility_checks: skip_extension_compatibility_checks,
         })
     }
 }
@@ -359696,6 +360418,7 @@ impl miniserde::de::Map for VirtualMachineRelocateSpecFields<'_> {
             "cryptoSpec" => Ok(miniserde::Deserialize::begin(&mut self.f10)),
             "tagSpecs" => Ok(miniserde::Deserialize::begin(&mut self.f11)),
             "vmPlacementPolicies" => Ok(miniserde::Deserialize::begin(&mut self.f12)),
+            "skipExtensionCompatibilityChecks" => Ok(miniserde::Deserialize::begin(&mut self.f13)),
             _ => Ok(<dyn miniserde::de::Visitor>::ignore()),
         }
     }
@@ -360101,9 +360824,8 @@ impl FieldsBuilder for VirtualMachineRelocateSpecDiskLocatorBackingSpecFields<'s
 /// parts: 1) a set of virtual machine-wide replication properties; 2)
 /// a set of properties per replicated virtual disk. ReplicationSetting
 /// is passed as an argument for initial replication configuration
-/// (@see vim.HbrManager#enableReplication) as well as for
-/// re-configuration of a replicated VM's properties (@see
-/// vim.HbrManager#reconfigureReplication).
+/// *HbrManager.HbrEnableReplication_Task* as well as for
+/// re-configuration of a replicated VM's properties *HbrManager.HbrReconfigureReplication_Task*.
 ///
 /// ### How to access
 /// - `VirtualMachine::config.rep_config?`
@@ -373488,7 +374210,7 @@ impl FieldsBuilder for CustomizationGlobalIpSettingsFields<'static> {
 /// The GuiRunOnce data object type maps to the GuiRunOnce key in the
 /// `sysprep.xml` answer file. These values are transferred into the
 /// `sysprep.xml` file that VirtualCenter stores on the target virtual disk. For
-/// more detailed information, see <a href="https://technet.microsoft.com/en-us/library/cc771830(v=ws.10).aspx"target="_blank">Performing Unattended Installations</a>.
+/// more detailed information, see <a href="https://technet.microsoft.com/en-us/library/cc771830(v=ws.10).aspx" target="_blank">Performing Unattended Installations</a>.
 ///
 /// ### How to access
 /// - `VirtualMachine::check_customization_spec(spec).identity→CustomizationSysprep.gui_run_once?`
@@ -373617,7 +374339,7 @@ impl FieldsBuilder for CustomizationGuiRunOnceFields<'static> {
 /// 
 /// These values are plugged directly into the `sysprep.xml` file
 /// that VirtualCenter stores on the target virtual disk. For more detailed
-/// information, see <a href="https://technet.microsoft.com/en-us/library/cc771830(v=ws.10).aspx"target="_blank">Performing Unattended Installations</a>.
+/// information, see <a href="https://technet.microsoft.com/en-us/library/cc771830(v=ws.10).aspx" target="_blank">Performing Unattended Installations</a>.
 ///
 /// ### How to access
 /// - `VirtualMachine::check_customization_spec(spec).identity→CustomizationSysprep.gui_unattended`
@@ -373651,7 +374373,7 @@ pub struct CustomizationGuiUnattended {
     /// The time zone index for the virtual machine.
     /// 
     /// Numbers correspond to time zones
-    /// listed at <a href="https://support.microsoft.com/en-us/help/973627/microsoft-time-zone-index-values"target="_blank">Microsoft Time Zone Index Values</a>.
+    /// listed at <a href="https://support.microsoft.com/en-us/help/973627/microsoft-time-zone-index-values" target="_blank">Microsoft Time Zone Index Values</a>.
     pub time_zone: i32,
     /// Flag to determine whether or not the machine automatically logs on as
     /// Administrator.
@@ -374182,7 +374904,7 @@ impl FieldsBuilder for CustomizationIpSettingsIpV6AddressSpecFields<'static> {
 /// The Identification data object type maps to the Identification key in the
 /// `sysprep.xml` answer file. These values are transferred into the
 /// `sysprep.xml` file that VirtualCenter stores on the target virtual disk. For
-/// more detailed information, see <a href="https://technet.microsoft.com/en-us/library/cc771830(v=ws.10).aspx"target="_blank">Performing Unattended Installations</a>.
+/// more detailed information, see <a href="https://technet.microsoft.com/en-us/library/cc771830(v=ws.10).aspx" target="_blank">Performing Unattended Installations</a>.
 ///
 /// ### How to access
 /// - `VirtualMachine::check_customization_spec(spec).identity→CustomizationSysprep.identification`
@@ -374508,13 +375230,13 @@ pub struct CustomizationCloudinitPrep {
     /// 
     /// It is in json or yaml format.
     /// The max size of the metadata is 524288 bytes.
-    /// See detail information about <a href="https://cloudinit.readthedocs.io/en/latest/topics/instancedata.html#"target="_blank">Instance Metadata</a>.
+    /// See detail information about <a href="https://cloudinit.readthedocs.io/en/latest/topics/instancedata.html#" target="_blank">Instance Metadata</a>.
     pub metadata: String,
     /// Userdata is the user custom content that cloud-init processes to
     /// configure the VM.
     /// 
     /// The max size of the userdata is 524288 bytes.
-    /// See detail information about <a href="https://cloudinit.readthedocs.io/en/latest/topics/format.html"target="_blank">User-Data formats</a>.
+    /// See detail information about <a href="https://cloudinit.readthedocs.io/en/latest/topics/format.html" target="_blank">User-Data formats</a>.
     pub userdata: Option<String>,
 }
 impl std::fmt::Debug for CustomizationCloudinitPrep {
@@ -374769,14 +375491,14 @@ pub struct CustomizationLinuxPrep {
     pub domain: String,
     /// The case-sensitive timezone, such as Europe/Sofia.
     /// 
-    /// <a href="timezone.html"title="Display list of Valid timeZone values...">
+    /// <a href="timezone.html" title="Display list of Valid timeZone values...">
     /// **Valid timeZone values**</a> are based on the tz (timezone)
     /// database used by Linux and other Unix systems.
     /// The values are strings (xsd:string) in the form "Area/Location," in which
     /// Area is a continent or ocean name, and Location is the city, island, or
     /// other regional designation.
     /// 
-    /// See the <a href="https://kb.vmware.com/selfservice/microsites/search.do?language=en_US&cmd=displayKC&externalId=2145518"target="_blank">List of supported time zones for different vSphere versions in Linux/Unix systems</a>.
+    /// See the <a href="https://kb.vmware.com/selfservice/microsites/search.do?language=en_US&cmd=displayKC&externalId=2145518" target="_blank">List of supported time zones for different vSphere versions in Linux/Unix systems</a>.
     pub time_zone: Option<String>,
     /// Specifies whether the hardware clock is in UTC or local time.
     /// - True when the hardware clock is in UTC.
@@ -374796,7 +375518,7 @@ pub struct CustomizationLinuxPrep {
     /// 
     /// Please set the compatible customization method to a supported string value
     /// e.g. "GOSC\_METHOD\_1".  
-    /// See <a href="https://kb.vmware.com/s/article/95903"target="_blank">Supported compatible customization method list</a>.
+    /// See <a href="https://kb.vmware.com/s/article/95903" target="_blank">Supported compatible customization method list</a>.
     /// 
     /// ***Since:*** vSphere API Release 8.0.3.0
     pub compatible_customization_method: Option<String>,
@@ -375007,7 +375729,7 @@ impl FieldsBuilder for CustomizationLinuxPrepFields<'static> {
 /// 
 /// The sysprep
 /// type encloses all the individual keys listed in a `sysprep.xml` file. For
-/// more detailed information, see <a href="https://technet.microsoft.com/en-us/library/cc771830(v=ws.10).aspx"target="_blank">Performing Unattended Installations</a>.
+/// more detailed information, see <a href="https://technet.microsoft.com/en-us/library/cc771830(v=ws.10).aspx" target="_blank">Performing Unattended Installations</a>.
 ///
 /// ### How to access
 /// - `VirtualMachine::check_customization_spec(spec).identity→CustomizationSysprep`
@@ -375040,7 +375762,7 @@ pub struct CustomizationSysprep {
     /// The script to run before and after GOS customization.
     /// 
     /// The script must be a batch file for Windows virtual machines.
-    /// For additional information, refer to <a href="https://knowledge.broadcom.com/external/article?legacyId=74880"target="_blank">Setting the customization script for virtual machines in vSphere</a>.
+    /// For additional information, refer to <a href="https://knowledge.broadcom.com/external/article?legacyId=74880" target="_blank">Setting the customization script for virtual machines in vSphere</a>.
     /// 
     /// ***Since:*** vSphere API Release 9.1.0.0
     pub script_text: Option<String>,
@@ -375246,8 +375968,8 @@ pub struct CustomizationSysprepText {
     // Fields of CustomizationSysprepText
     /// Text for the `sysprep.xml` answer file.
     /// 
-    /// For additional details, see <a href="https://kb.vmware.com/selfservice/microsites/search.do?language=en_US&cmd=displayKC&externalId=2151684"target="_blank">Using custom sysprep.xml for vCenter Guest Customization</a> and
-    /// <a href="https://kb.vmware.com/selfservice/microsites/search.do?language=en_US&cmd=displayKC&externalId=1029174"target="_blank">Specifying network settings in custom sysprep.xml</a>.
+    /// For additional details, see <a href="https://kb.vmware.com/selfservice/microsites/search.do?language=en_US&cmd=displayKC&externalId=2151684" target="_blank">Using custom sysprep.xml for vCenter Guest Customization</a> and
+    /// <a href="https://kb.vmware.com/selfservice/microsites/search.do?language=en_US&cmd=displayKC&externalId=1029174" target="_blank">Specifying network settings in custom sysprep.xml</a>.
     pub value: String,
 }
 impl std::fmt::Debug for CustomizationSysprepText {
@@ -376930,7 +377652,7 @@ impl FieldsBuilder for CustomizationUnknownIpV6GeneratorFields<'static> {
 /// 
 /// These values are transferred into the
 /// `sysprep.xml` file that VirtualCenter stores on the target virtual disk. For
-/// more detailed information, see <a href="https://technet.microsoft.com/en-us/library/cc771830(v=ws.10).aspx"target="_blank">Performing Unattended Installations</a>.
+/// more detailed information, see <a href="https://technet.microsoft.com/en-us/library/cc771830(v=ws.10).aspx" target="_blank">Performing Unattended Installations</a>.
 /// LicenseFilePrintData provides licensing information for Windows server operating
 /// systems.
 ///
@@ -378494,7 +379216,7 @@ impl FieldsBuilder for CustomizationSpecFields<'static> {
 /// The UserData data object type maps to the UserData key in the `sysprep.xml`
 /// answer file. These values are transferred directly into the `sysprep.xml`
 /// file that VirtualCenter stores on the target virtual disk. For more detailed
-/// information, see <a href="https://technet.microsoft.com/en-us/library/cc771830(v=ws.10).aspx"target="_blank">Performing Unattended Installations</a>.
+/// information, see <a href="https://technet.microsoft.com/en-us/library/cc771830(v=ws.10).aspx" target="_blank">Performing Unattended Installations</a>.
 ///
 /// ### How to access
 /// - `VirtualMachine::check_customization_spec(spec).identity→CustomizationSysprep.user_data`
@@ -400503,9 +401225,9 @@ impl FieldsBuilder for VirtualDeviceUriBackingInfoFields<'static> {
 /// The following syntax description uses <code>telnet</code>; you can also
 /// specify authentication parameters for secure telnet (<code>telnets</code>).
 /// 
-/// <code>telnet://&lt;host&gt;:&lt;port&gt;&num;key\[=value\]\[&amp;key\[=value\] ...\]</code>
+/// <code>telnet://&lt;host&gt;:&lt;port&gt;&#35;key\[=value\]\[&amp;key\[=value\] ...\]</code>
 /// 
-/// The first parameter must have a number sign (&num;) prefix. Additional parameters
+/// The first parameter must have a number sign (&#35;) prefix. Additional parameters
 /// must have an ampersand (&amp;) prefix. The following list shows the valid parameters.
 /// - <code>certificate=value</code> - Specifies a certificate in PEM format
 ///   against which the peer certificate is compared.
@@ -430773,7 +431495,7 @@ impl FieldsBuilder for FaultDomainInfoFields<'static> {
 /// 
 /// {
 /// 
-/// faultDomainId: <a validfaultdomainid>
+/// faultDomainId: <a valid fault domain id>
 /// 
 /// deviceGroupId: ffffffff-ffff-ffff-ffff-ffffffffffff
 /// 
@@ -450718,6 +451440,16 @@ pub struct VsanVbossObjectStoreConfig {
     /// The list of volume UUIDs of the object store instance.
     pub volume_uuids: Option<Vec<String>>,
     /// The additional properties of the object store instance.
+    /// 
+    /// example values:
+    /// {
+    /// "name": "object-store-name",
+    /// "policy": {
+    /// "id": "policy-id",
+    /// "name": "policy-name",
+    /// "vsanExpression": "((...))"
+    /// }
+    /// }
     pub properties: Option<String>,
 }
 impl std::fmt::Debug for VsanVbossObjectStoreConfig {
@@ -479968,6 +480700,146 @@ impl miniserde::de::Map for VslmCreateSpecRawDiskMappingBackingSpecFields<'_> {
 }
 
 impl FieldsBuilder for VslmCreateSpecRawDiskMappingBackingSpecFields<'static> {
+    fn build_boxed(&mut self) -> miniserde::Result<Box<dyn super::vim_object_trait::VimObjectTrait>> {
+        Ok(Box::new(self.build()?))
+    }
+}
+
+/// This data object type defines the result of
+/// *VStorageObjectManagerBase.VStorageObjectDeleteAllSnapshots_Task* task.
+/// 
+/// ***Since:*** vSphere API Release 9.1.2.0
+pub struct VStorageObjectDeleteAllSnapshotsResult {
+    // Fields of VStorageObjectDeleteAllSnapshotsResult
+    /// Source VStorageObject object whose snapshots deletion are done.
+    pub vstorage_object: super::structs::VStorageObject,
+    /// Storage space utilization of snapshots in MB excluding the running point
+    pub used_capacity: Option<i64>,
+    /// This flag will be set to true in case we have consolidated
+    /// the whole snapshot disk chain.
+    pub is_consolidated: Option<bool>,
+}
+impl std::fmt::Debug for VStorageObjectDeleteAllSnapshotsResult {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let json = miniserde::json::to_string(self);
+        crate::types::mini_helpers::write_pretty_json(f, &json)
+    }
+}
+
+impl miniserde::Serialize for VStorageObjectDeleteAllSnapshotsResult {
+    fn begin(&self) -> Fragment<'_> {
+        Fragment::Map(Box::new(VStorageObjectDeleteAllSnapshotsResultSerializer::new(self)))
+    }
+}
+
+struct VStorageObjectDeleteAllSnapshotsResultSerializer<'a> {
+    data: &'a VStorageObjectDeleteAllSnapshotsResult,
+    seq: usize,
+}
+
+impl<'a> VStorageObjectDeleteAllSnapshotsResultSerializer<'a> {
+    fn new(data: &'a VStorageObjectDeleteAllSnapshotsResult) -> Self {
+        Self {
+            data,
+            seq: 0,
+        }
+    }
+}
+
+impl<'a> miniserde::ser::Map for VStorageObjectDeleteAllSnapshotsResultSerializer<'a> {
+    fn next(&mut self) -> Option<(Cow<'_, str>, &dyn miniserde::Serialize)> {
+        loop {
+            let seq = self.seq;
+            self.seq += 1;
+            match seq {
+                0 => return Some((Cow::Borrowed("_typeName"), &"VStorageObjectDeleteAllSnapshotsResult")),
+                1 => return Some((Cow::Borrowed("vstorageObject"), &self.data.vstorage_object as &dyn miniserde::Serialize)),
+                2 => {
+                    let Some(ref val) = self.data.used_capacity else { continue; };
+                    return Some((Cow::Borrowed("usedCapacity"), val as &dyn miniserde::Serialize));
+                }
+                3 => {
+                    let Some(ref val) = self.data.is_consolidated else { continue; };
+                    return Some((Cow::Borrowed("isConsolidated"), val as &dyn miniserde::Serialize));
+                }
+                _ => return None,
+            }
+        }
+    }
+}
+
+impl miniserde::Deserialize for VStorageObjectDeleteAllSnapshotsResult {
+    fn begin(out: &mut Option<Self>) -> &mut dyn miniserde::de::Visitor {
+        Place::new(out)
+    }
+}
+
+impl miniserde::de::Visitor for Place<VStorageObjectDeleteAllSnapshotsResult> {
+    fn map(&mut self) -> miniserde::Result<Box<dyn miniserde::de::Map + '_>> {
+        Ok(Box::new(VStorageObjectDeleteAllSnapshotsResultFields::with_output(&mut self.out)))
+    }
+}
+
+pub struct VStorageObjectDeleteAllSnapshotsResultFields<'a> {
+    f0: Option<super::structs::VStorageObject>, // vstorage_object
+    f1: Option<i64>, // used_capacity
+    f2: Option<bool>, // is_consolidated
+    __out: Option<&'a mut Option<VStorageObjectDeleteAllSnapshotsResult>>,
+}
+
+impl VStorageObjectDeleteAllSnapshotsResultFields<'_> {
+    pub fn new() -> VStorageObjectDeleteAllSnapshotsResultFields<'static> {
+        VStorageObjectDeleteAllSnapshotsResultFields {
+            f0: None,
+            f1: None,
+            f2: None,
+            __out: None,
+        }
+    }
+}
+
+impl<'a> VStorageObjectDeleteAllSnapshotsResultFields<'a> {
+    fn with_output(out: &'a mut Option<VStorageObjectDeleteAllSnapshotsResult>) -> Self {
+        VStorageObjectDeleteAllSnapshotsResultFields {
+            f0: None,
+            f1: None,
+            f2: None,
+            __out: Some(out),
+        }
+    }
+
+    fn build(&mut self) -> miniserde::Result<VStorageObjectDeleteAllSnapshotsResult> {
+        let vstorage_object = self.f0.take().ok_or(miniserde::Error)?;
+        let used_capacity = self.f1.take();
+        let is_consolidated = self.f2.take();
+        Ok(VStorageObjectDeleteAllSnapshotsResult {
+            vstorage_object: vstorage_object,
+            used_capacity: used_capacity,
+            is_consolidated: is_consolidated,
+        })
+    }
+}
+
+impl miniserde::de::Map for VStorageObjectDeleteAllSnapshotsResultFields<'_> {
+    fn key(&mut self, key: &str) -> miniserde::Result<&mut dyn miniserde::de::Visitor> {
+        match key {
+            "_typeName" => Ok(<dyn miniserde::de::Visitor>::ignore()),
+            "vstorageObject" => Ok(miniserde::Deserialize::begin(&mut self.f0)),
+            "usedCapacity" => Ok(miniserde::Deserialize::begin(&mut self.f1)),
+            "isConsolidated" => Ok(miniserde::Deserialize::begin(&mut self.f2)),
+            _ => Ok(<dyn miniserde::de::Visitor>::ignore()),
+        }
+    }
+    fn finish(&mut self) -> miniserde::Result<()> {
+        let result = self.build()?;
+        if let Some(out) = self.__out.take() {
+            *out = Some(result);
+        }
+        Ok(())
+    }
+}
+
+impl FieldsBuilder for VStorageObjectDeleteAllSnapshotsResultFields<'static> {
     fn build_boxed(&mut self) -> miniserde::Result<Box<dyn super::vim_object_trait::VimObjectTrait>> {
         Ok(Box::new(self.build()?))
     }

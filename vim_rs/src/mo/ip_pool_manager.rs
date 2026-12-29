@@ -6,7 +6,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct IpPoolManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl IpPoolManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -243,10 +243,10 @@ impl IpPoolManager {
         self.client.invoke_void("", "IpPoolManager", &self.mo_id, "UpdateIpPool", Some(&input)).await
     }
 }
-struct AllocateIpv4AddressRequestType<'a> {
-    dc: &'a crate::types::structs::ManagedObjectReference,
-    pool_id: i32,
-    allocation_id: &'a str,
+pub(crate) struct AllocateIpv4AddressRequestType<'a> {
+    pub(crate) dc: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) pool_id: i32,
+    pub(crate) allocation_id: &'a str,
 }
 
 impl<'a> miniserde::Serialize for AllocateIpv4AddressRequestType<'a> {
@@ -273,10 +273,10 @@ impl<'b, 'a> miniserde::ser::Map for AllocateIpv4AddressRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct AllocateIpv6AddressRequestType<'a> {
-    dc: &'a crate::types::structs::ManagedObjectReference,
-    pool_id: i32,
-    allocation_id: &'a str,
+pub(crate) struct AllocateIpv6AddressRequestType<'a> {
+    pub(crate) dc: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) pool_id: i32,
+    pub(crate) allocation_id: &'a str,
 }
 
 impl<'a> miniserde::Serialize for AllocateIpv6AddressRequestType<'a> {
@@ -303,9 +303,9 @@ impl<'b, 'a> miniserde::ser::Map for AllocateIpv6AddressRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CreateIpPoolRequestType<'a> {
-    dc: &'a crate::types::structs::ManagedObjectReference,
-    pool: &'a crate::types::structs::IpPool,
+pub(crate) struct CreateIpPoolRequestType<'a> {
+    pub(crate) dc: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) pool: &'a crate::types::structs::IpPool,
 }
 
 impl<'a> miniserde::Serialize for CreateIpPoolRequestType<'a> {
@@ -331,10 +331,10 @@ impl<'b, 'a> miniserde::ser::Map for CreateIpPoolRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct DestroyIpPoolRequestType<'a> {
-    dc: &'a crate::types::structs::ManagedObjectReference,
-    id: i32,
-    force: bool,
+pub(crate) struct DestroyIpPoolRequestType<'a> {
+    pub(crate) dc: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) id: i32,
+    pub(crate) force: bool,
 }
 
 impl<'a> miniserde::Serialize for DestroyIpPoolRequestType<'a> {
@@ -361,10 +361,10 @@ impl<'b, 'a> miniserde::ser::Map for DestroyIpPoolRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryIpAllocationsRequestType<'a> {
-    dc: &'a crate::types::structs::ManagedObjectReference,
-    pool_id: i32,
-    extension_key: &'a str,
+pub(crate) struct QueryIpAllocationsRequestType<'a> {
+    pub(crate) dc: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) pool_id: i32,
+    pub(crate) extension_key: &'a str,
 }
 
 impl<'a> miniserde::Serialize for QueryIpAllocationsRequestType<'a> {
@@ -391,8 +391,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryIpAllocationsRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryIpPoolsRequestType<'a> {
-    dc: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct QueryIpPoolsRequestType<'a> {
+    pub(crate) dc: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for QueryIpPoolsRequestType<'a> {
@@ -417,10 +417,10 @@ impl<'b, 'a> miniserde::ser::Map for QueryIpPoolsRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ReleaseIpAllocationRequestType<'a> {
-    dc: &'a crate::types::structs::ManagedObjectReference,
-    pool_id: i32,
-    allocation_id: &'a str,
+pub(crate) struct ReleaseIpAllocationRequestType<'a> {
+    pub(crate) dc: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) pool_id: i32,
+    pub(crate) allocation_id: &'a str,
 }
 
 impl<'a> miniserde::Serialize for ReleaseIpAllocationRequestType<'a> {
@@ -447,9 +447,9 @@ impl<'b, 'a> miniserde::ser::Map for ReleaseIpAllocationRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UpdateIpPoolRequestType<'a> {
-    dc: &'a crate::types::structs::ManagedObjectReference,
-    pool: &'a crate::types::structs::IpPool,
+pub(crate) struct UpdateIpPoolRequestType<'a> {
+    pub(crate) dc: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) pool: &'a crate::types::structs::IpPool,
 }
 
 impl<'a> miniserde::Serialize for UpdateIpPoolRequestType<'a> {

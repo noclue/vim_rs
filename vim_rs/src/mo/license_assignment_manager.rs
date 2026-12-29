@@ -3,7 +3,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct LicenseAssignmentManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl LicenseAssignmentManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -73,8 +73,8 @@ impl LicenseAssignmentManager {
         Ok(result)
     }
 }
-struct QueryAssignedLicensesRequestType<'a> {
-    entity_id: Option<&'a str>,
+pub(crate) struct QueryAssignedLicensesRequestType<'a> {
+    pub(crate) entity_id: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for QueryAssignedLicensesRequestType<'a> {
@@ -104,8 +104,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryAssignedLicensesRequestTypeSer<'b, 'a>
         }
     }
 }
-struct RemoveAssignedLicenseRequestType<'a> {
-    entity_id: &'a str,
+pub(crate) struct RemoveAssignedLicenseRequestType<'a> {
+    pub(crate) entity_id: &'a str,
 }
 
 impl<'a> miniserde::Serialize for RemoveAssignedLicenseRequestType<'a> {
@@ -130,10 +130,10 @@ impl<'b, 'a> miniserde::ser::Map for RemoveAssignedLicenseRequestTypeSer<'b, 'a>
         }
     }
 }
-struct UpdateAssignedLicenseRequestType<'a> {
-    entity: &'a str,
-    license_key: &'a str,
-    entity_display_name: Option<&'a str>,
+pub(crate) struct UpdateAssignedLicenseRequestType<'a> {
+    pub(crate) entity: &'a str,
+    pub(crate) license_key: &'a str,
+    pub(crate) entity_display_name: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for UpdateAssignedLicenseRequestType<'a> {

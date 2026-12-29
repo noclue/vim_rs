@@ -1,0 +1,281 @@
+use crate::blocking::Client;
+use crate::core::client::Result;
+/// Managed object used to control direct access to the host.
+/// 
+/// This should be used to control users and privileges on the host directly,
+/// which are different from the users and privileges defined in vCenter.
+/// 
+/// See *AuthorizationManager* for more information on permissions.
+#[derive(Clone)]
+pub struct HostAccessManager {
+    pub(crate) client: Client,
+    pub(crate) mo_id: String,
+}
+impl HostAccessManager {
+    pub fn new(client: &Client, mo_id: &str) -> Self {
+        Self {
+            client: client.clone(),
+            mo_id: mo_id.to_string(),
+        }
+    }
+    /// Update the access mode for a user or group.
+    /// 
+    /// If the host is in lockdown mode, this operation is allowed only on
+    /// users in the exceptions list - see *HostAccessManager.QueryLockdownExceptions*,
+    /// and trying to change the access mode of other users or groups
+    /// will fail with SecurityError.
+    /// 
+    /// ***Required privileges:*** Global.Settings
+    ///
+    /// ## Parameters:
+    ///
+    /// ### principal
+    /// The affected user or group.
+    ///
+    /// ### is_group
+    /// True if principal refers to a group account,
+    /// false otherwise.
+    ///
+    /// ### access_mode
+    /// AccessMode to be granted.
+    /// *accessOther* is meaningless and
+    /// will result in InvalidArgument exception.
+    ///
+    /// ## Errors:
+    ///
+    /// ***AuthMinimumAdminPermission***: if this change would render the
+    /// ESXi host inaccessible for local non-system users.
+    /// The API *HostAccessManager.ChangeLockdownMode* may be used
+    /// instead.
+    /// 
+    /// ***InvalidArgument***: if accessMode is not valid.
+    /// 
+    /// ***SecurityError***: if the host is in lockdown mode and 'principal'
+    /// is not in the exceptions list.
+    /// 
+    /// ***UserNotFound***: if the specified user is not found.
+    #[inline]
+    pub fn change_access_mode(&self, principal: &str, is_group: bool, access_mode: crate::types::enums::HostAccessModeEnum) -> Result<()> {
+        let input = crate::mo::host_access_manager::ChangeAccessModeRequestType {principal, is_group, access_mode, };
+        self.client.invoke_void("", "HostAccessManager", &self.mo_id, "ChangeAccessMode", Some(&input))
+    }
+    /// Changes the lockdown state of the ESXi host.
+    /// 
+    /// This operation will do nothing if the host is already in the desired
+    /// lockdown state.
+    /// 
+    /// When the host is in lockdown mode it can be managed only through vCenter
+    /// and through DCUI (Direct Console User Interface) if the DCUI service is
+    /// running.
+    /// This is achieved by removing all permissions on the host, except those
+    /// of the exception users defined with *HostAccessManager.UpdateLockdownExceptions*.
+    /// 
+    /// In addition, the permissions for users 'dcui' and 'vpxuser'
+    /// are always preserved.
+    /// 
+    /// When lockdown mode is disabled, the system will try to restore all
+    /// permissions that have been removed when lockdown mode was enabled.
+    /// It is possible that not all permissions may be restored and this is not
+    /// an error, e.g. if in the meantime some user or managed object was deleted.
+    /// 
+    /// It may be possible that after exiting lockdown mode the only permissions
+    /// on the host will be those of users 'dcui' and 'vpxuser'. This will render the
+    /// host unmanageable if it is not already managed by vCenter, or if the
+    /// connection to vCenter is lost. To prevent this, the users in the
+    /// "DCUI.Access" list will be assigned Admin roles.
+    /// 
+    /// While the host is in lockdown mode, some operations will fail with
+    /// SecurityError. This ensures that the conditions for lockdown mode cannot
+    /// be changed. For example it is allowed to change the access mode only for
+    /// users in the exceptions list.
+    /// 
+    /// When the host is in lockdown mode, changing the running state of service
+    /// DCUI through *HostServiceSystem* will also fail with
+    /// SecurityError accompanied with an appropriate localizeable message.
+    /// 
+    /// ***Required privileges:*** Host.Config.Settings
+    ///
+    /// ## Parameters:
+    ///
+    /// ### mode
+    /// The new desired lockdown mode.
+    /// 
+    /// If this is the same as the current lockdown mode state, the
+    /// operation will silently succeed and nothing will be changed.
+    /// 
+    /// If this is *lockdownDisabled*
+    /// then lockdown mode will be disabled and the system will
+    /// start service DCUI if it is not running.
+    /// 
+    /// If this is *lockdownNormal*
+    /// then lockdown mode will be enabled and the system will
+    /// start service DCUI if it is not running.
+    /// 
+    /// If this is *lockdownStrict*
+    /// then lockdown mode will be enabled and the system will
+    /// stop service DCUI if it is running.
+    ///
+    /// ## Errors:
+    ///
+    /// ***AuthMinimumAdminPermission***: if the user invoking the operation
+    /// is not in the exceptions list - see
+    /// *HostAccessManager.QueryLockdownExceptions*.
+    /// 
+    /// ***NoPermission***: if the current session does not have enough
+    /// permissions to perform the operation.
+    #[inline]
+    pub fn change_lockdown_mode(&self, mode: crate::types::enums::HostLockdownModeEnum) -> Result<()> {
+        let input = crate::mo::host_access_manager::ChangeLockdownModeRequestType {mode, };
+        self.client.invoke_void("", "HostAccessManager", &self.mo_id, "ChangeLockdownMode", Some(&input))
+    }
+    /// Get the list of users which are exceptions for lockdown mode.
+    /// 
+    /// See *HostAccessManager.UpdateLockdownExceptions*.
+    /// 
+    /// ***Required privileges:*** Global.Settings
+    ///
+    /// ## Returns:
+    ///
+    /// the list of users which will not lose their permissions when
+    /// the host enters lockdown mode.
+    #[inline]
+    pub fn query_lockdown_exceptions(&self) -> Result<Option<Vec<String>>> {
+        let bytes_opt = self.client.invoke_optional("", "HostAccessManager", &self.mo_id, "QueryLockdownExceptions", None)?;
+        match bytes_opt {
+            Some(ref b) => Ok(Some(crate::core::client::unmarshal_array(self.client.transport(), b)?)),
+            None => Ok(None),
+        }
+    }
+    /// Get the list of local system users.
+    /// 
+    /// These are special users like 'vpxuser' and 'dcui',
+    /// which may be used for authenticating different sub-components of the
+    /// vSphere system and may be essential for its correct functioning.
+    /// 
+    /// Usually these users may not be used by human operators to connect
+    /// directly to the host and the UI may choose to show them only in some
+    /// "advanced" UI view.
+    /// 
+    /// ***Required privileges:*** System.View
+    ///
+    /// ## Returns:
+    ///
+    /// the list of local system users.
+    #[inline]
+    pub fn query_system_users(&self) -> Result<Option<Vec<String>>> {
+        let bytes_opt = self.client.invoke_optional("", "HostAccessManager", &self.mo_id, "QuerySystemUsers", None)?;
+        match bytes_opt {
+            Some(ref b) => Ok(Some(crate::core::client::unmarshal_array(self.client.transport(), b)?)),
+            None => Ok(None),
+        }
+    }
+    /// Retrieve access entries.
+    /// 
+    /// Returns a list of AccessEntry objects for each VIM user or group which
+    /// have explicitly assigned permissions on the host. This means that
+    /// *accessNone* will not be present in the result.
+    /// 
+    /// ***Required privileges:*** Global.Settings
+    ///
+    /// ## Returns:
+    ///
+    /// a list of AccessEntry objects.
+    #[inline]
+    pub fn retrieve_host_access_control_entries(&self) -> Result<Option<Vec<crate::types::structs::HostAccessControlEntry>>> {
+        let bytes_opt = self.client.invoke_optional("", "HostAccessManager", &self.mo_id, "RetrieveHostAccessControlEntries", None)?;
+        match bytes_opt {
+            Some(ref b) => Ok(Some(crate::core::client::unmarshal_array(self.client.transport(), b)?)),
+            None => Ok(None),
+        }
+    }
+    /// Update the list of users which are exceptions for lockdown mode.
+    /// 
+    /// Usually these are user accounts used by third party solutions and
+    /// external applications which need to continue to function in lockdown
+    /// mode. It is not advised to add user accounts used by human operators,
+    /// because this will compromise the purpose of lockdown mode.
+    /// 
+    /// Both local and domain users are supported. The format for domain accounts
+    /// is "DOMAIN\\login".
+    /// 
+    /// When this API is called when the host is in lockdown mode,
+    /// the behaviour is as follows:
+    /// - if a user is removed from the exceptions list,
+    ///   then the permissions of that user are removed.
+    /// - if a user is added to the exceptions list,
+    ///   then the permissions of that user are restored.
+    ///   
+    /// As of vSphere API 9.1, all user names in the specified list
+    /// can be prefixed with '+' (plus) or '-' (minus) sign.
+    /// In this case, either all names must have a '+' or '-' prefix,
+    /// or all names must have no prefix.
+    /// 
+    /// ***Required privileges:*** Global.Settings
+    ///
+    /// ## Parameters:
+    ///
+    /// ### users
+    /// the new list of lockdown mode exceptions,
+    /// or a list of users to set or unset as lockdown exceptions
+    /// depending on the '+' or '-' prefix of each user name.
+    /// If a user name starts with '+' then it will be
+    /// added to the current list of lockdown exceptions.
+    /// If a user name starts with '-' then it will be
+    /// removed from the current list of lockdown exceptions.
+    ///
+    /// ## Errors:
+    ///
+    /// ***AuthMinimumAdminPermission***: if the user invoking the operation
+    /// is not present in the new list of exceptions.
+    /// 
+    /// ***UserNotFound***: if one of the specified users is not found.
+    #[inline]
+    pub fn update_lockdown_exceptions(&self, users: Option<&[String]>) -> Result<()> {
+        let input = crate::mo::host_access_manager::UpdateLockdownExceptionsRequestType {users, };
+        self.client.invoke_void("", "HostAccessManager", &self.mo_id, "UpdateLockdownExceptions", Some(&input))
+    }
+    /// Update the list of local system users.
+    /// 
+    /// The special users 'dcui' and 'vpxuser' need not be specified.
+    /// They are always reported in the list of system users.
+    /// 
+    /// As of vSphere API 9.1, all user names in the specified list
+    /// can be prepended with '+' (plus) or '-' (minus) sign.
+    /// In this case, either all names must have a '+' or '-' prefix,
+    /// or all names must have no prefix.
+    /// 
+    /// ***Required privileges:*** Global.Settings
+    ///
+    /// ## Parameters:
+    ///
+    /// ### users
+    /// the new list of local system users, or a list of
+    /// users to set or unset as system users depending
+    /// on the '+' or '-' prefix of each user name.
+    /// If a user name starts with '+' then it will be
+    /// added to the current list of system users.
+    /// If a user name starts with '-' then it will be
+    /// removed from the current list of system users.
+    ///
+    /// ## Errors:
+    ///
+    /// ***InvalidArgument***: If one of the specified user names is not valid,
+    /// or is in Active Directory domain format.
+    /// 
+    /// ***UserNotFound***: If one of the specified users is not found.
+    #[inline]
+    pub fn update_system_users(&self, users: Option<&[String]>) -> Result<()> {
+        let input = crate::mo::host_access_manager::UpdateSystemUsersRequestType {users, };
+        self.client.invoke_void("", "HostAccessManager", &self.mo_id, "UpdateSystemUsers", Some(&input))
+    }
+    /// Current lockdown state of the host.
+    /// 
+    /// ***Required privileges:*** System.View
+    #[inline]
+    pub fn lockdown_mode(&self) -> Result<crate::types::enums::HostLockdownModeEnum> {
+        let pv_opt = self.client.fetch_property_raw("", "HostAccessManager", &self.mo_id, "lockdownMode")?;
+        let pv = pv_opt.ok_or_else(|| crate::core::client::VimError::ParseError("property lockdownMode was empty".to_string()))?;
+        let result: crate::types::enums::HostLockdownModeEnum = crate::core::client::extract_property(pv)?;
+        Ok(result)
+    }
+}

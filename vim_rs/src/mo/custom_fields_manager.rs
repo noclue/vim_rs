@@ -12,7 +12,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct CustomFieldsManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl CustomFieldsManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -123,11 +123,11 @@ impl CustomFieldsManager {
         }
     }
 }
-struct AddCustomFieldDefRequestType<'a> {
-    name: &'a str,
-    mo_type: Option<&'a str>,
-    field_def_policy: Option<&'a crate::types::structs::PrivilegePolicyDef>,
-    field_policy: Option<&'a crate::types::structs::PrivilegePolicyDef>,
+pub(crate) struct AddCustomFieldDefRequestType<'a> {
+    pub(crate) name: &'a str,
+    pub(crate) mo_type: Option<&'a str>,
+    pub(crate) field_def_policy: Option<&'a crate::types::structs::PrivilegePolicyDef>,
+    pub(crate) field_policy: Option<&'a crate::types::structs::PrivilegePolicyDef>,
 }
 
 impl<'a> miniserde::Serialize for AddCustomFieldDefRequestType<'a> {
@@ -166,8 +166,8 @@ impl<'b, 'a> miniserde::ser::Map for AddCustomFieldDefRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RemoveCustomFieldDefRequestType {
-    key: i32,
+pub(crate) struct RemoveCustomFieldDefRequestType {
+    pub(crate) key: i32,
 }
 
 impl miniserde::Serialize for RemoveCustomFieldDefRequestType {
@@ -192,9 +192,9 @@ impl<'b> miniserde::ser::Map for RemoveCustomFieldDefRequestTypeSer<'b> {
         }
     }
 }
-struct RenameCustomFieldDefRequestType<'a> {
-    key: i32,
-    name: &'a str,
+pub(crate) struct RenameCustomFieldDefRequestType<'a> {
+    pub(crate) key: i32,
+    pub(crate) name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for RenameCustomFieldDefRequestType<'a> {
@@ -220,10 +220,10 @@ impl<'b, 'a> miniserde::ser::Map for RenameCustomFieldDefRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct SetFieldRequestType<'a> {
-    entity: &'a crate::types::structs::ManagedObjectReference,
-    key: i32,
-    value: &'a str,
+pub(crate) struct SetFieldRequestType<'a> {
+    pub(crate) entity: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) key: i32,
+    pub(crate) value: &'a str,
 }
 
 impl<'a> miniserde::Serialize for SetFieldRequestType<'a> {

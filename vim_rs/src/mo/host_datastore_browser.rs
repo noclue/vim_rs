@@ -60,7 +60,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HostDatastoreBrowser {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HostDatastoreBrowser {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -219,8 +219,8 @@ impl HostDatastoreBrowser {
         }
     }
 }
-struct DeleteFileRequestType<'a> {
-    datastore_path: &'a str,
+pub(crate) struct DeleteFileRequestType<'a> {
+    pub(crate) datastore_path: &'a str,
 }
 
 impl<'a> miniserde::Serialize for DeleteFileRequestType<'a> {
@@ -245,9 +245,9 @@ impl<'b, 'a> miniserde::ser::Map for DeleteFileRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct SearchDatastoreRequestType<'a> {
-    datastore_path: &'a str,
-    search_spec: Option<&'a crate::types::structs::HostDatastoreBrowserSearchSpec>,
+pub(crate) struct SearchDatastoreRequestType<'a> {
+    pub(crate) datastore_path: &'a str,
+    pub(crate) search_spec: Option<&'a crate::types::structs::HostDatastoreBrowserSearchSpec>,
 }
 
 impl<'a> miniserde::Serialize for SearchDatastoreRequestType<'a> {
@@ -278,9 +278,9 @@ impl<'b, 'a> miniserde::ser::Map for SearchDatastoreRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct SearchDatastoreSubFoldersRequestType<'a> {
-    datastore_path: &'a str,
-    search_spec: Option<&'a crate::types::structs::HostDatastoreBrowserSearchSpec>,
+pub(crate) struct SearchDatastoreSubFoldersRequestType<'a> {
+    pub(crate) datastore_path: &'a str,
+    pub(crate) search_spec: Option<&'a crate::types::structs::HostDatastoreBrowserSearchSpec>,
 }
 
 impl<'a> miniserde::Serialize for SearchDatastoreSubFoldersRequestType<'a> {

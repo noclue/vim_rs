@@ -1,10 +1,13 @@
 pub mod client;
 pub mod error;
 pub(crate) mod helpers;
+pub mod hub;
+#[cfg(feature = "perf")]
+pub(crate) mod join;
 pub mod pc_cache;
 pub mod pc_helpers;
 pub mod pc_retrieve;
-mod root_objects;
+pub(crate) mod root_objects;
 pub mod tasks;
 pub(crate) mod wire_log;
 

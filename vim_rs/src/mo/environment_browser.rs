@@ -27,7 +27,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct EnvironmentBrowser {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl EnvironmentBrowser {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -220,9 +220,9 @@ impl EnvironmentBrowser {
         }
     }
 }
-struct QueryConfigOptionRequestType<'a> {
-    key: Option<&'a str>,
-    host: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct QueryConfigOptionRequestType<'a> {
+    pub(crate) key: Option<&'a str>,
+    pub(crate) host: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for QueryConfigOptionRequestType<'a> {
@@ -256,8 +256,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryConfigOptionRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryConfigOptionExRequestType<'a> {
-    spec: Option<&'a crate::types::structs::EnvironmentBrowserConfigOptionQuerySpec>,
+pub(crate) struct QueryConfigOptionExRequestType<'a> {
+    pub(crate) spec: Option<&'a crate::types::structs::EnvironmentBrowserConfigOptionQuerySpec>,
 }
 
 impl<'a> miniserde::Serialize for QueryConfigOptionExRequestType<'a> {
@@ -287,8 +287,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryConfigOptionExRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryConfigTargetRequestType<'a> {
-    host: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct QueryConfigTargetRequestType<'a> {
+    pub(crate) host: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for QueryConfigTargetRequestType<'a> {
@@ -318,8 +318,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryConfigTargetRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryTargetCapabilitiesRequestType<'a> {
-    host: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct QueryTargetCapabilitiesRequestType<'a> {
+    pub(crate) host: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for QueryTargetCapabilitiesRequestType<'a> {

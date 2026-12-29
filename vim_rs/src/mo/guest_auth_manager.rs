@@ -5,7 +5,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct GuestAuthManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl GuestAuthManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -188,10 +188,10 @@ impl GuestAuthManager {
         self.client.invoke_void("", "GuestAuthManager", &self.mo_id, "ValidateCredentialsInGuest", Some(&input)).await
     }
 }
-struct AcquireCredentialsInGuestRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    requested_auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
-    session_id: Option<i64>,
+pub(crate) struct AcquireCredentialsInGuestRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) requested_auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
+    pub(crate) session_id: Option<i64>,
 }
 
 impl<'a> miniserde::Serialize for AcquireCredentialsInGuestRequestType<'a> {
@@ -223,9 +223,9 @@ impl<'b, 'a> miniserde::ser::Map for AcquireCredentialsInGuestRequestTypeSer<'b,
         }
     }
 }
-struct ReleaseCredentialsInGuestRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
+pub(crate) struct ReleaseCredentialsInGuestRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
 }
 
 impl<'a> miniserde::Serialize for ReleaseCredentialsInGuestRequestType<'a> {
@@ -251,9 +251,9 @@ impl<'b, 'a> miniserde::ser::Map for ReleaseCredentialsInGuestRequestTypeSer<'b,
         }
     }
 }
-struct ValidateCredentialsInGuestRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
+pub(crate) struct ValidateCredentialsInGuestRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) auth: &'a dyn crate::types::traits::GuestAuthenticationTrait,
 }
 
 impl<'a> miniserde::Serialize for ValidateCredentialsInGuestRequestType<'a> {

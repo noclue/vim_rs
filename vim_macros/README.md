@@ -5,7 +5,7 @@ Procedural macros for simplified VMware vSphere property retrieval and monitorin
 `vim_rs` re-exports `vim_retrievable!` and `vim_updatable!`. Depend on this crate directly only when you want the macros without the client.
 
 ```toml
-vim_macros = "0.7"
+vim_macros = "0.8"
 ```
 
 ## Property Retrieval with Macros
@@ -32,12 +32,12 @@ vim_retrievable!(
     }
 );
 
-async fn print_hosts(client: &Client) -> Result<()> {
+async fn print_hosts(client: &Arc<Client>) -> Result<()> {
    // Create a retriever using the client
    let retriever = ObjectRetriever::new(client.clone())?;
 
    // Retrieve all hosts with their properties in a single API call
-   let hosts: Vec<HostInfo> = retriever
+   let hosts: Vec<Host> = retriever
            .retrieve_objects_from_container(&client.service_content().root_folder)
            .await?;
 

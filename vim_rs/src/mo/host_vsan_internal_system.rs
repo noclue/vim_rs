@@ -9,7 +9,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HostVsanInternalSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HostVsanInternalSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -459,8 +459,8 @@ impl HostVsanInternalSystem {
         }
     }
 }
-struct AbdicateDomOwnershipRequestType<'a> {
-    uuids: &'a [String],
+pub(crate) struct AbdicateDomOwnershipRequestType<'a> {
+    pub(crate) uuids: &'a [String],
 }
 
 impl<'a> miniserde::Serialize for AbdicateDomOwnershipRequestType<'a> {
@@ -485,9 +485,9 @@ impl<'b, 'a> miniserde::ser::Map for AbdicateDomOwnershipRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct CanProvisionObjectsRequestType<'a> {
-    npbs: &'a [crate::types::structs::VsanNewPolicyBatch],
-    ignore_satisfiability: Option<bool>,
+pub(crate) struct CanProvisionObjectsRequestType<'a> {
+    pub(crate) npbs: &'a [crate::types::structs::VsanNewPolicyBatch],
+    pub(crate) ignore_satisfiability: Option<bool>,
 }
 
 impl<'a> miniserde::Serialize for CanProvisionObjectsRequestType<'a> {
@@ -518,9 +518,9 @@ impl<'b, 'a> miniserde::ser::Map for CanProvisionObjectsRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct DeleteVsanObjectsRequestType<'a> {
-    uuids: &'a [String],
-    force: Option<bool>,
+pub(crate) struct DeleteVsanObjectsRequestType<'a> {
+    pub(crate) uuids: &'a [String],
+    pub(crate) force: Option<bool>,
 }
 
 impl<'a> miniserde::Serialize for DeleteVsanObjectsRequestType<'a> {
@@ -551,8 +551,8 @@ impl<'b, 'a> miniserde::ser::Map for DeleteVsanObjectsRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct GetVsanObjExtAttrsRequestType<'a> {
-    uuids: &'a [String],
+pub(crate) struct GetVsanObjExtAttrsRequestType<'a> {
+    pub(crate) uuids: &'a [String],
 }
 
 impl<'a> miniserde::Serialize for GetVsanObjExtAttrsRequestType<'a> {
@@ -577,8 +577,8 @@ impl<'b, 'a> miniserde::ser::Map for GetVsanObjExtAttrsRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryCmmdsRequestType<'a> {
-    queries: &'a [crate::types::structs::HostVsanInternalSystemCmmdsQuery],
+pub(crate) struct QueryCmmdsRequestType<'a> {
+    pub(crate) queries: &'a [crate::types::structs::HostVsanInternalSystemCmmdsQuery],
 }
 
 impl<'a> miniserde::Serialize for QueryCmmdsRequestType<'a> {
@@ -603,8 +603,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryCmmdsRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryObjectsOnPhysicalVsanDiskRequestType<'a> {
-    disks: &'a [String],
+pub(crate) struct QueryObjectsOnPhysicalVsanDiskRequestType<'a> {
+    pub(crate) disks: &'a [String],
 }
 
 impl<'a> miniserde::Serialize for QueryObjectsOnPhysicalVsanDiskRequestType<'a> {
@@ -629,8 +629,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryObjectsOnPhysicalVsanDiskRequestTypeSe
         }
     }
 }
-struct QueryPhysicalVsanDisksRequestType<'a> {
-    props: Option<&'a [String]>,
+pub(crate) struct QueryPhysicalVsanDisksRequestType<'a> {
+    pub(crate) props: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for QueryPhysicalVsanDisksRequestType<'a> {
@@ -660,8 +660,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryPhysicalVsanDisksRequestTypeSer<'b, 'a
         }
     }
 }
-struct QuerySyncingVsanObjectsRequestType<'a> {
-    uuids: Option<&'a [String]>,
+pub(crate) struct QuerySyncingVsanObjectsRequestType<'a> {
+    pub(crate) uuids: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for QuerySyncingVsanObjectsRequestType<'a> {
@@ -691,10 +691,10 @@ impl<'b, 'a> miniserde::ser::Map for QuerySyncingVsanObjectsRequestTypeSer<'b, '
         }
     }
 }
-struct QueryVsanObjectUuidsByFilterRequestType<'a> {
-    uuids: Option<&'a [String]>,
-    limit: Option<i32>,
-    version: Option<i32>,
+pub(crate) struct QueryVsanObjectUuidsByFilterRequestType<'a> {
+    pub(crate) uuids: Option<&'a [String]>,
+    pub(crate) limit: Option<i32>,
+    pub(crate) version: Option<i32>,
 }
 
 impl<'a> miniserde::Serialize for QueryVsanObjectUuidsByFilterRequestType<'a> {
@@ -732,8 +732,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryVsanObjectUuidsByFilterRequestTypeSer<
         }
     }
 }
-struct QueryVsanObjectsRequestType<'a> {
-    uuids: Option<&'a [String]>,
+pub(crate) struct QueryVsanObjectsRequestType<'a> {
+    pub(crate) uuids: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for QueryVsanObjectsRequestType<'a> {
@@ -763,8 +763,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryVsanObjectsRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryVsanStatisticsRequestType<'a> {
-    labels: &'a [String],
+pub(crate) struct QueryVsanStatisticsRequestType<'a> {
+    pub(crate) labels: &'a [String],
 }
 
 impl<'a> miniserde::Serialize for QueryVsanStatisticsRequestType<'a> {
@@ -789,9 +789,9 @@ impl<'b, 'a> miniserde::ser::Map for QueryVsanStatisticsRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ReconfigurationSatisfiableRequestType<'a> {
-    pcbs: &'a [crate::types::structs::VsanPolicyChangeBatch],
-    ignore_satisfiability: Option<bool>,
+pub(crate) struct ReconfigurationSatisfiableRequestType<'a> {
+    pub(crate) pcbs: &'a [crate::types::structs::VsanPolicyChangeBatch],
+    pub(crate) ignore_satisfiability: Option<bool>,
 }
 
 impl<'a> miniserde::Serialize for ReconfigurationSatisfiableRequestType<'a> {
@@ -822,9 +822,9 @@ impl<'b, 'a> miniserde::ser::Map for ReconfigurationSatisfiableRequestTypeSer<'b
         }
     }
 }
-struct ReconfigureDomObjectRequestType<'a> {
-    uuid: &'a str,
-    policy: &'a str,
+pub(crate) struct ReconfigureDomObjectRequestType<'a> {
+    pub(crate) uuid: &'a str,
+    pub(crate) policy: &'a str,
 }
 
 impl<'a> miniserde::Serialize for ReconfigureDomObjectRequestType<'a> {
@@ -850,8 +850,8 @@ impl<'b, 'a> miniserde::ser::Map for ReconfigureDomObjectRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct RunVsanPhysicalDiskDiagnosticsRequestType<'a> {
-    disks: Option<&'a [String]>,
+pub(crate) struct RunVsanPhysicalDiskDiagnosticsRequestType<'a> {
+    pub(crate) disks: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for RunVsanPhysicalDiskDiagnosticsRequestType<'a> {
@@ -881,9 +881,9 @@ impl<'b, 'a> miniserde::ser::Map for RunVsanPhysicalDiskDiagnosticsRequestTypeSe
         }
     }
 }
-struct UpgradeVsanObjectsRequestType<'a> {
-    uuids: &'a [String],
-    new_version: i32,
+pub(crate) struct UpgradeVsanObjectsRequestType<'a> {
+    pub(crate) uuids: &'a [String],
+    pub(crate) new_version: i32,
 }
 
 impl<'a> miniserde::Serialize for UpgradeVsanObjectsRequestType<'a> {

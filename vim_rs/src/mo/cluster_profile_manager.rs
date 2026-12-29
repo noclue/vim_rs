@@ -3,7 +3,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct ClusterProfileManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl ClusterProfileManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -110,8 +110,8 @@ impl ClusterProfileManager {
         }
     }
 }
-struct CreateProfileRequestType<'a> {
-    create_spec: &'a dyn crate::types::traits::ProfileCreateSpecTrait,
+pub(crate) struct CreateProfileRequestType<'a> {
+    pub(crate) create_spec: &'a dyn crate::types::traits::ProfileCreateSpecTrait,
 }
 
 impl<'a> miniserde::Serialize for CreateProfileRequestType<'a> {
@@ -136,8 +136,8 @@ impl<'b, 'a> miniserde::ser::Map for CreateProfileRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct FindAssociatedProfileRequestType<'a> {
-    entity: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct FindAssociatedProfileRequestType<'a> {
+    pub(crate) entity: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for FindAssociatedProfileRequestType<'a> {
@@ -162,9 +162,9 @@ impl<'b, 'a> miniserde::ser::Map for FindAssociatedProfileRequestTypeSer<'b, 'a>
         }
     }
 }
-struct QueryPolicyMetadataRequestType<'a> {
-    policy_name: Option<&'a [String]>,
-    profile: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct QueryPolicyMetadataRequestType<'a> {
+    pub(crate) policy_name: Option<&'a [String]>,
+    pub(crate) profile: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for QueryPolicyMetadataRequestType<'a> {

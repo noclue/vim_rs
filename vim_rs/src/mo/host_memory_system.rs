@@ -6,7 +6,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HostMemorySystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HostMemorySystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -113,8 +113,8 @@ impl HostMemorySystem {
         }
     }
 }
-struct ReconfigureServiceConsoleReservationRequestType {
-    cfg_bytes: i64,
+pub(crate) struct ReconfigureServiceConsoleReservationRequestType {
+    pub(crate) cfg_bytes: i64,
 }
 
 impl miniserde::Serialize for ReconfigureServiceConsoleReservationRequestType {
@@ -139,8 +139,8 @@ impl<'b> miniserde::ser::Map for ReconfigureServiceConsoleReservationRequestType
         }
     }
 }
-struct ReconfigureVirtualMachineReservationRequestType<'a> {
-    spec: &'a crate::types::structs::VirtualMachineMemoryReservationSpec,
+pub(crate) struct ReconfigureVirtualMachineReservationRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::VirtualMachineMemoryReservationSpec,
 }
 
 impl<'a> miniserde::Serialize for ReconfigureVirtualMachineReservationRequestType<'a> {
@@ -165,9 +165,9 @@ impl<'b, 'a> miniserde::ser::Map for ReconfigureVirtualMachineReservationRequest
         }
     }
 }
-struct SetCustomValueRequestType<'a> {
-    key: &'a str,
-    value: &'a str,
+pub(crate) struct SetCustomValueRequestType<'a> {
+    pub(crate) key: &'a str,
+    pub(crate) value: &'a str,
 }
 
 impl<'a> miniserde::Serialize for SetCustomValueRequestType<'a> {

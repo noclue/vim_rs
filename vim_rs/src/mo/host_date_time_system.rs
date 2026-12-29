@@ -9,7 +9,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HostDateTimeSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HostDateTimeSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -123,8 +123,8 @@ impl HostDateTimeSystem {
         Ok(result)
     }
 }
-struct UpdateDateTimeConfigRequestType<'a> {
-    config: &'a crate::types::structs::HostDateTimeConfig,
+pub(crate) struct UpdateDateTimeConfigRequestType<'a> {
+    pub(crate) config: &'a crate::types::structs::HostDateTimeConfig,
 }
 
 impl<'a> miniserde::Serialize for UpdateDateTimeConfigRequestType<'a> {
@@ -149,8 +149,8 @@ impl<'b, 'a> miniserde::ser::Map for UpdateDateTimeConfigRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct UpdateDateTimeRequestType<'a> {
-    date_time: &'a str,
+pub(crate) struct UpdateDateTimeRequestType<'a> {
+    pub(crate) date_time: &'a str,
 }
 
 impl<'a> miniserde::Serialize for UpdateDateTimeRequestType<'a> {

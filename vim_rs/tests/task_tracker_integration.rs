@@ -1,3 +1,6 @@
+//! The tracker runs on tokio, which the feature `reqwest` brings.
+#![cfg(feature = "reqwest")]
+
 use std::sync::Arc;
 
 use bytes::Bytes;
@@ -5,6 +8,7 @@ use tokio::sync::mpsc;
 use tokio::time::{timeout, Duration};
 
 use vim_rs::core::error::ErrorKind;
+use vim_rs::core::hub::HubBuilder;
 use vim_rs::core::tasks::TaskTracker;
 use vim_rs::types::enums::{
     MoTypesEnum, ObjectUpdateKindEnum, PropertyChangeOpEnum, TaskInfoStateEnum,
@@ -159,6 +163,12 @@ fn update_set_for_tasks(
         filter_set: Some(vec![pfu]),
         truncated: None,
     }
+}
+
+/// A tracker whose hub removes its objects as soon as it has nothing to do.
+fn tidy_tracker(client: &Arc<MockVimClient>) -> TaskTracker {
+    let hub = HubBuilder::new(client.clone()).idle_cleanup(Duration::ZERO);
+    TaskTracker::with_hub(&hub.spawn().unwrap())
 }
 
 async fn wait_until<F: Fn() -> bool>(deadline: Duration, f: F) {
@@ -332,7 +342,7 @@ async fn multiple_tasks_interleaved() {
 async fn loop_stops_when_drained_and_restarts() {
     let (pc_tx, pc_rx) = mpsc::unbounded_channel();
     let client = Arc::new(MockVimClient::new(dummy_service_content(), pc_rx));
-    let tracker = TaskTracker::new(client.clone());
+    let tracker = tidy_tracker(&client);
 
     // First task completes -> loop should stop and destroy the ListView.
     let w1 = {
@@ -547,7 +557,7 @@ async fn shutdown_and_restart() {
 async fn recover_from_create_list_view_failure() {
     let (pc_tx, pc_rx) = mpsc::unbounded_channel();
     let client = Arc::new(MockVimClient::new(dummy_service_content(), pc_rx));
-    let tracker = TaskTracker::new(client.clone());
+    let tracker = tidy_tracker(&client);
 
     // Configure the mock to fail the first CreateListView call
     client.fail_create_list_view_once();
@@ -699,4 +709,235 @@ async fn cancelled_task_with_error_state() {
         }
         other => panic!("expected TaskCancelled, got {other:?}"),
     }
+}
+
+// Several waiters, unknown tasks, waiters that give up.
+
+const LIMIT: Duration = Duration::from_secs(2);
+
+type Waiting = tokio::task::JoinHandle<vim_rs::core::error::Result<Option<VimAny>>>;
+
+fn spawn_wait(tracker: &TaskTracker, id: &str) -> Waiting {
+    let (tracker, task) = (tracker.clone(), task_mor(id));
+    tokio::spawn(async move { tracker.wait_any(task).await })
+}
+
+async fn finish(waiter: Waiting) -> vim_rs::core::error::Result<Option<VimAny>> {
+    timeout(LIMIT, waiter)
+        .await
+        .expect("the waiter hangs")
+        .unwrap()
+}
+
+async fn modify_calls(client: &MockVimClient, count: usize) {
+    wait_until(LIMIT, || client.modify_list_view_bodies().len() >= count).await;
+}
+
+/// Lets the hub take commands that need no call.
+async fn settle() {
+    tokio::time::sleep(Duration::from_millis(20)).await;
+}
+
+async fn view_destroyed(client: &MockVimClient) {
+    wait_until(LIMIT, || client.counters_snapshot().2 >= 1).await;
+}
+
+fn task_event(id: &str, info: TaskInfo) -> PcEvent {
+    let set = update_set_for_task("filter-1", id, ObjectUpdateKindEnum::Enter, info);
+    PcEvent::Bytes(Bytes::from(miniserde::json::to_string(&set).into_bytes()))
+}
+
+fn success(id: &str, result: Option<VimAny>) -> PcEvent {
+    let info = make_task_info(id, TaskInfoStateEnum::Success, false, result, None);
+    task_event(id, info)
+}
+
+/// A `ManagedObjectNotFound` fault, as a client error.
+fn not_found_fault(obj: Option<(&str, &str)>) -> vim_rs::core::client::Error {
+    let obj = obj.map_or(String::new(), |(kind, id)| {
+        format!(r#","obj":{{"_typeName":"ManagedObjectReference","type":"{kind}","value":"{id}"}}"#)
+    });
+    let json = format!(r#"{{"_typeName":"ManagedObjectNotFound"{obj}}}"#);
+    vim_rs::core::client::Error::MethodFault(Arc::new(miniserde::json::from_str(&json).unwrap()))
+}
+
+fn setup() -> (
+    mpsc::UnboundedSender<PcEvent>,
+    Arc<MockVimClient>,
+    TaskTracker,
+) {
+    let (pc_tx, pc_rx) = mpsc::unbounded_channel();
+    let client = Arc::new(MockVimClient::new(dummy_service_content(), pc_rx));
+    let tracker = tidy_tracker(&client);
+    (pc_tx, client, tracker)
+}
+
+#[tokio::test]
+async fn all_waiters_of_a_task_get_the_value() {
+    let (pc_tx, client, tracker) = setup();
+    let waiters: Vec<_> = (0..3).map(|_| spawn_wait(&tracker, "task-1")).collect();
+    modify_calls(&client, 1).await;
+    settle().await;
+
+    let vm = ManagedObjectReference {
+        r#type: MoTypesEnum::VirtualMachine,
+        value: "vm-123".to_string(),
+    };
+    pc_tx
+        .send(success("task-1", Some(VimAny::Object(Box::new(vm)))))
+        .unwrap();
+
+    for waiter in waiters {
+        let Some(VimAny::Object(obj)) = finish(waiter).await.unwrap() else {
+            panic!("expected an object");
+        };
+        let vm = obj.as_any_ref().downcast_ref::<ManagedObjectReference>();
+        assert_eq!(vm.unwrap().value, "vm-123");
+    }
+}
+
+#[tokio::test]
+async fn all_waiters_of_a_failed_task_get_the_fault() {
+    let (pc_tx, client, tracker) = setup();
+    let waiters = [
+        spawn_wait(&tracker, "task-1"),
+        spawn_wait(&tracker, "task-1"),
+    ];
+    modify_calls(&client, 1).await;
+    settle().await;
+
+    let fault = miniserde::json::from_str(r#"{"_typeName":"InvalidState"}"#).unwrap();
+    let info = make_task_info("task-1", TaskInfoStateEnum::Error, false, None, Some(fault));
+    pc_tx.send(task_event("task-1", info)).unwrap();
+
+    for waiter in waiters {
+        let err = finish(waiter).await.unwrap_err();
+        assert_eq!(err.kind(), ErrorKind::TaskFailed);
+        assert!(err.task_fault().unwrap().type_.is_some());
+    }
+}
+
+#[tokio::test]
+async fn unresolved_task_is_not_found() {
+    let (_pc_tx, client, tracker) = setup();
+    let unresolved = miniserde::json::to_string(&vec![task_mor("task-1")]);
+    client.push_modify_list_view_reply(Ok(Some(Bytes::from(unresolved))));
+
+    let err = finish(spawn_wait(&tracker, "task-1")).await.unwrap_err();
+    assert_eq!(err.kind(), ErrorKind::TaskNotFound);
+    assert!(err.to_string().contains("task-1"));
+
+    view_destroyed(&client).await;
+}
+
+#[tokio::test]
+async fn not_found_fault_is_judged_by_its_object() {
+    for obj in [Some(("Task", "task-1")), None] {
+        let (_pc_tx, client, tracker) = setup();
+        client.push_modify_list_view_reply(Err(not_found_fault(obj)));
+        let err = finish(spawn_wait(&tracker, "task-1")).await.unwrap_err();
+        assert_eq!(err.kind(), ErrorKind::TaskNotFound, "{obj:?}");
+    }
+    // A lost view is created again.
+    let (pc_tx, client, tracker) = setup();
+    let gone = not_found_fault(Some(("ListView", "listview-1")));
+    client.push_modify_list_view_reply(Err(gone));
+    let waiter = spawn_wait(&tracker, "task-1");
+    modify_calls(&client, 2).await;
+    assert_eq!(client.counters_snapshot().0, 2);
+    pc_tx.send(success("task-1", None)).unwrap();
+    assert!(finish(waiter).await.unwrap().is_none());
+}
+
+#[tokio::test]
+async fn waiter_dropped_during_add_does_not_keep_the_loop() {
+    let (_pc_tx, client, tracker) = setup();
+    let gate = Arc::new(tokio::sync::Notify::new());
+    client.block_modify_list_view_call(1, gate.clone());
+    let waiter = spawn_wait(&tracker, "task-1");
+    modify_calls(&client, 1).await;
+    waiter.abort();
+    assert!(waiter.await.unwrap_err().is_cancelled());
+
+    gate.notify_one();
+    view_destroyed(&client).await;
+}
+
+#[tokio::test]
+async fn abandoned_task_leaves_the_view_while_others_continue() {
+    let (pc_tx, client, tracker) = setup();
+    let abandoned = spawn_wait(&tracker, "task-1");
+    modify_calls(&client, 1).await;
+    let other = spawn_wait(&tracker, "task-2");
+    modify_calls(&client, 2).await;
+    abandoned.abort();
+    assert!(abandoned.await.unwrap_err().is_cancelled());
+
+    pc_tx.send(PcEvent::None).unwrap();
+    modify_calls(&client, 3).await;
+    let removal = client.modify_list_view_bodies()[2].clone();
+    assert!(removal.contains("task-1") && !removal.contains("task-2"));
+
+    pc_tx.send(success("task-2", None)).unwrap();
+    assert!(finish(other).await.unwrap().is_none());
+}
+
+#[tokio::test]
+async fn loop_error_reaches_all_waiters_unchanged() {
+    let (pc_tx, client, tracker) = setup();
+    let waiters = [
+        spawn_wait(&tracker, "task-1"),
+        spawn_wait(&tracker, "task-1"),
+        spawn_wait(&tracker, "task-2"),
+    ];
+    modify_calls(&client, 1).await;
+    settle().await;
+    let error = vim_rs::core::client::Error::MissingOrInvalidSessionKey;
+    pc_tx.send(PcEvent::Err(error)).unwrap();
+
+    for waiter in waiters {
+        let err = finish(waiter).await.unwrap_err();
+        assert!(matches!(
+            err.client_error(),
+            Some(vim_rs::core::client::Error::MissingOrInvalidSessionKey)
+        ));
+    }
+}
+
+#[tokio::test]
+async fn failed_add_leaves_other_waiters_alone() {
+    let (pc_tx, client, tracker) = setup();
+    let first = spawn_wait(&tracker, "task-1");
+    modify_calls(&client, 1).await;
+
+    let error = vim_rs::core::client::Error::ParseError("simulated".to_string());
+    client.push_modify_list_view_reply(Err(error));
+    let err = finish(spawn_wait(&tracker, "task-2")).await.unwrap_err();
+    assert_eq!(err.kind(), ErrorKind::RemoteCommunication);
+
+    pc_tx.send(success("task-1", None)).unwrap();
+    assert!(finish(first).await.unwrap().is_none());
+}
+
+/// The server doesn't tell again what it has told, so the task is read.
+#[tokio::test]
+async fn a_finished_task_can_be_waited_for_again() {
+    let (pc_tx, client, tracker) = setup();
+    let other = spawn_wait(&tracker, "other");
+    let gate = Arc::new(tokio::sync::Notify::new());
+    client.block_modify_list_view_call(3, gate.clone());
+    modify_calls(&client, 1).await;
+    let first = spawn_wait(&tracker, "task-1");
+    modify_calls(&client, 2).await;
+    pc_tx.send(success("task-1", None)).unwrap();
+    assert!(finish(first).await.unwrap().is_none());
+
+    // The removal is open now.
+    modify_calls(&client, 3).await;
+    let info = make_task_info("task-1", TaskInfoStateEnum::Success, false, None, None);
+    client.set_task_info(miniserde::json::to_string(&info));
+    let second = spawn_wait(&tracker, "task-1");
+    gate.notify_one();
+    assert!(finish(second).await.unwrap().is_none());
+    other.abort();
 }

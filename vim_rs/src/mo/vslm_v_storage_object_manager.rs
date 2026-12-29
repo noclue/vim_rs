@@ -12,7 +12,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VslmVStorageObjectManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VslmVStorageObjectManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -1453,11 +1453,11 @@ impl VslmVStorageObjectManager {
         Ok(result)
     }
 }
-struct VslmAttachDiskRequestType<'a> {
-    id: &'a crate::types::structs::Id,
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    controller_key: Option<i32>,
-    unit_number: Option<i32>,
+pub(crate) struct VslmAttachDiskRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) controller_key: Option<i32>,
+    pub(crate) unit_number: Option<i32>,
 }
 
 impl<'a> miniserde::Serialize for VslmAttachDiskRequestType<'a> {
@@ -1493,10 +1493,10 @@ impl<'b, 'a> miniserde::ser::Map for VslmAttachDiskRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct VslmAttachTagToVStorageObjectRequestType<'a> {
-    id: &'a crate::types::structs::Id,
-    category: &'a str,
-    tag: &'a str,
+pub(crate) struct VslmAttachTagToVStorageObjectRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
+    pub(crate) category: &'a str,
+    pub(crate) tag: &'a str,
 }
 
 impl<'a> miniserde::Serialize for VslmAttachTagToVStorageObjectRequestType<'a> {
@@ -1523,9 +1523,9 @@ impl<'b, 'a> miniserde::ser::Map for VslmAttachTagToVStorageObjectRequestTypeSer
         }
     }
 }
-struct VslmClearVStorageObjectControlFlagsRequestType<'a> {
-    id: &'a crate::types::structs::Id,
-    control_flags: Option<&'a [String]>,
+pub(crate) struct VslmClearVStorageObjectControlFlagsRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
+    pub(crate) control_flags: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for VslmClearVStorageObjectControlFlagsRequestType<'a> {
@@ -1556,9 +1556,9 @@ impl<'b, 'a> miniserde::ser::Map for VslmClearVStorageObjectControlFlagsRequestT
         }
     }
 }
-struct VslmCloneVStorageObjectRequestType<'a> {
-    id: &'a crate::types::structs::Id,
-    spec: &'a crate::types::structs::VslmCloneSpec,
+pub(crate) struct VslmCloneVStorageObjectRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
+    pub(crate) spec: &'a crate::types::structs::VslmCloneSpec,
 }
 
 impl<'a> miniserde::Serialize for VslmCloneVStorageObjectRequestType<'a> {
@@ -1584,8 +1584,8 @@ impl<'b, 'a> miniserde::ser::Map for VslmCloneVStorageObjectRequestTypeSer<'b, '
         }
     }
 }
-struct VslmCreateDiskRequestType<'a> {
-    spec: &'a crate::types::structs::VslmCreateSpec,
+pub(crate) struct VslmCreateDiskRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::VslmCreateSpec,
 }
 
 impl<'a> miniserde::Serialize for VslmCreateDiskRequestType<'a> {
@@ -1610,13 +1610,13 @@ impl<'b, 'a> miniserde::ser::Map for VslmCreateDiskRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct VslmCreateDiskFromSnapshotRequestType<'a> {
-    id: &'a crate::types::structs::Id,
-    snapshot_id: &'a crate::types::structs::Id,
-    name: &'a str,
-    profile: Option<&'a [Box<dyn crate::types::traits::VirtualMachineProfileSpecTrait>]>,
-    crypto: Option<&'a dyn crate::types::traits::CryptoSpecTrait>,
-    path: Option<&'a str>,
+pub(crate) struct VslmCreateDiskFromSnapshotRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
+    pub(crate) snapshot_id: &'a crate::types::structs::Id,
+    pub(crate) name: &'a str,
+    pub(crate) profile: Option<&'a [Box<dyn crate::types::traits::VirtualMachineProfileSpecTrait>]>,
+    pub(crate) crypto: Option<&'a dyn crate::types::traits::CryptoSpecTrait>,
+    pub(crate) path: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for VslmCreateDiskFromSnapshotRequestType<'a> {
@@ -1657,9 +1657,9 @@ impl<'b, 'a> miniserde::ser::Map for VslmCreateDiskFromSnapshotRequestTypeSer<'b
         }
     }
 }
-struct VslmCreateSnapshotRequestType<'a> {
-    id: &'a crate::types::structs::Id,
-    description: &'a str,
+pub(crate) struct VslmCreateSnapshotRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
+    pub(crate) description: &'a str,
 }
 
 impl<'a> miniserde::Serialize for VslmCreateSnapshotRequestType<'a> {
@@ -1685,9 +1685,9 @@ impl<'b, 'a> miniserde::ser::Map for VslmCreateSnapshotRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct VslmDeleteSnapshotRequestType<'a> {
-    id: &'a crate::types::structs::Id,
-    snapshot_id: &'a crate::types::structs::Id,
+pub(crate) struct VslmDeleteSnapshotRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
+    pub(crate) snapshot_id: &'a crate::types::structs::Id,
 }
 
 impl<'a> miniserde::Serialize for VslmDeleteSnapshotRequestType<'a> {
@@ -1713,8 +1713,8 @@ impl<'b, 'a> miniserde::ser::Map for VslmDeleteSnapshotRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct VslmDeleteVStorageObjectRequestType<'a> {
-    id: &'a crate::types::structs::Id,
+pub(crate) struct VslmDeleteVStorageObjectRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
 }
 
 impl<'a> miniserde::Serialize for VslmDeleteVStorageObjectRequestType<'a> {
@@ -1739,10 +1739,10 @@ impl<'b, 'a> miniserde::ser::Map for VslmDeleteVStorageObjectRequestTypeSer<'b, 
         }
     }
 }
-struct VslmDetachTagFromVStorageObjectRequestType<'a> {
-    id: &'a crate::types::structs::Id,
-    category: &'a str,
-    tag: &'a str,
+pub(crate) struct VslmDetachTagFromVStorageObjectRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
+    pub(crate) category: &'a str,
+    pub(crate) tag: &'a str,
 }
 
 impl<'a> miniserde::Serialize for VslmDetachTagFromVStorageObjectRequestType<'a> {
@@ -1769,9 +1769,9 @@ impl<'b, 'a> miniserde::ser::Map for VslmDetachTagFromVStorageObjectRequestTypeS
         }
     }
 }
-struct VslmExtendDiskRequestType<'a> {
-    id: &'a crate::types::structs::Id,
-    new_capacity_in_mb: i64,
+pub(crate) struct VslmExtendDiskRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
+    pub(crate) new_capacity_in_mb: i64,
 }
 
 impl<'a> miniserde::Serialize for VslmExtendDiskRequestType<'a> {
@@ -1797,8 +1797,8 @@ impl<'b, 'a> miniserde::ser::Map for VslmExtendDiskRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct VslmInflateDiskRequestType<'a> {
-    id: &'a crate::types::structs::Id,
+pub(crate) struct VslmInflateDiskRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
 }
 
 impl<'a> miniserde::Serialize for VslmInflateDiskRequestType<'a> {
@@ -1823,8 +1823,8 @@ impl<'b, 'a> miniserde::ser::Map for VslmInflateDiskRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct VslmListTagsAttachedToVStorageObjectRequestType<'a> {
-    id: &'a crate::types::structs::Id,
+pub(crate) struct VslmListTagsAttachedToVStorageObjectRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
 }
 
 impl<'a> miniserde::Serialize for VslmListTagsAttachedToVStorageObjectRequestType<'a> {
@@ -1849,9 +1849,9 @@ impl<'b, 'a> miniserde::ser::Map for VslmListTagsAttachedToVStorageObjectRequest
         }
     }
 }
-struct VslmListVStorageObjectsAttachedToTagRequestType<'a> {
-    category: &'a str,
-    tag: &'a str,
+pub(crate) struct VslmListVStorageObjectsAttachedToTagRequestType<'a> {
+    pub(crate) category: &'a str,
+    pub(crate) tag: &'a str,
 }
 
 impl<'a> miniserde::Serialize for VslmListVStorageObjectsAttachedToTagRequestType<'a> {
@@ -1877,9 +1877,9 @@ impl<'b, 'a> miniserde::ser::Map for VslmListVStorageObjectsAttachedToTagRequest
         }
     }
 }
-struct VslmListVStorageObjectForSpecRequestType<'a> {
-    query: Option<&'a [crate::types::structs::VslmVsoVStorageObjectQuerySpec]>,
-    max_result: i32,
+pub(crate) struct VslmListVStorageObjectForSpecRequestType<'a> {
+    pub(crate) query: Option<&'a [crate::types::structs::VslmVsoVStorageObjectQuerySpec]>,
+    pub(crate) max_result: i32,
 }
 
 impl<'a> miniserde::Serialize for VslmListVStorageObjectForSpecRequestType<'a> {
@@ -1910,11 +1910,11 @@ impl<'b, 'a> miniserde::ser::Map for VslmListVStorageObjectForSpecRequestTypeSer
         }
     }
 }
-struct VslmQueryChangedDiskAreasRequestType<'a> {
-    id: &'a crate::types::structs::Id,
-    snapshot_id: &'a crate::types::structs::Id,
-    start_offset: i64,
-    change_id: &'a str,
+pub(crate) struct VslmQueryChangedDiskAreasRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
+    pub(crate) snapshot_id: &'a crate::types::structs::Id,
+    pub(crate) start_offset: i64,
+    pub(crate) change_id: &'a str,
 }
 
 impl<'a> miniserde::Serialize for VslmQueryChangedDiskAreasRequestType<'a> {
@@ -1942,8 +1942,8 @@ impl<'b, 'a> miniserde::ser::Map for VslmQueryChangedDiskAreasRequestTypeSer<'b,
         }
     }
 }
-struct VslmQueryGlobalCatalogSyncStatusForDatastoreRequestType<'a> {
-    datastore_url: &'a str,
+pub(crate) struct VslmQueryGlobalCatalogSyncStatusForDatastoreRequestType<'a> {
+    pub(crate) datastore_url: &'a str,
 }
 
 impl<'a> miniserde::Serialize for VslmQueryGlobalCatalogSyncStatusForDatastoreRequestType<'a> {
@@ -1968,8 +1968,8 @@ impl<'b, 'a> miniserde::ser::Map for VslmQueryGlobalCatalogSyncStatusForDatastor
         }
     }
 }
-struct VslmReconcileDatastoreInventoryRequestType<'a> {
-    datastore: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct VslmReconcileDatastoreInventoryRequestType<'a> {
+    pub(crate) datastore: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for VslmReconcileDatastoreInventoryRequestType<'a> {
@@ -1994,9 +1994,9 @@ impl<'b, 'a> miniserde::ser::Map for VslmReconcileDatastoreInventoryRequestTypeS
         }
     }
 }
-struct VslmRegisterDiskRequestType<'a> {
-    path: &'a str,
-    name: Option<&'a str>,
+pub(crate) struct VslmRegisterDiskRequestType<'a> {
+    pub(crate) path: &'a str,
+    pub(crate) name: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for VslmRegisterDiskRequestType<'a> {
@@ -2027,9 +2027,9 @@ impl<'b, 'a> miniserde::ser::Map for VslmRegisterDiskRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct VslmRelocateVStorageObjectRequestType<'a> {
-    id: &'a crate::types::structs::Id,
-    spec: &'a crate::types::structs::VslmRelocateSpec,
+pub(crate) struct VslmRelocateVStorageObjectRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
+    pub(crate) spec: &'a crate::types::structs::VslmRelocateSpec,
 }
 
 impl<'a> miniserde::Serialize for VslmRelocateVStorageObjectRequestType<'a> {
@@ -2055,9 +2055,9 @@ impl<'b, 'a> miniserde::ser::Map for VslmRelocateVStorageObjectRequestTypeSer<'b
         }
     }
 }
-struct VslmRenameVStorageObjectRequestType<'a> {
-    id: &'a crate::types::structs::Id,
-    name: &'a str,
+pub(crate) struct VslmRenameVStorageObjectRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
+    pub(crate) name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for VslmRenameVStorageObjectRequestType<'a> {
@@ -2083,9 +2083,9 @@ impl<'b, 'a> miniserde::ser::Map for VslmRenameVStorageObjectRequestTypeSer<'b, 
         }
     }
 }
-struct VslmRetrieveSnapshotDetailsRequestType<'a> {
-    id: &'a crate::types::structs::Id,
-    snapshot_id: &'a crate::types::structs::Id,
+pub(crate) struct VslmRetrieveSnapshotDetailsRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
+    pub(crate) snapshot_id: &'a crate::types::structs::Id,
 }
 
 impl<'a> miniserde::Serialize for VslmRetrieveSnapshotDetailsRequestType<'a> {
@@ -2111,8 +2111,8 @@ impl<'b, 'a> miniserde::ser::Map for VslmRetrieveSnapshotDetailsRequestTypeSer<'
         }
     }
 }
-struct VslmRetrieveSnapshotInfoRequestType<'a> {
-    id: &'a crate::types::structs::Id,
+pub(crate) struct VslmRetrieveSnapshotInfoRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
 }
 
 impl<'a> miniserde::Serialize for VslmRetrieveSnapshotInfoRequestType<'a> {
@@ -2137,8 +2137,8 @@ impl<'b, 'a> miniserde::ser::Map for VslmRetrieveSnapshotInfoRequestTypeSer<'b, 
         }
     }
 }
-struct VslmRetrieveVStorageInfrastructureObjectPolicyRequestType<'a> {
-    datastore: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct VslmRetrieveVStorageInfrastructureObjectPolicyRequestType<'a> {
+    pub(crate) datastore: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for VslmRetrieveVStorageInfrastructureObjectPolicyRequestType<'a> {
@@ -2163,8 +2163,8 @@ impl<'b, 'a> miniserde::ser::Map for VslmRetrieveVStorageInfrastructureObjectPol
         }
     }
 }
-struct VslmRetrieveVStorageObjectRequestType<'a> {
-    id: &'a crate::types::structs::Id,
+pub(crate) struct VslmRetrieveVStorageObjectRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
 }
 
 impl<'a> miniserde::Serialize for VslmRetrieveVStorageObjectRequestType<'a> {
@@ -2189,8 +2189,8 @@ impl<'b, 'a> miniserde::ser::Map for VslmRetrieveVStorageObjectRequestTypeSer<'b
         }
     }
 }
-struct VslmRetrieveVStorageObjectAssociationsRequestType<'a> {
-    ids: Option<&'a [crate::types::structs::Id]>,
+pub(crate) struct VslmRetrieveVStorageObjectAssociationsRequestType<'a> {
+    pub(crate) ids: Option<&'a [crate::types::structs::Id]>,
 }
 
 impl<'a> miniserde::Serialize for VslmRetrieveVStorageObjectAssociationsRequestType<'a> {
@@ -2220,10 +2220,10 @@ impl<'b, 'a> miniserde::ser::Map for VslmRetrieveVStorageObjectAssociationsReque
         }
     }
 }
-struct VslmRetrieveVStorageObjectMetadataRequestType<'a> {
-    id: &'a crate::types::structs::Id,
-    snapshot_id: Option<&'a crate::types::structs::Id>,
-    prefix: Option<&'a str>,
+pub(crate) struct VslmRetrieveVStorageObjectMetadataRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
+    pub(crate) snapshot_id: Option<&'a crate::types::structs::Id>,
+    pub(crate) prefix: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for VslmRetrieveVStorageObjectMetadataRequestType<'a> {
@@ -2258,10 +2258,10 @@ impl<'b, 'a> miniserde::ser::Map for VslmRetrieveVStorageObjectMetadataRequestTy
         }
     }
 }
-struct VslmRetrieveVStorageObjectMetadataValueRequestType<'a> {
-    id: &'a crate::types::structs::Id,
-    snapshot_id: Option<&'a crate::types::structs::Id>,
-    key: &'a str,
+pub(crate) struct VslmRetrieveVStorageObjectMetadataValueRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
+    pub(crate) snapshot_id: Option<&'a crate::types::structs::Id>,
+    pub(crate) key: &'a str,
 }
 
 impl<'a> miniserde::Serialize for VslmRetrieveVStorageObjectMetadataValueRequestType<'a> {
@@ -2293,8 +2293,8 @@ impl<'b, 'a> miniserde::ser::Map for VslmRetrieveVStorageObjectMetadataValueRequ
         }
     }
 }
-struct VslmRetrieveVStorageObjectStateRequestType<'a> {
-    id: &'a crate::types::structs::Id,
+pub(crate) struct VslmRetrieveVStorageObjectStateRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
 }
 
 impl<'a> miniserde::Serialize for VslmRetrieveVStorageObjectStateRequestType<'a> {
@@ -2319,8 +2319,8 @@ impl<'b, 'a> miniserde::ser::Map for VslmRetrieveVStorageObjectStateRequestTypeS
         }
     }
 }
-struct VslmRetrieveVStorageObjectsRequestType<'a> {
-    ids: Option<&'a [crate::types::structs::Id]>,
+pub(crate) struct VslmRetrieveVStorageObjectsRequestType<'a> {
+    pub(crate) ids: Option<&'a [crate::types::structs::Id]>,
 }
 
 impl<'a> miniserde::Serialize for VslmRetrieveVStorageObjectsRequestType<'a> {
@@ -2350,9 +2350,9 @@ impl<'b, 'a> miniserde::ser::Map for VslmRetrieveVStorageObjectsRequestTypeSer<'
         }
     }
 }
-struct VslmRevertVStorageObjectRequestType<'a> {
-    id: &'a crate::types::structs::Id,
-    snapshot_id: &'a crate::types::structs::Id,
+pub(crate) struct VslmRevertVStorageObjectRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
+    pub(crate) snapshot_id: &'a crate::types::structs::Id,
 }
 
 impl<'a> miniserde::Serialize for VslmRevertVStorageObjectRequestType<'a> {
@@ -2378,8 +2378,8 @@ impl<'b, 'a> miniserde::ser::Map for VslmRevertVStorageObjectRequestTypeSer<'b, 
         }
     }
 }
-struct VslmScheduleReconcileDatastoreInventoryRequestType<'a> {
-    datastore: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct VslmScheduleReconcileDatastoreInventoryRequestType<'a> {
+    pub(crate) datastore: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for VslmScheduleReconcileDatastoreInventoryRequestType<'a> {
@@ -2404,9 +2404,9 @@ impl<'b, 'a> miniserde::ser::Map for VslmScheduleReconcileDatastoreInventoryRequ
         }
     }
 }
-struct VslmSetVStorageObjectControlFlagsRequestType<'a> {
-    id: &'a crate::types::structs::Id,
-    control_flags: Option<&'a [String]>,
+pub(crate) struct VslmSetVStorageObjectControlFlagsRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
+    pub(crate) control_flags: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for VslmSetVStorageObjectControlFlagsRequestType<'a> {
@@ -2437,8 +2437,8 @@ impl<'b, 'a> miniserde::ser::Map for VslmSetVStorageObjectControlFlagsRequestTyp
         }
     }
 }
-struct VslmUpdateVStorageInfrastructureObjectPolicyRequestType<'a> {
-    spec: &'a crate::types::structs::VslmInfrastructureObjectPolicySpec,
+pub(crate) struct VslmUpdateVStorageInfrastructureObjectPolicyRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::VslmInfrastructureObjectPolicySpec,
 }
 
 impl<'a> miniserde::Serialize for VslmUpdateVStorageInfrastructureObjectPolicyRequestType<'a> {
@@ -2463,10 +2463,10 @@ impl<'b, 'a> miniserde::ser::Map for VslmUpdateVStorageInfrastructureObjectPolic
         }
     }
 }
-struct VslmUpdateVstorageObjectCryptoRequestType<'a> {
-    id: &'a crate::types::structs::Id,
-    profile: Option<&'a [Box<dyn crate::types::traits::VirtualMachineProfileSpecTrait>]>,
-    disks_crypto: Option<&'a crate::types::structs::DiskCryptoSpec>,
+pub(crate) struct VslmUpdateVstorageObjectCryptoRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
+    pub(crate) profile: Option<&'a [Box<dyn crate::types::traits::VirtualMachineProfileSpecTrait>]>,
+    pub(crate) disks_crypto: Option<&'a crate::types::structs::DiskCryptoSpec>,
 }
 
 impl<'a> miniserde::Serialize for VslmUpdateVstorageObjectCryptoRequestType<'a> {
@@ -2501,10 +2501,10 @@ impl<'b, 'a> miniserde::ser::Map for VslmUpdateVstorageObjectCryptoRequestTypeSe
         }
     }
 }
-struct VslmUpdateVStorageObjectMetadataRequestType<'a> {
-    id: &'a crate::types::structs::Id,
-    metadata: Option<&'a [crate::types::structs::KeyValue]>,
-    delete_keys: Option<&'a [String]>,
+pub(crate) struct VslmUpdateVStorageObjectMetadataRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
+    pub(crate) metadata: Option<&'a [crate::types::structs::KeyValue]>,
+    pub(crate) delete_keys: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for VslmUpdateVStorageObjectMetadataRequestType<'a> {
@@ -2539,9 +2539,9 @@ impl<'b, 'a> miniserde::ser::Map for VslmUpdateVStorageObjectMetadataRequestType
         }
     }
 }
-struct VslmUpdateVstorageObjectPolicyRequestType<'a> {
-    id: &'a crate::types::structs::Id,
-    profile: Option<&'a [Box<dyn crate::types::traits::VirtualMachineProfileSpecTrait>]>,
+pub(crate) struct VslmUpdateVstorageObjectPolicyRequestType<'a> {
+    pub(crate) id: &'a crate::types::structs::Id,
+    pub(crate) profile: Option<&'a [Box<dyn crate::types::traits::VirtualMachineProfileSpecTrait>]>,
 }
 
 impl<'a> miniserde::Serialize for VslmUpdateVstorageObjectPolicyRequestType<'a> {

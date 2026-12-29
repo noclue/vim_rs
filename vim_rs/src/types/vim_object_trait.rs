@@ -10062,6 +10062,16 @@ impl VimObjectTrait for CnsVolumeCreateResult {
     }
 }
 
+impl VimObjectTrait for CnsVolumeRelocateResult {
+    fn as_vim_object_ref<'a>(self: &'a Self) -> &'a dyn VimObjectTrait {
+        self
+    }
+    
+    fn data_type(&self) -> StructType {
+        StructType::CnsVolumeRelocateResult
+    }
+}
+
 impl VimObjectTrait for CnsVolumePolicyReconfigSpec {
     fn as_vim_object_ref<'a>(self: &'a Self) -> &'a dyn VimObjectTrait {
         self
@@ -19922,6 +19932,26 @@ impl VimObjectTrait for VirtualMachineDvxClassInfo {
     }
 }
 
+impl VimObjectTrait for VirtualMachineExtensionCompatibilityConstraint {
+    fn as_vim_object_ref<'a>(self: &'a Self) -> &'a dyn VimObjectTrait {
+        self
+    }
+    
+    fn data_type(&self) -> StructType {
+        StructType::VirtualMachineExtensionCompatibilityConstraint
+    }
+}
+
+impl VimObjectTrait for VirtualMachineExtensionCompatibilityConstraintSet {
+    fn as_vim_object_ref<'a>(self: &'a Self) -> &'a dyn VimObjectTrait {
+        self
+    }
+    
+    fn data_type(&self) -> StructType {
+        StructType::VirtualMachineExtensionCompatibilityConstraintSet
+    }
+}
+
 impl VimObjectTrait for FaultToleranceConfigInfo {
     fn as_vim_object_ref<'a>(self: &'a Self) -> &'a dyn VimObjectTrait {
         self
@@ -26879,6 +26909,16 @@ impl VimObjectTrait for VslmCreateSpecRawDiskMappingBackingSpec {
     
     fn data_type(&self) -> StructType {
         StructType::VslmCreateSpecRawDiskMappingBackingSpec
+    }
+}
+
+impl VimObjectTrait for VStorageObjectDeleteAllSnapshotsResult {
+    fn as_vim_object_ref<'a>(self: &'a Self) -> &'a dyn VimObjectTrait {
+        self
+    }
+    
+    fn data_type(&self) -> StructType {
+        StructType::VStorageObjectDeleteAllSnapshotsResult
     }
 }
 

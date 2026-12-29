@@ -3,14 +3,30 @@ name: vim_rs tests
 on:
   pull_request:
     paths:
+      - "vc_core/**"
+      - "vc_auto/**"
+      - "vc_auto_build/**"
+      - "openapi30/**"
       - "vim_rs/**"
       - "vim_macros/**"
+      - "**/README.md"
+      - "docs/MIGRATION_0.7_TO_0.8.md"
+      - "mcp/server/guides/VIM_RS_STARTER_GUIDE.md"
+      - "readme_tests/**"
       - ".github/workflows/vim-rs-tests.yml"
   push:
     branches: [main]
     paths:
+      - "vc_core/**"
+      - "vc_auto/**"
+      - "vc_auto_build/**"
+      - "openapi30/**"
       - "vim_rs/**"
       - "vim_macros/**"
+      - "**/README.md"
+      - "docs/MIGRATION_0.7_TO_0.8.md"
+      - "mcp/server/guides/VIM_RS_STARTER_GUIDE.md"
+      - "readme_tests/**"
       - ".github/workflows/vim-rs-tests.yml"
   workflow_dispatch:
 
@@ -40,6 +56,14 @@ jobs:
             features: "--features perf,perf-chrono,perf-polars"
           - label: perf-xml
             features: "--features perf,xml"
+          - label: no-default
+            features: "--no-default-features --features perf,xml"
+          - label: ureq
+            features: "--no-default-features --features ureq,xml,perf"
+          - label: default-ureq
+            features: "--features ureq"
+          - label: reqwest
+            features: "--no-default-features --features reqwest"
     steps:
       - uses: actions/checkout@v4
 
@@ -53,6 +77,108 @@ jobs:
             vim_rs/target
           key: vim-rs-test-${{ runner.os }}-${{ matrix.label }}-${{ hashFiles('vim_rs/Cargo.lock', 'vim_macros/Cargo.lock') }}
 
+      # The compile-fail tests run cargo offline.
+      - name: Fetch the dependencies of the compile-fail tests
+        working-directory: vim_rs
+        run: |
+          cargo fetch --manifest-path tests/blocking_type_safety/Cargo.toml
+          cargo fetch --manifest-path tests/perf_scope_fail/Cargo.toml
+
       - name: Run tests
         working-directory: vim_rs
         run: cargo test --locked ${{ matrix.features }}
+
+  vc_core:
+    name: cargo test (vc_core)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            vc_core/target
+          key: vc-core-test-${{ runner.os }}-${{ hashFiles('vc_core/Cargo.lock') }}
+
+      # The compile-fail tests run cargo offline.
+      - name: Fetch the dependencies of the compile-fail tests
+        working-directory: vc_core
+        run: cargo fetch --manifest-path tests/type_safety/Cargo.toml
+
+      - name: Run tests
+        working-directory: vc_core
+        run: |
+          set -euo pipefail
+          cargo test --locked --no-default-features
+          cargo test --locked --no-default-features --features reqwest
+          cargo test --locked --no-default-features --features ureq
+          cargo test --locked --all-features
+
+  vc_auto:
+    name: cargo test (vc_auto)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            vc_auto/target
+            vc_auto_build/target
+          key: vc-auto-test-${{ runner.os }}-${{ hashFiles('vc_auto_build/Cargo.lock', 'vc_auto/Cargo.lock') }}
+
+      - name: Test the generator
+        working-directory: vc_auto_build
+        run: cargo test --locked
+
+      - name: Check that the bindings are up to date
+        working-directory: vc_auto_build
+        run: |
+          set -euo pipefail
+          cargo run --locked -- --spec data/vcenter.json --out ../vc_auto
+          changes=$(git status --porcelain -- ../vc_auto/src/api)
+          if [ -n "$changes" ]; then
+            echo "Generate vc_auto/src/api again and commit it:"
+            echo "$changes"
+            exit 1
+          fi
+
+      - name: Run tests
+        working-directory: vc_auto
+        run: |
+          set -euo pipefail
+          cargo test --locked --no-default-features
+          cargo test --locked --no-default-features --features reqwest
+          cargo test --locked --no-default-features --features ureq
+          cargo test --locked --all-features
+
+  readmes:
+    name: compile the code in the READMEs
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            readme_tests/target
+          key: readmes-${{ runner.os }}-${{ hashFiles('readme_tests/Cargo.lock') }}
+
+      - name: Check
+        working-directory: readme_tests
+        run: cargo check --locked

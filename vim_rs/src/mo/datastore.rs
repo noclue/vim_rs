@@ -41,7 +41,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct Datastore {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl Datastore {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -789,8 +789,8 @@ impl Datastore {
         }
     }
 }
-struct RenameRequestType<'a> {
-    new_name: &'a str,
+pub(crate) struct RenameRequestType<'a> {
+    pub(crate) new_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for RenameRequestType<'a> {
@@ -815,8 +815,8 @@ impl<'b, 'a> miniserde::ser::Map for RenameRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RenameDatastoreRequestType<'a> {
-    new_name: &'a str,
+pub(crate) struct RenameDatastoreRequestType<'a> {
+    pub(crate) new_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for RenameDatastoreRequestType<'a> {
@@ -841,9 +841,9 @@ impl<'b, 'a> miniserde::ser::Map for RenameDatastoreRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct SetCustomValueRequestType<'a> {
-    key: &'a str,
-    value: &'a str,
+pub(crate) struct SetCustomValueRequestType<'a> {
+    pub(crate) key: &'a str,
+    pub(crate) value: &'a str,
 }
 
 impl<'a> miniserde::Serialize for SetCustomValueRequestType<'a> {
@@ -869,8 +869,8 @@ impl<'b, 'a> miniserde::ser::Map for SetCustomValueRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UpdateVVolVirtualMachineFilesRequestType<'a> {
-    failover_pair: Option<&'a [crate::types::structs::DatastoreVVolContainerFailoverPair]>,
+pub(crate) struct UpdateVVolVirtualMachineFilesRequestType<'a> {
+    pub(crate) failover_pair: Option<&'a [crate::types::structs::DatastoreVVolContainerFailoverPair]>,
 }
 
 impl<'a> miniserde::Serialize for UpdateVVolVirtualMachineFilesRequestType<'a> {
@@ -900,8 +900,8 @@ impl<'b, 'a> miniserde::ser::Map for UpdateVVolVirtualMachineFilesRequestTypeSer
         }
     }
 }
-struct UpdateVirtualMachineFilesRequestType<'a> {
-    mount_path_datastore_mapping: &'a [crate::types::structs::DatastoreMountPathDatastorePair],
+pub(crate) struct UpdateVirtualMachineFilesRequestType<'a> {
+    pub(crate) mount_path_datastore_mapping: &'a [crate::types::structs::DatastoreMountPathDatastorePair],
 }
 
 impl<'a> miniserde::Serialize for UpdateVirtualMachineFilesRequestType<'a> {

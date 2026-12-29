@@ -6,7 +6,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct EventHistoryCollector {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl EventHistoryCollector {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -130,8 +130,8 @@ impl EventHistoryCollector {
         }
     }
 }
-struct ReadNextEventsRequestType {
-    max_count: i32,
+pub(crate) struct ReadNextEventsRequestType {
+    pub(crate) max_count: i32,
 }
 
 impl miniserde::Serialize for ReadNextEventsRequestType {
@@ -156,8 +156,8 @@ impl<'b> miniserde::ser::Map for ReadNextEventsRequestTypeSer<'b> {
         }
     }
 }
-struct ReadPreviousEventsRequestType {
-    max_count: i32,
+pub(crate) struct ReadPreviousEventsRequestType {
+    pub(crate) max_count: i32,
 }
 
 impl miniserde::Serialize for ReadPreviousEventsRequestType {
@@ -182,8 +182,8 @@ impl<'b> miniserde::ser::Map for ReadPreviousEventsRequestTypeSer<'b> {
         }
     }
 }
-struct SetCollectorPageSizeRequestType {
-    max_count: i32,
+pub(crate) struct SetCollectorPageSizeRequestType {
+    pub(crate) max_count: i32,
 }
 
 impl miniserde::Serialize for SetCollectorPageSizeRequestType {

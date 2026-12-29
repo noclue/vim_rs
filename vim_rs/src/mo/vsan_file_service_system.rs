@@ -9,7 +9,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VsanFileServiceSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VsanFileServiceSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -647,9 +647,9 @@ impl VsanFileServiceSystem {
         Ok(result)
     }
 }
-struct VsanClusterCreateFsDomainRequestType<'a> {
-    domain_config: &'a crate::types::structs::VsanFileServiceDomainConfig,
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct VsanClusterCreateFsDomainRequestType<'a> {
+    pub(crate) domain_config: &'a crate::types::structs::VsanFileServiceDomainConfig,
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for VsanClusterCreateFsDomainRequestType<'a> {
@@ -680,9 +680,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanClusterCreateFsDomainRequestTypeSer<'b,
         }
     }
 }
-struct VsanCreateFileShareRequestType<'a> {
-    config: &'a crate::types::structs::VsanFileShareConfig,
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct VsanCreateFileShareRequestType<'a> {
+    pub(crate) config: &'a crate::types::structs::VsanFileShareConfig,
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for VsanCreateFileShareRequestType<'a> {
@@ -713,9 +713,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanCreateFileShareRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct VsanClusterCreateShareSnapshotRequestType<'a> {
-    config: &'a crate::types::structs::VsanFileShareSnapshotConfig,
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct VsanClusterCreateShareSnapshotRequestType<'a> {
+    pub(crate) config: &'a crate::types::structs::VsanFileShareSnapshotConfig,
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for VsanClusterCreateShareSnapshotRequestType<'a> {
@@ -746,8 +746,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanClusterCreateShareSnapshotRequestTypeSe
         }
     }
 }
-struct VsanDownloadFileServiceOvfRequestType<'a> {
-    download_url: &'a str,
+pub(crate) struct VsanDownloadFileServiceOvfRequestType<'a> {
+    pub(crate) download_url: &'a str,
 }
 
 impl<'a> miniserde::Serialize for VsanDownloadFileServiceOvfRequestType<'a> {
@@ -772,8 +772,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanDownloadFileServiceOvfRequestTypeSer<'b
         }
     }
 }
-struct VsanFindOvfDownloadUrlRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct VsanFindOvfDownloadUrlRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for VsanFindOvfDownloadUrlRequestType<'a> {
@@ -798,12 +798,12 @@ impl<'b, 'a> miniserde::ser::Map for VsanFindOvfDownloadUrlRequestTypeSer<'b, 'a
         }
     }
 }
-struct VsanPerformFileServiceEnablePreflightCheckRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    domain_config: Option<&'a crate::types::structs::VsanFileServiceDomainConfig>,
-    network: Option<&'a crate::types::structs::ManagedObjectReference>,
-    scope: Option<&'a str>,
-    domain_uuid: Option<&'a str>,
+pub(crate) struct VsanPerformFileServiceEnablePreflightCheckRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) domain_config: Option<&'a crate::types::structs::VsanFileServiceDomainConfig>,
+    pub(crate) network: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) scope: Option<&'a str>,
+    pub(crate) domain_uuid: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for VsanPerformFileServiceEnablePreflightCheckRequestType<'a> {
@@ -846,9 +846,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanPerformFileServiceEnablePreflightCheckR
         }
     }
 }
-struct VsanClusterQueryFsDomainsRequestType<'a> {
-    query_spec: Option<&'a crate::types::structs::VsanFileServiceDomainQuerySpec>,
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct VsanClusterQueryFsDomainsRequestType<'a> {
+    pub(crate) query_spec: Option<&'a crate::types::structs::VsanFileServiceDomainQuerySpec>,
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for VsanClusterQueryFsDomainsRequestType<'a> {
@@ -882,9 +882,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanClusterQueryFsDomainsRequestTypeSer<'b,
         }
     }
 }
-struct VsanClusterQueryShareSnapshotsRequestType<'a> {
-    query_spec: &'a crate::types::structs::VsanFileShareSnapshotQuerySpec,
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct VsanClusterQueryShareSnapshotsRequestType<'a> {
+    pub(crate) query_spec: &'a crate::types::structs::VsanFileShareSnapshotQuerySpec,
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for VsanClusterQueryShareSnapshotsRequestType<'a> {
@@ -915,9 +915,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanClusterQueryShareSnapshotsRequestTypeSe
         }
     }
 }
-struct VsanClusterQueryFileSharesRequestType<'a> {
-    query_spec: &'a crate::types::structs::VsanFileShareQuerySpec,
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct VsanClusterQueryFileSharesRequestType<'a> {
+    pub(crate) query_spec: &'a crate::types::structs::VsanFileShareQuerySpec,
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for VsanClusterQueryFileSharesRequestType<'a> {
@@ -948,8 +948,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanClusterQueryFileSharesRequestTypeSer<'b
         }
     }
 }
-struct VsanRebalanceFileServiceRequestType<'a> {
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct VsanRebalanceFileServiceRequestType<'a> {
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for VsanRebalanceFileServiceRequestType<'a> {
@@ -979,11 +979,11 @@ impl<'b, 'a> miniserde::ser::Map for VsanRebalanceFileServiceRequestTypeSer<'b, 
         }
     }
 }
-struct VsanClusterReconfigureFsDomainRequestType<'a> {
-    domain_uuid: &'a str,
-    domain_config: &'a crate::types::structs::VsanFileServiceDomainConfig,
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
-    delete_domain_config_fields: Option<&'a [String]>,
+pub(crate) struct VsanClusterReconfigureFsDomainRequestType<'a> {
+    pub(crate) domain_uuid: &'a str,
+    pub(crate) domain_config: &'a crate::types::structs::VsanFileServiceDomainConfig,
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) delete_domain_config_fields: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for VsanClusterReconfigureFsDomainRequestType<'a> {
@@ -1019,12 +1019,12 @@ impl<'b, 'a> miniserde::ser::Map for VsanClusterReconfigureFsDomainRequestTypeSe
         }
     }
 }
-struct VsanReconfigureFileShareRequestType<'a> {
-    share_uuid: &'a str,
-    config: &'a crate::types::structs::VsanFileShareConfig,
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
-    delete_label_keys: Option<&'a [String]>,
-    force: Option<bool>,
+pub(crate) struct VsanReconfigureFileShareRequestType<'a> {
+    pub(crate) share_uuid: &'a str,
+    pub(crate) config: &'a crate::types::structs::VsanFileShareConfig,
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) delete_label_keys: Option<&'a [String]>,
+    pub(crate) force: Option<bool>,
 }
 
 impl<'a> miniserde::Serialize for VsanReconfigureFileShareRequestType<'a> {
@@ -1064,9 +1064,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanReconfigureFileShareRequestTypeSer<'b, 
         }
     }
 }
-struct VsanClusterRemoveFsDomainRequestType<'a> {
-    domain_uuid: &'a str,
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct VsanClusterRemoveFsDomainRequestType<'a> {
+    pub(crate) domain_uuid: &'a str,
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for VsanClusterRemoveFsDomainRequestType<'a> {
@@ -1097,10 +1097,10 @@ impl<'b, 'a> miniserde::ser::Map for VsanClusterRemoveFsDomainRequestTypeSer<'b,
         }
     }
 }
-struct VsanClusterRemoveShareRequestType<'a> {
-    share_uuid: &'a str,
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
-    force: Option<bool>,
+pub(crate) struct VsanClusterRemoveShareRequestType<'a> {
+    pub(crate) share_uuid: &'a str,
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) force: Option<bool>,
 }
 
 impl<'a> miniserde::Serialize for VsanClusterRemoveShareRequestType<'a> {
@@ -1135,10 +1135,10 @@ impl<'b, 'a> miniserde::ser::Map for VsanClusterRemoveShareRequestTypeSer<'b, 'a
         }
     }
 }
-struct VsanClusterRemoveShareSnapshotRequestType<'a> {
-    share_uuid: &'a str,
-    snapshot_name: &'a str,
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct VsanClusterRemoveShareSnapshotRequestType<'a> {
+    pub(crate) share_uuid: &'a str,
+    pub(crate) snapshot_name: &'a str,
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for VsanClusterRemoveShareSnapshotRequestType<'a> {
@@ -1170,8 +1170,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanClusterRemoveShareSnapshotRequestTypeSe
         }
     }
 }
-struct VsanUpgradeFsvmRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct VsanUpgradeFsvmRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for VsanUpgradeFsvmRequestType<'a> {

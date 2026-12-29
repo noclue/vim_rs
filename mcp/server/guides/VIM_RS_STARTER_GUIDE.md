@@ -1,10 +1,14 @@
 # vim_rs Workflow Guide for LLMs
 
-**How to use this file:** Skim **Steps 1–4** first (connection → calls → retrieval → tasks). Treat **Step 3.5+** (polymorphism, Deref), **Step 5** (performance metrics; feature `perf`), **Navigation paths**, **MCP tools**, and **Anti-patterns** as lookup sections—do not load them all unless the task needs them.
+**How to use this file:** Skim **Steps 1–4** first (connection → calls → retrieval → tasks). Treat **Step 3.5+** (polymorphism, Deref), **Step 5** (performance metrics; feature `perf`), **Step 6** (live updates), **Step 7** (without async), **Navigation paths**, **MCP tools**, and **Anti-patterns** as lookup sections—do not load them all unless the task needs them.
 
 ## Overview
 
-vim_rs is a Rust SDK for the vSphere API: type-safe MO bindings, `vim_retrievable!` / `ObjectRetriever` for bulk properties, async `ClientBuilder`, default VI JSON plus optional SOAP/XML (`xml` feature).
+vim_rs is a Rust SDK for the vSphere API: type-safe MO bindings, `vim_retrievable!` / `ObjectRetriever` for bulk properties, `ClientBuilder`, default VI JSON plus optional SOAP/XML (`xml` feature). Async by default; the same API without async is in `vim_rs::blocking` (Step 7).
+
+**This guide is for `vim_rs` 0.8.** Code for 0.7 differs in `client::Error` and in `ClientBuilder::new` with `default-features = false`.
+
+**Not in `vim_rs`:** tags, content libraries and lifecycle management belong to the vSphere Automation API. Use the crate `vc_auto`, which can share the connection (`example::both_apis`, `example::tagging`). This MCP server does not index the types of `vc_auto`.
 
 ## Two-Tier Knowledge System
 
@@ -64,6 +68,8 @@ async fn main() -> Result<()> {
 - Use `.basic_authn()` - NOT manual session management
 - Store credentials in environment variables (VIM_SERVER, VIM_USERNAME, VIM_PASSWORD)
 - Client is thread-safe (`Arc<Client>`)
+- Call `client.close().await?` at the end: it logs out
+- `ClientBuilder::new` takes only the server. For your own `reqwest::Client` add `.http_client(client)`
 - Managed-object stubs store an `Arc<dyn VimClient>` internally; `Client` implements `VimClient`.
 - Default transport is JSON unless you set `TransportMode` (Step 1.1).
 - Wire logging: **Step 1.0** only (defaults `Off`; filter by `vim_rs::wire::json` / `soap` targets).
@@ -71,7 +77,7 @@ async fn main() -> Result<()> {
 **Dependencies needed:**
 ```toml
 [dependencies]
-vim_rs = "0.7"
+vim_rs = "0.8"
 anyhow = "1.0"
 tokio = { version = "1.0", features = ["full"] }
 env_logger = "0.11"
@@ -90,7 +96,7 @@ Enable XML only when the target requires it, most notably for direct ESXi connec
 
 ```toml
 [dependencies]
-vim_rs = { version = "0.7", features = ["xml"] }
+vim_rs = { version = "0.8", features = ["xml"] }
 anyhow = "1.0"
 tokio = { version = "1.0", features = ["full"] }
 env_logger = "0.11"
@@ -135,7 +141,7 @@ Use `TransportMode::Soap` when you know you are talking directly to ESXi or you 
 - VSAN, SPBM/PBM, SMS, VSLM, EAM, and other non-VIM APIs will return errors over XML transport.
 - XML support is experimental. If it fails, enable **wire logging** (`ClientBuilder::wire_logging` with `WireLoggingMode::Summary` or `Detailed`) and filter `vim_rs::wire::soap` / `vim_rs::wire::json` (see Step 1.0). Do not rely on generic `trace` for the whole crate as the primary transport capture mechanism.
 - Enabling `xml` increases release binary size by about 500 KB and increases debug build times by about 30-40%.
-- If the `xml` feature is not enabled, vim_rs returns to `0.4.0` transport, size, and build-time characteristics.
+- With your own `reqwest::Client`, SOAP needs no cookie store.
 
 **Versioning caveat with XML:**
 - XML transport does not use Hello System negotiation.
@@ -149,10 +155,10 @@ Use `TransportMode::Soap` when you know you are talking directly to ESXi or you 
 
 Use this when integration tests target **[govc vcsim](https://github.com/vmware/govmomi)** over SOAP/XML (`xml` feature + `TransportMode::Soap` or `Auto`). Production vCenter/ESXi usually do not need these knobs.
 
-1. **`vcsim_compat` feature** (requires `xml`): enables tolerant client-internal SOAP unmarshalling so incomplete XML fragments (for example `HostConfigInfo.optionDef` without `optionType`) can be dropped instead of failing the entire response. Scoped helpers such as `vim_rs::xml::de::from_xml_with` exist for explicit control.
+1. **`vcsim_compat` feature** (requires `xml`): enables tolerant client-internal SOAP unmarshalling so incomplete XML fragments (for example `HostConfigInfo.optionDef` without `optionType`) can be dropped instead of failing the entire response. Also accepts types and fields that `vim_rs` does not know, which newer versions of vcsim send. Scoped helpers such as `vim_rs::xml::de::from_xml_with` exist for explicit control.
 
    ```toml
-   vim_rs = { version = "0.7", features = ["xml", "vcsim_compat"] }
+   vim_rs = { version = "0.8", features = ["xml", "vcsim_compat"] }
    ```
 
 2. **Macro path suffix `?`:** In `vim_retrievable!` and `vim_updatable!`, append `?` to the **quoted** property path string to force `Option<T>` even when the OpenAPI spec marks the property as required—for example `effective_cpu = "summary.quick_stats.overall_cpu_usage"?`. vcsim (and occasionally real hosts) omit “required” fields; without `?`, `TryFrom` fails and whole rows are dropped during retrieval or cache updates.
@@ -296,7 +302,7 @@ Many vSphere properties return polymorphic types (types that can be one of sever
 - Device subtypes include: VirtualEthernetCard, VirtualDisk, VirtualCdrom, etc.
 
 **The WRONG way:**
-```rust
+```rust,ignore
 // ❌ THIS DOES NOT WORK - VirtualDevice is NOT an enum!
 match device {
     VirtualHardwareDevice::VirtualEthernetCard(card) => { /* ... */ }
@@ -324,6 +330,7 @@ vim_retrievable!(
 );
 
 // Iterate through devices and filter for Ethernet cards
+let vm: Vm = retriever.retrieve_object(&vm_ref).await?.expect("no such VM");
 if let Some(devices) = vm.devices {
     for device in devices {
         // Try to cast VirtualDeviceTrait -> VirtualEthernetCardTrait
@@ -413,12 +420,15 @@ let spec = VirtualDeviceConfigSpec {
 
 Enable the `defaults` feature in your `Cargo.toml`:
 ```toml
-vim_rs = { version = "0.7", features = ["defaults"] }
+vim_rs = { version = "0.8", features = ["defaults"] }
 ```
 
 Then use `..Default::default()` to fill in optional fields:
 
 ```rust
+use vim_rs::types::structs::VirtualDeviceConfigSpec;
+use vim_rs::types::enums::VirtualDeviceConfigSpecOperationEnum;
+
 let spec = VirtualDeviceConfigSpec {
     operation: Some(VirtualDeviceConfigSpecOperationEnum::Edit),
     device: my_device,
@@ -471,6 +481,9 @@ task_tracker.wait::<()>(task_ref).await?;
 ```
 
 - **`wait::<T>()`** — deserialize result (`()`, `ManagedObjectReference`, or a concrete result type).
+- Several callers may wait for the same task. Short network outages are retried for up to 5 minutes.
+- Wait soon after the start: vCenter forgets finished tasks, and then the error is `ErrorKind::TaskNotFound`.
+- Call `task_tracker.shutdown().await` before `client.close()`.
 - **`wait_any()`** — `Option<VimAny>` when you want to avoid extra allocation / handle polymorphic results manually.
 
 Property accessors (e.g. `vm.name().await?`) are **not** tasks—no `TaskTracker`.
@@ -503,6 +516,91 @@ loop {
 }
 ```
 
+## Step 6: Live updates (caches that follow the server)
+
+To show or react to changes, do not poll with `ObjectRetriever`. Declare the object with `vim_updatable!` and add a cache to the **update hub**: one long poll for any number of caches and tasks. It survives short network outages.
+
+```rust
+use std::sync::{Arc, RwLock};
+use vim_rs::core::hub::{Hub, HubStatus};
+use vim_rs::core::pc_cache::{ObjectCache, ReadWriteCacheProxy};
+use vim_rs::vim_updatable;
+
+vim_updatable!(
+    struct VmState: VirtualMachine {
+        name = "name",
+        power_state = "runtime.power_state",
+    }
+);
+
+let vms = Arc::new(RwLock::new(ObjectCache::<VmState>::new()));
+let hub = Hub::builder(client.clone()).spawn()?; // a tokio task
+let root = &client.service_content().root_folder;
+hub.add_container_cache(Box::new(ReadWriteCacheProxy::new(vms.clone())), root).await?;
+
+let mut changes = hub.changes();
+loop {
+    match changes.next().await { // once per batch of updates
+        HubStatus::Working => println!("{} VMs", vms.read().unwrap().len()),
+        HubStatus::Retrying { error, .. } => println!("server unreachable, retrying: {error}"),
+        HubStatus::Ended(result) => break result?,
+        _ => {}
+    }
+}
+```
+
+- To react to single objects, implement `ObjectCacheListener` and use `ObjectCache::new_with_listener` (`example::blocking_hub`).
+- `TaskTracker::with_hub(&hub)` waits for tasks on the same poll.
+- Call `hub.shutdown().await` before `client.close()`.
+- A cache may change at any time. Do not keep positions in it between two reads: keep the object's `id`.
+- `CacheManager` + `Monitor` (`example::vm_events`) is the lower-level way: your loop, and your handling of errors.
+
+## Step 7: Without async
+
+For programs without async code. Same types and methods, no tokio, no `.await`:
+
+```toml
+[dependencies]
+vim_rs = { version = "0.8", default-features = false, features = ["ureq"] }
+```
+
+```rust
+use vim_rs::blocking::{ClientBuilder, VirtualMachine};
+
+let client = ClientBuilder::new("vcenter.example.com")
+    .basic_authn("user", "password")
+    .app_details(env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION"))
+    .build()?;
+println!("{}", VirtualMachine::new(&client, "vm-42").name()?);
+client.close()?;
+```
+
+- Import managed objects, `ObjectRetriever`, `TaskTracker` and `hub` from `vim_rs::blocking`, not from `vim_rs::mo` or `vim_rs::core`. Mixing them does not compile.
+- Constructors take `&client`, not `client.clone()`.
+- `vim_retrievable!` and `vim_updatable!` are the same for both.
+- Do not call it inside an `async fn`: it blocks the thread.
+- Examples: `example::blocking_vms`, `example::blocking_hub`, `example::blocking_perf`.
+
+## Errors
+
+```rust
+use vim_rs::core::client::Error;
+use vim_rs::vc_core::TransportErrorKind;
+
+match error {
+    Error::MethodFault(fault) => println!("{:?} {:?}", fault.type_, fault.extra_fields_.get("faultstring")),
+    Error::Transport(e) if e.kind() == TransportErrorKind::Timeout => println!("timeout"),
+    Error::Transport(e) => println!("no answer: {e}"),
+    Error::Http(e) => println!("HTTP {}", e.status()),
+    other => println!("{other}"), // required: the enum can grow
+}
+```
+
+- `error.is_not_authenticated()`: the session is lost. Sessions are not renewed for you.
+- `e.may_have_been_sent()` on a transport error: `false` means that repeating the call is safe.
+- Faults have subtypes: compare with `type_.child_of(StructType::…)`, not with `==`.
+- Helpers such as `ObjectRetriever` and `TaskTracker` return `vim_rs::core::Error`. Use `kind()`, `task_fault()` and `client_error()`.
+
 ## Anti-patterns (dense checklist)
 
 | Wrong | Right |
@@ -515,15 +613,22 @@ loop {
 | `match device` as if devices were enums | **Step 3.5** — `CastInto` + `VirtualEthernetCardTrait` for NICs |
 | `*_Task` without `TaskTracker::wait` | Step 4 |
 | `PerformanceManager::query_perf` plus a hand-built counter-id map | `vim_rs::perf::PerfClient` (Step 5) |
-| `vim_rs = "0.7"` and `use vim_rs::perf` | `vim_rs = { version = "0.7", features = ["perf"] }` |
+| `vim_rs = "0.8"` and `use vim_rs::perf` | `vim_rs = { version = "0.8", features = ["perf"] }` |
 | `max_sample` / `latest(n)` to bound a historical query | `.between` / `.since_ago` plus `.time_chunk` |
 | `last()` as a dashboard’s current value | `last_slot()` |
 | `?` on the fetch inside a poll loop | `match`, log, and `MissedTickBehavior::Skip` |
 | New `TaskTracker` inside hot loops | One tracker, many `wait` calls |
+| Calling `ObjectRetriever` again and again to see changes | Update hub (Step 6) |
+| `ClientBuilder::new(server, http_client)` | `ClientBuilder::new(server).http_client(http_client)` |
+| `Error::ReqwestError` | `Error::Transport` with `kind()` (Errors) |
+| `vim_rs::mo` types with a `vim_rs::blocking` client | `vim_rs::blocking::VirtualMachine` (Step 7) |
+| Calling `SessionManager::set_locale` | `ClientBuilder::locale("de_DE")` |
 | `enum.into()` / `From` for enum → `&str` | **`.as_str()`** on enums and `ValueElements` |
 | `TraversalSpec` without parent field | **Step 3.6** — `selection_spec_: SelectionSpec { ... }` |
 
 ```rust
+use vim_rs::types::enums::MoTypesEnum;
+
 // Enum → string (removed From/Into)
 let s = MoTypesEnum::VirtualMachine.as_str();
 ```
@@ -590,4 +695,4 @@ Flow: `search` → copy **id** → `get(id)`. For macro paths use `get_property_
 
 ## Golden rules
 
-`ClientBuilder` → `vim_retrievable!` + `ObjectRetriever` → `TaskTracker` for `*_Task` (create once, reuse) → `search` / `get` before inventing APIs → **Anti-patterns** table. SOAP tests against **govc vcsim**: **Step 1.2**.
+`ClientBuilder` → `vim_retrievable!` + `ObjectRetriever` → `TaskTracker` for `*_Task` (create once, reuse) → update hub for live data → `search` / `get` before inventing APIs → **Anti-patterns** table. SOAP tests against **govc vcsim**: **Step 1.2**.

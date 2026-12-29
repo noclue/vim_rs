@@ -1,0 +1,25 @@
+# Rust build artifacts
+target/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# The generated bindings are in git. The rule `logs/` of the repository would hide one module.
+!src/api/**
+
+# Keep core functionality
+!src/client/
+!src/types/
+!src/lib.rs
+!src/mod.rs
+!Cargo.toml
+!README.md
+!examples/
+

@@ -4,7 +4,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct SmsServiceInstance {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl SmsServiceInstance {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {

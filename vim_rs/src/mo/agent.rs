@@ -40,7 +40,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct Agent {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl Agent {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -185,8 +185,8 @@ impl Agent {
         Ok(result)
     }
 }
-struct QueryIssueRequestType<'a> {
-    issue_key: Option<&'a [i32]>,
+pub(crate) struct QueryIssueRequestType<'a> {
+    pub(crate) issue_key: Option<&'a [i32]>,
 }
 
 impl<'a> miniserde::Serialize for QueryIssueRequestType<'a> {
@@ -216,8 +216,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryIssueRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ResolveRequestType<'a> {
-    issue_key: &'a [i32],
+pub(crate) struct ResolveRequestType<'a> {
+    pub(crate) issue_key: &'a [i32],
 }
 
 impl<'a> miniserde::Serialize for ResolveRequestType<'a> {

@@ -1574,3 +1574,55 @@ async fn groups_with_an_explicit_metric_are_not_applied() {
         .any(|warning| matches!(warning, PerfWarning::GroupsIgnored)));
     assert!(mock.queries()[0][0].counter_ids.contains(&2));
 }
+
+/// Runs a future with no runtime. The mock never waits for anything outside the future.
+fn poll_to_end<F: std::future::Future>(future: F) -> F::Output {
+    let mut future = std::pin::pin!(future);
+    let mut cx = std::task::Context::from_waker(std::task::Waker::noop());
+    for _ in 0..10_000 {
+        if let std::task::Poll::Ready(output) = future.as_mut().poll(&mut cx) {
+            return output;
+        }
+    }
+    panic!("the future hangs");
+}
+
+/// Several requests per step: two entity kinds, availability for each entity, two chunks.
+async fn fetch_many() {
+    let mock = PerfMockClient::new();
+    let perf = perf(&mock);
+    let mut entities: Vec<_> = (0..70).map(|i| vm(&format!("vm-{i}"))).collect();
+    entities.push(host("host-1"));
+    let result = perf
+        .query()
+        .entities(&entities)
+        .all_available()
+        .interval(Interval::Realtime)
+        .latest(2)
+        .chunk_size(20)
+        .fetch()
+        .await
+        .unwrap();
+    for entity in &entities {
+        let series = result.entity(entity).unwrap();
+        assert!(matches!(series.status, EntityStatus::Ok));
+    }
+    assert_eq!(mock.summary_calls().len(), 2);
+    assert_eq!(mock.available_calls().len(), entities.len());
+    assert!(mock.queries().len() > 1);
+
+    mock.fail_fatal(StructType::NotAuthenticated);
+    let query = perf.query().entities(&entities).all_available();
+    let err = query.latest(2).fetch().await.unwrap_err();
+    assert!(matches!(err, PerfError::Client(_)));
+}
+
+#[test]
+fn fetch_works_without_a_runtime() {
+    poll_to_end(fetch_many());
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn fetch_works_on_several_threads() {
+    fetch_many().await;
+}

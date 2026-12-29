@@ -9,6 +9,7 @@ use crate::types::structs::{
 };
 use indexmap::IndexMap;
 use log::{debug, error, trace, warn};
+use std::collections::HashSet;
 use std::ops::Index;
 use std::sync::{Arc, Mutex, RwLock};
 use std::time::{Duration, Instant};
@@ -33,18 +34,35 @@ pub trait Cache {
 
     /// Apply an update to the cache.
     fn process_update(&mut self, update: Vec<ObjectUpdate>) -> Result<()>;
+
+    /// The [hub](crate::core::hub) had to start over. The server now sends all current objects
+    /// as `enter` updates, but says nothing about objects that disappeared in the meantime.
+    /// Can be called again before [`Self::end_resync`].
+    fn begin_resync(&mut self) {}
+
+    /// All current objects have been sent. Remove those that weren't among them.
+    fn end_resync(&mut self) -> Result<()> {
+        Ok(())
+    }
+
+    /// The hub can't keep this cache up to date any more, and has removed it.
+    fn on_error(&mut self, error: &Error) {
+        let _ = error;
+    }
 }
 
-/// A thread-safe proxy with read-write locking using Arc<RwLock<T>>
+/// A thread-safe proxy with read-write locking using `Arc<RwLock<T>>`
 pub struct ReadWriteCacheProxy<T: Cache> {
     cache: Arc<RwLock<T>>,
 }
 
 impl<T: Cache> ReadWriteCacheProxy<T> {
+    /// Shares this cache with the caller, who can read it at any time.
     pub fn new(cache: Arc<RwLock<T>>) -> Self {
         Self { cache }
     }
 
+    /// The shared cache.
     pub fn get_cache(&self) -> Arc<RwLock<T>> {
         self.cache.clone()
     }
@@ -73,11 +91,29 @@ impl<T: Cache> Cache for ReadWriteCacheProxy<T> {
             ))),
         }
     }
+
+    fn begin_resync(&mut self) {
+        // With a poisoned lock, the next update reports the error.
+        if let Ok(mut cache) = self.cache.write() {
+            cache.begin_resync();
+        }
+    }
+
+    fn end_resync(&mut self) -> Result<()> {
+        match self.cache.write() {
+            Ok(mut cache) => cache.end_resync(),
+            Err(e) => Err(Error::lock_poisoned(e.to_string())),
+        }
+    }
+
+    fn on_error(&mut self, error: &Error) {
+        if let Ok(mut cache) = self.cache.write() {
+            cache.on_error(error);
+        }
+    }
 }
 
-/// Listener trait for receiving notifications about objects in an ObjectCache.
-///
-/// Implementors can react to objects being added, updated, or removed from the cache.
+/// What to do with an object after a callback of [`ObjectCacheListener`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CacheAction {
     /// Keep the object in the cache.
@@ -87,6 +123,11 @@ pub enum CacheAction {
     Evict,
 }
 
+/// Listener trait for receiving notifications about objects in an ObjectCache.
+///
+/// Implementors can react to objects being added, updated, or removed from the cache.
+///
+/// The callbacks run while the update is applied, so a slow one delays all other updates.
 pub trait ObjectCacheListener<T: Cacheable>: Send
 where
     T::Error: BoxableError,
@@ -99,6 +140,8 @@ where
 
     /// Called when an existing object in the cache is updated.
     ///
+    /// Its values can be the same as before, for example after the connection was interrupted.
+    ///
     /// # Parameters
     /// * `obj` - Reference to the updated object
     fn on_update(&mut self, obj: &T) -> CacheAction;
@@ -108,6 +151,14 @@ where
     /// # Parameters
     /// * `obj` - the object being removed
     fn on_remove(&mut self, obj: T);
+
+    /// Called when the [hub](crate::core::hub) can't keep this cache up to date any more, for
+    /// example because the session is gone. The objects stay in the cache, but get no more updates.
+    ///
+    /// Not called after a normal shutdown, and never by [`CacheManager`].
+    fn on_error(&mut self, error: &Error) {
+        let _ = error;
+    }
 }
 
 /// A cache for objects of type T. This is a simple in-memory cache for property collector result
@@ -121,6 +172,8 @@ where
     /// This is used to notify about new, updated, or removed objects.
     /// The listener is wrapped in a Mutex to allow for interior mutability in a thread-safe manner.
     listener: Option<Mutex<Box<dyn ObjectCacheListener<T>>>>,
+    /// The objects that came back so far, during a resync.
+    seen: Option<HashSet<String>>,
 }
 
 impl<T: Cacheable> ObjectCache<T>
@@ -132,6 +185,7 @@ where
         Self {
             cache: IndexMap::new(),
             listener: None,
+            seen: None,
         }
     }
 
@@ -140,6 +194,7 @@ where
         Self {
             cache: IndexMap::new(),
             listener: Some(Mutex::new(listener)),
+            seen: None,
         }
     }
 
@@ -264,11 +319,29 @@ where
     fn process_update(&mut self, updates: Vec<ObjectUpdate>) -> Result<()> {
         for update in updates {
             let id = update.obj.value.clone();
+            if let Some(seen) = &mut self.seen {
+                seen.insert(id.clone());
+            }
             match update.kind {
                 ObjectUpdateKindEnum::Enter | ObjectUpdateKindEnum::Modify => {
                     if let Some(obj) = self.cache.get_mut(&id) {
                         debug!("Updating '{}' object in cache", id);
-                        obj.apply_update(update)?;
+                        if update.kind == ObjectUpdateKindEnum::Enter {
+                            // This is the whole object. A property that is not in it has no
+                            // value any more, so don't keep the old one.
+                            match T::try_from(update) {
+                                Ok(new_obj) => *obj = new_obj,
+                                Err(e) => {
+                                    error!("Failed to create object from update: {}", e);
+                                    if let Some(obj) = self.cache.shift_remove(&id) {
+                                        self.notify_remove(obj);
+                                    }
+                                    continue;
+                                }
+                            }
+                        } else {
+                            obj.apply_update(update)?;
+                        }
 
                         // Notify the listener about the update
                         let action = if let Some(obj) = self.cache.get(&id) {
@@ -330,6 +403,34 @@ where
             }
         }
         Ok(())
+    }
+
+    fn begin_resync(&mut self) {
+        self.seen = Some(HashSet::new());
+    }
+
+    fn end_resync(&mut self) -> Result<()> {
+        let Some(seen) = self.seen.take() else {
+            return Ok(());
+        };
+        let gone = self.cache.keys().filter(|id| !seen.contains(*id));
+        for id in gone.cloned().collect::<Vec<_>>() {
+            if let Some(obj) = self.cache.shift_remove(&id) {
+                debug!("Removing '{}' object that did not come back", id);
+                self.notify_remove(obj);
+            }
+        }
+        Ok(())
+    }
+
+    fn on_error(&mut self, error: &Error) {
+        if let Some(listener) = self.listener.as_ref() {
+            if let Ok(mut guard) = listener.lock() {
+                guard.on_error(error);
+            } else {
+                error!("Failed to acquire listener lock for on_error notification");
+            }
+        }
     }
 }
 
@@ -481,6 +582,7 @@ impl CacheManager {
         res
     }
 
+    /// Keeps `cache` up to date with exactly these objects. Creates a `ListView` for them.
     pub async fn add_list_cache(
         &mut self,
         cache: Box<dyn Cache + Send + Sync>,
@@ -673,7 +775,7 @@ impl Monitor {
     /// When a companion task (such as [`CacheManager`] with its default
     /// [`CacheManager::set_cancel_wait_on_filter_change`] policy, or an explicit
     /// [`Monitor::cancel_wait`] call) cancels an in-flight wait, the server returns
-    /// `RequestCanceled`. This method absorbs up to [`Monitor::MAX_ABSORBED_CANCELS`] such
+    /// `RequestCanceled`. This method absorbs up to `MAX_ABSORBED_CANCELS` such
     /// faults within a single call and transparently re-issues the wait with a freshly reset
     /// version token. The reset is required for `vcsim` (which only emits the initial enter
     /// set for newly registered filters via the `Version=""` snapshot path) and is harmless
@@ -693,7 +795,7 @@ impl Monitor {
     /// synchronized). To close the window, immediately after absorbing a `RequestCanceled`
     /// we treat the *next* wait's "version advanced, but nothing to deliver" response as
     /// suspicious: we reset the version to `""` and retry once more, charging a slot
-    /// against the same [`Monitor::MAX_ABSORBED_CANCELS`] budget. If the server genuinely
+    /// against the same `MAX_ABSORBED_CANCELS` budget. If the server genuinely
     /// had nothing to report (e.g. all filters removed) the retry surfaces the same result
     /// and we accept it.
     ///

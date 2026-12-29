@@ -17,7 +17,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct PbmComplianceManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl PbmComplianceManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -244,9 +244,9 @@ impl PbmComplianceManager {
         }
     }
 }
-struct PbmCheckComplianceRequestType<'a> {
-    entities: &'a [crate::types::structs::PbmServerObjectRef],
-    profile: Option<&'a crate::types::structs::PbmProfileId>,
+pub(crate) struct PbmCheckComplianceRequestType<'a> {
+    pub(crate) entities: &'a [crate::types::structs::PbmServerObjectRef],
+    pub(crate) profile: Option<&'a crate::types::structs::PbmProfileId>,
 }
 
 impl<'a> miniserde::Serialize for PbmCheckComplianceRequestType<'a> {
@@ -277,8 +277,8 @@ impl<'b, 'a> miniserde::ser::Map for PbmCheckComplianceRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct PbmCheckRollupComplianceRequestType<'a> {
-    entity: &'a [crate::types::structs::PbmServerObjectRef],
+pub(crate) struct PbmCheckRollupComplianceRequestType<'a> {
+    pub(crate) entity: &'a [crate::types::structs::PbmServerObjectRef],
 }
 
 impl<'a> miniserde::Serialize for PbmCheckRollupComplianceRequestType<'a> {
@@ -303,9 +303,9 @@ impl<'b, 'a> miniserde::ser::Map for PbmCheckRollupComplianceRequestTypeSer<'b, 
         }
     }
 }
-struct PbmFetchComplianceResultRequestType<'a> {
-    entities: &'a [crate::types::structs::PbmServerObjectRef],
-    profile: Option<&'a crate::types::structs::PbmProfileId>,
+pub(crate) struct PbmFetchComplianceResultRequestType<'a> {
+    pub(crate) entities: &'a [crate::types::structs::PbmServerObjectRef],
+    pub(crate) profile: Option<&'a crate::types::structs::PbmProfileId>,
 }
 
 impl<'a> miniserde::Serialize for PbmFetchComplianceResultRequestType<'a> {
@@ -336,8 +336,8 @@ impl<'b, 'a> miniserde::ser::Map for PbmFetchComplianceResultRequestTypeSer<'b, 
         }
     }
 }
-struct PbmFetchRollupComplianceResultRequestType<'a> {
-    entity: &'a [crate::types::structs::PbmServerObjectRef],
+pub(crate) struct PbmFetchRollupComplianceResultRequestType<'a> {
+    pub(crate) entity: &'a [crate::types::structs::PbmServerObjectRef],
 }
 
 impl<'a> miniserde::Serialize for PbmFetchRollupComplianceResultRequestType<'a> {
@@ -362,8 +362,8 @@ impl<'b, 'a> miniserde::ser::Map for PbmFetchRollupComplianceResultRequestTypeSe
         }
     }
 }
-struct PbmQueryByRollupComplianceStatusRequestType<'a> {
-    status: &'a str,
+pub(crate) struct PbmQueryByRollupComplianceStatusRequestType<'a> {
+    pub(crate) status: &'a str,
 }
 
 impl<'a> miniserde::Serialize for PbmQueryByRollupComplianceStatusRequestType<'a> {

@@ -19,6 +19,67 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+How to update: [migration guide from 0.7 to 0.8](docs/MIGRATION_0.7_TO_0.8.md).
+
+### Breaking
+
+- `client::Error::ReqwestError` is now `client::Error::Transport`. Use `kind()` and `may_have_been_sent()`, or downcast its `source()`. `From<reqwest::Error>` is gone.
+- `client::Error` is `#[non_exhaustive]`: add a `_` arm. New variants are `Http`, `LoginRequired` and `InvalidArgument`.
+- An HTTP error without a fault in it, such as the 503 page of a proxy, is `Error::Http` with its status. It was `ParseError`.
+- `ClientBuilder::new` takes only the server, also with `default-features = false`. Enable the feature `reqwest` and call `.http_client(client)`.
+- Without a locale, messages come in English (`en_US`). Before, the server used its own default language. A locale must look like `de`, `de_DE` or `de-DE`.
+- The bindings are generated from the vSphere API **9.1.2.0**. `VirtualMachineConfigInfo`, `VirtualMachineConfigSpec`, `VirtualMachineRelocateSpec`, `CnsVolume` and `CnsQueryFilter` have new optional fields. If you write out all fields of one of them, add these or use `..Default::default()` with the feature `defaults`. `CheckTestTypeEnum`, `VsanCapabilityType91Enum` and `QuerySelectionNameTypeEnum` have new variants.
+- `COMPATIBLE_API_RELEASES` is a slice and generated from the specification. It now includes 9.1.2.0, 9.1.1.0 and 8.0.3.1.
+- HTTP redirects are not followed, because they could carry the session to another host. Your own `reqwest::Client` keeps its policy.
+
+### Added
+
+- From the vSphere API 9.1.2.0: `VStorageObjectDeleteAllSnapshots_Task` on the three managers for virtual storage objects, `CnsVolumeManager.CnsDeleteAllSnapshots`, and extension compatibility constraints of virtual machines.
+- `vim_macros` is 0.8.0. The macros are unchanged, and know the new properties.
+- `vim_rs::blocking`: all managed objects, `ObjectRetriever`, `CacheManager` and `RootObjects` without `async`. The feature `ureq` brings an HTTP client, `blocking` is for your own. Neither needs a tokio runtime.
+- `core::hub` and `blocking::hub`, the update hub: keeps any number of caches up to date and waits for tasks with a single long poll. It retries during short outages. `Hub` works in the background, in a tokio task (`spawn`) or in threads (`run_in_threads`), and tells about changes and its status. `HubPoller` is driven by your own loop and needs no runtime.
+- `blocking::TaskTracker`, and `TaskTracker::with_hub` to share a hub.
+- `VimClient::with_timeout`, with a default. The hub limits the time of each request, so a connection that goes silent doesn't hang it.
+- `Cache` has the new methods `begin_resync`, `end_resync` and `on_error` with empty defaults. Only the hub calls them. `ObjectCacheListener::on_error` passes the last one on.
+- `vim_rs::blocking::perf`: all performance queries without `async`. The query builders in `vim_rs::perf` have a new type parameter for the client, with a default, so existing code compiles unchanged.
+- `Client::from_connection`, `ClientBuilder::from_connection` and `Client::connection`: one connection for `vim_rs` and `vc_auto`. From vCenter 8.0 U3 they share one session, and closing either client closes both.
+- `vc_core::ConnectionBuilder::separate_sessions`, to test the two sessions of older vCenters on a newer one.
+- `ClientBuilder::http_transport`, for an HTTP stack of your own.
+- `is_not_authenticated()` on both error types. After a lost session the application can log in again on the same connection.
+- `core::error::Error` is `Clone`. Clones share one source, so several consumers can each keep the error.
+- `ErrorKind::TaskNotFound`, for a task that the server doesn't know or no longer knows.
+- New crate `vc_core`: one connection with its sessions for the VIM API and the Automation API, over reqwest, ureq or your own HTTP stack. Both clients run on it.
+- `vc_auto`, the client for the vSphere Automation API, async and as `vc_auto::blocking`.
+
+### Removed
+
+- `examples/vtui`. The full application is at https://github.com/noclue/vtui.
+
+### Changed
+
+- SOAP no longer needs a cookie store in your `reqwest::Client`. The feature `xml` no longer enables reqwest's `cookies` feature.
+- With wire logging, a call that returns nothing now also has a response line.
+- `vim_rs::perf` fetches no longer need a tokio runtime. Without one, or on a current-thread runtime, the calling thread decodes all replies. On a multi-thread runtime they are decoded in parallel, as before.
+- `TaskTracker` runs on the update hub. It survives network outages of up to 5 minutes, uses a PropertyCollector of its own, and keeps its objects on the server for 30 seconds after the last task. `shutdown` returns when they are removed.
+- When the `TaskTracker` loop fails, waiters get the original error with its kind and `client_error()`, instead of an `Internal` error that says "TaskTracker loop terminated."
+
+### Fixed
+
+- `ObjectCache`: when the server sends the whole state of a known object again, properties that have no value any more are cleared. Before, the old value stayed, for example after a cancelled wait.
+- SOAP: faults inside of data are read, for example in `TaskInfo.error` and `MissingProperty.fault`. Before, a failed task or an object with an unreadable property couldn't be parsed at all. The server's text is in `extra_fields_["faultstring"]`, as over JSON.
+- SOAP: the server's text of a fault that a call returns is no longer lost. It is in `extra_fields_["faultstring"]` too.
+- SOAP: a property that can't be read returns its fault, as over JSON. Before, it looked like a property without a value, also when the session had ended.
+- SOAP: special characters in object IDs are escaped.
+- `vcsim_compat`: types and fields that the bindings don't know no longer make the whole answer unreadable. An unknown subtype is read as the declared type. Unknown fields, and unknown types in property values, are left out, for example `VirtualMachine.computePolicies` from newer versions of vcsim.
+- `vim_rs::perf` treats subtypes of a fault like the fault itself. A login that fails with `PasswordExpired` now ends the fetch, as `InvalidLogin` does.
+- `TaskTracker`: several callers can wait for the same task. Before, a second caller made the first one fail with "TaskTracker channel closed".
+- `TaskTracker`: waiting for a task that the server can't resolve fails with `TaskNotFound`. Before, it never returned.
+- `TaskTracker`: a `wait_any` future that is dropped while its task is being added no longer keeps the background loop running.
+
+### Security
+
+- At log level `trace`, without wire logging, the log contained the login request with the password. Bodies of `SessionManager` calls are no longer logged there. If you kept such logs, delete them and change the password.
+
 ## [0.7.0] - 2026-10-31
 
 > **Breaking minor release.** `vim_rs::core::client::Error` is `Clone`, which `^0.6.1` callers that take a `MethodFault` or `reqwest::Error` by value cannot accept. This release adds opt-in performance queries (`vim_rs::perf`). Bindings stay on vSphere API **9.1.0.0**. MSRV stays **1.86**. `vim_macros` **0.7.0** is the matching release; the macros are unchanged. Destructor logout, which 0.6.1 scheduled for removal here, is unchanged.

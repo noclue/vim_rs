@@ -13,7 +13,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct ListView {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl ListView {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -106,9 +106,9 @@ impl ListView {
         }
     }
 }
-struct ModifyListViewRequestType<'a> {
-    add: Option<&'a [crate::types::structs::ManagedObjectReference]>,
-    remove: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+pub(crate) struct ModifyListViewRequestType<'a> {
+    pub(crate) add: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+    pub(crate) remove: Option<&'a [crate::types::structs::ManagedObjectReference]>,
 }
 
 impl<'a> miniserde::Serialize for ModifyListViewRequestType<'a> {
@@ -142,8 +142,8 @@ impl<'b, 'a> miniserde::ser::Map for ModifyListViewRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ResetListViewRequestType<'a> {
-    obj: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+pub(crate) struct ResetListViewRequestType<'a> {
+    pub(crate) obj: Option<&'a [crate::types::structs::ManagedObjectReference]>,
 }
 
 impl<'a> miniserde::Serialize for ResetListViewRequestType<'a> {
@@ -173,8 +173,8 @@ impl<'b, 'a> miniserde::ser::Map for ResetListViewRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ResetListViewFromViewRequestType<'a> {
-    view: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct ResetListViewFromViewRequestType<'a> {
+    pub(crate) view: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for ResetListViewFromViewRequestType<'a> {

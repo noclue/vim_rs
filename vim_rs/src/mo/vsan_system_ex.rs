@@ -17,7 +17,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VsanSystemEx {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VsanSystemEx {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -325,8 +325,8 @@ impl VsanSystemEx {
         Ok(result)
     }
 }
-struct VsanHostAbortWipeDiskRequestType<'a> {
-    disks: &'a [String],
+pub(crate) struct VsanHostAbortWipeDiskRequestType<'a> {
+    pub(crate) disks: &'a [String],
 }
 
 impl<'a> miniserde::Serialize for VsanHostAbortWipeDiskRequestType<'a> {
@@ -351,9 +351,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanHostAbortWipeDiskRequestTypeSer<'b, 'a>
         }
     }
 }
-struct VsanHostGetRuntimeStatsRequestType<'a> {
-    stats: Option<&'a [String]>,
-    cluster_uuid: Option<&'a str>,
+pub(crate) struct VsanHostGetRuntimeStatsRequestType<'a> {
+    pub(crate) stats: Option<&'a [String]>,
+    pub(crate) cluster_uuid: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for VsanHostGetRuntimeStatsRequestType<'a> {
@@ -387,10 +387,10 @@ impl<'b, 'a> miniserde::ser::Map for VsanHostGetRuntimeStatsRequestTypeSer<'b, '
         }
     }
 }
-struct VsanQueryHostDrsStatsRequestType<'a> {
-    host_uuids: Option<&'a [String]>,
-    vms: Option<&'a [String]>,
-    host_index: Option<i32>,
+pub(crate) struct VsanQueryHostDrsStatsRequestType<'a> {
+    pub(crate) host_uuids: Option<&'a [String]>,
+    pub(crate) vms: Option<&'a [String]>,
+    pub(crate) host_index: Option<i32>,
 }
 
 impl<'a> miniserde::Serialize for VsanQueryHostDrsStatsRequestType<'a> {
@@ -428,8 +428,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryHostDrsStatsRequestTypeSer<'b, 'a>
         }
     }
 }
-struct VsanQueryHostStatusExRequestType<'a> {
-    cluster_uuids: Option<&'a [String]>,
+pub(crate) struct VsanQueryHostStatusExRequestType<'a> {
+    pub(crate) cluster_uuids: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for VsanQueryHostStatusExRequestType<'a> {
@@ -459,11 +459,11 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryHostStatusExRequestTypeSer<'b, 'a>
         }
     }
 }
-struct VsanQuerySyncingVsanObjectsRequestType<'a> {
-    uuids: Option<&'a [String]>,
-    start: Option<i32>,
-    limit: Option<i32>,
-    include_summary: Option<bool>,
+pub(crate) struct VsanQuerySyncingVsanObjectsRequestType<'a> {
+    pub(crate) uuids: Option<&'a [String]>,
+    pub(crate) start: Option<i32>,
+    pub(crate) limit: Option<i32>,
+    pub(crate) include_summary: Option<bool>,
 }
 
 impl<'a> miniserde::Serialize for VsanQuerySyncingVsanObjectsRequestType<'a> {
@@ -505,8 +505,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanQuerySyncingVsanObjectsRequestTypeSer<'
         }
     }
 }
-struct VsanQueryWhatIfEvacuationResultRequestType<'a> {
-    evac_entity_uuid: &'a str,
+pub(crate) struct VsanQueryWhatIfEvacuationResultRequestType<'a> {
+    pub(crate) evac_entity_uuid: &'a str,
 }
 
 impl<'a> miniserde::Serialize for VsanQueryWhatIfEvacuationResultRequestType<'a> {
@@ -531,8 +531,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryWhatIfEvacuationResultRequestTypeS
         }
     }
 }
-struct VsanHostQueryWipeDiskRequestType<'a> {
-    disks: &'a [String],
+pub(crate) struct VsanHostQueryWipeDiskRequestType<'a> {
+    pub(crate) disks: &'a [String],
 }
 
 impl<'a> miniserde::Serialize for VsanHostQueryWipeDiskRequestType<'a> {
@@ -557,11 +557,11 @@ impl<'b, 'a> miniserde::ser::Map for VsanHostQueryWipeDiskRequestTypeSer<'b, 'a>
         }
     }
 }
-struct VsanUnmountDiskMappingExRequestType<'a> {
-    mappings: &'a [crate::types::structs::VsanHostDiskMapping],
-    maintenance_spec: Option<&'a crate::types::structs::HostMaintenanceSpec>,
-    timeout: Option<i32>,
-    evac_reason: Option<&'a str>,
+pub(crate) struct VsanUnmountDiskMappingExRequestType<'a> {
+    pub(crate) mappings: &'a [crate::types::structs::VsanHostDiskMapping],
+    pub(crate) maintenance_spec: Option<&'a crate::types::structs::HostMaintenanceSpec>,
+    pub(crate) timeout: Option<i32>,
+    pub(crate) evac_reason: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for VsanUnmountDiskMappingExRequestType<'a> {
@@ -600,8 +600,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanUnmountDiskMappingExRequestTypeSer<'b, 
         }
     }
 }
-struct VsanHostWipeDiskRequestType<'a> {
-    disks: &'a [String],
+pub(crate) struct VsanHostWipeDiskRequestType<'a> {
+    pub(crate) disks: &'a [String],
 }
 
 impl<'a> miniserde::Serialize for VsanHostWipeDiskRequestType<'a> {

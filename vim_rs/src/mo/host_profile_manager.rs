@@ -6,7 +6,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HostProfileManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HostProfileManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -757,8 +757,8 @@ impl HostProfileManager {
         }
     }
 }
-struct ApplyEntitiesConfigRequestType<'a> {
-    apply_config_specs: Option<&'a [crate::types::structs::ApplyHostProfileConfigurationSpec]>,
+pub(crate) struct ApplyEntitiesConfigRequestType<'a> {
+    pub(crate) apply_config_specs: Option<&'a [crate::types::structs::ApplyHostProfileConfigurationSpec]>,
 }
 
 impl<'a> miniserde::Serialize for ApplyEntitiesConfigRequestType<'a> {
@@ -788,10 +788,10 @@ impl<'b, 'a> miniserde::ser::Map for ApplyEntitiesConfigRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ApplyHostConfigRequestType<'a> {
-    host: &'a crate::types::structs::ManagedObjectReference,
-    config_spec: &'a crate::types::structs::HostConfigSpec,
-    user_input: Option<&'a [crate::types::structs::ProfileDeferredPolicyOptionParameter]>,
+pub(crate) struct ApplyHostConfigRequestType<'a> {
+    pub(crate) host: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) config_spec: &'a crate::types::structs::HostConfigSpec,
+    pub(crate) user_input: Option<&'a [crate::types::structs::ProfileDeferredPolicyOptionParameter]>,
 }
 
 impl<'a> miniserde::Serialize for ApplyHostConfigRequestType<'a> {
@@ -823,8 +823,8 @@ impl<'b, 'a> miniserde::ser::Map for ApplyHostConfigRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CheckAnswerFileStatusRequestType<'a> {
-    host: &'a [crate::types::structs::ManagedObjectReference],
+pub(crate) struct CheckAnswerFileStatusRequestType<'a> {
+    pub(crate) host: &'a [crate::types::structs::ManagedObjectReference],
 }
 
 impl<'a> miniserde::Serialize for CheckAnswerFileStatusRequestType<'a> {
@@ -849,13 +849,13 @@ impl<'b, 'a> miniserde::ser::Map for CheckAnswerFileStatusRequestTypeSer<'b, 'a>
         }
     }
 }
-struct CompositeHostProfileRequestType<'a> {
-    source: &'a crate::types::structs::ManagedObjectReference,
-    targets: Option<&'a [crate::types::structs::ManagedObjectReference]>,
-    to_be_merged: Option<&'a crate::types::structs::HostApplyProfile>,
-    to_be_replaced_with: Option<&'a crate::types::structs::HostApplyProfile>,
-    to_be_deleted: Option<&'a crate::types::structs::HostApplyProfile>,
-    enable_status_to_be_copied: Option<&'a crate::types::structs::HostApplyProfile>,
+pub(crate) struct CompositeHostProfileRequestType<'a> {
+    pub(crate) source: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) targets: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+    pub(crate) to_be_merged: Option<&'a crate::types::structs::HostApplyProfile>,
+    pub(crate) to_be_replaced_with: Option<&'a crate::types::structs::HostApplyProfile>,
+    pub(crate) to_be_deleted: Option<&'a crate::types::structs::HostApplyProfile>,
+    pub(crate) enable_status_to_be_copied: Option<&'a crate::types::structs::HostApplyProfile>,
 }
 
 impl<'a> miniserde::Serialize for CompositeHostProfileRequestType<'a> {
@@ -902,10 +902,10 @@ impl<'b, 'a> miniserde::ser::Map for CompositeHostProfileRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct CreateDefaultProfileRequestType<'a> {
-    profile_type: &'a str,
-    profile_type_name: Option<&'a str>,
-    profile: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct CreateDefaultProfileRequestType<'a> {
+    pub(crate) profile_type: &'a str,
+    pub(crate) profile_type_name: Option<&'a str>,
+    pub(crate) profile: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for CreateDefaultProfileRequestType<'a> {
@@ -940,8 +940,8 @@ impl<'b, 'a> miniserde::ser::Map for CreateDefaultProfileRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct CreateProfileRequestType<'a> {
-    create_spec: &'a dyn crate::types::traits::ProfileCreateSpecTrait,
+pub(crate) struct CreateProfileRequestType<'a> {
+    pub(crate) create_spec: &'a dyn crate::types::traits::ProfileCreateSpecTrait,
 }
 
 impl<'a> miniserde::Serialize for CreateProfileRequestType<'a> {
@@ -966,8 +966,8 @@ impl<'b, 'a> miniserde::ser::Map for CreateProfileRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ExportAnswerFileRequestType<'a> {
-    host: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct ExportAnswerFileRequestType<'a> {
+    pub(crate) host: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for ExportAnswerFileRequestType<'a> {
@@ -992,8 +992,8 @@ impl<'b, 'a> miniserde::ser::Map for ExportAnswerFileRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct FindAssociatedProfileRequestType<'a> {
-    entity: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct FindAssociatedProfileRequestType<'a> {
+    pub(crate) entity: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for FindAssociatedProfileRequestType<'a> {
@@ -1018,9 +1018,9 @@ impl<'b, 'a> miniserde::ser::Map for FindAssociatedProfileRequestTypeSer<'b, 'a>
         }
     }
 }
-struct GenerateConfigTaskListRequestType<'a> {
-    config_spec: &'a crate::types::structs::HostConfigSpec,
-    host: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct GenerateConfigTaskListRequestType<'a> {
+    pub(crate) config_spec: &'a crate::types::structs::HostConfigSpec,
+    pub(crate) host: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for GenerateConfigTaskListRequestType<'a> {
@@ -1046,8 +1046,8 @@ impl<'b, 'a> miniserde::ser::Map for GenerateConfigTaskListRequestTypeSer<'b, 'a
         }
     }
 }
-struct GenerateHostConfigTaskSpecRequestType<'a> {
-    hosts_info: Option<&'a [crate::types::structs::StructuredCustomizations]>,
+pub(crate) struct GenerateHostConfigTaskSpecRequestType<'a> {
+    pub(crate) hosts_info: Option<&'a [crate::types::structs::StructuredCustomizations]>,
 }
 
 impl<'a> miniserde::Serialize for GenerateHostConfigTaskSpecRequestType<'a> {
@@ -1077,9 +1077,9 @@ impl<'b, 'a> miniserde::ser::Map for GenerateHostConfigTaskSpecRequestTypeSer<'b
         }
     }
 }
-struct GenerateHostProfileTaskListRequestType<'a> {
-    config_spec: &'a crate::types::structs::HostConfigSpec,
-    host: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct GenerateHostProfileTaskListRequestType<'a> {
+    pub(crate) config_spec: &'a crate::types::structs::HostConfigSpec,
+    pub(crate) host: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for GenerateHostProfileTaskListRequestType<'a> {
@@ -1105,8 +1105,8 @@ impl<'b, 'a> miniserde::ser::Map for GenerateHostProfileTaskListRequestTypeSer<'
         }
     }
 }
-struct QueryAnswerFileStatusRequestType<'a> {
-    host: &'a [crate::types::structs::ManagedObjectReference],
+pub(crate) struct QueryAnswerFileStatusRequestType<'a> {
+    pub(crate) host: &'a [crate::types::structs::ManagedObjectReference],
 }
 
 impl<'a> miniserde::Serialize for QueryAnswerFileStatusRequestType<'a> {
@@ -1131,9 +1131,9 @@ impl<'b, 'a> miniserde::ser::Map for QueryAnswerFileStatusRequestTypeSer<'b, 'a>
         }
     }
 }
-struct QueryPolicyMetadataRequestType<'a> {
-    policy_name: Option<&'a [String]>,
-    profile: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct QueryPolicyMetadataRequestType<'a> {
+    pub(crate) policy_name: Option<&'a [String]>,
+    pub(crate) profile: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for QueryPolicyMetadataRequestType<'a> {
@@ -1167,9 +1167,9 @@ impl<'b, 'a> miniserde::ser::Map for QueryPolicyMetadataRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryHostProfileMetadataRequestType<'a> {
-    profile_name: Option<&'a [String]>,
-    profile: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct QueryHostProfileMetadataRequestType<'a> {
+    pub(crate) profile_name: Option<&'a [String]>,
+    pub(crate) profile: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for QueryHostProfileMetadataRequestType<'a> {
@@ -1203,8 +1203,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryHostProfileMetadataRequestTypeSer<'b, 
         }
     }
 }
-struct QueryProfileStructureRequestType<'a> {
-    profile: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct QueryProfileStructureRequestType<'a> {
+    pub(crate) profile: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for QueryProfileStructureRequestType<'a> {
@@ -1234,8 +1234,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryProfileStructureRequestTypeSer<'b, 'a>
         }
     }
 }
-struct RetrieveAnswerFileRequestType<'a> {
-    host: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct RetrieveAnswerFileRequestType<'a> {
+    pub(crate) host: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for RetrieveAnswerFileRequestType<'a> {
@@ -1260,9 +1260,9 @@ impl<'b, 'a> miniserde::ser::Map for RetrieveAnswerFileRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RetrieveAnswerFileForProfileRequestType<'a> {
-    host: &'a crate::types::structs::ManagedObjectReference,
-    apply_profile: &'a crate::types::structs::HostApplyProfile,
+pub(crate) struct RetrieveAnswerFileForProfileRequestType<'a> {
+    pub(crate) host: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) apply_profile: &'a crate::types::structs::HostApplyProfile,
 }
 
 impl<'a> miniserde::Serialize for RetrieveAnswerFileForProfileRequestType<'a> {
@@ -1288,8 +1288,8 @@ impl<'b, 'a> miniserde::ser::Map for RetrieveAnswerFileForProfileRequestTypeSer<
         }
     }
 }
-struct RetrieveHostCustomizationsRequestType<'a> {
-    hosts: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+pub(crate) struct RetrieveHostCustomizationsRequestType<'a> {
+    pub(crate) hosts: Option<&'a [crate::types::structs::ManagedObjectReference]>,
 }
 
 impl<'a> miniserde::Serialize for RetrieveHostCustomizationsRequestType<'a> {
@@ -1319,9 +1319,9 @@ impl<'b, 'a> miniserde::ser::Map for RetrieveHostCustomizationsRequestTypeSer<'b
         }
     }
 }
-struct RetrieveHostCustomizationsForProfileRequestType<'a> {
-    hosts: Option<&'a [crate::types::structs::ManagedObjectReference]>,
-    apply_profile: &'a crate::types::structs::HostApplyProfile,
+pub(crate) struct RetrieveHostCustomizationsForProfileRequestType<'a> {
+    pub(crate) hosts: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+    pub(crate) apply_profile: &'a crate::types::structs::HostApplyProfile,
 }
 
 impl<'a> miniserde::Serialize for RetrieveHostCustomizationsForProfileRequestType<'a> {
@@ -1352,9 +1352,9 @@ impl<'b, 'a> miniserde::ser::Map for RetrieveHostCustomizationsForProfileRequest
         }
     }
 }
-struct UpdateAnswerFileRequestType<'a> {
-    host: &'a crate::types::structs::ManagedObjectReference,
-    config_spec: &'a dyn crate::types::traits::AnswerFileCreateSpecTrait,
+pub(crate) struct UpdateAnswerFileRequestType<'a> {
+    pub(crate) host: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) config_spec: &'a dyn crate::types::traits::AnswerFileCreateSpecTrait,
 }
 
 impl<'a> miniserde::Serialize for UpdateAnswerFileRequestType<'a> {
@@ -1380,14 +1380,14 @@ impl<'b, 'a> miniserde::ser::Map for UpdateAnswerFileRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ValidateHostProfileCompositionRequestType<'a> {
-    source: &'a crate::types::structs::ManagedObjectReference,
-    targets: Option<&'a [crate::types::structs::ManagedObjectReference]>,
-    to_be_merged: Option<&'a crate::types::structs::HostApplyProfile>,
-    to_replace_with: Option<&'a crate::types::structs::HostApplyProfile>,
-    to_be_deleted: Option<&'a crate::types::structs::HostApplyProfile>,
-    enable_status_to_be_copied: Option<&'a crate::types::structs::HostApplyProfile>,
-    error_only: Option<bool>,
+pub(crate) struct ValidateHostProfileCompositionRequestType<'a> {
+    pub(crate) source: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) targets: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+    pub(crate) to_be_merged: Option<&'a crate::types::structs::HostApplyProfile>,
+    pub(crate) to_replace_with: Option<&'a crate::types::structs::HostApplyProfile>,
+    pub(crate) to_be_deleted: Option<&'a crate::types::structs::HostApplyProfile>,
+    pub(crate) enable_status_to_be_copied: Option<&'a crate::types::structs::HostApplyProfile>,
+    pub(crate) error_only: Option<bool>,
 }
 
 impl<'a> miniserde::Serialize for ValidateHostProfileCompositionRequestType<'a> {

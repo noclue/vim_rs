@@ -8,7 +8,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct EventManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl EventManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -128,6 +128,18 @@ impl EventManager {
     /// This task can either be one returned from a vSphere API operation or
     /// an extension task created by calling *TaskManager.CreateTask*.
     /// 
+    /// **Audit-record posting** requires the additional
+    /// <code>Global.SetAuditId</code> privilege. A caller is treated as
+    /// posting an audit record (and the additional privilege is enforced)
+    /// when either of the following is true:
+    /// - *Event.auditId* is supplied on the event.
+    /// - The event type is registered in the server's audit-id mapping
+    ///   (see *EventManager#auditMappings*); for these types the
+    ///   server populates *Event.auditId* automatically.
+    ///   
+    /// Callers that hold only <code>Global.LogEvent</code> may continue to
+    /// post non-audit events without an explicit auditId.
+    /// 
     /// ***Required privileges:*** Global.LogEvent
     ///
     /// ## Parameters:
@@ -145,6 +157,10 @@ impl EventManager {
     ///   *EntityEventArgument* fields
     /// - an invalid severity value is passed in an *EventEx*.
     ///   
+    /// ***NoPermission***: if the caller supplies an explicit
+    /// *Event.auditId* or posts an audit-mapped event type without
+    /// holding <code>Global.SetAuditId</code> on the root folder.
+    /// 
     /// ***InvalidEvent***: no longer thrown by this API
     pub async fn post_event(&self, event_to_post: &crate::types::structs::Event, task_info: Option<&crate::types::structs::TaskInfo>) -> Result<()> {
         let input = PostEventRequestType {event_to_post, task_info, };
@@ -196,9 +212,9 @@ impl EventManager {
         Ok(result)
     }
 }
-struct QueryEventsRequestType<'a> {
-    filter: &'a crate::types::structs::EventFilterSpec,
-    event_view_spec: Option<&'a dyn crate::types::traits::EventManagerEventViewSpecTrait>,
+pub(crate) struct QueryEventsRequestType<'a> {
+    pub(crate) filter: &'a crate::types::structs::EventFilterSpec,
+    pub(crate) event_view_spec: Option<&'a dyn crate::types::traits::EventManagerEventViewSpecTrait>,
 }
 
 impl<'a> miniserde::Serialize for QueryEventsRequestType<'a> {
@@ -229,8 +245,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryEventsRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CreateCollectorForEventsRequestType<'a> {
-    filter: &'a crate::types::structs::EventFilterSpec,
+pub(crate) struct CreateCollectorForEventsRequestType<'a> {
+    pub(crate) filter: &'a crate::types::structs::EventFilterSpec,
 }
 
 impl<'a> miniserde::Serialize for CreateCollectorForEventsRequestType<'a> {
@@ -255,9 +271,9 @@ impl<'b, 'a> miniserde::ser::Map for CreateCollectorForEventsRequestTypeSer<'b, 
         }
     }
 }
-struct LogUserEventRequestType<'a> {
-    entity: &'a crate::types::structs::ManagedObjectReference,
-    msg: &'a str,
+pub(crate) struct LogUserEventRequestType<'a> {
+    pub(crate) entity: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) msg: &'a str,
 }
 
 impl<'a> miniserde::Serialize for LogUserEventRequestType<'a> {
@@ -283,9 +299,9 @@ impl<'b, 'a> miniserde::ser::Map for LogUserEventRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct PostEventRequestType<'a> {
-    event_to_post: &'a crate::types::structs::Event,
-    task_info: Option<&'a crate::types::structs::TaskInfo>,
+pub(crate) struct PostEventRequestType<'a> {
+    pub(crate) event_to_post: &'a crate::types::structs::Event,
+    pub(crate) task_info: Option<&'a crate::types::structs::TaskInfo>,
 }
 
 impl<'a> miniserde::Serialize for PostEventRequestType<'a> {
@@ -316,8 +332,8 @@ impl<'b, 'a> miniserde::ser::Map for PostEventRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RetrieveArgumentDescriptionRequestType<'a> {
-    event_type_id: &'a str,
+pub(crate) struct RetrieveArgumentDescriptionRequestType<'a> {
+    pub(crate) event_type_id: &'a str,
 }
 
 impl<'a> miniserde::Serialize for RetrieveArgumentDescriptionRequestType<'a> {

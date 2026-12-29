@@ -1,0 +1,42 @@
+[package]
+name = "vc_auto"
+version = "0.8.0"
+edition = "2021"
+# The same as vim_rs.
+rust-version = "1.86"
+description = "vCenter Automation API client library with auto-generated bindings and core functionality"
+license = "Apache-2.0"
+repository = "https://github.com/noclue/vim_rs"
+
+[dependencies]
+# Runtime codec for generated models. The same version as in vc_auto_build.
+# Defaults stay off; generated bindings need the base64 adapter only.
+midiserde = { version = "0.2.0", default-features = false, features = ["base64"] }
+# Exactly this version, because it uses hidden functions of vc_core.
+vc_core = { version = "=0.8.0", path = "../vc_core", default-features = false }
+
+[dev-dependencies]
+serde_json = "1.0"
+tokio = { version = "1.0", features = ["full"] }
+
+[features]
+default = ["default-client"]
+# reqwest with its default TLS. A connection without a transport of its own uses it.
+default-client = ["reqwest", "vc_core/default-client"]
+# `ReqwestTransport`, without choosing a TLS library.
+reqwest = ["vc_core/reqwest"]
+# `vc_auto::blocking` for a transport of your own.
+blocking = ["vc_core/blocking"]
+# `UreqTransport`, the default of `vc_auto::blocking`.
+ureq = ["blocking", "vc_core/ureq"]
+
+[[example]]
+name = "tour"
+
+[[example]]
+name = "clients"
+required-features = ["default-client", "ureq"]
+
+[[test]]
+name = "clients"
+required-features = ["default-client", "ureq"]

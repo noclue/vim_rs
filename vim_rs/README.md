@@ -1,11 +1,11 @@
 # VMware vSphere API client for Rust
 
-`vim_rs` is an async, type-safe client for the VMware vSphere VI JSON API. SOAP/XML is an optional experimental transport for direct ESXi connectivity. Types are generated from the vSphere 9.1 OpenAPI spec, and the original VIM documentation is rendered as rustdoc.
+`vim_rs` is a type-safe client for the VMware vSphere VI JSON API: async, [blocking](#without-async), or [sans I/O](#sans-io), where your own code sends the requests. SOAP/XML is an optional experimental transport for direct ESXi connectivity. Types are generated from the vSphere 9.1 OpenAPI spec, and the original VIM documentation is rendered as rustdoc.
 
-This page is the user guide. The project overview and the EuroRust 2025 talk are in the [repository README](https://github.com/noclue/vim_rs/blob/main/README.md). Why the types look the way they do is in [vim_rs/docs](https://github.com/noclue/vim_rs/tree/main/vim_rs/docs). Release notes are in [CHANGELOG.md](https://github.com/noclue/vim_rs/blob/main/CHANGELOG.md).
+This page is the user guide. The project overview and the EuroRust 2025 talk are in the [repository README](https://github.com/noclue/vim_rs/blob/main/README.md). Why the types look the way they do is in [vim_rs/docs](https://github.com/noclue/vim_rs/tree/main/vim_rs/docs). Release notes are in [CHANGELOG.md](https://github.com/noclue/vim_rs/blob/main/CHANGELOG.md), and there is a [migration guide from 0.7](https://github.com/noclue/vim_rs/blob/main/docs/MIGRATION_0.7_TO_0.8.md).
 
 ```toml
-vim_rs = "0.7"
+vim_rs = "0.8"
 ```
 
 ## Connect
@@ -30,26 +30,22 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 `.app_details` names your application so sessions can be identified in the vCenter UI and through SessionManager.
 
-`build()` returns `Arc<Client>` with a live session and service content already loaded. Clone the `Arc` to pass it around. The `vim_rs` handle is cheap to clone. The underlying `reqwest` client is not — reuse one HTTP client across builders when you open more than one session (see below).
+`build()` returns `Arc<Client>` with a live session and service content already loaded. Clone the `Arc` to pass it around. The `vim_rs` handle is cheap to clone. To reuse one `reqwest::Client` for several sessions, see [below](#tls-and-your-own-http-client).
 
 ### Session lifetime
 
 Call `client.close().await` when the session should end. `close` is non-consuming and idempotent: other `Arc` clones may still exist, and a second `close` returns `Ok` without sending another Logout.
 
-If `close` was never called, dropping the last inner handle still logs out on a multi-thread Tokio runtime. On a `current_thread` runtime it logs a warning and does not log out. Stop PropertyCollector waiters and destroy caches before `close`. Details: [CLIENT.md](https://github.com/noclue/vim_rs/blob/main/vim_rs/docs/CLIENT.md).
+If `close` was never called, dropping the last user of the connection still logs out on a multi-thread Tokio runtime. On a `current_thread` runtime it logs a warning and does not log out. Stop PropertyCollector waiters and destroy caches before `close`. Details: [CLIENT.md](https://github.com/noclue/vim_rs/blob/main/vim_rs/docs/CLIENT.md).
 
 ## TLS and your own HTTP client
 
 By default the **`default-client`** feature is on. It enables `reqwest/default`, which on reqwest 0.13 means **rustls** (not OpenSSL), plus `charset`, `http2`, and `system-proxy`.
 
-To pick a TLS stack yourself — native-tls / OpenSSL, or rustls with the **ring** provider — disable default features and pass a `reqwest::Client` into `ClientBuilder::new`.
-
-With **`default-features = false`**, `ClientBuilder::new` takes `(server, reqwest::Client)`. `insecure()` and `http_client()` are not on the builder; configure TLS and proxies on the `reqwest` client. For self-signed certificates, set `danger_accept_invalid_certs` and `danger_accept_invalid_hostnames` on the reqwest builder (the same effect as `.insecure(true)`).
-
-**VI/JSON only** (vCenter; the session is the `vmware-api-session-id` header, no HTTP cookies):
+To pick a TLS stack yourself — native-tls / OpenSSL, or rustls with the **ring** provider — disable default features, enable **`reqwest`**, and pass a `reqwest::Client` to `ClientBuilder::http_client`. `insecure()` isn't available then. For self-signed certificates, set `danger_accept_invalid_certs` and `danger_accept_invalid_hostnames` on the reqwest builder (the same effect as `.insecure(true)`).
 
 ```toml
-vim_rs = { version = "0.7", default-features = false }
+vim_rs = { version = "0.8", default-features = false, features = ["reqwest"] }
 reqwest = { version = "0.13", default-features = false, features = ["rustls"] }
 # Often useful, and present when default-client is on: "charset", "http2", "system-proxy"
 ```
@@ -58,40 +54,114 @@ reqwest = { version = "0.13", default-features = false, features = ["rustls"] }
 use vim_rs::core::ClientBuilder;
 
 let http = reqwest::Client::builder().build()?;
-let client = ClientBuilder::new("vcenter.example.com", http)
+let client = ClientBuilder::new("vcenter.example.com")
+    .http_client(http)
     .basic_authn("administrator@vsphere.local", "password")
     .app_details(env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION"))
     .build()
     .await?;
 ```
 
-**SOAP/XML** needs the `vim_rs` **`xml`** feature, reqwest **`cookies`**, and `.cookie_store(true)`:
+The same client works for SOAP/XML, with the `vim_rs` feature **`xml`** and `.transport(TransportMode::Soap)`. It needs no cookie store.
 
-```toml
-vim_rs = { version = "0.7", default-features = false, features = ["xml"] }
-reqwest = { version = "0.13", default-features = false, features = ["rustls", "cookies", "charset", "http2", "system-proxy"] }
-```
-
-```rust
-use vim_rs::core::ClientBuilder;
-use vim_rs::core::client::TransportMode;
-
-let http = reqwest::Client::builder().cookie_store(true).build()?;
-let client = ClientBuilder::new("esxi.example.com", http)
-    .basic_authn("root", "password")
-    .app_details(env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION"))
-    .transport(TransportMode::Soap)
-    .build()
-    .await?;
-```
+For another HTTP library, leave out the feature `reqwest`, implement [`vim_rs::vc_core::Transport`](https://github.com/noclue/vim_rs/blob/main/vc_core/README.md#your-own-http-stack), and pass it to `ClientBuilder::http_transport`. `TaskTracker` needs the feature `reqwest`.
 
 [`tls_rustls_only`](https://github.com/noclue/vim_rs/tree/main/tls_rustls_only) is an OpenSSL-free graph: `rustls-no-provider` plus a separate `rustls` crate with the **ring** provider, instead of `features = ["rustls"]` alone.
 
 To confirm OpenSSL is absent, run `cargo tree -i openssl-sys` from your crate. Cargo then prints `error: package ID specification 'openssl-sys' did not match any packages` and exits 101. That message means the inverse query found nothing. If `openssl-sys` were present, the command would print a tree rooted at that package.
 
-### ESXi login
+## Without async
 
-VI/JSON against vCenter does not use HTTP cookies. SOAP/XML against ESXi does. Enable the `xml` feature, enable reqwest's `cookies` feature, and call `.cookie_store(true)` on `reqwest::Client::builder()` before `build()`. If you opted out of `default-client`, pass that configured client to `ClientBuilder::new(server, http_client)`.
+With the feature **`ureq`**, `vim_rs::blocking` has the same types and methods without `async`:
+
+```toml
+vim_rs = { version = "0.8", default-features = false, features = ["ureq"] }
+```
+
+```rust
+use vim_rs::blocking::{ClientBuilder, ObjectRetriever, VirtualMachine};
+use vim_rs::vim_retrievable;
+
+vim_retrievable!(
+    struct Vm: VirtualMachine {
+        name = "name",
+        power_state = "runtime.power_state",
+    }
+);
+
+let client = ClientBuilder::new("vcenter.example.com")
+    .app_details(env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION"))
+    .basic_authn("administrator@vsphere.local", "password")
+    .build()?;
+println!("{}", VirtualMachine::new(&client, "vm-42").name()?);
+
+let root = &client.service_content().root_folder;
+let vms: Vec<Vm> = ObjectRetriever::new(&client)?.retrieve_objects_from_container(root)?;
+for vm in vms {
+    println!("{} is {:?}", vm.name, vm.power_state);
+}
+client.close()?;
+```
+
+- Structs from `vim_retrievable!` and `vim_updatable!` work with both APIs.
+- `ureq` trusts Mozilla's certificates, not the system's. For a private CA, set `root_certs` on your own agent and pass it to `ClientBuilder::agent`.
+- For another HTTP library, use the feature `blocking` and implement `BlockingTransport`.
+- Don't call it inside an `async fn`: it blocks the thread.
+- `TaskTracker` and the [update hub](#update-hub) do their background work in threads.
+- With the feature `perf`, performance queries are in `vim_rs::blocking::perf`.
+
+## Sans I/O
+
+`vim_rs` also works without any HTTP library. It puts its requests into an `Outbox`, and your code sends them and passes in the answers. That suits simulators, plugins that must send through their host, and event loops that already exist.
+
+```toml
+vim_rs = { version = "0.8", default-features = false }
+```
+
+```rust
+use vim_rs::core::ClientBuilder;
+use vim_rs::vc_core::sans_io::{Flow, Outbox};
+
+let outbox = Outbox::new();
+let mut flow = Flow::new(
+    ClientBuilder::new("vcenter.example.com")
+        .http_transport(outbox.clone())
+        .basic_authn("administrator@vsphere.local", "password")
+        .build(),
+);
+let client = loop {
+    if let Some(result) = flow.step() {
+        break result?;
+    }
+    for out in outbox.take_requests() {
+        // Your code: sends `out.request` to `out.origin`.
+        let answer = send(&out);
+        outbox.reply(out.id, answer);
+    }
+};
+```
+
+- Run every other call in a `Flow` the same way. The types and methods are those of the async API, and no runtime is needed.
+- `TaskTracker` and `Hub::spawn` need tokio. For tasks and updates, use `HubBuilder::poller`.
+- Close the client yourself: dropping it can't log out.
+
+A complete program is [`sans_io_both_apis.rs`](https://github.com/noclue/vim_rs/blob/main/examples/snippets/src/sans_io_both_apis.rs).
+
+## One connection for both APIs
+
+[`vc_auto`](https://github.com/noclue/vim_rs/blob/main/vc_auto/README.md), the client for the vSphere Automation API, can share the connection. From vCenter 8.0 U3 both then use one session, and closing either client closes both.
+
+```rust
+// VIM first
+let auto = vc_auto::Client::from_connection(&client.connection()).await?;
+
+// Automation first
+let conn = vim_rs::vc_core::Connection::builder("vcenter.example.com").build()?;
+conn.login(&credentials).await?;
+let client = vim_rs::core::Client::from_connection(&conn).await?;
+```
+
+Older servers need a second session: `ClientBuilder::from_connection(&conn).basic_authn(user, password)` logs in only if needed. The programs [`both_apis.rs`](https://github.com/noclue/vim_rs/blob/main/examples/snippets/src/both_apis.rs) and `blocking_both_apis.rs` show both orders, for all versions.
 
 ## Wire logging
 
@@ -162,7 +232,7 @@ vim_retrievable!(
     }
 );
 
-async fn print_hosts(client: &Client) -> Result<()> {
+async fn print_hosts(client: &Arc<Client>) -> Result<()> {
     let retriever = ObjectRetriever::new(client.clone())?;
 
     let hosts: Vec<Host> = retriever
@@ -179,7 +249,6 @@ async fn print_hosts(client: &Client) -> Result<()> {
 [`retrieve_object`](https://docs.rs/vim_rs/latest/vim_rs/core/pc_retrieve/struct.ObjectRetriever.html#method.retrieve_object) loads one managed object by reference and does not create a `ContainerView` or `ListView`:
 
 ```rust
-let host_moref: ManagedObjectReference = /* ... */;
 let one: Option<Host> = retriever.retrieve_object(&host_moref).await?;
 ```
 
@@ -253,6 +322,42 @@ async fn monitor_vms(client: &Arc<Client>) -> Result<(), Error> {
 
 Destroy the cache manager before `client.close()`.
 
+## Update hub
+
+`core::hub` does the same with less code of yours: one long poll for any number of caches and tasks. It retries during short outages, starts over when the server lost track, and removes its objects at the end.
+
+```rust
+use std::sync::RwLock;
+use vim_rs::core::hub::{Hub, HubStatus};
+use vim_rs::core::tasks::TaskTracker;
+
+vim_updatable!(
+    struct Vm: VirtualMachine {
+        name = "name",
+    }
+);
+
+let root = &client.service_content().root_folder;
+let hub = Hub::builder(client.clone()).spawn()?;               // a tokio task
+let vms = Arc::new(RwLock::new(ObjectCache::<Vm>::new()));
+hub.add_container_cache(Box::new(ReadWriteCacheProxy::new(vms.clone())), root).await?;
+let task_tracker = TaskTracker::with_hub(&hub);              // shares the poll
+
+let mut changes = hub.changes();
+loop {
+    match changes.next().await {                             // once per batch of updates
+        HubStatus::Working => println!("{} VMs", vms.read().unwrap().len()),
+        HubStatus::Retrying { since, error } => println!("offline since {since:?}: {error}"),
+        HubStatus::Ended(result) => break result?,
+        _ => {}
+    }
+}
+```
+
+- `vim_rs::blocking::hub` has the same without `async`: `run_in_threads()` in place of `spawn()`.
+- `poller()` gives you a hub without a task or thread, which works while you call `poll`. See [`blocking_hub.rs`](https://github.com/noclue/vim_rs/blob/main/examples/snippets/src/blocking_hub.rs).
+- Call `hub.shutdown()` before `client.close()`.
+
 ## Tasks
 
 Methods named `*_Task` return a `Task` managed object. `TaskTracker` waits for them through PropertyCollector. Create one tracker per client and reuse it.
@@ -275,9 +380,9 @@ async fn rename_vm(client: Arc<Client>, vm_ref: ManagedObjectReference, new_name
 **`wait::<T>()`** deserializes the task result with the active transport (`miniserde` for JSON, SOAP when XML is selected):
 
 ```rust
-task_tracker.wait::<()>(task_ref).await?;
+task_tracker.wait::<()>(rename_task).await?;
 
-let vm_ref: ManagedObjectReference = task_tracker.wait(task_ref).await?;
+let new_vm: ManagedObjectReference = task_tracker.wait(clone_task).await?;
 ```
 
 **`wait_any()`** returns the raw `VimAny` and skips a typed conversion:
@@ -291,8 +396,9 @@ match result {
 }
 ```
 
-- The monitoring loop starts on the first `wait_any()` (and `wait` uses that path) and stops when every tracked task has finished.
-- Tasks are removed from the shared `ListView` when they reach a terminal state.
+- The first wait starts the background work, and further tasks join the same request. It stops when every task has finished. The tracker's objects stay on the server for another 30 seconds, for the next task.
+- Short network outages are retried for up to 5 minutes.
+- Wait soon after you start a task: vCenter forgets finished ones after a while, and then you get `ErrorKind::TaskNotFound`.
 - A failed task is `Error::TaskFailed` and carries the `MethodFault`.
 - Shut the tracker down before `client.close()`.
 
@@ -303,7 +409,7 @@ A full program: [`examples/snippets/src/vm_rename.rs`](https://github.com/noclue
 The default transport is VI JSON. XML is off unless you enable it and select it on the builder.
 
 ```toml
-vim_rs = { version = "0.7", features = ["xml"] }
+vim_rs = { version = "0.8", features = ["xml"] }
 ```
 
 `TransportMode::Auto` probes and works for either vCenter or ESXi:
@@ -361,10 +467,10 @@ The SOAP client and the schema-guided deserializer are described in [CLIENT.md](
 
 [govc vcsim](https://github.com/vmware/govmomi) is useful for local tests. Its SOAP output differs from vCenter and ESXi. The following only matter when the target is vcsim over XML.
 
-1. **`vcsim_compat`** (requires `xml`) drops malformed or incomplete elements during client SOAP unmarshalling instead of failing the whole response — for example `HostConfigInfo.optionDef` without `optionType`. For a single parse, `vim_rs::xml::de::from_xml_with` and the helpers next to it do the same without the feature.
+1. **`vcsim_compat`** (requires `xml`) drops malformed or incomplete elements during client SOAP unmarshalling instead of failing the whole response — for example `HostConfigInfo.optionDef` without `optionType`. Newer versions of vcsim send types and fields that `vim_rs` doesn't know: an unknown subtype is read as the declared type, for example `VirtualDevice`, and the rest is left out. For a single parse, `vim_rs::xml::de::from_xml_with` and the helpers next to it do the same without the feature.
 
    ```toml
-   vim_rs = { version = "0.7", features = ["xml", "vcsim_compat"] }
+   vim_rs = { version = "0.8", features = ["xml", "vcsim_compat"] }
    ```
 
 2. **Path suffix `?`** on `vim_retrievable!` / `vim_updatable!` forces `Option<T>` for a property the spec marks required. See [one-shot retrieval](#one-shot-retrieval).
@@ -374,7 +480,7 @@ The SOAP client and the schema-guided deserializer are described in [CLIENT.md](
 ## `defaults`
 
 ```toml
-vim_rs = { version = "0.7", features = ["defaults"] }
+vim_rs = { version = "0.8", features = ["defaults"] }
 ```
 
 This generates `Default` for structs, enums, and trait objects, which makes update specs writable with struct-update syntax:
@@ -391,7 +497,7 @@ The feature adds a large amount of generated code and compile time. A full examp
 ## Performance metrics (`perf`)
 
 ```toml
-vim_rs = { version = "0.7", features = ["perf"] }
+vim_rs = { version = "0.8", features = ["perf"] }
 ```
 
 `vim_rs::perf` queries `PerformanceManager` by counter name instead of numeric counter id, which differs between vCenter and ESXi. Values come back scaled to typed units such as `Percent`, `Bytes`, and `Frequency`. Generated constants in [`vim_rs::perf::metrics`](https://docs.rs/vim_rs/latest/vim_rs/perf/metrics/index.html) cover the vCenter 8.0.3 and ESXi 8.0.3 catalogs. `metrics::by_entity` lists only the counters that apply to one managed-object type.
@@ -442,14 +548,14 @@ VIM inheritance is modeled with traits where the tree is deep, and with enums wh
 **Downcast a trait object to a struct** (`AsAny`):
 
 ```rust
-let e1000 = vd[0].as_any_ref().downcast_ref::<VirtualE1000>().unwrap();
+let e1000 = device.as_any_ref().downcast_ref::<VirtualE1000>().unwrap();
 ```
 
 **Cast one trait to another** (`CastInto`, import `vim_rs::types::convert::CastInto`):
 
 ```rust
-let eth: &dyn VirtualEthernetCardTrait = vd.as_ref().into_ref().unwrap();
-let eth: Box<dyn VirtualEthernetCardTrait> = vd.into_box().unwrap();
+let eth: &dyn VirtualEthernetCardTrait = device.as_ref().into_ref().unwrap();
+let eth: Box<dyn VirtualEthernetCardTrait> = device.into_box().unwrap();
 ```
 
 Inherited fields on a concrete struct are reached through `Deref`. A `VirtualE1000` derefs to `VirtualEthernetCard`, which derefs to `VirtualDevice`, so `device.key` and `eth_card.mac_address` compile as field access.
@@ -457,13 +563,15 @@ Inherited fields on a concrete struct are reached through `Deref`. A `VirtualE10
 **Faults and events** do not have generated subtypes. The base struct carries `type_: Option<StructType>` and `extra_fields_`, whose keys are the API's camelCase names:
 
 ```rust
+use miniserde::json::Value;
+
 fn get_event_type_id(event: &Event) -> String {
     let Some(type_) = event.type_ else {
         return "Event".to_string();
     };
     if type_.child_of(StructType::EventEx) || type_.child_of(StructType::ExtendedEvent) {
-        if let Some(event_type_id) = event.extra_fields_["eventTypeId"].as_str() {
-            return event_type_id.to_string();
+        if let Some(Value::String(event_type_id)) = event.extra_fields_.get("eventTypeId") {
+            return event_type_id.clone();
         }
     }
     type_.as_str().to_string()
@@ -475,7 +583,7 @@ Turn one dynamic field into a generated type with `from_value`:
 ```rust
 use vim_rs::types::mini_helpers::from_value;
 
-let value = event.extra_fields_["managedObject"].clone();
+let value = &event.extra_fields_["managedObject"];
 let managed_object: ManagedObjectReference = from_value(value)?;
 ```
 
@@ -487,8 +595,9 @@ Runnable programs, including the environment variables they expect, are listed i
 
 ```bash
 cargo run -p snippets --bin retrieve_host_info
-cargo run -p vtui
 ```
+
+A complete application on top of `vim_rs` is [vtui](https://github.com/noclue/vtui), a terminal UI for vSphere.
 
 ## Further reading
 

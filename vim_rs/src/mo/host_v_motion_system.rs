@@ -7,7 +7,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HostVMotionSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HostVMotionSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -125,8 +125,8 @@ impl HostVMotionSystem {
         }
     }
 }
-struct SelectVnicRequestType<'a> {
-    device: &'a str,
+pub(crate) struct SelectVnicRequestType<'a> {
+    pub(crate) device: &'a str,
 }
 
 impl<'a> miniserde::Serialize for SelectVnicRequestType<'a> {
@@ -151,9 +151,9 @@ impl<'b, 'a> miniserde::ser::Map for SelectVnicRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct SetCustomValueRequestType<'a> {
-    key: &'a str,
-    value: &'a str,
+pub(crate) struct SetCustomValueRequestType<'a> {
+    pub(crate) key: &'a str,
+    pub(crate) value: &'a str,
 }
 
 impl<'a> miniserde::Serialize for SetCustomValueRequestType<'a> {
@@ -179,8 +179,8 @@ impl<'b, 'a> miniserde::ser::Map for SetCustomValueRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UpdateIpConfigRequestType<'a> {
-    ip_config: &'a dyn crate::types::traits::HostIpConfigTrait,
+pub(crate) struct UpdateIpConfigRequestType<'a> {
+    pub(crate) ip_config: &'a dyn crate::types::traits::HostIpConfigTrait,
 }
 
 impl<'a> miniserde::Serialize for UpdateIpConfigRequestType<'a> {

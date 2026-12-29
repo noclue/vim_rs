@@ -10,7 +10,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HostStorageSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HostStorageSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -2322,9 +2322,9 @@ impl HostStorageSystem {
         }
     }
 }
-struct AddInternetScsiSendTargetsRequestType<'a> {
-    i_scsi_hba_device: &'a str,
-    targets: &'a [crate::types::structs::HostInternetScsiHbaSendTarget],
+pub(crate) struct AddInternetScsiSendTargetsRequestType<'a> {
+    pub(crate) i_scsi_hba_device: &'a str,
+    pub(crate) targets: &'a [crate::types::structs::HostInternetScsiHbaSendTarget],
 }
 
 impl<'a> miniserde::Serialize for AddInternetScsiSendTargetsRequestType<'a> {
@@ -2350,9 +2350,9 @@ impl<'b, 'a> miniserde::ser::Map for AddInternetScsiSendTargetsRequestTypeSer<'b
         }
     }
 }
-struct AddInternetScsiStaticTargetsRequestType<'a> {
-    i_scsi_hba_device: &'a str,
-    targets: &'a [crate::types::structs::HostInternetScsiHbaStaticTarget],
+pub(crate) struct AddInternetScsiStaticTargetsRequestType<'a> {
+    pub(crate) i_scsi_hba_device: &'a str,
+    pub(crate) targets: &'a [crate::types::structs::HostInternetScsiHbaStaticTarget],
 }
 
 impl<'a> miniserde::Serialize for AddInternetScsiStaticTargetsRequestType<'a> {
@@ -2378,8 +2378,8 @@ impl<'b, 'a> miniserde::ser::Map for AddInternetScsiStaticTargetsRequestTypeSer<
         }
     }
 }
-struct AttachScsiLunRequestType<'a> {
-    lun_uuid: &'a str,
+pub(crate) struct AttachScsiLunRequestType<'a> {
+    pub(crate) lun_uuid: &'a str,
 }
 
 impl<'a> miniserde::Serialize for AttachScsiLunRequestType<'a> {
@@ -2404,8 +2404,8 @@ impl<'b, 'a> miniserde::ser::Map for AttachScsiLunRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct AttachScsiLunExRequestType<'a> {
-    lun_uuid: &'a [String],
+pub(crate) struct AttachScsiLunExRequestType<'a> {
+    pub(crate) lun_uuid: &'a [String],
 }
 
 impl<'a> miniserde::Serialize for AttachScsiLunExRequestType<'a> {
@@ -2430,9 +2430,9 @@ impl<'b, 'a> miniserde::ser::Map for AttachScsiLunExRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct AttachVmfsExtentRequestType<'a> {
-    vmfs_path: &'a str,
-    extent: &'a crate::types::structs::HostScsiDiskPartition,
+pub(crate) struct AttachVmfsExtentRequestType<'a> {
+    pub(crate) vmfs_path: &'a str,
+    pub(crate) extent: &'a crate::types::structs::HostScsiDiskPartition,
 }
 
 impl<'a> miniserde::Serialize for AttachVmfsExtentRequestType<'a> {
@@ -2458,8 +2458,8 @@ impl<'b, 'a> miniserde::ser::Map for AttachVmfsExtentRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ChangeNfsUserPasswordRequestType<'a> {
-    password: &'a str,
+pub(crate) struct ChangeNfsUserPasswordRequestType<'a> {
+    pub(crate) password: &'a str,
 }
 
 impl<'a> miniserde::Serialize for ChangeNfsUserPasswordRequestType<'a> {
@@ -2484,10 +2484,10 @@ impl<'b, 'a> miniserde::ser::Map for ChangeNfsUserPasswordRequestTypeSer<'b, 'a>
         }
     }
 }
-struct ComputeDiskPartitionInfoRequestType<'a> {
-    device_path: &'a str,
-    layout: &'a crate::types::structs::HostDiskPartitionLayout,
-    partition_format: Option<&'a str>,
+pub(crate) struct ComputeDiskPartitionInfoRequestType<'a> {
+    pub(crate) device_path: &'a str,
+    pub(crate) layout: &'a crate::types::structs::HostDiskPartitionLayout,
+    pub(crate) partition_format: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for ComputeDiskPartitionInfoRequestType<'a> {
@@ -2519,10 +2519,10 @@ impl<'b, 'a> miniserde::ser::Map for ComputeDiskPartitionInfoRequestTypeSer<'b, 
         }
     }
 }
-struct ComputeDiskPartitionInfoForResizeRequestType<'a> {
-    partition: &'a crate::types::structs::HostScsiDiskPartition,
-    block_range: &'a crate::types::structs::HostDiskPartitionBlockRange,
-    partition_format: Option<&'a str>,
+pub(crate) struct ComputeDiskPartitionInfoForResizeRequestType<'a> {
+    pub(crate) partition: &'a crate::types::structs::HostScsiDiskPartition,
+    pub(crate) block_range: &'a crate::types::structs::HostDiskPartitionBlockRange,
+    pub(crate) partition_format: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for ComputeDiskPartitionInfoForResizeRequestType<'a> {
@@ -2554,8 +2554,8 @@ impl<'b, 'a> miniserde::ser::Map for ComputeDiskPartitionInfoForResizeRequestTyp
         }
     }
 }
-struct ConnectNvmeControllerRequestType<'a> {
-    connect_spec: &'a crate::types::structs::HostNvmeConnectSpec,
+pub(crate) struct ConnectNvmeControllerRequestType<'a> {
+    pub(crate) connect_spec: &'a crate::types::structs::HostNvmeConnectSpec,
 }
 
 impl<'a> miniserde::Serialize for ConnectNvmeControllerRequestType<'a> {
@@ -2580,8 +2580,8 @@ impl<'b, 'a> miniserde::ser::Map for ConnectNvmeControllerRequestTypeSer<'b, 'a>
         }
     }
 }
-struct ConnectNvmeControllerExRequestType<'a> {
-    connect_spec: Option<&'a [crate::types::structs::HostNvmeConnectSpec]>,
+pub(crate) struct ConnectNvmeControllerExRequestType<'a> {
+    pub(crate) connect_spec: Option<&'a [crate::types::structs::HostNvmeConnectSpec]>,
 }
 
 impl<'a> miniserde::Serialize for ConnectNvmeControllerExRequestType<'a> {
@@ -2611,8 +2611,8 @@ impl<'b, 'a> miniserde::ser::Map for ConnectNvmeControllerExRequestTypeSer<'b, '
         }
     }
 }
-struct CreateNvmeOverRdmaAdapterRequestType<'a> {
-    rdma_device_name: &'a str,
+pub(crate) struct CreateNvmeOverRdmaAdapterRequestType<'a> {
+    pub(crate) rdma_device_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for CreateNvmeOverRdmaAdapterRequestType<'a> {
@@ -2637,8 +2637,8 @@ impl<'b, 'a> miniserde::ser::Map for CreateNvmeOverRdmaAdapterRequestTypeSer<'b,
         }
     }
 }
-struct CreateSoftwareAdapterRequestType<'a> {
-    spec: &'a dyn crate::types::traits::HostHbaCreateSpecTrait,
+pub(crate) struct CreateSoftwareAdapterRequestType<'a> {
+    pub(crate) spec: &'a dyn crate::types::traits::HostHbaCreateSpecTrait,
 }
 
 impl<'a> miniserde::Serialize for CreateSoftwareAdapterRequestType<'a> {
@@ -2663,8 +2663,8 @@ impl<'b, 'a> miniserde::ser::Map for CreateSoftwareAdapterRequestTypeSer<'b, 'a>
         }
     }
 }
-struct DeleteScsiLunStateRequestType<'a> {
-    lun_canonical_name: &'a str,
+pub(crate) struct DeleteScsiLunStateRequestType<'a> {
+    pub(crate) lun_canonical_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for DeleteScsiLunStateRequestType<'a> {
@@ -2689,8 +2689,8 @@ impl<'b, 'a> miniserde::ser::Map for DeleteScsiLunStateRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct DeleteVffsVolumeStateRequestType<'a> {
-    vffs_uuid: &'a str,
+pub(crate) struct DeleteVffsVolumeStateRequestType<'a> {
+    pub(crate) vffs_uuid: &'a str,
 }
 
 impl<'a> miniserde::Serialize for DeleteVffsVolumeStateRequestType<'a> {
@@ -2715,8 +2715,8 @@ impl<'b, 'a> miniserde::ser::Map for DeleteVffsVolumeStateRequestTypeSer<'b, 'a>
         }
     }
 }
-struct DeleteVmfsVolumeStateRequestType<'a> {
-    vmfs_uuid: &'a str,
+pub(crate) struct DeleteVmfsVolumeStateRequestType<'a> {
+    pub(crate) vmfs_uuid: &'a str,
 }
 
 impl<'a> miniserde::Serialize for DeleteVmfsVolumeStateRequestType<'a> {
@@ -2741,8 +2741,8 @@ impl<'b, 'a> miniserde::ser::Map for DeleteVmfsVolumeStateRequestTypeSer<'b, 'a>
         }
     }
 }
-struct DestroyVffsRequestType<'a> {
-    vffs_path: &'a str,
+pub(crate) struct DestroyVffsRequestType<'a> {
+    pub(crate) vffs_path: &'a str,
 }
 
 impl<'a> miniserde::Serialize for DestroyVffsRequestType<'a> {
@@ -2767,8 +2767,8 @@ impl<'b, 'a> miniserde::ser::Map for DestroyVffsRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct DetachScsiLunRequestType<'a> {
-    lun_uuid: &'a str,
+pub(crate) struct DetachScsiLunRequestType<'a> {
+    pub(crate) lun_uuid: &'a str,
 }
 
 impl<'a> miniserde::Serialize for DetachScsiLunRequestType<'a> {
@@ -2793,8 +2793,8 @@ impl<'b, 'a> miniserde::ser::Map for DetachScsiLunRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct DetachScsiLunExRequestType<'a> {
-    lun_uuid: &'a [String],
+pub(crate) struct DetachScsiLunExRequestType<'a> {
+    pub(crate) lun_uuid: &'a [String],
 }
 
 impl<'a> miniserde::Serialize for DetachScsiLunExRequestType<'a> {
@@ -2819,8 +2819,8 @@ impl<'b, 'a> miniserde::ser::Map for DetachScsiLunExRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct DisableMultipathPathRequestType<'a> {
-    path_name: &'a str,
+pub(crate) struct DisableMultipathPathRequestType<'a> {
+    pub(crate) path_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for DisableMultipathPathRequestType<'a> {
@@ -2845,8 +2845,8 @@ impl<'b, 'a> miniserde::ser::Map for DisableMultipathPathRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct DisconnectNvmeControllerRequestType<'a> {
-    disconnect_spec: &'a crate::types::structs::HostNvmeDisconnectSpec,
+pub(crate) struct DisconnectNvmeControllerRequestType<'a> {
+    pub(crate) disconnect_spec: &'a crate::types::structs::HostNvmeDisconnectSpec,
 }
 
 impl<'a> miniserde::Serialize for DisconnectNvmeControllerRequestType<'a> {
@@ -2871,8 +2871,8 @@ impl<'b, 'a> miniserde::ser::Map for DisconnectNvmeControllerRequestTypeSer<'b, 
         }
     }
 }
-struct DisconnectNvmeControllerExRequestType<'a> {
-    disconnect_spec: Option<&'a [crate::types::structs::HostNvmeDisconnectSpec]>,
+pub(crate) struct DisconnectNvmeControllerExRequestType<'a> {
+    pub(crate) disconnect_spec: Option<&'a [crate::types::structs::HostNvmeDisconnectSpec]>,
 }
 
 impl<'a> miniserde::Serialize for DisconnectNvmeControllerExRequestType<'a> {
@@ -2902,8 +2902,8 @@ impl<'b, 'a> miniserde::ser::Map for DisconnectNvmeControllerExRequestTypeSer<'b
         }
     }
 }
-struct DiscoverFcoeHbasRequestType<'a> {
-    fcoe_spec: &'a crate::types::structs::FcoeConfigFcoeSpecification,
+pub(crate) struct DiscoverFcoeHbasRequestType<'a> {
+    pub(crate) fcoe_spec: &'a crate::types::structs::FcoeConfigFcoeSpecification,
 }
 
 impl<'a> miniserde::Serialize for DiscoverFcoeHbasRequestType<'a> {
@@ -2928,8 +2928,8 @@ impl<'b, 'a> miniserde::ser::Map for DiscoverFcoeHbasRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct DiscoverNvmeControllersRequestType<'a> {
-    discover_spec: &'a crate::types::structs::HostNvmeDiscoverSpec,
+pub(crate) struct DiscoverNvmeControllersRequestType<'a> {
+    pub(crate) discover_spec: &'a crate::types::structs::HostNvmeDiscoverSpec,
 }
 
 impl<'a> miniserde::Serialize for DiscoverNvmeControllersRequestType<'a> {
@@ -2954,8 +2954,8 @@ impl<'b, 'a> miniserde::ser::Map for DiscoverNvmeControllersRequestTypeSer<'b, '
         }
     }
 }
-struct EnableMultipathPathRequestType<'a> {
-    path_name: &'a str,
+pub(crate) struct EnableMultipathPathRequestType<'a> {
+    pub(crate) path_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for EnableMultipathPathRequestType<'a> {
@@ -2980,9 +2980,9 @@ impl<'b, 'a> miniserde::ser::Map for EnableMultipathPathRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ExpandVmfsExtentRequestType<'a> {
-    vmfs_path: &'a str,
-    extent: &'a crate::types::structs::HostScsiDiskPartition,
+pub(crate) struct ExpandVmfsExtentRequestType<'a> {
+    pub(crate) vmfs_path: &'a str,
+    pub(crate) extent: &'a crate::types::structs::HostScsiDiskPartition,
 }
 
 impl<'a> miniserde::Serialize for ExpandVmfsExtentRequestType<'a> {
@@ -3008,10 +3008,10 @@ impl<'b, 'a> miniserde::ser::Map for ExpandVmfsExtentRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ExtendVffsRequestType<'a> {
-    vffs_path: &'a str,
-    device_path: &'a str,
-    spec: Option<&'a crate::types::structs::HostDiskPartitionSpec>,
+pub(crate) struct ExtendVffsRequestType<'a> {
+    pub(crate) vffs_path: &'a str,
+    pub(crate) device_path: &'a str,
+    pub(crate) spec: Option<&'a crate::types::structs::HostDiskPartitionSpec>,
 }
 
 impl<'a> miniserde::Serialize for ExtendVffsRequestType<'a> {
@@ -3043,8 +3043,8 @@ impl<'b, 'a> miniserde::ser::Map for ExtendVffsRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct FormatVffsRequestType<'a> {
-    create_spec: &'a crate::types::structs::HostVffsSpec,
+pub(crate) struct FormatVffsRequestType<'a> {
+    pub(crate) create_spec: &'a crate::types::structs::HostVffsSpec,
 }
 
 impl<'a> miniserde::Serialize for FormatVffsRequestType<'a> {
@@ -3069,8 +3069,8 @@ impl<'b, 'a> miniserde::ser::Map for FormatVffsRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct FormatVmfsRequestType<'a> {
-    create_spec: &'a crate::types::structs::HostVmfsSpec,
+pub(crate) struct FormatVmfsRequestType<'a> {
+    pub(crate) create_spec: &'a crate::types::structs::HostVmfsSpec,
 }
 
 impl<'a> miniserde::Serialize for FormatVmfsRequestType<'a> {
@@ -3095,8 +3095,8 @@ impl<'b, 'a> miniserde::ser::Map for FormatVmfsRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct MarkAsLocalRequestType<'a> {
-    scsi_disk_uuid: &'a str,
+pub(crate) struct MarkAsLocalRequestType<'a> {
+    pub(crate) scsi_disk_uuid: &'a str,
 }
 
 impl<'a> miniserde::Serialize for MarkAsLocalRequestType<'a> {
@@ -3121,8 +3121,8 @@ impl<'b, 'a> miniserde::ser::Map for MarkAsLocalRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct MarkAsNonLocalRequestType<'a> {
-    scsi_disk_uuid: &'a str,
+pub(crate) struct MarkAsNonLocalRequestType<'a> {
+    pub(crate) scsi_disk_uuid: &'a str,
 }
 
 impl<'a> miniserde::Serialize for MarkAsNonLocalRequestType<'a> {
@@ -3147,8 +3147,8 @@ impl<'b, 'a> miniserde::ser::Map for MarkAsNonLocalRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct MarkAsNonSsdRequestType<'a> {
-    scsi_disk_uuid: &'a str,
+pub(crate) struct MarkAsNonSsdRequestType<'a> {
+    pub(crate) scsi_disk_uuid: &'a str,
 }
 
 impl<'a> miniserde::Serialize for MarkAsNonSsdRequestType<'a> {
@@ -3173,8 +3173,8 @@ impl<'b, 'a> miniserde::ser::Map for MarkAsNonSsdRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct MarkAsSsdRequestType<'a> {
-    scsi_disk_uuid: &'a str,
+pub(crate) struct MarkAsSsdRequestType<'a> {
+    pub(crate) scsi_disk_uuid: &'a str,
 }
 
 impl<'a> miniserde::Serialize for MarkAsSsdRequestType<'a> {
@@ -3199,9 +3199,9 @@ impl<'b, 'a> miniserde::ser::Map for MarkAsSsdRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct HostStorageSystemMarkForRemovalRequestType<'a> {
-    hba_name: &'a str,
-    remove: bool,
+pub(crate) struct HostStorageSystemMarkForRemovalRequestType<'a> {
+    pub(crate) hba_name: &'a str,
+    pub(crate) remove: bool,
 }
 
 impl<'a> miniserde::Serialize for HostStorageSystemMarkForRemovalRequestType<'a> {
@@ -3227,9 +3227,9 @@ impl<'b, 'a> miniserde::ser::Map for HostStorageSystemMarkForRemovalRequestTypeS
         }
     }
 }
-struct MarkPerenniallyReservedRequestType<'a> {
-    lun_uuid: &'a str,
-    state: bool,
+pub(crate) struct MarkPerenniallyReservedRequestType<'a> {
+    pub(crate) lun_uuid: &'a str,
+    pub(crate) state: bool,
 }
 
 impl<'a> miniserde::Serialize for MarkPerenniallyReservedRequestType<'a> {
@@ -3255,9 +3255,9 @@ impl<'b, 'a> miniserde::ser::Map for MarkPerenniallyReservedRequestTypeSer<'b, '
         }
     }
 }
-struct MarkPerenniallyReservedExRequestType<'a> {
-    lun_uuid: Option<&'a [String]>,
-    state: bool,
+pub(crate) struct MarkPerenniallyReservedExRequestType<'a> {
+    pub(crate) lun_uuid: Option<&'a [String]>,
+    pub(crate) state: bool,
 }
 
 impl<'a> miniserde::Serialize for MarkPerenniallyReservedExRequestType<'a> {
@@ -3288,8 +3288,8 @@ impl<'b, 'a> miniserde::ser::Map for MarkPerenniallyReservedExRequestTypeSer<'b,
         }
     }
 }
-struct MountVffsVolumeRequestType<'a> {
-    vffs_uuid: &'a str,
+pub(crate) struct MountVffsVolumeRequestType<'a> {
+    pub(crate) vffs_uuid: &'a str,
 }
 
 impl<'a> miniserde::Serialize for MountVffsVolumeRequestType<'a> {
@@ -3314,8 +3314,8 @@ impl<'b, 'a> miniserde::ser::Map for MountVffsVolumeRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct MountVmfsVolumeRequestType<'a> {
-    vmfs_uuid: &'a str,
+pub(crate) struct MountVmfsVolumeRequestType<'a> {
+    pub(crate) vmfs_uuid: &'a str,
 }
 
 impl<'a> miniserde::Serialize for MountVmfsVolumeRequestType<'a> {
@@ -3340,8 +3340,8 @@ impl<'b, 'a> miniserde::ser::Map for MountVmfsVolumeRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct MountVmfsVolumeExRequestType<'a> {
-    vmfs_uuid: &'a [String],
+pub(crate) struct MountVmfsVolumeExRequestType<'a> {
+    pub(crate) vmfs_uuid: &'a [String],
 }
 
 impl<'a> miniserde::Serialize for MountVmfsVolumeExRequestType<'a> {
@@ -3366,8 +3366,8 @@ impl<'b, 'a> miniserde::ser::Map for MountVmfsVolumeExRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryAvailableSsdsRequestType<'a> {
-    vffs_path: Option<&'a str>,
+pub(crate) struct QueryAvailableSsdsRequestType<'a> {
+    pub(crate) vffs_path: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for QueryAvailableSsdsRequestType<'a> {
@@ -3397,10 +3397,10 @@ impl<'b, 'a> miniserde::ser::Map for QueryAvailableSsdsRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct RemoveInternetScsiSendTargetsRequestType<'a> {
-    i_scsi_hba_device: &'a str,
-    targets: &'a [crate::types::structs::HostInternetScsiHbaSendTarget],
-    force: Option<bool>,
+pub(crate) struct RemoveInternetScsiSendTargetsRequestType<'a> {
+    pub(crate) i_scsi_hba_device: &'a str,
+    pub(crate) targets: &'a [crate::types::structs::HostInternetScsiHbaSendTarget],
+    pub(crate) force: Option<bool>,
 }
 
 impl<'a> miniserde::Serialize for RemoveInternetScsiSendTargetsRequestType<'a> {
@@ -3432,9 +3432,9 @@ impl<'b, 'a> miniserde::ser::Map for RemoveInternetScsiSendTargetsRequestTypeSer
         }
     }
 }
-struct RemoveInternetScsiStaticTargetsRequestType<'a> {
-    i_scsi_hba_device: &'a str,
-    targets: &'a [crate::types::structs::HostInternetScsiHbaStaticTarget],
+pub(crate) struct RemoveInternetScsiStaticTargetsRequestType<'a> {
+    pub(crate) i_scsi_hba_device: &'a str,
+    pub(crate) targets: &'a [crate::types::structs::HostInternetScsiHbaStaticTarget],
 }
 
 impl<'a> miniserde::Serialize for RemoveInternetScsiStaticTargetsRequestType<'a> {
@@ -3460,8 +3460,8 @@ impl<'b, 'a> miniserde::ser::Map for RemoveInternetScsiStaticTargetsRequestTypeS
         }
     }
 }
-struct RemoveNvmeOverRdmaAdapterRequestType<'a> {
-    hba_device_name: &'a str,
+pub(crate) struct RemoveNvmeOverRdmaAdapterRequestType<'a> {
+    pub(crate) hba_device_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for RemoveNvmeOverRdmaAdapterRequestType<'a> {
@@ -3486,8 +3486,8 @@ impl<'b, 'a> miniserde::ser::Map for RemoveNvmeOverRdmaAdapterRequestTypeSer<'b,
         }
     }
 }
-struct RemoveSoftwareAdapterRequestType<'a> {
-    hba_device_name: &'a str,
+pub(crate) struct RemoveSoftwareAdapterRequestType<'a> {
+    pub(crate) hba_device_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for RemoveSoftwareAdapterRequestType<'a> {
@@ -3512,8 +3512,8 @@ impl<'b, 'a> miniserde::ser::Map for RemoveSoftwareAdapterRequestTypeSer<'b, 'a>
         }
     }
 }
-struct RescanHbaRequestType<'a> {
-    hba_device: &'a str,
+pub(crate) struct RescanHbaRequestType<'a> {
+    pub(crate) hba_device: &'a str,
 }
 
 impl<'a> miniserde::Serialize for RescanHbaRequestType<'a> {
@@ -3538,8 +3538,8 @@ impl<'b, 'a> miniserde::ser::Map for RescanHbaRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ResolveMultipleUnresolvedVmfsVolumesRequestType<'a> {
-    resolution_spec: &'a [crate::types::structs::HostUnresolvedVmfsResolutionSpec],
+pub(crate) struct ResolveMultipleUnresolvedVmfsVolumesRequestType<'a> {
+    pub(crate) resolution_spec: &'a [crate::types::structs::HostUnresolvedVmfsResolutionSpec],
 }
 
 impl<'a> miniserde::Serialize for ResolveMultipleUnresolvedVmfsVolumesRequestType<'a> {
@@ -3564,8 +3564,8 @@ impl<'b, 'a> miniserde::ser::Map for ResolveMultipleUnresolvedVmfsVolumesRequest
         }
     }
 }
-struct ResolveMultipleUnresolvedVmfsVolumesExRequestType<'a> {
-    resolution_spec: &'a [crate::types::structs::HostUnresolvedVmfsResolutionSpec],
+pub(crate) struct ResolveMultipleUnresolvedVmfsVolumesExRequestType<'a> {
+    pub(crate) resolution_spec: &'a [crate::types::structs::HostUnresolvedVmfsResolutionSpec],
 }
 
 impl<'a> miniserde::Serialize for ResolveMultipleUnresolvedVmfsVolumesExRequestType<'a> {
@@ -3590,8 +3590,8 @@ impl<'b, 'a> miniserde::ser::Map for ResolveMultipleUnresolvedVmfsVolumesExReque
         }
     }
 }
-struct RetrieveDiskPartitionInfoRequestType<'a> {
-    device_path: &'a [String],
+pub(crate) struct RetrieveDiskPartitionInfoRequestType<'a> {
+    pub(crate) device_path: &'a [String],
 }
 
 impl<'a> miniserde::Serialize for RetrieveDiskPartitionInfoRequestType<'a> {
@@ -3616,9 +3616,9 @@ impl<'b, 'a> miniserde::ser::Map for RetrieveDiskPartitionInfoRequestTypeSer<'b,
         }
     }
 }
-struct SetCustomValueRequestType<'a> {
-    key: &'a str,
-    value: &'a str,
+pub(crate) struct SetCustomValueRequestType<'a> {
+    pub(crate) key: &'a str,
+    pub(crate) value: &'a str,
 }
 
 impl<'a> miniserde::Serialize for SetCustomValueRequestType<'a> {
@@ -3644,9 +3644,9 @@ impl<'b, 'a> miniserde::ser::Map for SetCustomValueRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct SetMultipathLunPolicyRequestType<'a> {
-    lun_id: &'a str,
-    policy: &'a dyn crate::types::traits::HostMultipathInfoLogicalUnitPolicyTrait,
+pub(crate) struct SetMultipathLunPolicyRequestType<'a> {
+    pub(crate) lun_id: &'a str,
+    pub(crate) policy: &'a dyn crate::types::traits::HostMultipathInfoLogicalUnitPolicyTrait,
 }
 
 impl<'a> miniserde::Serialize for SetMultipathLunPolicyRequestType<'a> {
@@ -3672,9 +3672,9 @@ impl<'b, 'a> miniserde::ser::Map for SetMultipathLunPolicyRequestTypeSer<'b, 'a>
         }
     }
 }
-struct SetNfsUserRequestType<'a> {
-    user: &'a str,
-    password: &'a str,
+pub(crate) struct SetNfsUserRequestType<'a> {
+    pub(crate) user: &'a str,
+    pub(crate) password: &'a str,
 }
 
 impl<'a> miniserde::Serialize for SetNfsUserRequestType<'a> {
@@ -3700,8 +3700,8 @@ impl<'b, 'a> miniserde::ser::Map for SetNfsUserRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct TurnDiskLocatorLedOffRequestType<'a> {
-    scsi_disk_uuids: &'a [String],
+pub(crate) struct TurnDiskLocatorLedOffRequestType<'a> {
+    pub(crate) scsi_disk_uuids: &'a [String],
 }
 
 impl<'a> miniserde::Serialize for TurnDiskLocatorLedOffRequestType<'a> {
@@ -3726,8 +3726,8 @@ impl<'b, 'a> miniserde::ser::Map for TurnDiskLocatorLedOffRequestTypeSer<'b, 'a>
         }
     }
 }
-struct TurnDiskLocatorLedOnRequestType<'a> {
-    scsi_disk_uuids: &'a [String],
+pub(crate) struct TurnDiskLocatorLedOnRequestType<'a> {
+    pub(crate) scsi_disk_uuids: &'a [String],
 }
 
 impl<'a> miniserde::Serialize for TurnDiskLocatorLedOnRequestType<'a> {
@@ -3752,8 +3752,8 @@ impl<'b, 'a> miniserde::ser::Map for TurnDiskLocatorLedOnRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct UnmapVmfsVolumeExRequestType<'a> {
-    vmfs_uuid: &'a [String],
+pub(crate) struct UnmapVmfsVolumeExRequestType<'a> {
+    pub(crate) vmfs_uuid: &'a [String],
 }
 
 impl<'a> miniserde::Serialize for UnmapVmfsVolumeExRequestType<'a> {
@@ -3778,8 +3778,8 @@ impl<'b, 'a> miniserde::ser::Map for UnmapVmfsVolumeExRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UnmountForceMountedVmfsVolumeRequestType<'a> {
-    vmfs_uuid: &'a str,
+pub(crate) struct UnmountForceMountedVmfsVolumeRequestType<'a> {
+    pub(crate) vmfs_uuid: &'a str,
 }
 
 impl<'a> miniserde::Serialize for UnmountForceMountedVmfsVolumeRequestType<'a> {
@@ -3804,8 +3804,8 @@ impl<'b, 'a> miniserde::ser::Map for UnmountForceMountedVmfsVolumeRequestTypeSer
         }
     }
 }
-struct UnmountVffsVolumeRequestType<'a> {
-    vffs_uuid: &'a str,
+pub(crate) struct UnmountVffsVolumeRequestType<'a> {
+    pub(crate) vffs_uuid: &'a str,
 }
 
 impl<'a> miniserde::Serialize for UnmountVffsVolumeRequestType<'a> {
@@ -3830,8 +3830,8 @@ impl<'b, 'a> miniserde::ser::Map for UnmountVffsVolumeRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UnmountVmfsVolumeRequestType<'a> {
-    vmfs_uuid: &'a str,
+pub(crate) struct UnmountVmfsVolumeRequestType<'a> {
+    pub(crate) vmfs_uuid: &'a str,
 }
 
 impl<'a> miniserde::Serialize for UnmountVmfsVolumeRequestType<'a> {
@@ -3856,8 +3856,8 @@ impl<'b, 'a> miniserde::ser::Map for UnmountVmfsVolumeRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UnmountVmfsVolumeExRequestType<'a> {
-    vmfs_uuid: &'a [String],
+pub(crate) struct UnmountVmfsVolumeExRequestType<'a> {
+    pub(crate) vmfs_uuid: &'a [String],
 }
 
 impl<'a> miniserde::Serialize for UnmountVmfsVolumeExRequestType<'a> {
@@ -3882,9 +3882,9 @@ impl<'b, 'a> miniserde::ser::Map for UnmountVmfsVolumeExRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UpdateDiskPartitionsRequestType<'a> {
-    device_path: &'a str,
-    spec: &'a crate::types::structs::HostDiskPartitionSpec,
+pub(crate) struct UpdateDiskPartitionsRequestType<'a> {
+    pub(crate) device_path: &'a str,
+    pub(crate) spec: &'a crate::types::structs::HostDiskPartitionSpec,
 }
 
 impl<'a> miniserde::Serialize for UpdateDiskPartitionsRequestType<'a> {
@@ -3910,9 +3910,9 @@ impl<'b, 'a> miniserde::ser::Map for UpdateDiskPartitionsRequestTypeSer<'b, 'a> 
         }
     }
 }
-struct UpdateHppMultipathLunPolicyRequestType<'a> {
-    lun_id: &'a str,
-    policy: &'a crate::types::structs::HostMultipathInfoHppLogicalUnitPolicy,
+pub(crate) struct UpdateHppMultipathLunPolicyRequestType<'a> {
+    pub(crate) lun_id: &'a str,
+    pub(crate) policy: &'a crate::types::structs::HostMultipathInfoHppLogicalUnitPolicy,
 }
 
 impl<'a> miniserde::Serialize for UpdateHppMultipathLunPolicyRequestType<'a> {
@@ -3938,10 +3938,10 @@ impl<'b, 'a> miniserde::ser::Map for UpdateHppMultipathLunPolicyRequestTypeSer<'
         }
     }
 }
-struct UpdateInternetScsiAdvancedOptionsRequestType<'a> {
-    i_scsi_hba_device: &'a str,
-    target_set: Option<&'a crate::types::structs::HostInternetScsiHbaTargetSet>,
-    options: &'a [crate::types::structs::HostInternetScsiHbaParamValue],
+pub(crate) struct UpdateInternetScsiAdvancedOptionsRequestType<'a> {
+    pub(crate) i_scsi_hba_device: &'a str,
+    pub(crate) target_set: Option<&'a crate::types::structs::HostInternetScsiHbaTargetSet>,
+    pub(crate) options: &'a [crate::types::structs::HostInternetScsiHbaParamValue],
 }
 
 impl<'a> miniserde::Serialize for UpdateInternetScsiAdvancedOptionsRequestType<'a> {
@@ -3973,9 +3973,9 @@ impl<'b, 'a> miniserde::ser::Map for UpdateInternetScsiAdvancedOptionsRequestTyp
         }
     }
 }
-struct UpdateInternetScsiAliasRequestType<'a> {
-    i_scsi_hba_device: &'a str,
-    i_scsi_alias: &'a str,
+pub(crate) struct UpdateInternetScsiAliasRequestType<'a> {
+    pub(crate) i_scsi_hba_device: &'a str,
+    pub(crate) i_scsi_alias: &'a str,
 }
 
 impl<'a> miniserde::Serialize for UpdateInternetScsiAliasRequestType<'a> {
@@ -4001,10 +4001,10 @@ impl<'b, 'a> miniserde::ser::Map for UpdateInternetScsiAliasRequestTypeSer<'b, '
         }
     }
 }
-struct UpdateInternetScsiAuthenticationPropertiesRequestType<'a> {
-    i_scsi_hba_device: &'a str,
-    authentication_properties: &'a crate::types::structs::HostInternetScsiHbaAuthenticationProperties,
-    target_set: Option<&'a crate::types::structs::HostInternetScsiHbaTargetSet>,
+pub(crate) struct UpdateInternetScsiAuthenticationPropertiesRequestType<'a> {
+    pub(crate) i_scsi_hba_device: &'a str,
+    pub(crate) authentication_properties: &'a crate::types::structs::HostInternetScsiHbaAuthenticationProperties,
+    pub(crate) target_set: Option<&'a crate::types::structs::HostInternetScsiHbaTargetSet>,
 }
 
 impl<'a> miniserde::Serialize for UpdateInternetScsiAuthenticationPropertiesRequestType<'a> {
@@ -4036,10 +4036,10 @@ impl<'b, 'a> miniserde::ser::Map for UpdateInternetScsiAuthenticationPropertiesR
         }
     }
 }
-struct UpdateInternetScsiDigestPropertiesRequestType<'a> {
-    i_scsi_hba_device: &'a str,
-    target_set: Option<&'a crate::types::structs::HostInternetScsiHbaTargetSet>,
-    digest_properties: &'a crate::types::structs::HostInternetScsiHbaDigestProperties,
+pub(crate) struct UpdateInternetScsiDigestPropertiesRequestType<'a> {
+    pub(crate) i_scsi_hba_device: &'a str,
+    pub(crate) target_set: Option<&'a crate::types::structs::HostInternetScsiHbaTargetSet>,
+    pub(crate) digest_properties: &'a crate::types::structs::HostInternetScsiHbaDigestProperties,
 }
 
 impl<'a> miniserde::Serialize for UpdateInternetScsiDigestPropertiesRequestType<'a> {
@@ -4071,9 +4071,9 @@ impl<'b, 'a> miniserde::ser::Map for UpdateInternetScsiDigestPropertiesRequestTy
         }
     }
 }
-struct UpdateInternetScsiDiscoveryPropertiesRequestType<'a> {
-    i_scsi_hba_device: &'a str,
-    discovery_properties: &'a crate::types::structs::HostInternetScsiHbaDiscoveryProperties,
+pub(crate) struct UpdateInternetScsiDiscoveryPropertiesRequestType<'a> {
+    pub(crate) i_scsi_hba_device: &'a str,
+    pub(crate) discovery_properties: &'a crate::types::structs::HostInternetScsiHbaDiscoveryProperties,
 }
 
 impl<'a> miniserde::Serialize for UpdateInternetScsiDiscoveryPropertiesRequestType<'a> {
@@ -4099,9 +4099,9 @@ impl<'b, 'a> miniserde::ser::Map for UpdateInternetScsiDiscoveryPropertiesReques
         }
     }
 }
-struct UpdateInternetScsiIpPropertiesRequestType<'a> {
-    i_scsi_hba_device: &'a str,
-    ip_properties: &'a crate::types::structs::HostInternetScsiHbaIpProperties,
+pub(crate) struct UpdateInternetScsiIpPropertiesRequestType<'a> {
+    pub(crate) i_scsi_hba_device: &'a str,
+    pub(crate) ip_properties: &'a crate::types::structs::HostInternetScsiHbaIpProperties,
 }
 
 impl<'a> miniserde::Serialize for UpdateInternetScsiIpPropertiesRequestType<'a> {
@@ -4127,9 +4127,9 @@ impl<'b, 'a> miniserde::ser::Map for UpdateInternetScsiIpPropertiesRequestTypeSe
         }
     }
 }
-struct UpdateInternetScsiNameRequestType<'a> {
-    i_scsi_hba_device: &'a str,
-    i_scsi_name: &'a str,
+pub(crate) struct UpdateInternetScsiNameRequestType<'a> {
+    pub(crate) i_scsi_hba_device: &'a str,
+    pub(crate) i_scsi_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for UpdateInternetScsiNameRequestType<'a> {
@@ -4155,9 +4155,9 @@ impl<'b, 'a> miniserde::ser::Map for UpdateInternetScsiNameRequestTypeSer<'b, 'a
         }
     }
 }
-struct UpdateScsiLunDisplayNameRequestType<'a> {
-    lun_uuid: &'a str,
-    display_name: &'a str,
+pub(crate) struct UpdateScsiLunDisplayNameRequestType<'a> {
+    pub(crate) lun_uuid: &'a str,
+    pub(crate) display_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for UpdateScsiLunDisplayNameRequestType<'a> {
@@ -4183,8 +4183,8 @@ impl<'b, 'a> miniserde::ser::Map for UpdateScsiLunDisplayNameRequestTypeSer<'b, 
         }
     }
 }
-struct UpdateSoftwareInternetScsiEnabledRequestType {
-    enabled: bool,
+pub(crate) struct UpdateSoftwareInternetScsiEnabledRequestType {
+    pub(crate) enabled: bool,
 }
 
 impl miniserde::Serialize for UpdateSoftwareInternetScsiEnabledRequestType {
@@ -4209,9 +4209,9 @@ impl<'b> miniserde::ser::Map for UpdateSoftwareInternetScsiEnabledRequestTypeSer
         }
     }
 }
-struct UpdateVmfsUnmapBandwidthRequestType<'a> {
-    vmfs_uuid: &'a str,
-    unmap_bandwidth_spec: &'a crate::types::structs::VmfsUnmapBandwidthSpec,
+pub(crate) struct UpdateVmfsUnmapBandwidthRequestType<'a> {
+    pub(crate) vmfs_uuid: &'a str,
+    pub(crate) unmap_bandwidth_spec: &'a crate::types::structs::VmfsUnmapBandwidthSpec,
 }
 
 impl<'a> miniserde::Serialize for UpdateVmfsUnmapBandwidthRequestType<'a> {
@@ -4237,9 +4237,9 @@ impl<'b, 'a> miniserde::ser::Map for UpdateVmfsUnmapBandwidthRequestTypeSer<'b, 
         }
     }
 }
-struct UpdateVmfsUnmapPriorityRequestType<'a> {
-    vmfs_uuid: &'a str,
-    unmap_priority: &'a str,
+pub(crate) struct UpdateVmfsUnmapPriorityRequestType<'a> {
+    pub(crate) vmfs_uuid: &'a str,
+    pub(crate) unmap_priority: &'a str,
 }
 
 impl<'a> miniserde::Serialize for UpdateVmfsUnmapPriorityRequestType<'a> {
@@ -4265,8 +4265,8 @@ impl<'b, 'a> miniserde::ser::Map for UpdateVmfsUnmapPriorityRequestTypeSer<'b, '
         }
     }
 }
-struct UpgradeVmfsRequestType<'a> {
-    vmfs_path: &'a str,
+pub(crate) struct UpgradeVmfsRequestType<'a> {
+    pub(crate) vmfs_path: &'a str,
 }
 
 impl<'a> miniserde::Serialize for UpgradeVmfsRequestType<'a> {

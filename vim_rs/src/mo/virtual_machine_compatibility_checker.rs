@@ -5,7 +5,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VirtualMachineCompatibilityChecker {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VirtualMachineCompatibilityChecker {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -135,6 +135,7 @@ impl VirtualMachineCompatibilityChecker {
     ///
     /// ### spec
     /// The specification of the virtual machine to create.
+    /// Note that `spec.skipExtensionCompatibilityChecks` is ignored.
     ///
     /// ### vm
     /// The existing virtual machine to apply the spec to.
@@ -186,11 +187,11 @@ impl VirtualMachineCompatibilityChecker {
         Ok(result)
     }
 }
-struct CheckCompatibilityRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    host: Option<&'a crate::types::structs::ManagedObjectReference>,
-    pool: Option<&'a crate::types::structs::ManagedObjectReference>,
-    test_type: Option<&'a [String]>,
+pub(crate) struct CheckCompatibilityRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) host: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) pool: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) test_type: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for CheckCompatibilityRequestType<'a> {
@@ -229,11 +230,11 @@ impl<'b, 'a> miniserde::ser::Map for CheckCompatibilityRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CheckPowerOnRequestType<'a> {
-    vm: &'a crate::types::structs::ManagedObjectReference,
-    host: Option<&'a crate::types::structs::ManagedObjectReference>,
-    pool: Option<&'a crate::types::structs::ManagedObjectReference>,
-    test_type: Option<&'a [String]>,
+pub(crate) struct CheckPowerOnRequestType<'a> {
+    pub(crate) vm: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) host: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) pool: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) test_type: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for CheckPowerOnRequestType<'a> {
@@ -272,12 +273,12 @@ impl<'b, 'a> miniserde::ser::Map for CheckPowerOnRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CheckVmConfigRequestType<'a> {
-    spec: &'a crate::types::structs::VirtualMachineConfigSpec,
-    vm: Option<&'a crate::types::structs::ManagedObjectReference>,
-    host: Option<&'a crate::types::structs::ManagedObjectReference>,
-    pool: Option<&'a crate::types::structs::ManagedObjectReference>,
-    test_type: Option<&'a [String]>,
+pub(crate) struct CheckVmConfigRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::VirtualMachineConfigSpec,
+    pub(crate) vm: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) host: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) pool: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) test_type: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for CheckVmConfigRequestType<'a> {

@@ -63,7 +63,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct OvfManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl OvfManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -298,9 +298,9 @@ impl OvfManager {
         }
     }
 }
-struct CreateDescriptorRequestType<'a> {
-    obj: &'a crate::types::structs::ManagedObjectReference,
-    cdp: &'a crate::types::structs::OvfCreateDescriptorParams,
+pub(crate) struct CreateDescriptorRequestType<'a> {
+    pub(crate) obj: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) cdp: &'a crate::types::structs::OvfCreateDescriptorParams,
 }
 
 impl<'a> miniserde::Serialize for CreateDescriptorRequestType<'a> {
@@ -326,11 +326,11 @@ impl<'b, 'a> miniserde::ser::Map for CreateDescriptorRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct CreateImportSpecRequestType<'a> {
-    ovf_descriptor: &'a str,
-    resource_pool: &'a crate::types::structs::ManagedObjectReference,
-    datastore: &'a crate::types::structs::ManagedObjectReference,
-    cisp: &'a dyn crate::types::traits::OvfCreateImportSpecParamsTrait,
+pub(crate) struct CreateImportSpecRequestType<'a> {
+    pub(crate) ovf_descriptor: &'a str,
+    pub(crate) resource_pool: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) datastore: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) cisp: &'a dyn crate::types::traits::OvfCreateImportSpecParamsTrait,
 }
 
 impl<'a> miniserde::Serialize for CreateImportSpecRequestType<'a> {
@@ -358,9 +358,9 @@ impl<'b, 'a> miniserde::ser::Map for CreateImportSpecRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ParseDescriptorRequestType<'a> {
-    ovf_descriptor: &'a str,
-    pdp: &'a crate::types::structs::OvfParseDescriptorParams,
+pub(crate) struct ParseDescriptorRequestType<'a> {
+    pub(crate) ovf_descriptor: &'a str,
+    pub(crate) pdp: &'a crate::types::structs::OvfParseDescriptorParams,
 }
 
 impl<'a> miniserde::Serialize for ParseDescriptorRequestType<'a> {
@@ -386,10 +386,10 @@ impl<'b, 'a> miniserde::ser::Map for ParseDescriptorRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ValidateHostRequestType<'a> {
-    ovf_descriptor: &'a str,
-    host: &'a crate::types::structs::ManagedObjectReference,
-    vhp: &'a crate::types::structs::OvfValidateHostParams,
+pub(crate) struct ValidateHostRequestType<'a> {
+    pub(crate) ovf_descriptor: &'a str,
+    pub(crate) host: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) vhp: &'a crate::types::structs::OvfValidateHostParams,
 }
 
 impl<'a> miniserde::Serialize for ValidateHostRequestType<'a> {

@@ -11,7 +11,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VsanDiagnosticsSystem {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VsanDiagnosticsSystem {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -397,9 +397,9 @@ impl VsanDiagnosticsSystem {
         Ok(result)
     }
 }
-struct CreateIoTripAnalyzerRecurrencesRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    recurrences: &'a [crate::types::structs::VsanIoTripAnalyzerRecurrence],
+pub(crate) struct CreateIoTripAnalyzerRecurrencesRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) recurrences: &'a [crate::types::structs::VsanIoTripAnalyzerRecurrence],
 }
 
 impl<'a> miniserde::Serialize for CreateIoTripAnalyzerRecurrencesRequestType<'a> {
@@ -425,9 +425,9 @@ impl<'b, 'a> miniserde::ser::Map for CreateIoTripAnalyzerRecurrencesRequestTypeS
         }
     }
 }
-struct EditIoTripAnalyzerRecurrencesRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    recurrences: &'a [crate::types::structs::VsanIoTripAnalyzerRecurrence],
+pub(crate) struct EditIoTripAnalyzerRecurrencesRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) recurrences: &'a [crate::types::structs::VsanIoTripAnalyzerRecurrence],
 }
 
 impl<'a> miniserde::Serialize for EditIoTripAnalyzerRecurrencesRequestType<'a> {
@@ -453,8 +453,8 @@ impl<'b, 'a> miniserde::ser::Map for EditIoTripAnalyzerRecurrencesRequestTypeSer
         }
     }
 }
-struct GetIoTripAnalyzerSchedulerConfigRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
+pub(crate) struct GetIoTripAnalyzerSchedulerConfigRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
 }
 
 impl<'a> miniserde::Serialize for GetIoTripAnalyzerSchedulerConfigRequestType<'a> {
@@ -479,10 +479,10 @@ impl<'b, 'a> miniserde::ser::Map for GetIoTripAnalyzerSchedulerConfigRequestType
         }
     }
 }
-struct VsanGetThresholdsRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    entity_type: Option<&'a str>,
-    metric: Option<&'a str>,
+pub(crate) struct VsanGetThresholdsRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) entity_type: Option<&'a str>,
+    pub(crate) metric: Option<&'a str>,
 }
 
 impl<'a> miniserde::Serialize for VsanGetThresholdsRequestType<'a> {
@@ -517,9 +517,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanGetThresholdsRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryIoDiagnosticsInstancesRequestType<'a> {
-    query_spec: &'a crate::types::structs::VsanIoDiagnosticsInstanceQuerySpec,
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct QueryIoDiagnosticsInstancesRequestType<'a> {
+    pub(crate) query_spec: &'a crate::types::structs::VsanIoDiagnosticsInstanceQuerySpec,
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for QueryIoDiagnosticsInstancesRequestType<'a> {
@@ -550,9 +550,9 @@ impl<'b, 'a> miniserde::ser::Map for QueryIoDiagnosticsInstancesRequestTypeSer<'
         }
     }
 }
-struct QueryIoDiagnosticsStatsRequestType<'a> {
-    instance_name: &'a str,
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct QueryIoDiagnosticsStatsRequestType<'a> {
+    pub(crate) instance_name: &'a str,
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for QueryIoDiagnosticsStatsRequestType<'a> {
@@ -583,9 +583,9 @@ impl<'b, 'a> miniserde::ser::Map for QueryIoDiagnosticsStatsRequestTypeSer<'b, '
         }
     }
 }
-struct VsanQueryNetworkDiagnosticsRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    host: Option<&'a crate::types::structs::ManagedObjectReference>,
+pub(crate) struct VsanQueryNetworkDiagnosticsRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) host: Option<&'a crate::types::structs::ManagedObjectReference>,
 }
 
 impl<'a> miniserde::Serialize for VsanQueryNetworkDiagnosticsRequestType<'a> {
@@ -616,9 +616,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryNetworkDiagnosticsRequestTypeSer<'
         }
     }
 }
-struct RemoveIoTripAnalyzerRecurrencesRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    names: &'a [String],
+pub(crate) struct RemoveIoTripAnalyzerRecurrencesRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) names: &'a [String],
 }
 
 impl<'a> miniserde::Serialize for RemoveIoTripAnalyzerRecurrencesRequestType<'a> {
@@ -644,9 +644,9 @@ impl<'b, 'a> miniserde::ser::Map for RemoveIoTripAnalyzerRecurrencesRequestTypeS
         }
     }
 }
-struct VsanSetThresholdsRequestType<'a> {
-    cluster: &'a crate::types::structs::ManagedObjectReference,
-    thresholds: Option<&'a [crate::types::structs::VsanDiagnosticsThreshold]>,
+pub(crate) struct VsanSetThresholdsRequestType<'a> {
+    pub(crate) cluster: &'a crate::types::structs::ManagedObjectReference,
+    pub(crate) thresholds: Option<&'a [crate::types::structs::VsanDiagnosticsThreshold]>,
 }
 
 impl<'a> miniserde::Serialize for VsanSetThresholdsRequestType<'a> {
@@ -677,10 +677,10 @@ impl<'b, 'a> miniserde::ser::Map for VsanSetThresholdsRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct VsanSetTraceObjectPolicyRequestType<'a> {
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
-    trace_object_uuid: &'a str,
-    profile: Option<&'a dyn crate::types::traits::VirtualMachineProfileSpecTrait>,
+pub(crate) struct VsanSetTraceObjectPolicyRequestType<'a> {
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) trace_object_uuid: &'a str,
+    pub(crate) profile: Option<&'a dyn crate::types::traits::VirtualMachineProfileSpecTrait>,
 }
 
 impl<'a> miniserde::Serialize for VsanSetTraceObjectPolicyRequestType<'a> {
@@ -715,10 +715,10 @@ impl<'b, 'a> miniserde::ser::Map for VsanSetTraceObjectPolicyRequestTypeSer<'b, 
         }
     }
 }
-struct StartIoDiagnosticsTaskRequestType<'a> {
-    targets: &'a [crate::types::structs::VsanIoDiagnosticsTarget],
-    cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
-    duration: Option<i64>,
+pub(crate) struct StartIoDiagnosticsTaskRequestType<'a> {
+    pub(crate) targets: &'a [crate::types::structs::VsanIoDiagnosticsTarget],
+    pub(crate) cluster: Option<&'a crate::types::structs::ManagedObjectReference>,
+    pub(crate) duration: Option<i64>,
 }
 
 impl<'a> miniserde::Serialize for StartIoDiagnosticsTaskRequestType<'a> {

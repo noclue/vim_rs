@@ -4,7 +4,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct TenantTenantManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl TenantTenantManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -100,8 +100,8 @@ impl TenantTenantManager {
         self.client.invoke_void("", "TenantTenantManager", &self.mo_id, "UnmarkServiceProviderEntities", Some(&input)).await
     }
 }
-struct MarkServiceProviderEntitiesRequestType<'a> {
-    entity: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+pub(crate) struct MarkServiceProviderEntitiesRequestType<'a> {
+    pub(crate) entity: Option<&'a [crate::types::structs::ManagedObjectReference]>,
 }
 
 impl<'a> miniserde::Serialize for MarkServiceProviderEntitiesRequestType<'a> {
@@ -131,8 +131,8 @@ impl<'b, 'a> miniserde::ser::Map for MarkServiceProviderEntitiesRequestTypeSer<'
         }
     }
 }
-struct UnmarkServiceProviderEntitiesRequestType<'a> {
-    entity: Option<&'a [crate::types::structs::ManagedObjectReference]>,
+pub(crate) struct UnmarkServiceProviderEntitiesRequestType<'a> {
+    pub(crate) entity: Option<&'a [crate::types::structs::ManagedObjectReference]>,
 }
 
 impl<'a> miniserde::Serialize for UnmarkServiceProviderEntitiesRequestType<'a> {

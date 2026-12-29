@@ -9,7 +9,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct VsanMassCollector {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl VsanMassCollector {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -40,8 +40,8 @@ impl VsanMassCollector {
         }
     }
 }
-struct VsanRetrievePropertiesRequestType<'a> {
-    mass_collector_specs: &'a [crate::types::structs::VsanMassCollectorSpec],
+pub(crate) struct VsanRetrievePropertiesRequestType<'a> {
+    pub(crate) mass_collector_specs: &'a [crate::types::structs::VsanMassCollectorSpec],
 }
 
 impl<'a> miniserde::Serialize for VsanRetrievePropertiesRequestType<'a> {

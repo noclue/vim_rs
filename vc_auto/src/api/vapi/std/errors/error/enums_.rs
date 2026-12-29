@@ -1,0 +1,213 @@
+// Auto-generated enums
+
+/// Enumeration of all standard errors. Used as discriminator in protocols that have no standard means for transporting the error type, e.g. REST.
+///
+/// Possible values:
+///   - `ERROR`: Discriminator for the *Vapi.Std.Errors.Error* type.
+///   - `ALREADY_EXISTS`: Discriminator for the *Vapi.Std.Errors.AlreadyExists* type.
+///   - `ALREADY_IN_DESIRED_STATE`: Discriminator for the *Vapi.Std.Errors.AlreadyInDesiredState* type.
+///   - `CANCELED`: Discriminator for the *Vapi.Std.Errors.Canceled* type.
+///   - `CONCURRENT_CHANGE`: Discriminator for the *Vapi.Std.Errors.ConcurrentChange* type.
+///   - `FEATURE_IN_USE`: Discriminator for the *Vapi.Std.Errors.FeatureInUse* type.
+///   - `INTERNAL_SERVER_ERROR`: Discriminator for the *Vapi.Std.Errors.InternalServerError* type.
+///   - `INVALID_ARGUMENT`: Discriminator for the *Vapi.Std.Errors.InvalidArgument* type.
+///   - `INVALID_ELEMENT_CONFIGURATION`: Discriminator for the *Vapi.Std.Errors.InvalidElementConfiguration* type.
+///   - `INVALID_ELEMENT_TYPE`: Discriminator for the *Vapi.Std.Errors.InvalidElementType* type.
+///   - `INVALID_REQUEST`: Discriminator for the *Vapi.Std.Errors.InvalidRequest* type.
+///   - `NOT_ALLOWED_IN_CURRENT_STATE`: Discriminator for the *Vapi.Std.Errors.NotAllowedInCurrentState* type.
+///   - `NOT_FOUND`: Discriminator for the *Vapi.Std.Errors.NotFound* type.
+///   - `OPERATION_NOT_FOUND`: Discriminator for the *Vapi.Std.Errors.OperationNotFound* type.
+///   - `RESOURCE_BUSY`: Discriminator for the *Vapi.Std.Errors.ResourceBusy* type.
+///   - `RESOURCE_IN_USE`: Discriminator for the *Vapi.Std.Errors.ResourceInUse* type.
+///   - `RESOURCE_INACCESSIBLE`: Discriminator for the *Vapi.Std.Errors.ResourceInaccessible* type.
+///   - `SERVICE_UNAVAILABLE`: Discriminator for the *Vapi.Std.Errors.ServiceUnavailable* type.
+///   - `TIMED_OUT`: Discriminator for the *Vapi.Std.Errors.TimedOut* type.
+///   - `UNABLE_TO_ALLOCATE_RESOURCE`: Discriminator for the *Vapi.Std.Errors.UnableToAllocateResource* type.
+///   - `UNAUTHENTICATED`: Discriminator for the *Vapi.Std.Errors.Unauthenticated* type.
+///   - `UNAUTHORIZED`: Discriminator for the *Vapi.Std.Errors.Unauthorized* type.
+///   - `UNEXPECTED_INPUT`: Discriminator for the *Vapi.Std.Errors.UnexpectedInput* type.
+///   - `UNSUPPORTED`: Discriminator for the *Vapi.Std.Errors.Unsupported* type.
+///   - `UNVERIFIED_PEER`: Discriminator for the *Vapi.Std.Errors.UnverifiedPeer* type.
+///
+///
+/// This enumeration was added in __vSphere API 6.7.2__.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum Type {
+    /// Discriminator for the *Vapi.Std.Errors.Error* type.
+    Error,
+    /// Discriminator for the *Vapi.Std.Errors.AlreadyExists* type.
+    AlreadyExists,
+    /// Discriminator for the *Vapi.Std.Errors.AlreadyInDesiredState* type.
+    AlreadyInDesiredState,
+    /// Discriminator for the *Vapi.Std.Errors.Canceled* type.
+    Canceled,
+    /// Discriminator for the *Vapi.Std.Errors.ConcurrentChange* type.
+    ConcurrentChange,
+    /// Discriminator for the *Vapi.Std.Errors.FeatureInUse* type.
+    FeatureInUse,
+    /// Discriminator for the *Vapi.Std.Errors.InternalServerError* type.
+    InternalServerError,
+    /// Discriminator for the *Vapi.Std.Errors.InvalidArgument* type.
+    InvalidArgument,
+    /// Discriminator for the *Vapi.Std.Errors.InvalidElementConfiguration* type.
+    InvalidElementConfiguration,
+    /// Discriminator for the *Vapi.Std.Errors.InvalidElementType* type.
+    InvalidElementType,
+    /// Discriminator for the *Vapi.Std.Errors.InvalidRequest* type.
+    InvalidRequest,
+    /// Discriminator for the *Vapi.Std.Errors.NotAllowedInCurrentState* type.
+    NotAllowedInCurrentState,
+    /// Discriminator for the *Vapi.Std.Errors.NotFound* type.
+    NotFound,
+    /// Discriminator for the *Vapi.Std.Errors.OperationNotFound* type.
+    OperationNotFound,
+    /// Discriminator for the *Vapi.Std.Errors.ResourceBusy* type.
+    ResourceBusy,
+    /// Discriminator for the *Vapi.Std.Errors.ResourceInUse* type.
+    ResourceInUse,
+    /// Discriminator for the *Vapi.Std.Errors.ResourceInaccessible* type.
+    ResourceInaccessible,
+    /// Discriminator for the *Vapi.Std.Errors.ServiceUnavailable* type.
+    ServiceUnavailable,
+    /// Discriminator for the *Vapi.Std.Errors.TimedOut* type.
+    TimedOut,
+    /// Discriminator for the *Vapi.Std.Errors.UnableToAllocateResource* type.
+    UnableToAllocateResource,
+    /// Discriminator for the *Vapi.Std.Errors.Unauthenticated* type.
+    Unauthenticated,
+    /// Discriminator for the *Vapi.Std.Errors.Unauthorized* type.
+    Unauthorized,
+    /// Discriminator for the *Vapi.Std.Errors.UnexpectedInput* type.
+    UnexpectedInput,
+    /// Discriminator for the *Vapi.Std.Errors.Unsupported* type.
+    Unsupported,
+    /// Discriminator for the *Vapi.Std.Errors.UnverifiedPeer* type.
+    UnverifiedPeer,
+    /// Enumeration value not known at compile time.
+    Other_(String),
+}
+
+// Generated by midiserde_codegen 0.2.0.
+// Minimum runtime: midiserde 0.2.0.
+// direction: both; unknown: string_variant
+const _: () = {
+    ::midiserde::protocol::make_place!(MidiserdePlace);
+    fn midiserde_classify(midiserde_text: &::core::primitive::str) -> Type {
+        const KEYS: &[(&::core::primitive::str, ::core::primitive::usize)] = &[
+            ("ALREADY_EXISTS", 0usize),
+            ("ALREADY_IN_DESIRED_STATE", 1usize),
+            ("CANCELED", 2usize),
+            ("CONCURRENT_CHANGE", 3usize),
+            ("ERROR", 4usize),
+            ("FEATURE_IN_USE", 5usize),
+            ("INTERNAL_SERVER_ERROR", 6usize),
+            ("INVALID_ARGUMENT", 7usize),
+            ("INVALID_ELEMENT_CONFIGURATION", 8usize),
+            ("INVALID_ELEMENT_TYPE", 9usize),
+            ("INVALID_REQUEST", 10usize),
+            ("NOT_ALLOWED_IN_CURRENT_STATE", 11usize),
+            ("NOT_FOUND", 12usize),
+            ("OPERATION_NOT_FOUND", 13usize),
+            ("RESOURCE_BUSY", 14usize),
+            ("RESOURCE_INACCESSIBLE", 15usize),
+            ("RESOURCE_IN_USE", 16usize),
+            ("SERVICE_UNAVAILABLE", 17usize),
+            ("TIMED_OUT", 18usize),
+            ("UNABLE_TO_ALLOCATE_RESOURCE", 19usize),
+            ("UNAUTHENTICATED", 20usize),
+            ("UNAUTHORIZED", 21usize),
+            ("UNEXPECTED_INPUT", 22usize),
+            ("UNSUPPORTED", 23usize),
+            ("UNVERIFIED_PEER", 24usize),
+        ];
+        let midiserde_at = KEYS
+            .partition_point(|midiserde_probe| midiserde_probe.0 < midiserde_text);
+        if midiserde_at < KEYS.len() && KEYS[midiserde_at].0 == midiserde_text {
+            match KEYS[midiserde_at].1 {
+                0usize => Type::AlreadyExists,
+                1usize => Type::AlreadyInDesiredState,
+                2usize => Type::Canceled,
+                3usize => Type::ConcurrentChange,
+                4usize => Type::Error,
+                5usize => Type::FeatureInUse,
+                6usize => Type::InternalServerError,
+                7usize => Type::InvalidArgument,
+                8usize => Type::InvalidElementConfiguration,
+                9usize => Type::InvalidElementType,
+                10usize => Type::InvalidRequest,
+                11usize => Type::NotAllowedInCurrentState,
+                12usize => Type::NotFound,
+                13usize => Type::OperationNotFound,
+                14usize => Type::ResourceBusy,
+                15usize => Type::ResourceInaccessible,
+                16usize => Type::ResourceInUse,
+                17usize => Type::ServiceUnavailable,
+                18usize => Type::TimedOut,
+                19usize => Type::UnableToAllocateResource,
+                20usize => Type::Unauthenticated,
+                21usize => Type::Unauthorized,
+                22usize => Type::UnexpectedInput,
+                23usize => Type::Unsupported,
+                24usize => Type::UnverifiedPeer,
+                _ => Type::Other_(::std::borrow::ToOwned::to_owned(midiserde_text)),
+            }
+        } else {
+            Type::Other_(::std::borrow::ToOwned::to_owned(midiserde_text))
+        }
+    }
+    impl ::midiserde::Deserialize for Type {
+        fn begin(
+            midiserde_value: &mut ::core::option::Option<Self>,
+        ) -> &mut dyn ::midiserde::protocol::de::Visitor {
+            MidiserdePlace::new(midiserde_value)
+        }
+    }
+    impl ::midiserde::protocol::de::Visitor for MidiserdePlace<Type> {
+        fn string(
+            &mut self,
+            midiserde_text: &::core::primitive::str,
+        ) -> ::midiserde::protocol::Result<()> {
+            let midiserde_value = midiserde_classify(midiserde_text);
+            self.out = ::core::option::Option::Some(midiserde_value);
+            ::core::result::Result::Ok(())
+        }
+    }
+    fn midiserde_wire(midiserde_this: &Type) -> &::core::primitive::str {
+        match midiserde_this {
+            Type::Error => "ERROR",
+            Type::AlreadyExists => "ALREADY_EXISTS",
+            Type::AlreadyInDesiredState => "ALREADY_IN_DESIRED_STATE",
+            Type::Canceled => "CANCELED",
+            Type::ConcurrentChange => "CONCURRENT_CHANGE",
+            Type::FeatureInUse => "FEATURE_IN_USE",
+            Type::InternalServerError => "INTERNAL_SERVER_ERROR",
+            Type::InvalidArgument => "INVALID_ARGUMENT",
+            Type::InvalidElementConfiguration => "INVALID_ELEMENT_CONFIGURATION",
+            Type::InvalidElementType => "INVALID_ELEMENT_TYPE",
+            Type::InvalidRequest => "INVALID_REQUEST",
+            Type::NotAllowedInCurrentState => "NOT_ALLOWED_IN_CURRENT_STATE",
+            Type::NotFound => "NOT_FOUND",
+            Type::OperationNotFound => "OPERATION_NOT_FOUND",
+            Type::ResourceBusy => "RESOURCE_BUSY",
+            Type::ResourceInUse => "RESOURCE_IN_USE",
+            Type::ResourceInaccessible => "RESOURCE_INACCESSIBLE",
+            Type::ServiceUnavailable => "SERVICE_UNAVAILABLE",
+            Type::TimedOut => "TIMED_OUT",
+            Type::UnableToAllocateResource => "UNABLE_TO_ALLOCATE_RESOURCE",
+            Type::Unauthenticated => "UNAUTHENTICATED",
+            Type::Unauthorized => "UNAUTHORIZED",
+            Type::UnexpectedInput => "UNEXPECTED_INPUT",
+            Type::Unsupported => "UNSUPPORTED",
+            Type::UnverifiedPeer => "UNVERIFIED_PEER",
+            Type::Other_(midiserde_payload) => midiserde_payload,
+        }
+    }
+    impl ::midiserde::Serialize for Type {
+        fn begin(&self) -> ::midiserde::protocol::ser::Fragment<'_> {
+            ::midiserde::protocol::ser::Fragment::Str(
+                ::std::borrow::Cow::Borrowed(midiserde_wire(self)),
+            )
+        }
+    }
+};
+

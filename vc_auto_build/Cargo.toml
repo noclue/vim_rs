@@ -1,0 +1,28 @@
+[package]
+name = "vc_auto_build"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0"
+thiserror = "2.0"
+serde_json = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+indexmap = "2.9"
+openapi30 = { path = "../openapi30" }
+convert_case = "0.8"
+check_keyword = "0.3"
+tempfile = "3.20"
+# Writes the JSON code of the models. The same version as in vc_auto.
+midiserde = { version = "0.2.0", default-features = false, features = ["codegen"] }
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[lib]
+name = "vc_auto_build"
+path = "src/lib.rs"
+
+[[bin]]
+name = "vc_auto_build"
+path = "src/main.rs"

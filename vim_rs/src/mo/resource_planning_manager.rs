@@ -3,7 +3,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct ResourcePlanningManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl ResourcePlanningManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -40,8 +40,8 @@ impl ResourcePlanningManager {
         Ok(result)
     }
 }
-struct EstimateDatabaseSizeRequestType<'a> {
-    db_size_param: &'a crate::types::structs::DatabaseSizeParam,
+pub(crate) struct EstimateDatabaseSizeRequestType<'a> {
+    pub(crate) db_size_param: &'a crate::types::structs::DatabaseSizeParam,
 }
 
 impl<'a> miniserde::Serialize for EstimateDatabaseSizeRequestType<'a> {

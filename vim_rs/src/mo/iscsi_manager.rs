@@ -5,7 +5,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct IscsiManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl IscsiManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -231,9 +231,9 @@ impl IscsiManager {
         self.client.invoke_void("", "IscsiManager", &self.mo_id, "UnbindVnic", Some(&input)).await
     }
 }
-struct BindVnicRequestType<'a> {
-    i_scsi_hba_name: &'a str,
-    vnic_device: &'a str,
+pub(crate) struct BindVnicRequestType<'a> {
+    pub(crate) i_scsi_hba_name: &'a str,
+    pub(crate) vnic_device: &'a str,
 }
 
 impl<'a> miniserde::Serialize for BindVnicRequestType<'a> {
@@ -259,8 +259,8 @@ impl<'b, 'a> miniserde::ser::Map for BindVnicRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryBoundVnicsRequestType<'a> {
-    i_scsi_hba_name: &'a str,
+pub(crate) struct QueryBoundVnicsRequestType<'a> {
+    pub(crate) i_scsi_hba_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for QueryBoundVnicsRequestType<'a> {
@@ -285,8 +285,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryBoundVnicsRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryCandidateNicsRequestType<'a> {
-    i_scsi_hba_name: &'a str,
+pub(crate) struct QueryCandidateNicsRequestType<'a> {
+    pub(crate) i_scsi_hba_name: &'a str,
 }
 
 impl<'a> miniserde::Serialize for QueryCandidateNicsRequestType<'a> {
@@ -311,8 +311,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryCandidateNicsRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryMigrationDependenciesRequestType<'a> {
-    pnic_device: &'a [String],
+pub(crate) struct QueryMigrationDependenciesRequestType<'a> {
+    pub(crate) pnic_device: &'a [String],
 }
 
 impl<'a> miniserde::Serialize for QueryMigrationDependenciesRequestType<'a> {
@@ -337,8 +337,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryMigrationDependenciesRequestTypeSer<'b
         }
     }
 }
-struct QueryPnicStatusRequestType<'a> {
-    pnic_device: &'a str,
+pub(crate) struct QueryPnicStatusRequestType<'a> {
+    pub(crate) pnic_device: &'a str,
 }
 
 impl<'a> miniserde::Serialize for QueryPnicStatusRequestType<'a> {
@@ -363,8 +363,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryPnicStatusRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct QueryVnicStatusRequestType<'a> {
-    vnic_device: &'a str,
+pub(crate) struct QueryVnicStatusRequestType<'a> {
+    pub(crate) vnic_device: &'a str,
 }
 
 impl<'a> miniserde::Serialize for QueryVnicStatusRequestType<'a> {
@@ -389,10 +389,10 @@ impl<'b, 'a> miniserde::ser::Map for QueryVnicStatusRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UnbindVnicRequestType<'a> {
-    i_scsi_hba_name: &'a str,
-    vnic_device: &'a str,
-    force: bool,
+pub(crate) struct UnbindVnicRequestType<'a> {
+    pub(crate) i_scsi_hba_name: &'a str,
+    pub(crate) vnic_device: &'a str,
+    pub(crate) force: bool,
 }
 
 impl<'a> miniserde::Serialize for UnbindVnicRequestType<'a> {

@@ -64,6 +64,30 @@ name = "dynamic_property_fetch"
 path = "src/dynamic_property_fetch.rs"
 
 [[bin]]
+name = "both_apis"
+path = "src/both_apis.rs"
+
+[[bin]]
+name = "blocking_both_apis"
+path = "src/blocking_both_apis.rs"
+
+[[bin]]
+name = "sans_io_both_apis"
+path = "src/sans_io_both_apis.rs"
+
+[[bin]]
+name = "blocking_hub"
+path = "src/blocking_hub.rs"
+
+[[bin]]
+name = "blocking_perf"
+path = "src/blocking_perf.rs"
+
+[[bin]]
+name = "blocking_vms"
+path = "src/blocking_vms.rs"
+
+[[bin]]
 name = "root_objects"
 path = "src/root_objects.rs"
 
@@ -107,12 +131,37 @@ path = "src/inventory_path.rs"
 name = "vm_disabled_method_len"
 path = "src/vm_disabled_method_len.rs"
 
+[[bin]]
+name = "tagging"
+path = "src/tagging.rs"
+
+[[bin]]
+name = "content_library"
+path = "src/content_library.rs"
+
+[[bin]]
+name = "config_target"
+path = "src/config_target.rs"
+
+[[bin]]
+name = "library_item"
+path = "src/library_item.rs"
+
+[[bin]]
+name = "vm_lifecycle"
+path = "src/vm_lifecycle.rs"
+
 [dependencies]
 anyhow = "1.0"
 chrono = "0.4"
 env_logger = "0.11"
 log = "0.4"
 tokio = { version = "1.44", features = ["macros", "rt-multi-thread", "time"] }
-vim_rs = { version = "0.7.0", path = "../../vim_rs", features = ["defaults", "xml", "perf"] }
+vim_rs = { version = "0.8.0", path = "../../vim_rs", features = ["defaults", "xml", "perf", "ureq"] }
+vc_auto = { version = "0.8.0", path = "../../vc_auto", features = ["ureq"] }
+reqwest = { version = "0.13", default-features = false }
+# Only for `sans_io_both_apis`. The other samples use it through `vim_rs` and `vc_auto`.
+ureq = { version = "3", default-features = false, features = ["rustls"] }
 miniserde = "0.1"
 dotenvy = "0.15"
+uuid = { version = "1", features = ["v4"] }

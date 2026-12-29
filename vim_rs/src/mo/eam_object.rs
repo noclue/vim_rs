@@ -7,7 +7,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct EamObject {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl EamObject {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -91,8 +91,8 @@ impl EamObject {
         self.client.invoke_void("eam", "EamObject", &self.mo_id, "ResolveAll", None).await
     }
 }
-struct QueryIssueRequestType<'a> {
-    issue_key: Option<&'a [i32]>,
+pub(crate) struct QueryIssueRequestType<'a> {
+    pub(crate) issue_key: Option<&'a [i32]>,
 }
 
 impl<'a> miniserde::Serialize for QueryIssueRequestType<'a> {
@@ -122,8 +122,8 @@ impl<'b, 'a> miniserde::ser::Map for QueryIssueRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct ResolveRequestType<'a> {
-    issue_key: &'a [i32],
+pub(crate) struct ResolveRequestType<'a> {
+    pub(crate) issue_key: &'a [i32],
 }
 
 impl<'a> miniserde::Serialize for ResolveRequestType<'a> {

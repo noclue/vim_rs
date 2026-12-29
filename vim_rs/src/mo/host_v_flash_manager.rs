@@ -5,7 +5,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HostVFlashManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HostVFlashManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -143,8 +143,8 @@ impl HostVFlashManager {
         }
     }
 }
-struct HostConfigVFlashCacheRequestType<'a> {
-    spec: &'a crate::types::structs::HostVFlashManagerVFlashCacheConfigSpec,
+pub(crate) struct HostConfigVFlashCacheRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::HostVFlashManagerVFlashCacheConfigSpec,
 }
 
 impl<'a> miniserde::Serialize for HostConfigVFlashCacheRequestType<'a> {
@@ -169,8 +169,8 @@ impl<'b, 'a> miniserde::ser::Map for HostConfigVFlashCacheRequestTypeSer<'b, 'a>
         }
     }
 }
-struct HostConfigureVFlashResourceRequestType<'a> {
-    spec: &'a crate::types::structs::HostVFlashManagerVFlashResourceConfigSpec,
+pub(crate) struct HostConfigureVFlashResourceRequestType<'a> {
+    pub(crate) spec: &'a crate::types::structs::HostVFlashManagerVFlashResourceConfigSpec,
 }
 
 impl<'a> miniserde::Serialize for HostConfigureVFlashResourceRequestType<'a> {
@@ -195,8 +195,8 @@ impl<'b, 'a> miniserde::ser::Map for HostConfigureVFlashResourceRequestTypeSer<'
         }
     }
 }
-struct ConfigureVFlashResourceExRequestType<'a> {
-    device_path: Option<&'a [String]>,
+pub(crate) struct ConfigureVFlashResourceExRequestType<'a> {
+    pub(crate) device_path: Option<&'a [String]>,
 }
 
 impl<'a> miniserde::Serialize for ConfigureVFlashResourceExRequestType<'a> {
@@ -226,8 +226,8 @@ impl<'b, 'a> miniserde::ser::Map for ConfigureVFlashResourceExRequestTypeSer<'b,
         }
     }
 }
-struct HostGetVFlashModuleDefaultConfigRequestType<'a> {
-    v_flash_module: &'a str,
+pub(crate) struct HostGetVFlashModuleDefaultConfigRequestType<'a> {
+    pub(crate) v_flash_module: &'a str,
 }
 
 impl<'a> miniserde::Serialize for HostGetVFlashModuleDefaultConfigRequestType<'a> {

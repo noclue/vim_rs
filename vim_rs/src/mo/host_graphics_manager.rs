@@ -4,7 +4,7 @@ use crate::core::client::{VimClient, Result};
 #[derive(Clone)]
 pub struct HostGraphicsManager {
     client: Arc<dyn VimClient>,
-    mo_id: String,
+    pub(crate) mo_id: String,
 }
 impl HostGraphicsManager {
     pub fn new(client: Arc<dyn VimClient>, mo_id: &str) -> Self {
@@ -150,9 +150,9 @@ impl HostGraphicsManager {
         }
     }
 }
-struct SetCustomValueRequestType<'a> {
-    key: &'a str,
-    value: &'a str,
+pub(crate) struct SetCustomValueRequestType<'a> {
+    pub(crate) key: &'a str,
+    pub(crate) value: &'a str,
 }
 
 impl<'a> miniserde::Serialize for SetCustomValueRequestType<'a> {
@@ -178,8 +178,8 @@ impl<'b, 'a> miniserde::ser::Map for SetCustomValueRequestTypeSer<'b, 'a> {
         }
     }
 }
-struct UpdateGraphicsConfigRequestType<'a> {
-    config: &'a crate::types::structs::HostGraphicsConfig,
+pub(crate) struct UpdateGraphicsConfigRequestType<'a> {
+    pub(crate) config: &'a crate::types::structs::HostGraphicsConfig,
 }
 
 impl<'a> miniserde::Serialize for UpdateGraphicsConfigRequestType<'a> {
