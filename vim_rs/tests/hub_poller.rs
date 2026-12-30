@@ -163,9 +163,10 @@ fn a_dropped_poll_goes_on_and_shutdown_cancels_it() {
     ];
     assert_eq!(calls, expected);
 
+    // The first state of a new cache comes at once, or there is none.
     let wait = open_wait(&outbox, &mut hub);
     let body = String::from_utf8(wait.request.body.unwrap()).unwrap();
-    assert!(body.contains(r#""maxWaitSeconds":10"#), "{body}");
+    assert!(body.contains(r#""maxWaitSeconds":0"#), "{body}");
     assert!(outbox.reply(wait.id, Ok(response(&vms("1", &["a", "b"])))));
     let (polled, calls) = drive(&outbox, hub.poll(SECOND));
     let polled = polled.unwrap();
@@ -174,6 +175,8 @@ fn a_dropped_poll_goes_on_and_shutdown_cancels_it() {
 
     // A command while the wait is open doesn't have to wait for it.
     let wait = open_wait(&outbox, &mut hub);
+    let body = String::from_utf8(wait.request.body.clone().unwrap()).unwrap();
+    assert!(body.contains(r#""maxWaitSeconds":10"#), "{body}");
     let (watch, calls) = drive(&outbox, hub.watch(task()));
     assert_eq!(calls, ["CreateListView", "CreateFilter", "ModifyListView"]);
     let mut watch = watch.unwrap();

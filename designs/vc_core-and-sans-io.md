@@ -577,8 +577,8 @@ impl HubBuilder {
     pub fn max_wait(self, seconds: i32) -> Self;                          // default 10; not for `poller`
     pub fn idle_cleanup(self, after: Duration) -> Self;                   // default 30 s
     pub fn give_up_after(self, outage: Duration) -> Self;                 // default 5 min
-    /// For `vcsim`: wake an open wait when filters change.
-    pub fn cancel_wait_on_filter_change(self, enabled: bool) -> Self;     // default false
+    /// Only for `vcsim`, which doesn't notice new filters during a wait or repeat lost updates.
+    pub fn for_vcsim(self, enabled: bool) -> Self;                        // default false
     pub fn spawn(self) -> Result<Hub>;            // feature reqwest: one tokio task
     pub fn poller(self) -> Result<HubPoller>;     // any stack: the caller drives it
 }
@@ -700,7 +700,7 @@ The hub thread and the pollers use `Instant::now()`. Only `HubCore` takes the ti
 
 1. **Calls:** at most one `Wait` and one other call are open at a time. `CancelWait` is the exception: it goes out at once. `Wait` asks for at most 256 object updates.
 2. **Idle:** without caches and tasks no new `Wait` starts. After `idle_cleanup` the hub destroys its views, filters and own collector. New work before that reuses them.
-3. **New filter during a wait:** the wait stays open. vCenter and ESXi deliver the new objects in it. With `cancel_wait_on_filter_change`, send `CancelWait` after `CreateFilter` returns, then resync (rule 8).
+3. **New filter during a wait:** the wait stays open. vCenter and ESXi deliver the new objects in it. With `for_vcsim`, send `CancelWait` after `CreateFilter` returns, and the next `Wait` has no version. `vcsim` then sends only the objects of the new filter, so this is no resync. After an outage, replace the collector, because `vcsim` sends lost updates only to a new one.
 4. **Truncated updates:** apply them, then send the next `Wait` at once with the new version.
 5. **Tasks:**
    - All tasks share one list view and one filter.

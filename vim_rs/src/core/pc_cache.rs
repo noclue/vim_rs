@@ -45,6 +45,14 @@ pub trait Cache {
         Ok(())
     }
 
+    /// The first complete state has arrived. A cache that is still empty now has no objects on the
+    /// server.
+    ///
+    /// Called once, and only by the [hub](crate::core::hub). It comes after the updates of that
+    /// state. For an empty cache it can take as long as the hub's
+    /// [`max_wait`](crate::core::hub::HubBuilder::max_wait), if a wait was open already.
+    fn on_synced(&mut self) {}
+
     /// The hub can't keep this cache up to date any more, and has removed it.
     fn on_error(&mut self, error: &Error) {
         let _ = error;
@@ -106,6 +114,12 @@ impl<T: Cache> Cache for ReadWriteCacheProxy<T> {
         }
     }
 
+    fn on_synced(&mut self) {
+        if let Ok(mut cache) = self.cache.write() {
+            cache.on_synced();
+        }
+    }
+
     fn on_error(&mut self, error: &Error) {
         if let Ok(mut cache) = self.cache.write() {
             cache.on_error(error);
@@ -151,6 +165,10 @@ where
     /// # Parameters
     /// * `obj` - the object being removed
     fn on_remove(&mut self, obj: T);
+
+    /// Called once, when the [hub](crate::core::hub) has brought the first complete state. See
+    /// [`Cache::on_synced`]. Never called by [`CacheManager`].
+    fn on_synced(&mut self) {}
 
     /// Called when the [hub](crate::core::hub) can't keep this cache up to date any more, for
     /// example because the session is gone. The objects stay in the cache, but get no more updates.
@@ -423,6 +441,16 @@ where
         Ok(())
     }
 
+    fn on_synced(&mut self) {
+        if let Some(listener) = self.listener.as_ref() {
+            if let Ok(mut guard) = listener.lock() {
+                guard.on_synced();
+            } else {
+                error!("Failed to acquire listener lock for on_synced notification");
+            }
+        }
+    }
+
     fn on_error(&mut self, error: &Error) {
         if let Some(listener) = self.listener.as_ref() {
             if let Ok(mut guard) = listener.lock() {
@@ -520,17 +548,15 @@ impl CacheManager {
     /// Enable or disable the automatic wake-up of in-flight `WaitForUpdatesEx`
     /// calls when filter topology changes.
     ///
-    /// When enabled (the default), `add_cache`, `remove_cache`, and `destroy`
+    /// When enabled, `add_cache`, `remove_cache`, and `destroy`
     /// issue a best-effort `CancelWaitForUpdates` on the session's
     /// `PropertyCollector` after mutating the filter set. Combined with
     /// [`Monitor::wait_updates`]' built-in cancel recovery, this makes new
     /// filters take effect immediately on `vcsim` (which otherwise ignores
     /// filter changes for the rest of the in-flight long-poll).
     ///
-    /// Disabling it restores the pre-0.4.x behavior: filters only become
-    /// visible on the next naturally-scheduled wait iteration. Most callers
-    /// should leave this enabled; disable it only if another task on the same
-    /// session intentionally relies on `cancel_wait_for_updates` semantics.
+    /// Default: `false`. Enable it only for `vcsim`. vCenter and ESXi send the objects of a new
+    /// filter into the open wait, and a cancel makes them send all other objects again too.
     pub fn set_cancel_wait_on_filter_change(&mut self, enabled: bool) {
         self.cancel_wait_on_filter_change = enabled;
     }
@@ -772,7 +798,7 @@ impl Monitor {
     ///
     /// # Cancellation recovery
     ///
-    /// When a companion task (such as [`CacheManager`] with its default
+    /// When a companion task (such as [`CacheManager`] with the
     /// [`CacheManager::set_cancel_wait_on_filter_change`] policy, or an explicit
     /// [`Monitor::cancel_wait`] call) cancels an in-flight wait, the server returns
     /// `RequestCanceled`. This method absorbs up to `MAX_ABSORBED_CANCELS` such

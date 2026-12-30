@@ -509,6 +509,38 @@ mod tokio_task {
         }
     }
 
+    /// The hub has sent the ID, but nobody has read it.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_dropped_add_removes_the_cache() {
+        let server = Server::default();
+        let client = connect(&server).await;
+        let hub = start(builder(&client));
+        let (_vms, proxy) = cache();
+        let container = root();
+        let mut add = Box::pin(hub.add_container_cache(proxy, &container));
+        assert!(futures_now(add.as_mut()).is_none());
+        server.until("WaitForUpdatesEx", 1);
+        assert_eq!(server.calls("DestroyPropertyFilter"), 0);
+        drop(add);
+        server.until("DestroyPropertyFilter", 1);
+        server.until("DestroyView", 1);
+
+        // Who has read the ID keeps the cache.
+        let (_vms, proxy) = cache();
+        hub.add_container_cache(proxy, &container).await.unwrap();
+        server.until_quiet();
+        assert_eq!(server.calls("DestroyPropertyFilter"), 1);
+        hub.shutdown().await;
+    }
+
+    fn futures_now<F: std::future::Future>(future: std::pin::Pin<&mut F>) -> Option<F::Output> {
+        let mut context = std::task::Context::from_waker(std::task::Waker::noop());
+        match future.poll(&mut context) {
+            std::task::Poll::Ready(output) => Some(output),
+            std::task::Poll::Pending => None,
+        }
+    }
+
     async fn connect(server: &Server) -> Arc<Client> {
         let builder = ClientBuilder::new("vc.example.com").http_transport(server.clone());
         builder.api_release("8.0.3.0").build().await.unwrap()

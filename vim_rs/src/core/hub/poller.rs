@@ -151,7 +151,8 @@ impl HubPoller {
     ///
     /// If nothing at all comes for two minutes more than that, the connection counts as broken. If
     /// your HTTP client has a shorter limit for a quiet connection, stay below it.
-    /// Returns early when there are updates, or nothing to wait for. See [`Polled`] for when to
+    /// Returns early when there are updates, when a new cache still waits for its first state, or
+    /// when there is nothing to wait for. See [`Polled`] for when to
     /// call it again.
     ///
     /// An error means that the hub has ended, for example with the session.

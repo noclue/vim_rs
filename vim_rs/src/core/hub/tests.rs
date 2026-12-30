@@ -95,6 +95,8 @@ struct Hub {
     objects: usize,
     /// Calls that `next` returned, in words.
     wait: Option<CallId>,
+    /// Of the last wait
+    max_wait: i32,
 }
 
 impl Hub {
@@ -109,7 +111,7 @@ impl Hub {
             idle_cleanup: secs(30),
             give_up_after: secs(300),
             closing_time: secs(10),
-            cancel_wait_on_filter_change: false,
+            for_vcsim: false,
         };
         change(&mut config);
         Self {
@@ -117,6 +119,7 @@ impl Hub {
             now: Instant::now(),
             objects: 0,
             wait: None,
+            max_wait: -1,
         }
     }
 
@@ -139,8 +142,13 @@ impl Hub {
             HubCall::RemoveFromListView(_, tasks) => format!("remove {}", ids(tasks)),
             HubCall::CreateFilter { spec, .. } => format!("+filter {}", spec.prop_set[0].r#type),
             HubCall::DestroyFilter(f) => format!("-{}", f.value),
-            HubCall::Wait { version, .. } => {
+            HubCall::Wait {
+                version,
+                max_wait_seconds,
+                ..
+            } => {
                 self.wait = Some(id);
+                self.max_wait = max_wait_seconds;
                 format!("wait '{version}'")
             }
             HubCall::ReadTask(task) => format!("read {}", task.value),
@@ -342,7 +350,7 @@ fn one_wait_and_one_other_call() {
 #[test]
 fn a_new_filter_cancels_the_wait_only_on_request() {
     for enabled in [false, true] {
-        let mut hub = Hub::with(|c| c.cancel_wait_on_filter_change = enabled);
+        let mut hub = Hub::with(|c| c.for_vcsim = enabled);
         let (first, _added) = hub.cache(false);
         hub.serve();
         let (second, _added) = hub.cache(false);
@@ -351,10 +359,8 @@ fn a_new_filter_cancels_the_wait_only_on_request() {
         if enabled {
             hub.wait_reply(Err(fault("RequestCanceled", None)));
             assert_eq!(hub.serve(), ["wait ''"]);
-            assert_eq!(
-                (take(&first), take(&second)),
-                (vec!["begin".into()], vec!["begin".into()])
-            );
+            // No resync: the simulator sends only what is new.
+            assert!(take(&first).is_empty() && take(&second).is_empty());
         }
     }
 }
@@ -438,6 +444,323 @@ fn endless_cancels_end_the_hub() {
     assert_eq!(take(&cache).last().unwrap(), "error");
     assert_eq!(hub.serve(), ["-filter3", "-view2", "-pc1"]);
     assert!(hub.core.ended().unwrap().is_err());
+}
+
+/// Our own cancels are no sign of trouble.
+#[test]
+fn many_new_filters_dont_end_the_hub() {
+    let mut hub = Hub::with(|c| c.for_vcsim = true);
+    let (_first, _added) = hub.cache(false);
+    hub.serve();
+    for _ in 0..40 {
+        let (_cache, mut added) = hub.cache(false);
+        assert_eq!(hub.serve().last().unwrap(), "cancel");
+        hub.wait_reply(Err(fault("RequestCanceled", None)));
+        assert_eq!(hub.serve(), ["wait ''"]);
+        added.try_recv().unwrap().unwrap();
+    }
+    assert!(hub.core.is_running());
+}
+
+// ---------------------------------------------------------------- the simulator
+// Each filter sends an object only once, and new filters only to a wait without a version.
+
+fn simulator() -> Hub {
+    Hub::with(|c| c.for_vcsim = true)
+}
+
+#[test]
+fn a_filter_created_between_waits_is_asked_for_on_request() {
+    for (enabled, wait) in [(false, "wait '1'"), (true, "wait ''")] {
+        let mut hub = Hub::with(|c| c.for_vcsim = enabled);
+        let first = hub.synced_cache();
+        hub.serve();
+        hub.updates("1", false, &[("filter3", vm("a"))]);
+        let second = hub.synced_cache();
+        assert_eq!(hub.serve().last().unwrap(), wait);
+        hub.updates("2", false, &[("filter5", vm("b"))]);
+        assert_eq!(take(&first), ["a", "synced"]);
+        assert_eq!(take(&second), ["b", "synced"]);
+        assert_eq!(hub.serve(), ["wait '2'"]);
+    }
+}
+
+/// The wait is cancelled, or ends by itself, before the cancel is sent or before it arrives.
+#[test]
+fn a_new_filter_leaves_the_other_caches_alone() {
+    for (sent, arrives) in [(false, false), (true, false), (true, true)] {
+        let mut hub = simulator();
+        let first = hub.synced_cache();
+        hub.serve();
+        let second = hub.synced_cache();
+        for _ in ["+view", "+filter"] {
+            let (id, call) = hub.next().unwrap();
+            hub.answer(id, &call);
+        }
+        let cancel = sent.then(|| hub.expect("cancel"));
+        if arrives {
+            hub.wait_reply(Err(fault("RequestCanceled", None)));
+        } else {
+            hub.updates("1", false, &[("filter3", vm("a"))]);
+        }
+        if let Some(id) = cancel {
+            hub.reply(id, Ok(HubValue::None));
+        }
+        assert_eq!(hub.serve(), ["wait ''"]);
+        let before: &[&str] = if arrives { &[] } else { &["a"] };
+        assert_eq!(take(&first), before);
+        assert!(take(&second).is_empty());
+        hub.updates("2", false, &[("filter5", vm("b"))]);
+        assert_eq!(take(&first), ["synced"]);
+        assert_eq!(take(&second), ["b", "synced"]);
+        assert_eq!(hub.serve(), ["wait '2'"]);
+    }
+}
+
+/// The remaining pages come first, whatever the hub asks for.
+#[test]
+fn a_new_filter_waits_for_the_last_page() {
+    let mut hub = simulator();
+    let first = hub.synced_cache();
+    hub.serve();
+    hub.updates("P", true, &[("filter3", vm("a"))]);
+    let second = hub.synced_cache();
+    assert_eq!(hub.serve().last().unwrap(), "wait 'P'");
+    hub.updates("P", false, &[("filter3", vm("b"))]);
+    assert!(take(&second).is_empty());
+    assert_eq!(hub.serve(), ["wait ''"]);
+    hub.updates("-", false, &[("filter5", vm("c"))]);
+    assert_eq!(take(&first), ["a", "b", "synced"]);
+    assert_eq!(take(&second), ["c", "synced"]);
+}
+
+#[test]
+fn a_new_task_leaves_the_others_alone() {
+    let mut hub = simulator();
+    let mut first = hub.watch("task-1");
+    hub.serve();
+    hub.updates("1", false, &[("filter3", task_state("task-1", "running"))]);
+    let mut second = hub.watch("task-2");
+    assert_eq!(hub.serve(), ["add task-2", "wait ''"]);
+    hub.updates("2", false, &[("filter3", task_state("task-2", "success"))]);
+    assert!(is_open(&mut first));
+    assert!(!is_open(&mut second));
+}
+
+/// What was lost comes only with a new collector.
+#[test]
+fn an_outage_replaces_the_collector_of_the_simulator() {
+    for truncated in [false, true] {
+        let mut hub = simulator();
+        let cache = hub.synced_cache();
+        hub.serve();
+        hub.updates("1", truncated, &[("filter3", vm("a"))]);
+        take(&cache);
+        hub.serve();
+        hub.wait_reply(Err(broken()));
+        hub.now += secs(1);
+        let calls = ["-pc1", "+collector", "+filter VirtualMachine", "wait ''"];
+        assert_eq!(hub.serve(), calls);
+        hub.updates("1", false, &[("filter5", vm("b"))]);
+        let synced: &[&str] = if truncated { &["synced"] } else { &[] };
+        assert_eq!(take(&cache), [&["b", "end"], synced].concat());
+    }
+}
+
+#[test]
+fn an_outage_with_a_supplied_collector_empties_nothing() {
+    let mut hub = Hub::with(|c| {
+        c.for_vcsim = true;
+        c.collector = Some(mor(MoTypesEnum::PropertyCollector, "mine"));
+    });
+    let cache = hub.synced_cache();
+    hub.serve();
+    hub.updates("1", true, &[("filter2", vm("a"))]);
+    hub.serve();
+    hub.wait_reply(Err(broken()));
+    hub.now += secs(1);
+    assert_eq!(hub.serve(), ["wait ''"]);
+    hub.updates("2", false, &[("filter2", vm("b"))]);
+    assert_eq!(take(&cache), ["a", "b", "synced"]);
+}
+
+// ---------------------------------------------------------------- the first complete state
+
+struct Synced(Events);
+
+impl Cache for Synced {
+    fn prop_spec(&self) -> Result<PropertySpec> {
+        Recorder {
+            events: Events::default(),
+            fail: false,
+        }
+        .prop_spec()
+    }
+
+    fn process_update(&mut self, updates: Vec<ObjectUpdate>) -> Result<()> {
+        let ids = updates.into_iter().map(|u| u.obj.value);
+        self.0.lock().unwrap().extend(ids);
+        Ok(())
+    }
+
+    fn end_resync(&mut self) -> Result<()> {
+        self.0.lock().unwrap().push("end".into());
+        Ok(())
+    }
+
+    fn on_synced(&mut self) {
+        self.0.lock().unwrap().push("synced".into());
+    }
+}
+
+impl Hub {
+    fn synced_cache(&mut self) -> Events {
+        let events = Events::default();
+        let (done, result) = oneshot::channel();
+        // A dropped receiver would remove the cache.
+        std::mem::forget(result);
+        self.core.command(Command::AddCache {
+            cache: Box::new(Synced(events.clone())),
+            target: CacheTarget::Container(mor(MoTypesEnum::Folder, "root")),
+            direct: false,
+            done,
+        });
+        events
+    }
+
+    /// Nothing has changed.
+    fn no_updates(&mut self) {
+        self.wait_reply(Ok(HubValue::Updates(None)));
+    }
+}
+
+#[test]
+fn an_empty_cache_is_synced_without_waiting() {
+    let mut hub = Hub::new();
+    let (_cache, _added) = hub.cache(false);
+    hub.serve();
+    assert_eq!(hub.max_wait, 0);
+    hub.no_updates();
+    hub.serve();
+    assert_eq!(hub.max_wait, 10);
+
+    // A wait that was open before doesn't cover the new filter.
+    let mut hub = Hub::new();
+    let first = hub.synced_cache();
+    hub.serve();
+    hub.no_updates();
+    assert_eq!(take(&first), ["synced"]);
+    hub.serve();
+    let second = hub.synced_cache();
+    hub.serve();
+    let updates = hub.core.updates();
+    hub.updates("1", false, &[("filter3", vm("a"))]);
+    assert_eq!(take(&first), ["a"]);
+    assert!(take(&second).is_empty());
+    assert_eq!(hub.serve(), ["wait '1'"]);
+    assert_eq!(hub.max_wait, 0);
+    hub.no_updates();
+    assert_eq!(take(&second), ["synced"]);
+    assert_eq!(hub.core.updates(), updates + 2);
+
+    // Once is enough.
+    hub.serve();
+    assert_eq!(hub.max_wait, 10);
+    hub.no_updates();
+    assert!(take(&first).is_empty() && take(&second).is_empty());
+}
+
+#[test]
+fn a_new_filter_says_nothing_about_other_caches() {
+    let mut hub = Hub::new();
+    let first = hub.synced_cache();
+    hub.serve();
+    let _second = hub.synced_cache();
+    hub.serve();
+    assert!(take(&first).is_empty());
+    hub.updates("1", false, &[("filter3", vm("a"))]);
+    assert_eq!(take(&first), ["a", "synced"]);
+}
+
+#[test]
+fn a_truncated_state_is_not_complete() {
+    let mut hub = Hub::new();
+    let cache = hub.synced_cache();
+    hub.serve();
+    hub.updates("1", true, &[("filter3", vm("a"))]);
+    assert_eq!(take(&cache), ["a"]);
+    hub.serve();
+    hub.updates("2", false, &[("filter3", vm("b"))]);
+    assert_eq!(take(&cache), ["b", "synced"]);
+}
+
+#[test]
+fn synced_with_an_outage_in_between() {
+    let mut hub = Hub::new();
+    let cache = hub.synced_cache();
+    hub.serve();
+    hub.updates("1", true, &[("filter3", vm("a"))]);
+    hub.serve();
+    hub.wait_reply(Err(broken()));
+    hub.now += secs(1);
+    hub.serve();
+    hub.updates("1", false, &[("filter3", vm("a"))]);
+    assert_eq!(take(&cache), ["a", "a", "end", "synced"]);
+}
+
+#[test]
+fn synced_only_once() {
+    let version = || fault("InvalidCollectorVersion", None);
+    let collector = || fault("ManagedObjectNotFound", Some(("PropertyCollector", "pc1")));
+    for (error, filter) in [(version(), "filter3"), (collector(), "filter5")] {
+        let mut hub = Hub::new();
+        let cache = hub.synced_cache();
+        hub.serve();
+        hub.updates("1", false, &[("filter3", vm("a"))]);
+        assert_eq!(take(&cache), ["a", "synced"]);
+        hub.serve();
+        hub.wait_reply(Err(error));
+        assert_eq!(hub.serve().last().unwrap(), "wait ''");
+        hub.updates("1", false, &[(filter, vm("a"))]);
+        assert_eq!(take(&cache), ["a", "end"]);
+    }
+}
+
+#[test]
+fn synced_after_the_collector_was_lost() {
+    let mut hub = Hub::new();
+    let cache = hub.synced_cache();
+    hub.serve();
+    let lost = fault("ManagedObjectNotFound", Some(("PropertyCollector", "pc1")));
+    hub.wait_reply(Err(lost));
+    assert_eq!(hub.serve().last().unwrap(), "wait ''");
+    assert!(take(&cache).is_empty());
+    hub.no_updates();
+    assert_eq!(take(&cache), ["end", "synced"]);
+}
+
+/// vCenter sends the objects of a new filter in the open wait, maybe before we know its ID.
+#[test]
+fn synced_by_a_wait_that_was_open_before() {
+    for early in [false, true] {
+        let mut hub = Hub::new();
+        let _first = hub.synced_cache();
+        hub.serve();
+        hub.no_updates();
+        hub.serve();
+        let second = hub.synced_cache();
+        let view = hub.expect("+view of VirtualMachine in root");
+        hub.answer(view, "+view");
+        let filter = hub.expect("+filter VirtualMachine");
+        if early {
+            hub.updates("1", false, &[("filter5", vm("b"))]);
+            hub.answer(filter, "+filter");
+        } else {
+            hub.answer(filter, "+filter");
+            hub.updates("1", false, &[("filter5", vm("b"))]);
+        }
+        assert_eq!(take(&second), ["b", "synced"], "{early}");
+    }
 }
 
 // ---------------------------------------------------------------- rule 5

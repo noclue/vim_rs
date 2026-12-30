@@ -17,7 +17,7 @@
 //! `vim_rs::blocking::hub::HubPoller` is the same without `async`.
 //!
 //! After an outage the server sends the updates that got lost again. The simulator `vcsim` can't do
-//! that: there, changes during an outage are missing.
+//! that, and needs [`HubBuilder::for_vcsim`].
 //!
 //! ```no_run
 //! # use std::sync::{Arc, RwLock};
@@ -88,7 +88,7 @@ impl HubBuilder {
                 idle_cleanup: Duration::from_secs(30),
                 give_up_after: Duration::from_secs(300),
                 closing_time: Duration::from_secs(10),
-                cancel_wait_on_filter_change: false,
+                for_vcsim: false,
             },
         }
     }
@@ -139,10 +139,31 @@ impl HubBuilder {
         self
     }
 
-    /// For the simulator `vcsim`, which doesn't notice new filters while a wait is open: cancel
-    /// the wait then. vCenter and ESXi don't need this. Default: `false`.
-    pub fn cancel_wait_on_filter_change(mut self, enabled: bool) -> Self {
-        self.config.cancel_wait_on_filter_change = enabled;
+    /// Only for the simulator `vcsim`. Default: `false`.
+    ///
+    /// `vcsim` doesn't notice new filters while a wait is open, so this cancels the wait then. It
+    /// also doesn't repeat updates that got lost, so after an outage the hub replaces its property
+    /// collector. It can't do that with a supplied [`Self::property_collector`]: there, changes
+    /// during an outage are missing.
+    ///
+    /// Without this, a cache that is added later stays empty on `vcsim`, and
+    /// [`Cache::on_synced`](crate::core::pc_cache::Cache::on_synced) is called all the same.
+    ///
+    /// Don't use it with vCenter and ESXi. They don't need it (tested with 8.0.3), and objects that
+    /// were removed from the inventory could stay in the caches. The program `vcsim` can be told
+    /// apart by its name. A simulator that a Go test embeds has the name of a real server.
+    ///
+    /// ```no_run
+    /// # use vim_rs::core::{client::VimClientHandle, error::Result, hub::HubBuilder};
+    /// # fn example(client: VimClientHandle) -> Result<HubBuilder> {
+    /// let name = &client.service_content().about.full_name;
+    /// let is_vcsim = name.contains("govmomi simulator");
+    /// let hub = HubBuilder::new(client).for_vcsim(is_vcsim);
+    /// # Ok(hub)
+    /// # }
+    /// ```
+    pub fn for_vcsim(mut self, enabled: bool) -> Self {
+        self.config.for_vcsim = enabled;
         self
     }
 

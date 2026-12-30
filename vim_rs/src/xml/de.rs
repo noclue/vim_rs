@@ -1,7 +1,7 @@
 use std::borrow::Cow;
 use std::cell::Cell;
 
-use log::debug;
+use log::{debug, warn};
 use miniserde::de::{Deserialize, Visitor};
 use miniserde::{Error, Result};
 use quick_xml::events::{BytesRef, BytesStart, Event};
@@ -26,8 +26,8 @@ use crate::types::struct_enum::StructType;
 #[derive(Debug, Clone, Copy, Default)]
 pub struct DeserializeOptions {
     /// When `true`, element-level `build()`/`finish()` errors are swallowed:
-    /// the offending element is silently dropped and XML streaming continues
-    /// at the next sibling. Useful for papering over malformed producers
+    /// the offending element is dropped with a warning in the log, and XML streaming
+    /// continues at the next sibling. Useful for papering over malformed producers
     /// (notably `vcsim`, which omits some required fields such as
     /// `OptionDef.optionType`).
     ///
@@ -96,7 +96,8 @@ fn finish_map_or_tolerate(
         Ok(()) => Ok(()),
         Err(e) => {
             if tolerate_build_errors() {
-                debug!(
+                // Unlike an unknown field, this is data that the caller will miss.
+                warn!(
                     "xml::de: tolerant mode dropped <{}> whose build() failed",
                     element_hint
                 );

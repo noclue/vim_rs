@@ -477,6 +477,10 @@ The SOAP client and the schema-guided deserializer are described in [CLIENT.md](
 
 3. **`CacheManager::set_cancel_wait_on_filter_change(true)`**. vcsim often does not push a newly registered filter into an in-flight `WaitForUpdatesEx` poll, so `add_cache` / `remove_cache` looks stuck until the wait times out. With this set, a filter change sends `CancelWaitForUpdates` and the next `Monitor::wait_updates` observes the new filters. The default is `false`. Production vCenter and ESXi generally do not need it.
 
+4. **`HubBuilder::for_vcsim(true)`** does the same for the update hub (`core::hub`), and also gets the changes that vcsim loses during an outage. Use it only for vcsim: on a real server, objects that were removed from the inventory could stay in the caches.
+
+5. **Removed folders can stay visible.** vcsim sometimes loses the removal of a folder when another one is created soon after. No setting helps against that.
+
 ## `defaults`
 
 ```toml

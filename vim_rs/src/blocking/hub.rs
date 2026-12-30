@@ -66,9 +66,9 @@ impl HubBuilder {
         Self(self.0.give_up_after(outage))
     }
 
-    /// See [`hub::HubBuilder::cancel_wait_on_filter_change`].
-    pub fn cancel_wait_on_filter_change(self, enabled: bool) -> Self {
-        Self(self.0.cancel_wait_on_filter_change(enabled))
+    /// See [`hub::HubBuilder::for_vcsim`].
+    pub fn for_vcsim(self, enabled: bool) -> Self {
+        Self(self.0.for_vcsim(enabled))
     }
 
     /// A hub that works in two threads of its own.
