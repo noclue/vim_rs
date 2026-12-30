@@ -1174,16 +1174,16 @@ mod tests {
 
     #[test]
     fn test_from_xml_float() {
-        let xml = "<child>3.14</child>";
+        let xml = "<child>3.25</child>";
         let value: f32 = from_xml(xml).unwrap();
-        assert_eq!(value, 3.14);
+        assert_eq!(value, 3.25);
     }
 
     #[test]
     fn test_from_xml_double() {
-        let xml = "<child>2.718281828</child>";
+        let xml = "<child>-1234.56789</child>";
         let value: f64 = from_xml(xml).unwrap();
-        assert_eq!(value, 2.718281828);
+        assert_eq!(value, -1234.56789);
     }
 
     #[test]

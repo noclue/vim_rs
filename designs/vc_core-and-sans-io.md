@@ -915,5 +915,5 @@ None of them blocks the start of an order. The last column says what happens if 
 | 1 | A1 | `ModifyListView` with the ID of an expired task: is it returned as unresolved, or a fault? | A fault `ManagedObjectNotFound` for the task also becomes `TaskNotFound`. Handle both from the start |
 | 2 | C1 | `_typeName` in the 500 answer without a session, and with an expired one, over JSON and SOAP. Expected: `NotAuthenticated` | Add the other type, such as `InvalidSession` or `SessionNotFound`, to `is_not_authenticated` |
 | 3 | D1 | `ureq` against a real ESXi host: TLS, login with the default locale `en_US` (vCenter 8.0.3 accepts it), one retrieval, logout | A TLS provider or cipher setting in the `ureq` builder |
-| 4 | E2 | A hub and an application's `CacheManager` on one session, on vCenter and ESXi. Both get all updates | Use the default collector through `property_collector` |
+| 4 | E2 | A hub and an application's `CacheManager` on one session, on vCenter and ESXi. Both get all updates | **Passed** on 30 December 2026: vCenter 8.0.3 over JSON and SOAP, ESXi 8.0.3 over SOAP. Both got all 40 changes of a shared list view |
 | 5 | F1 | A server before 8.0 U3, and 9.x. Does 9.x answer `hello` with a release if the offer holds nothing newer than 8.0.3.0? That stands for a server newer than our list | Only the `shares_session` rules |
