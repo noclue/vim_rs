@@ -590,19 +590,14 @@ struct AddFilterRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for AddFilterRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"AddFilterRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("providerId"), &self.data.provider_id as &dyn miniserde::Serialize)),
-                2 => return Some((std::borrow::Cow::Borrowed("filterName"), &self.data.filter_name as &dyn miniserde::Serialize)),
-                3 => {
-                    let Some(ref val) = self.data.info_ids else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("infoIds"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"AddFilterRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("providerId"), &self.data.provider_id as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("filterName"), &self.data.filter_name as &dyn miniserde::Serialize)),
+            3 => return Some((std::borrow::Cow::Borrowed("infoIds"), crate::core::helpers::list_or_empty(&self.data.info_ids))),
+            _ => return None,
         }
     }
 }
@@ -624,18 +619,13 @@ struct AddFilterEntitiesRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for AddFilterEntitiesRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"AddFilterEntitiesRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("filterId"), &self.data.filter_id as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.entities else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("entities"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"AddFilterEntitiesRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("filterId"), &self.data.filter_id as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("entities"), crate::core::helpers::list_or_empty(&self.data.entities))),
+            _ => return None,
         }
     }
 }
@@ -657,18 +647,13 @@ struct AddMonitoredEntitiesRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for AddMonitoredEntitiesRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"AddMonitoredEntitiesRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("providerId"), &self.data.provider_id as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.entities else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("entities"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"AddMonitoredEntitiesRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("providerId"), &self.data.provider_id as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("entities"), crate::core::helpers::list_or_empty(&self.data.entities))),
+            _ => return None,
         }
     }
 }
@@ -744,18 +729,13 @@ struct PostHealthUpdatesRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for PostHealthUpdatesRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"PostHealthUpdatesRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("providerId"), &self.data.provider_id as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.updates else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("updates"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"PostHealthUpdatesRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("providerId"), &self.data.provider_id as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("updates"), crate::core::helpers::list_or_empty(&self.data.updates))),
+            _ => return None,
         }
     }
 }
@@ -1013,18 +993,13 @@ struct RegisterHealthUpdateProviderRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for RegisterHealthUpdateProviderRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"RegisterHealthUpdateProviderRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("name"), &self.data.name as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.health_update_info else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("healthUpdateInfo"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"RegisterHealthUpdateProviderRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("name"), &self.data.name as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("healthUpdateInfo"), crate::core::helpers::list_or_empty(&self.data.health_update_info))),
+            _ => return None,
         }
     }
 }
@@ -1072,18 +1047,13 @@ struct RemoveFilterEntitiesRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for RemoveFilterEntitiesRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"RemoveFilterEntitiesRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("filterId"), &self.data.filter_id as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.entities else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("entities"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"RemoveFilterEntitiesRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("filterId"), &self.data.filter_id as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("entities"), crate::core::helpers::list_or_empty(&self.data.entities))),
+            _ => return None,
         }
     }
 }
@@ -1105,18 +1075,13 @@ struct RemoveMonitoredEntitiesRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for RemoveMonitoredEntitiesRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"RemoveMonitoredEntitiesRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("providerId"), &self.data.provider_id as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.entities else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("entities"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"RemoveMonitoredEntitiesRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("providerId"), &self.data.provider_id as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("entities"), crate::core::helpers::list_or_empty(&self.data.entities))),
+            _ => return None,
         }
     }
 }

@@ -522,18 +522,13 @@ struct VsanClusterGetRuntimeStatsRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for VsanClusterGetRuntimeStatsRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VsanClusterGetRuntimeStatsRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("cluster"), &self.data.cluster as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.stats else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("stats"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VsanClusterGetRuntimeStatsRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("cluster"), &self.data.cluster as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("stats"), crate::core::helpers::list_or_empty(&self.data.stats))),
+            _ => return None,
         }
     }
 }
@@ -555,18 +550,13 @@ struct VsanQueryClusterDrsStatsRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for VsanQueryClusterDrsStatsRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VsanQueryClusterDrsStatsRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("cluster"), &self.data.cluster as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.vms else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("vms"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VsanQueryClusterDrsStatsRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("cluster"), &self.data.cluster as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("vms"), crate::core::helpers::list_or_empty(&self.data.vms))),
+            _ => return None,
         }
     }
 }

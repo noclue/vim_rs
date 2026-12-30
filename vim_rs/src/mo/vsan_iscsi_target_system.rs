@@ -1141,18 +1141,13 @@ struct VsanVitGetIscsiLuNsRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for VsanVitGetIscsiLuNsRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VsanVitGetIscsiLUNsRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("cluster"), &self.data.cluster as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.target_aliases else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("targetAliases"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VsanVitGetIscsiLUNsRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("cluster"), &self.data.cluster as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("targetAliases"), crate::core::helpers::list_or_empty(&self.data.target_aliases))),
+            _ => return None,
         }
     }
 }

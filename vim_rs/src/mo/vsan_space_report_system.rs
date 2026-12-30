@@ -187,10 +187,7 @@ impl<'b, 'a> miniserde::ser::Map for VsanQuerySpaceUsageRequestTypeSer<'b, 'a> {
             match seq {
                 0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VsanQuerySpaceUsageRequestType")),
                 1 => return Some((std::borrow::Cow::Borrowed("cluster"), &self.data.cluster as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.storage_policies else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("storagePolicies"), val as &dyn miniserde::Serialize));
-                }
+                2 => return Some((std::borrow::Cow::Borrowed("storagePolicies"), crate::core::helpers::list_or_empty(&self.data.storage_policies))),
                 3 => {
                     let Some(ref val) = self.data.whatif_capacity_only else { continue; };
                     return Some((std::borrow::Cow::Borrowed("whatifCapacityOnly"), val as &dyn miniserde::Serialize));

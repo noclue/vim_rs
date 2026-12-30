@@ -632,18 +632,13 @@ struct AddAuthorizationRoleRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for AddAuthorizationRoleRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"AddAuthorizationRoleRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("name"), &self.data.name as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.priv_ids else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("privIds"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"AddAuthorizationRoleRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("name"), &self.data.name as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("privIds"), crate::core::helpers::list_or_empty(&self.data.priv_ids))),
+            _ => return None,
         }
     }
 }
@@ -694,19 +689,14 @@ struct HasPrivilegeOnEntitiesRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for HasPrivilegeOnEntitiesRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"HasPrivilegeOnEntitiesRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("entity"), &self.data.entity as &dyn miniserde::Serialize)),
-                2 => return Some((std::borrow::Cow::Borrowed("sessionId"), &self.data.session_id as &dyn miniserde::Serialize)),
-                3 => {
-                    let Some(ref val) = self.data.priv_id else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("privId"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"HasPrivilegeOnEntitiesRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("entity"), &self.data.entity as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("sessionId"), &self.data.session_id as &dyn miniserde::Serialize)),
+            3 => return Some((std::borrow::Cow::Borrowed("privId"), crate::core::helpers::list_or_empty(&self.data.priv_id))),
+            _ => return None,
         }
     }
 }
@@ -729,19 +719,14 @@ struct HasPrivilegeOnEntityRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for HasPrivilegeOnEntityRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"HasPrivilegeOnEntityRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("entity"), &self.data.entity as &dyn miniserde::Serialize)),
-                2 => return Some((std::borrow::Cow::Borrowed("sessionId"), &self.data.session_id as &dyn miniserde::Serialize)),
-                3 => {
-                    let Some(ref val) = self.data.priv_id else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("privId"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"HasPrivilegeOnEntityRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("entity"), &self.data.entity as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("sessionId"), &self.data.session_id as &dyn miniserde::Serialize)),
+            3 => return Some((std::borrow::Cow::Borrowed("privId"), crate::core::helpers::list_or_empty(&self.data.priv_id))),
+            _ => return None,
         }
     }
 }
@@ -764,19 +749,14 @@ struct HasUserPrivilegeOnEntitiesRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for HasUserPrivilegeOnEntitiesRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"HasUserPrivilegeOnEntitiesRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("entities"), &self.data.entities as &dyn miniserde::Serialize)),
-                2 => return Some((std::borrow::Cow::Borrowed("userName"), &self.data.user_name as &dyn miniserde::Serialize)),
-                3 => {
-                    let Some(ref val) = self.data.priv_id else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("privId"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"HasUserPrivilegeOnEntitiesRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("entities"), &self.data.entities as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("userName"), &self.data.user_name as &dyn miniserde::Serialize)),
+            3 => return Some((std::borrow::Cow::Borrowed("privId"), crate::core::helpers::list_or_empty(&self.data.priv_id))),
+            _ => return None,
         }
     }
 }
@@ -884,18 +864,13 @@ struct ResetEntityPermissionsRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for ResetEntityPermissionsRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"ResetEntityPermissionsRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("entity"), &self.data.entity as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.permission else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("permission"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"ResetEntityPermissionsRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("entity"), &self.data.entity as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("permission"), crate::core::helpers::list_or_empty(&self.data.permission))),
+            _ => return None,
         }
     }
 }
@@ -971,18 +946,13 @@ struct SetEntityPermissionsRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for SetEntityPermissionsRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"SetEntityPermissionsRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("entity"), &self.data.entity as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.permission else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("permission"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"SetEntityPermissionsRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("entity"), &self.data.entity as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("permission"), crate::core::helpers::list_or_empty(&self.data.permission))),
+            _ => return None,
         }
     }
 }
@@ -1005,19 +975,14 @@ struct UpdateAuthorizationRoleRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for UpdateAuthorizationRoleRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"UpdateAuthorizationRoleRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("roleId"), &self.data.role_id as &dyn miniserde::Serialize)),
-                2 => return Some((std::borrow::Cow::Borrowed("newName"), &self.data.new_name as &dyn miniserde::Serialize)),
-                3 => {
-                    let Some(ref val) = self.data.priv_ids else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("privIds"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"UpdateAuthorizationRoleRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("roleId"), &self.data.role_id as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("newName"), &self.data.new_name as &dyn miniserde::Serialize)),
+            3 => return Some((std::borrow::Cow::Borrowed("privIds"), crate::core::helpers::list_or_empty(&self.data.priv_ids))),
+            _ => return None,
         }
     }
 }

@@ -319,10 +319,7 @@ impl<'b, 'a> miniserde::ser::Map for HttpNfcLeaseProbeUrlsRequestTypeSer<'b, 'a>
             self.seq += 1;
             match seq {
                 0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"HttpNfcLeaseProbeUrlsRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.files else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("files"), val as &dyn miniserde::Serialize));
-                }
+                1 => return Some((std::borrow::Cow::Borrowed("files"), crate::core::helpers::list_or_empty(&self.data.files))),
                 2 => {
                     let Some(ref val) = self.data.timeout else { continue; };
                     return Some((std::borrow::Cow::Borrowed("timeout"), val as &dyn miniserde::Serialize));
@@ -375,17 +372,12 @@ struct HttpNfcLeasePullFromUrlsRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for HttpNfcLeasePullFromUrlsRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"HttpNfcLeasePullFromUrlsRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.files else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("files"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"HttpNfcLeasePullFromUrlsRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("files"), crate::core::helpers::list_or_empty(&self.data.files))),
+            _ => return None,
         }
     }
 }
@@ -406,17 +398,12 @@ struct HttpNfcLeaseSetManifestChecksumTypeRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for HttpNfcLeaseSetManifestChecksumTypeRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"HttpNfcLeaseSetManifestChecksumTypeRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.device_urls_to_checksum_types else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("deviceUrlsToChecksumTypes"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"HttpNfcLeaseSetManifestChecksumTypeRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("deviceUrlsToChecksumTypes"), crate::core::helpers::list_or_empty(&self.data.device_urls_to_checksum_types))),
+            _ => return None,
         }
     }
 }

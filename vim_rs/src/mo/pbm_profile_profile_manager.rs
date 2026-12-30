@@ -800,10 +800,7 @@ impl<'b, 'a> miniserde::ser::Map for PbmFetchCapabilitySchemaRequestTypeSer<'b, 
                     let Some(ref val) = self.data.vendor_uuid else { continue; };
                     return Some((std::borrow::Cow::Borrowed("vendorUuid"), val as &dyn miniserde::Serialize));
                 }
-                2 => {
-                    let Some(ref val) = self.data.line_of_service else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("lineOfService"), val as &dyn miniserde::Serialize));
-                }
+                2 => return Some((std::borrow::Cow::Borrowed("lineOfService"), crate::core::helpers::list_or_empty(&self.data.line_of_service))),
                 _ => return None,
             }
         }
@@ -883,17 +880,12 @@ struct PbmQueryAssociatedEntitiesRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for PbmQueryAssociatedEntitiesRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"PbmQueryAssociatedEntitiesRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.profiles else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("profiles"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"PbmQueryAssociatedEntitiesRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("profiles"), crate::core::helpers::list_or_empty(&self.data.profiles))),
+            _ => return None,
         }
     }
 }
@@ -1085,18 +1077,13 @@ struct PbmQuerySpaceStatsForStorageContainerRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for PbmQuerySpaceStatsForStorageContainerRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"PbmQuerySpaceStatsForStorageContainerRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("datastore"), &self.data.datastore as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.capability_profile_id else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("capabilityProfileId"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"PbmQuerySpaceStatsForStorageContainerRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("datastore"), &self.data.datastore as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("capabilityProfileId"), crate::core::helpers::list_or_empty(&self.data.capability_profile_id))),
+            _ => return None,
         }
     }
 }

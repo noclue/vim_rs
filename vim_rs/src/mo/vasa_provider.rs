@@ -676,17 +676,12 @@ struct PrepareFailoverReplicationGroupRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for PrepareFailoverReplicationGroupRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"PrepareFailoverReplicationGroupRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.group_id else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("groupId"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"PrepareFailoverReplicationGroupRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("groupId"), crate::core::helpers::list_or_empty(&self.data.group_id))),
+            _ => return None,
         }
     }
 }
@@ -770,10 +765,7 @@ impl<'b, 'a> miniserde::ser::Map for QueryPointInTimeReplicaRequestTypeSer<'b, '
             self.seq += 1;
             match seq {
                 0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"QueryPointInTimeReplicaRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.group_id else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("groupId"), val as &dyn miniserde::Serialize));
-                }
+                1 => return Some((std::borrow::Cow::Borrowed("groupId"), crate::core::helpers::list_or_empty(&self.data.group_id))),
                 2 => {
                     let Some(ref val) = self.data.query_param else { continue; };
                     return Some((std::borrow::Cow::Borrowed("queryParam"), val as &dyn miniserde::Serialize));
@@ -800,17 +792,12 @@ struct QueryReplicationGroupRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for QueryReplicationGroupRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"QueryReplicationGroupRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.group_id else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("groupId"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"QueryReplicationGroupRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("groupId"), crate::core::helpers::list_or_empty(&self.data.group_id))),
+            _ => return None,
         }
     }
 }
@@ -831,17 +818,12 @@ struct QueryReplicationPeerRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for QueryReplicationPeerRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"QueryReplicationPeerRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.fault_domain_id else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("faultDomainId"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"QueryReplicationPeerRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("faultDomainId"), crate::core::helpers::list_or_empty(&self.data.fault_domain_id))),
+            _ => return None,
         }
     }
 }
@@ -862,17 +844,12 @@ struct ReverseReplicateGroupRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for ReverseReplicateGroupRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"ReverseReplicateGroupRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.group_id else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("groupId"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"ReverseReplicateGroupRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("groupId"), crate::core::helpers::list_or_empty(&self.data.group_id))),
+            _ => return None,
         }
     }
 }
@@ -925,18 +902,13 @@ struct SyncReplicationGroupRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for SyncReplicationGroupRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"SyncReplicationGroupRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.group_id else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("groupId"), val as &dyn miniserde::Serialize));
-                }
-                2 => return Some((std::borrow::Cow::Borrowed("pitName"), &self.data.pit_name as &dyn miniserde::Serialize)),
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"SyncReplicationGroupRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("groupId"), crate::core::helpers::list_or_empty(&self.data.group_id))),
+            2 => return Some((std::borrow::Cow::Borrowed("pitName"), &self.data.pit_name as &dyn miniserde::Serialize)),
+            _ => return None,
         }
     }
 }
@@ -984,18 +956,13 @@ struct TestFailoverReplicationGroupStopRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for TestFailoverReplicationGroupStopRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"TestFailoverReplicationGroupStopRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.group_id else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("groupId"), val as &dyn miniserde::Serialize));
-                }
-                2 => return Some((std::borrow::Cow::Borrowed("force"), &self.data.force as &dyn miniserde::Serialize)),
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"TestFailoverReplicationGroupStopRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("groupId"), crate::core::helpers::list_or_empty(&self.data.group_id))),
+            2 => return Some((std::borrow::Cow::Borrowed("force"), &self.data.force as &dyn miniserde::Serialize)),
+            _ => return None,
         }
     }
 }

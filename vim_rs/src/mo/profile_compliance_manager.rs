@@ -159,21 +159,13 @@ struct CheckComplianceRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for CheckComplianceRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"CheckComplianceRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.profile else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("profile"), val as &dyn miniserde::Serialize));
-                }
-                2 => {
-                    let Some(ref val) = self.data.entity else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("entity"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"CheckComplianceRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("profile"), crate::core::helpers::list_or_empty(&self.data.profile))),
+            2 => return Some((std::borrow::Cow::Borrowed("entity"), crate::core::helpers::list_or_empty(&self.data.entity))),
+            _ => return None,
         }
     }
 }
@@ -195,21 +187,13 @@ struct ClearComplianceStatusRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for ClearComplianceStatusRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"ClearComplianceStatusRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.profile else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("profile"), val as &dyn miniserde::Serialize));
-                }
-                2 => {
-                    let Some(ref val) = self.data.entity else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("entity"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"ClearComplianceStatusRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("profile"), crate::core::helpers::list_or_empty(&self.data.profile))),
+            2 => return Some((std::borrow::Cow::Borrowed("entity"), crate::core::helpers::list_or_empty(&self.data.entity))),
+            _ => return None,
         }
     }
 }
@@ -231,21 +215,13 @@ struct QueryComplianceStatusRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for QueryComplianceStatusRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"QueryComplianceStatusRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.profile else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("profile"), val as &dyn miniserde::Serialize));
-                }
-                2 => {
-                    let Some(ref val) = self.data.entity else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("entity"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"QueryComplianceStatusRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("profile"), crate::core::helpers::list_or_empty(&self.data.profile))),
+            2 => return Some((std::borrow::Cow::Borrowed("entity"), crate::core::helpers::list_or_empty(&self.data.entity))),
+            _ => return None,
         }
     }
 }
@@ -272,10 +248,7 @@ impl<'b, 'a> miniserde::ser::Map for QueryExpressionMetadataRequestTypeSer<'b, '
             self.seq += 1;
             match seq {
                 0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"QueryExpressionMetadataRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.expression_name else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("expressionName"), val as &dyn miniserde::Serialize));
-                }
+                1 => return Some((std::borrow::Cow::Borrowed("expressionName"), crate::core::helpers::list_or_empty(&self.data.expression_name))),
                 2 => {
                     let Some(ref val) = self.data.profile else { continue; };
                     return Some((std::borrow::Cow::Borrowed("profile"), val as &dyn miniserde::Serialize));

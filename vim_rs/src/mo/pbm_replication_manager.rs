@@ -70,17 +70,12 @@ struct PbmQueryReplicationGroupsRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for PbmQueryReplicationGroupsRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"PbmQueryReplicationGroupsRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.entities else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("entities"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"PbmQueryReplicationGroupsRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("entities"), crate::core::helpers::list_or_empty(&self.data.entities))),
+            _ => return None,
         }
     }
 }

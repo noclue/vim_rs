@@ -1695,18 +1695,13 @@ struct ConfigureHciRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for ConfigureHciRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"ConfigureHCIRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("clusterSpec"), &self.data.cluster_spec as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.host_inputs else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("hostInputs"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"ConfigureHCIRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("clusterSpec"), &self.data.cluster_spec as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("hostInputs"), crate::core::helpers::list_or_empty(&self.data.host_inputs))),
+            _ => return None,
         }
     }
 }
@@ -1761,10 +1756,7 @@ impl<'b, 'a> miniserde::ser::Map for ClusterEnterMaintenanceModeRequestTypeSer<'
             match seq {
                 0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"ClusterEnterMaintenanceModeRequestType")),
                 1 => return Some((std::borrow::Cow::Borrowed("host"), &self.data.host as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.option else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("option"), val as &dyn miniserde::Serialize));
-                }
+                2 => return Some((std::borrow::Cow::Borrowed("option"), crate::core::helpers::list_or_empty(&self.data.option))),
                 3 => {
                     let Some(ref val) = self.data.info else { continue; };
                     return Some((std::borrow::Cow::Borrowed("info"), val as &dyn miniserde::Serialize));
@@ -1797,10 +1789,7 @@ impl<'b, 'a> miniserde::ser::Map for ExtendHciRequestTypeSer<'b, 'a> {
             self.seq += 1;
             match seq {
                 0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"ExtendHCIRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.host_inputs else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("hostInputs"), val as &dyn miniserde::Serialize));
-                }
+                1 => return Some((std::borrow::Cow::Borrowed("hostInputs"), crate::core::helpers::list_or_empty(&self.data.host_inputs))),
                 2 => {
                     let Some(ref val) = self.data.v_san_config_spec else { continue; };
                     return Some((std::borrow::Cow::Borrowed("vSanConfigSpec"), val as &dyn miniserde::Serialize));
@@ -2124,10 +2113,7 @@ impl<'b, 'a> miniserde::ser::Map for ValidateHciConfigurationRequestTypeSer<'b, 
                     let Some(ref val) = self.data.hci_config_spec else { continue; };
                     return Some((std::borrow::Cow::Borrowed("hciConfigSpec"), val as &dyn miniserde::Serialize));
                 }
-                2 => {
-                    let Some(ref val) = self.data.hosts else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("hosts"), val as &dyn miniserde::Serialize));
-                }
+                2 => return Some((std::borrow::Cow::Borrowed("hosts"), crate::core::helpers::list_or_empty(&self.data.hosts))),
                 _ => return None,
             }
         }

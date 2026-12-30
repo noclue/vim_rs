@@ -300,21 +300,16 @@ struct CheckCloneRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for CheckCloneRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"CheckCloneRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("vm"), &self.data.vm as &dyn miniserde::Serialize)),
-                2 => return Some((std::borrow::Cow::Borrowed("folder"), &self.data.folder as &dyn miniserde::Serialize)),
-                3 => return Some((std::borrow::Cow::Borrowed("name"), &self.data.name as &dyn miniserde::Serialize)),
-                4 => return Some((std::borrow::Cow::Borrowed("spec"), &self.data.spec as &dyn miniserde::Serialize)),
-                5 => {
-                    let Some(ref val) = self.data.test_type else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("testType"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"CheckCloneRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("vm"), &self.data.vm as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("folder"), &self.data.folder as &dyn miniserde::Serialize)),
+            3 => return Some((std::borrow::Cow::Borrowed("name"), &self.data.name as &dyn miniserde::Serialize)),
+            4 => return Some((std::borrow::Cow::Borrowed("spec"), &self.data.spec as &dyn miniserde::Serialize)),
+            5 => return Some((std::borrow::Cow::Borrowed("testType"), crate::core::helpers::list_or_empty(&self.data.test_type))),
+            _ => return None,
         }
     }
 }
@@ -337,19 +332,14 @@ struct CheckInstantCloneRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for CheckInstantCloneRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"CheckInstantCloneRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("vm"), &self.data.vm as &dyn miniserde::Serialize)),
-                2 => return Some((std::borrow::Cow::Borrowed("spec"), &self.data.spec as &dyn miniserde::Serialize)),
-                3 => {
-                    let Some(ref val) = self.data.test_type else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("testType"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"CheckInstantCloneRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("vm"), &self.data.vm as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("spec"), &self.data.spec as &dyn miniserde::Serialize)),
+            3 => return Some((std::borrow::Cow::Borrowed("testType"), crate::core::helpers::list_or_empty(&self.data.test_type))),
+            _ => return None,
         }
     }
 }
@@ -392,10 +382,7 @@ impl<'b, 'a> miniserde::ser::Map for CheckMigrateRequestTypeSer<'b, 'a> {
                     let Some(ref val) = self.data.state else { continue; };
                     return Some((std::borrow::Cow::Borrowed("state"), val as &dyn miniserde::Serialize));
                 }
-                5 => {
-                    let Some(ref val) = self.data.test_type else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("testType"), val as &dyn miniserde::Serialize));
-                }
+                5 => return Some((std::borrow::Cow::Borrowed("testType"), crate::core::helpers::list_or_empty(&self.data.test_type))),
                 _ => return None,
             }
         }
@@ -420,19 +407,14 @@ struct CheckRelocateRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for CheckRelocateRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"CheckRelocateRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("vm"), &self.data.vm as &dyn miniserde::Serialize)),
-                2 => return Some((std::borrow::Cow::Borrowed("spec"), &self.data.spec as &dyn miniserde::Serialize)),
-                3 => {
-                    let Some(ref val) = self.data.test_type else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("testType"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"CheckRelocateRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("vm"), &self.data.vm as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("spec"), &self.data.spec as &dyn miniserde::Serialize)),
+            3 => return Some((std::borrow::Cow::Borrowed("testType"), crate::core::helpers::list_or_empty(&self.data.test_type))),
+            _ => return None,
         }
     }
 }

@@ -782,17 +782,12 @@ struct AddKeysRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for AddKeysRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"AddKeysRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.keys else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("keys"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"AddKeysRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("keys"), crate::core::helpers::list_or_empty(&self.data.keys))),
+            _ => return None,
         }
     }
 }
@@ -1086,18 +1081,13 @@ struct QueryCryptoKeyStatusRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for QueryCryptoKeyStatusRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"QueryCryptoKeyStatusRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.key_ids else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("keyIds"), val as &dyn miniserde::Serialize));
-                }
-                2 => return Some((std::borrow::Cow::Borrowed("checkKeyBitMap"), &self.data.check_key_bit_map as &dyn miniserde::Serialize)),
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"QueryCryptoKeyStatusRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("keyIds"), crate::core::helpers::list_or_empty(&self.data.key_ids))),
+            2 => return Some((std::borrow::Cow::Borrowed("checkKeyBitMap"), &self.data.check_key_bit_map as &dyn miniserde::Serialize)),
+            _ => return None,
         }
     }
 }
@@ -1206,18 +1196,13 @@ struct RemoveKeysRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for RemoveKeysRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"RemoveKeysRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.keys else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("keys"), val as &dyn miniserde::Serialize));
-                }
-                2 => return Some((std::borrow::Cow::Borrowed("force"), &self.data.force as &dyn miniserde::Serialize)),
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"RemoveKeysRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("keys"), crate::core::helpers::list_or_empty(&self.data.keys))),
+            2 => return Some((std::borrow::Cow::Borrowed("force"), &self.data.force as &dyn miniserde::Serialize)),
+            _ => return None,
         }
     }
 }
@@ -1346,17 +1331,12 @@ struct RetrieveKmipServersStatusRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for RetrieveKmipServersStatusRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"RetrieveKmipServersStatusRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.clusters else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("clusters"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"RetrieveKmipServersStatusRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("clusters"), crate::core::helpers::list_or_empty(&self.data.clusters))),
+            _ => return None,
         }
     }
 }

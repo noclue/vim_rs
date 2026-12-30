@@ -284,22 +284,14 @@ struct VsanSetDpClusterSilentChecksRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for VsanSetDpClusterSilentChecksRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VsanSetDpClusterSilentChecksRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("cluster"), &self.data.cluster as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.add_silent_checks else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("addSilentChecks"), val as &dyn miniserde::Serialize));
-                }
-                3 => {
-                    let Some(ref val) = self.data.remove_silent_checks else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("removeSilentChecks"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VsanSetDpClusterSilentChecksRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("cluster"), &self.data.cluster as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("addSilentChecks"), crate::core::helpers::list_or_empty(&self.data.add_silent_checks))),
+            3 => return Some((std::borrow::Cow::Borrowed("removeSilentChecks"), crate::core::helpers::list_or_empty(&self.data.remove_silent_checks))),
+            _ => return None,
         }
     }
 }

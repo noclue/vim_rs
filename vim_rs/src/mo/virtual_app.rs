@@ -1911,21 +1911,13 @@ struct UpdateLinkedChildrenRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for UpdateLinkedChildrenRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"UpdateLinkedChildrenRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.add_change_set else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("addChangeSet"), val as &dyn miniserde::Serialize));
-                }
-                2 => {
-                    let Some(ref val) = self.data.remove_set else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("removeSet"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"UpdateLinkedChildrenRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("addChangeSet"), crate::core::helpers::list_or_empty(&self.data.add_change_set))),
+            2 => return Some((std::borrow::Cow::Borrowed("removeSet"), crate::core::helpers::list_or_empty(&self.data.remove_set))),
+            _ => return None,
         }
     }
 }

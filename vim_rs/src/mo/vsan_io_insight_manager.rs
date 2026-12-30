@@ -411,14 +411,8 @@ impl<'b, 'a> miniserde::ser::Map for StartIoInsightRequestTypeSer<'b, 'a> {
                     let Some(ref val) = self.data.duration_sec else { continue; };
                     return Some((std::borrow::Cow::Borrowed("durationSec"), val as &dyn miniserde::Serialize));
                 }
-                4 => {
-                    let Some(ref val) = self.data.target_hosts else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("targetHosts"), val as &dyn miniserde::Serialize));
-                }
-                5 => {
-                    let Some(ref val) = self.data.target_v_ms else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("targetVMs"), val as &dyn miniserde::Serialize));
-                }
+                4 => return Some((std::borrow::Cow::Borrowed("targetHosts"), crate::core::helpers::list_or_empty(&self.data.target_hosts))),
+                5 => return Some((std::borrow::Cow::Borrowed("targetVMs"), crate::core::helpers::list_or_empty(&self.data.target_v_ms))),
                 _ => return None,
             }
         }
@@ -456,10 +450,7 @@ impl<'b, 'a> miniserde::ser::Map for StopIoInsightRequestTypeSer<'b, 'a> {
                     let Some(ref val) = self.data.run_name else { continue; };
                     return Some((std::borrow::Cow::Borrowed("runName"), val as &dyn miniserde::Serialize));
                 }
-                3 => {
-                    let Some(ref val) = self.data.hosts_io_insight_infos else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("hostsIoInsightInfos"), val as &dyn miniserde::Serialize));
-                }
+                3 => return Some((std::borrow::Cow::Borrowed("hostsIoInsightInfos"), crate::core::helpers::list_or_empty(&self.data.hosts_io_insight_infos))),
                 _ => return None,
             }
         }

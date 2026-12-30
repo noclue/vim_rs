@@ -124,21 +124,13 @@ struct ModifyListViewRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for ModifyListViewRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"ModifyListViewRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.add else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("add"), val as &dyn miniserde::Serialize));
-                }
-                2 => {
-                    let Some(ref val) = self.data.remove else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("remove"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"ModifyListViewRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("add"), crate::core::helpers::list_or_empty(&self.data.add))),
+            2 => return Some((std::borrow::Cow::Borrowed("remove"), crate::core::helpers::list_or_empty(&self.data.remove))),
+            _ => return None,
         }
     }
 }
@@ -159,17 +151,12 @@ struct ResetListViewRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for ResetListViewRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"ResetListViewRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.obj else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("obj"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"ResetListViewRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("obj"), crate::core::helpers::list_or_empty(&self.data.obj))),
+            _ => return None,
         }
     }
 }

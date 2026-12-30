@@ -248,19 +248,14 @@ struct CreateContainerViewRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for CreateContainerViewRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"CreateContainerViewRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("container"), &self.data.container as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.r#type else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("type"), val as &dyn miniserde::Serialize));
-                }
-                3 => return Some((std::borrow::Cow::Borrowed("recursive"), &self.data.recursive as &dyn miniserde::Serialize)),
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"CreateContainerViewRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("container"), &self.data.container as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("type"), crate::core::helpers::list_or_empty(&self.data.r#type))),
+            3 => return Some((std::borrow::Cow::Borrowed("recursive"), &self.data.recursive as &dyn miniserde::Serialize)),
+            _ => return None,
         }
     }
 }
@@ -281,17 +276,12 @@ struct CreateListViewRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for CreateListViewRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"CreateListViewRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.obj else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("obj"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"CreateListViewRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("obj"), crate::core::helpers::list_or_empty(&self.data.obj))),
+            _ => return None,
         }
     }
 }

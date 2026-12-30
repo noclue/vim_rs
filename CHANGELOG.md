@@ -66,6 +66,7 @@ How to update: [migration guide from 0.7 to 0.8](docs/MIGRATION_0.7_TO_0.8.md).
 ### Fixed
 
 - `ObjectCache`: when the server sends the whole state of a known object again, properties that have no value any more are cleared. Before, the old value stayed, for example after a cancelled wait.
+- An optional list parameter that is `None` is sent over JSON as an empty list, for example in `ListView::modify_list_view`. Both mean the same in the VIM API, but some servers can't handle a missing list.
 - SOAP: faults inside of data are read, for example in `TaskInfo.error` and `MissingProperty.fault`. Before, a failed task or an object with an unreadable property couldn't be parsed at all. The server's text is in `extra_fields_["faultstring"]`, as over JSON.
 - SOAP: the server's text of a fault that a call returns is no longer lost. It is in `extra_fields_["faultstring"]` too.
 - SOAP: a property that can't be read returns its fault, as over JSON. Before, it looked like a property without a value, also when the session had ended.

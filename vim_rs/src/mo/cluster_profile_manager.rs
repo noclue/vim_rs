@@ -185,10 +185,7 @@ impl<'b, 'a> miniserde::ser::Map for QueryPolicyMetadataRequestTypeSer<'b, 'a> {
             self.seq += 1;
             match seq {
                 0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"QueryPolicyMetadataRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.policy_name else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("policyName"), val as &dyn miniserde::Serialize));
-                }
+                1 => return Some((std::borrow::Cow::Borrowed("policyName"), crate::core::helpers::list_or_empty(&self.data.policy_name))),
                 2 => {
                     let Some(ref val) = self.data.profile else { continue; };
                     return Some((std::borrow::Cow::Borrowed("profile"), val as &dyn miniserde::Serialize));

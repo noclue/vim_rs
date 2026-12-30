@@ -1424,14 +1424,8 @@ impl<'b, 'a> miniserde::ser::Map for BatchAddHostsToClusterRequestTypeSer<'b, 'a
             match seq {
                 0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"BatchAddHostsToClusterRequestType")),
                 1 => return Some((std::borrow::Cow::Borrowed("cluster"), &self.data.cluster as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.new_hosts else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("newHosts"), val as &dyn miniserde::Serialize));
-                }
-                3 => {
-                    let Some(ref val) = self.data.existing_hosts else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("existingHosts"), val as &dyn miniserde::Serialize));
-                }
+                2 => return Some((std::borrow::Cow::Borrowed("newHosts"), crate::core::helpers::list_or_empty(&self.data.new_hosts))),
+                3 => return Some((std::borrow::Cow::Borrowed("existingHosts"), crate::core::helpers::list_or_empty(&self.data.existing_hosts))),
                 4 => {
                     let Some(ref val) = self.data.comp_res_spec else { continue; };
                     return Some((std::borrow::Cow::Borrowed("compResSpec"), val as &dyn miniserde::Serialize));
@@ -1469,10 +1463,7 @@ impl<'b, 'a> miniserde::ser::Map for BatchAddStandaloneHostsRequestTypeSer<'b, '
             self.seq += 1;
             match seq {
                 0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"BatchAddStandaloneHostsRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.new_hosts else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("newHosts"), val as &dyn miniserde::Serialize));
-                }
+                1 => return Some((std::borrow::Cow::Borrowed("newHosts"), crate::core::helpers::list_or_empty(&self.data.new_hosts))),
                 2 => {
                     let Some(ref val) = self.data.comp_res_spec else { continue; };
                     return Some((std::borrow::Cow::Borrowed("compResSpec"), val as &dyn miniserde::Serialize));

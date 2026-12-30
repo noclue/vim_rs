@@ -480,17 +480,12 @@ struct CheckProfileComplianceRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for CheckProfileComplianceRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"CheckProfileComplianceRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.entity else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("entity"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"CheckProfileComplianceRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("entity"), crate::core::helpers::list_or_empty(&self.data.entity))),
+            _ => return None,
         }
     }
 }
@@ -511,17 +506,12 @@ struct DissociateProfileRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for DissociateProfileRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"DissociateProfileRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.entity else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("entity"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"DissociateProfileRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("entity"), crate::core::helpers::list_or_empty(&self.data.entity))),
+            _ => return None,
         }
     }
 }
@@ -543,18 +533,13 @@ struct ExecuteHostProfileRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for ExecuteHostProfileRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"ExecuteHostProfileRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("host"), &self.data.host as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.deferred_param else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("deferredParam"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"ExecuteHostProfileRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("host"), &self.data.host as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("deferredParam"), crate::core::helpers::list_or_empty(&self.data.deferred_param))),
+            _ => return None,
         }
     }
 }

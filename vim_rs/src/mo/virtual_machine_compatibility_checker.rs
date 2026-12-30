@@ -221,10 +221,7 @@ impl<'b, 'a> miniserde::ser::Map for CheckCompatibilityRequestTypeSer<'b, 'a> {
                     let Some(ref val) = self.data.pool else { continue; };
                     return Some((std::borrow::Cow::Borrowed("pool"), val as &dyn miniserde::Serialize));
                 }
-                4 => {
-                    let Some(ref val) = self.data.test_type else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("testType"), val as &dyn miniserde::Serialize));
-                }
+                4 => return Some((std::borrow::Cow::Borrowed("testType"), crate::core::helpers::list_or_empty(&self.data.test_type))),
                 _ => return None,
             }
         }
@@ -264,10 +261,7 @@ impl<'b, 'a> miniserde::ser::Map for CheckPowerOnRequestTypeSer<'b, 'a> {
                     let Some(ref val) = self.data.pool else { continue; };
                     return Some((std::borrow::Cow::Borrowed("pool"), val as &dyn miniserde::Serialize));
                 }
-                4 => {
-                    let Some(ref val) = self.data.test_type else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("testType"), val as &dyn miniserde::Serialize));
-                }
+                4 => return Some((std::borrow::Cow::Borrowed("testType"), crate::core::helpers::list_or_empty(&self.data.test_type))),
                 _ => return None,
             }
         }
@@ -312,10 +306,7 @@ impl<'b, 'a> miniserde::ser::Map for CheckVmConfigRequestTypeSer<'b, 'a> {
                     let Some(ref val) = self.data.pool else { continue; };
                     return Some((std::borrow::Cow::Borrowed("pool"), val as &dyn miniserde::Serialize));
                 }
-                5 => {
-                    let Some(ref val) = self.data.test_type else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("testType"), val as &dyn miniserde::Serialize));
-                }
+                5 => return Some((std::borrow::Cow::Borrowed("testType"), crate::core::helpers::list_or_empty(&self.data.test_type))),
                 _ => return None,
             }
         }

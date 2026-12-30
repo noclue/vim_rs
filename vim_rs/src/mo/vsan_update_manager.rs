@@ -170,18 +170,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanVibInstallRequestTypeSer<'b, 'a> {
                     let Some(ref val) = self.data.cluster else { continue; };
                     return Some((std::borrow::Cow::Borrowed("cluster"), val as &dyn miniserde::Serialize));
                 }
-                2 => {
-                    let Some(ref val) = self.data.vib_specs else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("vibSpecs"), val as &dyn miniserde::Serialize));
-                }
-                3 => {
-                    let Some(ref val) = self.data.scan_results else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("scanResults"), val as &dyn miniserde::Serialize));
-                }
-                4 => {
-                    let Some(ref val) = self.data.firmware_specs else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("firmwareSpecs"), val as &dyn miniserde::Serialize));
-                }
+                2 => return Some((std::borrow::Cow::Borrowed("vibSpecs"), crate::core::helpers::list_or_empty(&self.data.vib_specs))),
+                3 => return Some((std::borrow::Cow::Borrowed("scanResults"), crate::core::helpers::list_or_empty(&self.data.scan_results))),
+                4 => return Some((std::borrow::Cow::Borrowed("firmwareSpecs"), crate::core::helpers::list_or_empty(&self.data.firmware_specs))),
                 5 => {
                     let Some(ref val) = self.data.maintenance_spec else { continue; };
                     return Some((std::borrow::Cow::Borrowed("maintenanceSpec"), val as &dyn miniserde::Serialize));

@@ -351,22 +351,13 @@ impl<'b, 'a> miniserde::ser::Map for VsanVdsGetMigrationPlanRequestTypeSer<'b, '
                     let Some(ref val) = self.data.vds_name else { continue; };
                     return Some((std::borrow::Cow::Borrowed("vdsName"), val as &dyn miniserde::Serialize));
                 }
-                4 => {
-                    let Some(ref val) = self.data.vmnic_devices else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("vmnicDevices"), val as &dyn miniserde::Serialize));
-                }
-                5 => {
-                    let Some(ref val) = self.data.infra_vm else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("infraVm"), val as &dyn miniserde::Serialize));
-                }
+                4 => return Some((std::borrow::Cow::Borrowed("vmnicDevices"), crate::core::helpers::list_or_empty(&self.data.vmnic_devices))),
+                5 => return Some((std::borrow::Cow::Borrowed("infraVm"), crate::core::helpers::list_or_empty(&self.data.infra_vm))),
                 6 => {
                     let Some(ref val) = self.data.vds else { continue; };
                     return Some((std::borrow::Cow::Borrowed("vds"), val as &dyn miniserde::Serialize));
                 }
-                7 => {
-                    let Some(ref val) = self.data.hosts else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("hosts"), val as &dyn miniserde::Serialize));
-                }
+                7 => return Some((std::borrow::Cow::Borrowed("hosts"), crate::core::helpers::list_or_empty(&self.data.hosts))),
                 _ => return None,
             }
         }
@@ -414,22 +405,13 @@ impl<'b, 'a> miniserde::ser::Map for VsanVdsMigrateVssRequestTypeSer<'b, 'a> {
                     let Some(ref val) = self.data.vds_name else { continue; };
                     return Some((std::borrow::Cow::Borrowed("vdsName"), val as &dyn miniserde::Serialize));
                 }
-                5 => {
-                    let Some(ref val) = self.data.vmnic_devices else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("vmnicDevices"), val as &dyn miniserde::Serialize));
-                }
-                6 => {
-                    let Some(ref val) = self.data.infra_vm else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("infraVm"), val as &dyn miniserde::Serialize));
-                }
+                5 => return Some((std::borrow::Cow::Borrowed("vmnicDevices"), crate::core::helpers::list_or_empty(&self.data.vmnic_devices))),
+                6 => return Some((std::borrow::Cow::Borrowed("infraVm"), crate::core::helpers::list_or_empty(&self.data.infra_vm))),
                 7 => {
                     let Some(ref val) = self.data.vds else { continue; };
                     return Some((std::borrow::Cow::Borrowed("vds"), val as &dyn miniserde::Serialize));
                 }
-                8 => {
-                    let Some(ref val) = self.data.hosts else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("hosts"), val as &dyn miniserde::Serialize));
-                }
+                8 => return Some((std::borrow::Cow::Borrowed("hosts"), crate::core::helpers::list_or_empty(&self.data.hosts))),
                 _ => return None,
             }
         }
@@ -466,23 +448,14 @@ impl<'b, 'a> miniserde::ser::Map for VsanVssMigrateVdsRequestTypeSer<'b, 'a> {
                     let Some(ref val) = self.data.cluster else { continue; };
                     return Some((std::borrow::Cow::Borrowed("cluster"), val as &dyn miniserde::Serialize));
                 }
-                2 => {
-                    let Some(ref val) = self.data.hosts else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("hosts"), val as &dyn miniserde::Serialize));
-                }
+                2 => return Some((std::borrow::Cow::Borrowed("hosts"), crate::core::helpers::list_or_empty(&self.data.hosts))),
                 3 => return Some((std::borrow::Cow::Borrowed("vds"), &self.data.vds as &dyn miniserde::Serialize)),
                 4 => {
                     let Some(ref val) = self.data.vswitch_name else { continue; };
                     return Some((std::borrow::Cow::Borrowed("vswitchName"), val as &dyn miniserde::Serialize));
                 }
-                5 => {
-                    let Some(ref val) = self.data.vmnic_devices else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("vmnicDevices"), val as &dyn miniserde::Serialize));
-                }
-                6 => {
-                    let Some(ref val) = self.data.infra_vm else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("infraVm"), val as &dyn miniserde::Serialize));
-                }
+                5 => return Some((std::borrow::Cow::Borrowed("vmnicDevices"), crate::core::helpers::list_or_empty(&self.data.vmnic_devices))),
+                6 => return Some((std::borrow::Cow::Borrowed("infraVm"), crate::core::helpers::list_or_empty(&self.data.infra_vm))),
                 _ => return None,
             }
         }

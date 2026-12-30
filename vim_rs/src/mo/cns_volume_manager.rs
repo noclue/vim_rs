@@ -1275,17 +1275,12 @@ struct CnsReconfigVolumePolicyRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for CnsReconfigVolumePolicyRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"CnsReconfigVolumePolicyRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.volume_policy_reconfig_specs else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("volumePolicyReconfigSpecs"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"CnsReconfigVolumePolicyRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("volumePolicyReconfigSpecs"), crate::core::helpers::list_or_empty(&self.data.volume_policy_reconfig_specs))),
+            _ => return None,
         }
     }
 }
@@ -1332,17 +1327,12 @@ struct CnsSyncVolumeRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for CnsSyncVolumeRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"CnsSyncVolumeRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.sync_specs else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("syncSpecs"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"CnsSyncVolumeRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("syncSpecs"), crate::core::helpers::list_or_empty(&self.data.sync_specs))),
+            _ => return None,
         }
     }
 }
@@ -1363,17 +1353,12 @@ struct CnsUnregisterVolumeRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for CnsUnregisterVolumeRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"CnsUnregisterVolumeRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.unregister_spec else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("unregisterSpec"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"CnsUnregisterVolumeRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("unregisterSpec"), crate::core::helpers::list_or_empty(&self.data.unregister_spec))),
+            _ => return None,
         }
     }
 }
@@ -1394,17 +1379,12 @@ struct CnsUpdateVolumeCryptoRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for CnsUpdateVolumeCryptoRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"CnsUpdateVolumeCryptoRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.update_specs else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("updateSpecs"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"CnsUpdateVolumeCryptoRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("updateSpecs"), crate::core::helpers::list_or_empty(&self.data.update_specs))),
+            _ => return None,
         }
     }
 }

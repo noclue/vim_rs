@@ -385,12 +385,19 @@ impl<'a> ManagedObjectEmitter<'a> {
         self.printer.newline()?;
 
         // Collect fields
-        let fields: Vec<_> = struct_ref
-            .fields
-            .iter()
-            .map(|(_, f)| (f.rust_name(), f.name.clone(), f.optional))
-            .collect();
-        let has_optional = fields.iter().any(|(_, _, opt)| *opt);
+        let mut fields = Vec::new();
+        for (_, f) in &struct_ref.fields {
+            let param_type = self.tdf.to_rust_param_type(f, Some("a".to_string()))?;
+            let presence = if !f.optional {
+                Presence::Always
+            } else if param_type.starts_with("Option<&'a [") {
+                Presence::List
+            } else {
+                Presence::Optional
+            };
+            fields.push((f.rust_name(), f.name.clone(), presence));
+        }
+        let has_optional = fields.iter().any(|(_, _, p)| *p == Presence::Optional);
 
         // Emit miniserde::Serialize impl
         self.printer.println(&format!(
@@ -452,9 +459,13 @@ impl<'a> ManagedObjectEmitter<'a> {
         ))?;
 
         // Remaining fields
-        for (i, (field_name, ser_name_str, optional)) in fields.iter().enumerate() {
+        for (i, (field_name, ser_name_str, presence)) in fields.iter().enumerate() {
             let seq_num = i + 1;
-            if *optional {
+            if *presence == Presence::List {
+                self.printer.println(&format!(
+                    "{seq_num} => return Some((std::borrow::Cow::Borrowed(\"{ser_name_str}\"), crate::core::helpers::list_or_empty(&self.data.{field_name}))),"
+                ))?;
+            } else if *presence == Presence::Optional {
                 self.printer.println(&format!("{seq_num} => {{"))?;
                 self.printer.indent();
                 self.printer.println(&format!(
@@ -522,6 +533,17 @@ fn mo_soap_response_unmarshal_expr(output: &DataType, bytes_arg: &str) -> String
     format!(
         "crate::core::client::unmarshal(self.client.transport(), {bytes_arg})"
     )
+}
+
+/// Whether a parameter is in the request.
+#[derive(PartialEq)]
+enum Presence {
+    Always,
+    /// Left out when it is `None`.
+    Optional,
+    /// An optional list, sent as an empty one when it is `None`. Both mean the same in the VIM API,
+    /// but over JSON some servers can't handle a missing one.
+    List,
 }
 
 fn get_request_type<'a>(

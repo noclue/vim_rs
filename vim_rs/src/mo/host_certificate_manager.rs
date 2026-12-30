@@ -345,17 +345,12 @@ struct NotifyAffectedServicesRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for NotifyAffectedServicesRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"NotifyAffectedServicesRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.services else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("services"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"NotifyAffectedServicesRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("services"), crate::core::helpers::list_or_empty(&self.data.services))),
+            _ => return None,
         }
     }
 }
@@ -403,18 +398,13 @@ struct ReplaceCaCertificatesAndCrLsRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for ReplaceCaCertificatesAndCrLsRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"ReplaceCACertificatesAndCRLsRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("caCert"), &self.data.ca_cert as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.ca_crl else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("caCrl"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"ReplaceCACertificatesAndCRLsRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("caCert"), &self.data.ca_cert as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("caCrl"), crate::core::helpers::list_or_empty(&self.data.ca_crl))),
+            _ => return None,
         }
     }
 }
