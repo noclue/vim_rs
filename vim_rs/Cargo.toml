@@ -49,8 +49,8 @@ perf-chrono = ["perf", "dep:chrono"]
 perf-polars = ["perf", "dep:polars"]
 
 [dependencies]
-base64 = "0.22"
-bytes = "1"
+base64 = "0.23"
+bytes = "1.11.1"
 env_logger = "0.11"
 indexmap = "2.9"
 log = "0.4"
