@@ -25,12 +25,12 @@ blocking = []
 ureq = ["blocking", "dep:ureq", "dep:rustls", "ureq/rustls"]
 
 [dependencies]
-base64 = "0.22"
+base64 = "0.23"
 log = "0.4"
 miniserde = "0.1"
 reqwest = { version = "0.13", default-features = false, optional = true }
 # Only to recognize TLS errors, so it must be the version that ureq uses.
-rustls = { version = "0.23", default-features = false, optional = true }
+rustls = { version = "0.23.46", default-features = false, optional = true }
 tokio = { version = "1.44", default-features = false, features = ["rt-multi-thread"], optional = true }
 ureq = { version = "3", default-features = false, optional = true }
 
