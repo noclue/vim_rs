@@ -17,7 +17,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - **Security**: security fixes
 - **Call out breaking changes explicitly** (especially while pre-1.0).
 
-## [Unreleased]
+## [0.8.0] - 2026-12-30
+
+> **Breaking minor release.** `vim_rs` works without `async` or with your own I/O, has an update hub that keeps caches and tasks up to date through short outages, and shares one connection with the new crate `vc_auto`, the client for the vSphere Automation API. The minimum supported Rust version stays **1.86**.
 
 How to update: [migration guide from 0.7 to 0.8](docs/MIGRATION_0.7_TO_0.8.md).
 
@@ -37,7 +39,7 @@ How to update: [migration guide from 0.7 to 0.8](docs/MIGRATION_0.7_TO_0.8.md).
 - From the vSphere API 9.1.2.0: `VStorageObjectDeleteAllSnapshots_Task` on the three managers for virtual storage objects, `CnsVolumeManager.CnsDeleteAllSnapshots`, and extension compatibility constraints of virtual machines.
 - `vim_macros` is 0.8.0. The macros are unchanged, and know the new properties.
 - `vim_rs::blocking`: all managed objects, `ObjectRetriever`, `CacheManager` and `RootObjects` without `async`. The feature `ureq` brings an HTTP client, `blocking` is for your own. Neither needs a tokio runtime.
-- `core::hub` and `blocking::hub`, the update hub: keeps any number of caches up to date and waits for tasks with a single long poll. It retries during short outages. `Hub` works in the background, in a tokio task (`spawn`) or in threads (`run_in_threads`), and tells about changes and its status. `HubPoller` is driven by your own loop and needs no runtime.
+- `core::hub` and `blocking::hub`, the update hub: keeps any number of caches up to date and waits for tasks with a single long poll. It retries during short outages. `Hub` works in the background, in a tokio task (`spawn`) or in threads (`run_in_threads`), and tells about changes and its status. `HubPoller` is driven by your own loop and needs no runtime. For the simulator `vcsim`, set `HubBuilder::for_vcsim`.
 - `blocking::TaskTracker`, and `TaskTracker::with_hub` to share a hub.
 - `VimClient::with_timeout`, with a default. The hub limits the time of each request, so a connection that goes silent doesn't hang it.
 - `Cache` has the new methods `begin_resync`, `end_resync`, `on_synced` and `on_error` with empty defaults. Only the hub calls them. `on_synced` says that the first complete state has arrived, so an application can tell "loading" from "empty". `ObjectCacheListener` has `on_synced` and `on_error` too.
@@ -71,14 +73,29 @@ How to update: [migration guide from 0.7 to 0.8](docs/MIGRATION_0.7_TO_0.8.md).
 - SOAP: the server's text of a fault that a call returns is no longer lost. It is in `extra_fields_["faultstring"]` too.
 - SOAP: a property that can't be read returns its fault, as over JSON. Before, it looked like a property without a value, also when the session had ended.
 - SOAP: special characters in object IDs are escaped.
-- `vcsim_compat`: types and fields that the bindings don't know no longer make the whole answer unreadable. An unknown subtype is read as the declared type. Unknown fields, and unknown types in property values, are left out, for example `VirtualMachine.computePolicies` from newer versions of vcsim.
+- `vcsim_compat`: types and fields that the bindings don't know no longer make the whole answer unreadable. An unknown subtype is read as the declared type. Unknown fields, and unknown types in property values, are left out, for example `VirtualMachine.computePolicies` from newer versions of vcsim. An element that is left out because it can't be read is logged as a warning.
 - `vim_rs::perf` treats subtypes of a fault like the fault itself. A login that fails with `PasswordExpired` now ends the fetch, as `InvalidLogin` does.
 - `TaskTracker`: several callers can wait for the same task. Before, a second caller made the first one fail with "TaskTracker channel closed".
 - `TaskTracker`: waiting for a task that the server can't resolve fails with `TaskNotFound`. Before, it never returned.
 - `TaskTracker`: a `wait_any` future that is dropped while its task is being added no longer keeps the background loop running.
 
+### Dependencies
+
+| Package | Version | Where |
+|---------|---------|-------|
+| `vc_core` | **0.8.0** | `vim_rs` and `vc_auto`, exactly this version |
+| `vim_macros` | **0.8.0** | `vim_rs` |
+| `reqwest` | 0.13 | optional now, still on by default |
+| `ureq` | 3 | optional (`ureq`) |
+| `base64` | **0.23** (was 0.22) | `vim_rs`, `vc_core` |
+| `bytes` | at least **1.11.1** | `vim_rs` |
+| `rustls` | at least **0.23.46** | `vc_core`, only with `ureq` |
+
+If you use a Rust version older than 1.88, let cargo choose dependencies that support it: set `resolver.incompatible-rust-versions = "fallback"` in your cargo configuration, or use `resolver = "3"`.
+
 ### Security
 
+- The new minimum versions of `bytes` and `rustls` leave out releases with known vulnerabilities.
 - At log level `trace`, without wire logging, the log contained the login request with the password. Bodies of `SessionManager` calls are no longer logged there. If you kept such logs, delete them and change the password.
 
 ## [0.7.0] - 2026-10-31

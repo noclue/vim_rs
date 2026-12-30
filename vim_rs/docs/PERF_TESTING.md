@@ -4,7 +4,7 @@
 
 ```toml
 [dev-dependencies]
-vim_rs = { version = "0.7", features = ["perf"] }
+vim_rs = { version = "0.8", features = ["perf"] }
 tokio = { version = "1", features = ["macros", "rt"] }
 miniserde = "0.1"
 bytes = "1"

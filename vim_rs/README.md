@@ -356,6 +356,8 @@ loop {
 
 - `vim_rs::blocking::hub` has the same without `async`: `run_in_threads()` in place of `spawn()`.
 - `poller()` gives you a hub without a task or thread, which works while you call `poll`. See [`blocking_hub.rs`](https://github.com/noclue/vim_rs/blob/main/examples/snippets/src/blocking_hub.rs).
+- `Cache::on_synced` tells when the first complete state has arrived, so you can tell "loading" from "empty".
+- For the simulator, set [`for_vcsim`](#govc-vcsim).
 - Call `hub.shutdown()` before `client.close()`.
 
 ## Tasks

@@ -3,7 +3,7 @@
 Offline-gradable A/B harness measuring whether vim-rs MCP property tools help coding agents fill correct VIM PropertyCollector path strings in pinned `vim_retrievable!` contracts.
 
 **Design**: [mcp/docs/EvalHarness.md](../docs/EvalHarness.md)  
-**Spec / contracts**: [specs/003-eval-harness/](../../../specs/003-eval-harness/)  
+**Spec / contracts**: [specs/003-eval-harness/](../../specs/003-eval-harness/)  
 **Operator quickstart**: [specs/003-eval-harness/quickstart.md](../../specs/003-eval-harness/quickstart.md)
 
 JSON schemas: `specs/003-eval-harness/contracts/` (`problem.schema.json`, `result.schema.json`, `scorecard.schema.json`).

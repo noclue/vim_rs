@@ -4,7 +4,11 @@ version = "0.8.0"
 edition = "2021"
 # The same as vim_rs.
 rust-version = "1.86"
-description = "vCenter Automation API client library with auto-generated bindings and core functionality"
+authors = ["Kiril Karaatanasov <karaatanasov@gmail.com>"]
+description = "Rust client for the VMware vSphere Automation API, async and blocking"
+readme = "README.md"
+keywords = ["vmware", "vcenter", "vsphere", "automation"]
+categories = ["api-bindings", "network-programming"]
 license = "Apache-2.0"
 repository = "https://github.com/noclue/vim_rs"
 
@@ -40,3 +44,7 @@ required-features = ["default-client", "ureq"]
 [[test]]
 name = "clients"
 required-features = ["default-client", "ureq"]
+
+# docs.rs builds default features only. `ureq` adds `vc_auto::blocking`.
+[package.metadata.docs.rs]
+features = ["ureq"]
