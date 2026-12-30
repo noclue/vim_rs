@@ -293,19 +293,14 @@ struct QueryVMotionCompatibilityRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for QueryVMotionCompatibilityRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"QueryVMotionCompatibilityRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("vm"), &self.data.vm as &dyn miniserde::Serialize)),
-                2 => return Some((std::borrow::Cow::Borrowed("host"), &self.data.host as &dyn miniserde::Serialize)),
-                3 => {
-                    let Some(ref val) = self.data.compatibility else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("compatibility"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"QueryVMotionCompatibilityRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("vm"), &self.data.vm as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("host"), &self.data.host as &dyn miniserde::Serialize)),
+            3 => return Some((std::borrow::Cow::Borrowed("compatibility"), crate::core::helpers::list_or_empty(&self.data.compatibility))),
+            _ => return None,
         }
     }
 }
@@ -340,10 +335,7 @@ impl<'b, 'a> miniserde::ser::Map for ValidateMigrationRequestTypeSer<'b, 'a> {
                     let Some(ref val) = self.data.state else { continue; };
                     return Some((std::borrow::Cow::Borrowed("state"), val as &dyn miniserde::Serialize));
                 }
-                3 => {
-                    let Some(ref val) = self.data.test_type else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("testType"), val as &dyn miniserde::Serialize));
-                }
+                3 => return Some((std::borrow::Cow::Borrowed("testType"), crate::core::helpers::list_or_empty(&self.data.test_type))),
                 4 => {
                     let Some(ref val) = self.data.pool else { continue; };
                     return Some((std::borrow::Cow::Borrowed("pool"), val as &dyn miniserde::Serialize));

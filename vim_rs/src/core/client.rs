@@ -474,6 +474,8 @@ pub enum TransportMode {
     #[cfg(feature = "xml")]
     Soap,
     /// Auto-detect: try the Hello System API (JSON). If it fails, fall back to SOAP.
+    ///
+    /// On a connection where JSON has worked before, a failure is returned instead.
     #[cfg(feature = "xml")]
     Auto,
 }
@@ -736,6 +738,8 @@ impl ClientBuilder {
                     debug!("Auto mode: Hello API succeeded, using JSON transport");
                     setup.json(self.api_release.unwrap_or(release)).await?
                 }
+                // SOAP would take the session away from the JSON clients of this connection.
+                Err(err) if setup.conn.__speaks_json() => return Err(err),
                 Err(err) => {
                     debug!("Auto mode: Hello API unavailable, falling back to SOAP: {err}");
                     setup.soap(self.api_release).await?

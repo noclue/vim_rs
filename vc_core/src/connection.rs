@@ -44,6 +44,7 @@ struct Inner {
     automation: RwLock<Arc<Session>>,
     vim: RwLock<Arc<Session>>,
     shares: OnceLock<bool>,
+    speaks_json: OnceLock<()>,
 }
 
 /// How to log in.
@@ -319,10 +320,16 @@ impl Connection {
 
     /// The server has accepted this release.
     pub fn __note_release(&self, release: &str) {
+        let _ = self.0.speaks_json.set(());
         // An older release proves nothing, because the application may have chosen it.
         if position(release).is_some_and(|at| Some(at) <= position(FIRST_SHARED)) {
             let _ = self.0.shares.set(true);
         }
+    }
+
+    /// Whether a VI JSON client has worked on this connection.
+    pub fn __speaks_json(&self) -> bool {
+        self.0.speaks_json.get().is_some()
     }
 
     /// The server said that this session isn't valid.
@@ -582,6 +589,7 @@ impl ConnectionBuilder {
             automation: RwLock::new(Session::new(SessionKind::Header, automation)),
             vim: RwLock::new(Session::new(SessionKind::Header, vim)),
             shares,
+            speaks_json: OnceLock::new(),
         })))
     }
 }

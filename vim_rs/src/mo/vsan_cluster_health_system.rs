@@ -445,19 +445,14 @@ struct VsanQueryClusterAdvCfgSyncRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for VsanQueryClusterAdvCfgSyncRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VsanQueryClusterAdvCfgSyncRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("hosts"), &self.data.hosts as &dyn miniserde::Serialize)),
-                2 => return Some((std::borrow::Cow::Borrowed("esxRootPassword"), &self.data.esx_root_password as &dyn miniserde::Serialize)),
-                3 => {
-                    let Some(ref val) = self.data.options else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("options"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VsanQueryClusterAdvCfgSyncRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("hosts"), &self.data.hosts as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("esxRootPassword"), &self.data.esx_root_password as &dyn miniserde::Serialize)),
+            3 => return Some((std::borrow::Cow::Borrowed("options"), crate::core::helpers::list_or_empty(&self.data.options))),
+            _ => return None,
         }
     }
 }
@@ -494,10 +489,7 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryClusterCaptureVsanPcapRequestTypeS
                 1 => return Some((std::borrow::Cow::Borrowed("hosts"), &self.data.hosts as &dyn miniserde::Serialize)),
                 2 => return Some((std::borrow::Cow::Borrowed("esxRootPassword"), &self.data.esx_root_password as &dyn miniserde::Serialize)),
                 3 => return Some((std::borrow::Cow::Borrowed("duration"), &self.data.duration as &dyn miniserde::Serialize)),
-                4 => {
-                    let Some(ref val) = self.data.vmknic else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("vmknic"), val as &dyn miniserde::Serialize));
-                }
+                4 => return Some((std::borrow::Cow::Borrowed("vmknic"), crate::core::helpers::list_or_empty(&self.data.vmknic))),
                 5 => {
                     let Some(ref val) = self.data.include_raw_pcap else { continue; };
                     return Some((std::borrow::Cow::Borrowed("includeRawPcap"), val as &dyn miniserde::Serialize));
@@ -506,14 +498,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryClusterCaptureVsanPcapRequestTypeS
                     let Some(ref val) = self.data.include_igmp else { continue; };
                     return Some((std::borrow::Cow::Borrowed("includeIgmp"), val as &dyn miniserde::Serialize));
                 }
-                7 => {
-                    let Some(ref val) = self.data.cmmds_msg_type_filter else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("cmmdsMsgTypeFilter"), val as &dyn miniserde::Serialize));
-                }
-                8 => {
-                    let Some(ref val) = self.data.cmmds_ports else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("cmmdsPorts"), val as &dyn miniserde::Serialize));
-                }
+                7 => return Some((std::borrow::Cow::Borrowed("cmmdsMsgTypeFilter"), crate::core::helpers::list_or_empty(&self.data.cmmds_msg_type_filter))),
+                8 => return Some((std::borrow::Cow::Borrowed("cmmdsPorts"), crate::core::helpers::list_or_empty(&self.data.cmmds_ports))),
                 9 => {
                     let Some(ref val) = self.data.cluster_uuid else { continue; };
                     return Some((std::borrow::Cow::Borrowed("clusterUuid"), val as &dyn miniserde::Serialize));
@@ -721,19 +707,14 @@ struct VsanRepairClusterImmediateObjectsRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for VsanRepairClusterImmediateObjectsRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VsanRepairClusterImmediateObjectsRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("hosts"), &self.data.hosts as &dyn miniserde::Serialize)),
-                2 => return Some((std::borrow::Cow::Borrowed("esxRootPassword"), &self.data.esx_root_password as &dyn miniserde::Serialize)),
-                3 => {
-                    let Some(ref val) = self.data.uuids else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("uuids"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VsanRepairClusterImmediateObjectsRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("hosts"), &self.data.hosts as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("esxRootPassword"), &self.data.esx_root_password as &dyn miniserde::Serialize)),
+            3 => return Some((std::borrow::Cow::Borrowed("uuids"), crate::core::helpers::list_or_empty(&self.data.uuids))),
+            _ => return None,
         }
     }
 }

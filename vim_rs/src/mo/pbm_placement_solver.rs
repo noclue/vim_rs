@@ -272,18 +272,13 @@ struct PbmCheckCompatibilityRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for PbmCheckCompatibilityRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"PbmCheckCompatibilityRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.hubs_to_search else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("hubsToSearch"), val as &dyn miniserde::Serialize));
-                }
-                2 => return Some((std::borrow::Cow::Borrowed("profile"), &self.data.profile as &dyn miniserde::Serialize)),
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"PbmCheckCompatibilityRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("hubsToSearch"), crate::core::helpers::list_or_empty(&self.data.hubs_to_search))),
+            2 => return Some((std::borrow::Cow::Borrowed("profile"), &self.data.profile as &dyn miniserde::Serialize)),
+            _ => return None,
         }
     }
 }
@@ -305,18 +300,13 @@ struct PbmCheckCompatibilityWithSpecRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for PbmCheckCompatibilityWithSpecRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"PbmCheckCompatibilityWithSpecRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.hubs_to_search else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("hubsToSearch"), val as &dyn miniserde::Serialize));
-                }
-                2 => return Some((std::borrow::Cow::Borrowed("profileSpec"), &self.data.profile_spec as &dyn miniserde::Serialize)),
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"PbmCheckCompatibilityWithSpecRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("hubsToSearch"), crate::core::helpers::list_or_empty(&self.data.hubs_to_search))),
+            2 => return Some((std::borrow::Cow::Borrowed("profileSpec"), &self.data.profile_spec as &dyn miniserde::Serialize)),
+            _ => return None,
         }
     }
 }
@@ -344,18 +334,12 @@ impl<'b, 'a> miniserde::ser::Map for PbmCheckRequirementsRequestTypeSer<'b, 'a> 
             self.seq += 1;
             match seq {
                 0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"PbmCheckRequirementsRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.hubs_to_search else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("hubsToSearch"), val as &dyn miniserde::Serialize));
-                }
+                1 => return Some((std::borrow::Cow::Borrowed("hubsToSearch"), crate::core::helpers::list_or_empty(&self.data.hubs_to_search))),
                 2 => {
                     let Some(ref val) = self.data.placement_subject_ref else { continue; };
                     return Some((std::borrow::Cow::Borrowed("placementSubjectRef"), val as &dyn miniserde::Serialize));
                 }
-                3 => {
-                    let Some(ref val) = self.data.placement_subject_requirement else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("placementSubjectRequirement"), val as &dyn miniserde::Serialize));
-                }
+                3 => return Some((std::borrow::Cow::Borrowed("placementSubjectRequirement"), crate::core::helpers::list_or_empty(&self.data.placement_subject_requirement))),
                 _ => return None,
             }
         }
@@ -379,18 +363,13 @@ struct PbmQueryMatchingHubRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for PbmQueryMatchingHubRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"PbmQueryMatchingHubRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.hubs_to_search else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("hubsToSearch"), val as &dyn miniserde::Serialize));
-                }
-                2 => return Some((std::borrow::Cow::Borrowed("profile"), &self.data.profile as &dyn miniserde::Serialize)),
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"PbmQueryMatchingHubRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("hubsToSearch"), crate::core::helpers::list_or_empty(&self.data.hubs_to_search))),
+            2 => return Some((std::borrow::Cow::Borrowed("profile"), &self.data.profile as &dyn miniserde::Serialize)),
+            _ => return None,
         }
     }
 }
@@ -412,18 +391,13 @@ struct PbmQueryMatchingHubWithSpecRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for PbmQueryMatchingHubWithSpecRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"PbmQueryMatchingHubWithSpecRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.hubs_to_search else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("hubsToSearch"), val as &dyn miniserde::Serialize));
-                }
-                2 => return Some((std::borrow::Cow::Borrowed("createSpec"), &self.data.create_spec as &dyn miniserde::Serialize)),
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"PbmQueryMatchingHubWithSpecRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("hubsToSearch"), crate::core::helpers::list_or_empty(&self.data.hubs_to_search))),
+            2 => return Some((std::borrow::Cow::Borrowed("createSpec"), &self.data.create_spec as &dyn miniserde::Serialize)),
+            _ => return None,
         }
     }
 }

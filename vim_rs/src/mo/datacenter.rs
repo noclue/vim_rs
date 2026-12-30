@@ -788,17 +788,12 @@ struct BatchQueryConnectInfoRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for BatchQueryConnectInfoRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"BatchQueryConnectInfoRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.host_specs else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("hostSpecs"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"BatchQueryConnectInfoRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("hostSpecs"), crate::core::helpers::list_or_empty(&self.data.host_specs))),
+            _ => return None,
         }
     }
 }
@@ -820,18 +815,13 @@ struct PowerOnMultiVmRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for PowerOnMultiVmRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"PowerOnMultiVMRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("vm"), &self.data.vm as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.option else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("option"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"PowerOnMultiVMRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("vm"), &self.data.vm as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("option"), crate::core::helpers::list_or_empty(&self.data.option))),
+            _ => return None,
         }
     }
 }

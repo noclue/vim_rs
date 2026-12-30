@@ -393,11 +393,10 @@ macro_rules! tests {
         }
 
         $($test)*
-        $($async)* fn a_supplied_collector_survives_and_the_last_handle_cleans_up() {
+        $($async)* fn the_last_handle_cleans_up() {
             let server = Server::default();
             let client = connect(&server)$($wait)*;
-            let collector = PropertyCollector::new(&client, "mine");
-            let hub = start(builder(&client).property_collector(collector));
+            let hub = start(builder(&client));
             let (_vms, proxy) = cache();
             let vm: ManagedObjectReference =
                 miniserde::json::from_str(&mor("VirtualMachine", "vm1")).unwrap();
@@ -413,7 +412,7 @@ macro_rules! tests {
             while !matches!(changes.next()$($wait)*, HubStatus::Ended(Ok(()))) {}
             assert_eq!(server.calls("DestroyPropertyFilter"), 1);
             assert_eq!(server.calls("DestroyView"), 1);
-            assert_eq!(server.calls("DestroyPropertyCollector"), 0);
+            assert_eq!(server.calls("DestroyPropertyCollector"), 1);
         }
     };
 }
@@ -425,9 +424,7 @@ mod threads {
 
     use super::*;
     use vim_rs::blocking::hub::{Hub, HubBuilder, HubStatus};
-    use vim_rs::blocking::{
-        BlockingTransport, Client, ClientBuilder, PropertyCollector, TaskTracker,
-    };
+    use vim_rs::blocking::{BlockingTransport, Client, ClientBuilder, TaskTracker};
     use vim_rs::core::pc_cache::{Cache, ObjectCache, ReadWriteCacheProxy};
     use vim_rs::core::{ErrorKind, Result};
     use vim_rs::types::vim_any::VimAny;
@@ -509,6 +506,38 @@ mod tokio_task {
         }
     }
 
+    /// The hub has sent the ID, but nobody has read it.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_dropped_add_removes_the_cache() {
+        let server = Server::default();
+        let client = connect(&server).await;
+        let hub = start(builder(&client));
+        let (_vms, proxy) = cache();
+        let container = root();
+        let mut add = Box::pin(hub.add_container_cache(proxy, &container));
+        assert!(futures_now(add.as_mut()).is_none());
+        server.until("WaitForUpdatesEx", 1);
+        assert_eq!(server.calls("DestroyPropertyFilter"), 0);
+        drop(add);
+        server.until("DestroyPropertyFilter", 1);
+        server.until("DestroyView", 1);
+
+        // Who has read the ID keeps the cache.
+        let (_vms, proxy) = cache();
+        hub.add_container_cache(proxy, &container).await.unwrap();
+        server.until_quiet();
+        assert_eq!(server.calls("DestroyPropertyFilter"), 1);
+        hub.shutdown().await;
+    }
+
+    fn futures_now<F: std::future::Future>(future: std::pin::Pin<&mut F>) -> Option<F::Output> {
+        let mut context = std::task::Context::from_waker(std::task::Waker::noop());
+        match future.poll(&mut context) {
+            std::task::Poll::Ready(output) => Some(output),
+            std::task::Poll::Pending => None,
+        }
+    }
+
     async fn connect(server: &Server) -> Arc<Client> {
         let builder = ClientBuilder::new("vc.example.com").http_transport(server.clone());
         builder.api_release("8.0.3.0").build().await.unwrap()
@@ -537,13 +566,6 @@ mod tokio_task {
         }
         async fn shutdown(&self) {
             self.0.shutdown().await;
-        }
-    }
-    struct PropertyCollector;
-    impl PropertyCollector {
-        #[allow(clippy::new_ret_no_self)]
-        fn new(client: &Arc<Client>, id: &str) -> vim_rs::mo::PropertyCollector {
-            vim_rs::mo::PropertyCollector::new(client.clone(), id)
         }
     }
 

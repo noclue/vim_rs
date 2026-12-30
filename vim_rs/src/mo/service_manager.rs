@@ -83,10 +83,7 @@ impl<'b, 'a> miniserde::ser::Map for QueryServiceListRequestTypeSer<'b, 'a> {
                     let Some(ref val) = self.data.service_name else { continue; };
                     return Some((std::borrow::Cow::Borrowed("serviceName"), val as &dyn miniserde::Serialize));
                 }
-                2 => {
-                    let Some(ref val) = self.data.location else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("location"), val as &dyn miniserde::Serialize));
-                }
+                2 => return Some((std::borrow::Cow::Borrowed("location"), crate::core::helpers::list_or_empty(&self.data.location))),
                 _ => return None,
             }
         }

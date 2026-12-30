@@ -1010,10 +1010,7 @@ impl<'b, 'a> miniserde::ser::Map for VsanClusterReconfigureFsDomainRequestTypeSe
                     let Some(ref val) = self.data.cluster else { continue; };
                     return Some((std::borrow::Cow::Borrowed("cluster"), val as &dyn miniserde::Serialize));
                 }
-                4 => {
-                    let Some(ref val) = self.data.delete_domain_config_fields else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("deleteDomainConfigFields"), val as &dyn miniserde::Serialize));
-                }
+                4 => return Some((std::borrow::Cow::Borrowed("deleteDomainConfigFields"), crate::core::helpers::list_or_empty(&self.data.delete_domain_config_fields))),
                 _ => return None,
             }
         }
@@ -1051,10 +1048,7 @@ impl<'b, 'a> miniserde::ser::Map for VsanReconfigureFileShareRequestTypeSer<'b, 
                     let Some(ref val) = self.data.cluster else { continue; };
                     return Some((std::borrow::Cow::Borrowed("cluster"), val as &dyn miniserde::Serialize));
                 }
-                4 => {
-                    let Some(ref val) = self.data.delete_label_keys else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("deleteLabelKeys"), val as &dyn miniserde::Serialize));
-                }
+                4 => return Some((std::borrow::Cow::Borrowed("deleteLabelKeys"), crate::core::helpers::list_or_empty(&self.data.delete_label_keys))),
                 5 => {
                     let Some(ref val) = self.data.force else { continue; };
                     return Some((std::borrow::Cow::Borrowed("force"), val as &dyn miniserde::Serialize));

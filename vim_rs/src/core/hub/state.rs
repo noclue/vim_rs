@@ -137,8 +137,6 @@ pub(super) enum HubValue {
 }
 
 pub(super) struct Config {
-    /// Supplied by the application, so the hub never destroys it.
-    pub collector: Option<ManagedObjectReference>,
     /// How long the server may hold a `Wait` open while nothing changes. A change is answered at
     /// once, so this is no delay for updates: a larger value only means fewer empty answers.
     ///
@@ -158,8 +156,10 @@ pub(super) struct Config {
     /// How long the background runners wait at the end for answers, after an open wait has reached
     /// its time.
     pub closing_time: Duration,
-    /// Cancel an open `Wait` after creating a filter. Only `vcsim` needs it.
-    pub cancel_wait_on_filter_change: bool,
+    /// The server is `vcsim`. Each of its filters sends an object only once, whatever version we
+    /// ask with. It sends the objects of a new filter only to a wait without a version, and what
+    /// got lost only to a new collector.
+    pub for_vcsim: bool,
 }
 
 /// How often the server may cancel a wait or lose our objects without a single good answer.
@@ -168,6 +168,17 @@ const MAX_RESTARTS: u32 = 16;
 enum ViewOf {
     Container(ManagedObjectReference),
     List(Vec<ManagedObjectReference>),
+}
+
+/// How far the first complete state of a cache has come.
+#[derive(Clone, Copy, PartialEq)]
+enum Loading {
+    /// No wait has started since its filter exists.
+    New,
+    /// The last wait covers its filter, so the end of the answer completes it.
+    Asked,
+    /// It has been told. Stays, also when a resync sends everything again.
+    Complete,
 }
 
 /// A cache that the application wants. Without a `filter`, it isn't on the server yet.
@@ -182,7 +193,9 @@ struct CacheEntry {
     filter: Option<ManagedObjectReference>,
     /// Until the filter exists.
     done: Option<Done<CacheId>>,
+    /// Someone waits for the filter and wants to know about an outage. `false` once it exists.
     direct: bool,
+    loading: Loading,
     /// Its objects must come back in the resync that is under way.
     resyncing: bool,
 }
@@ -282,6 +295,11 @@ pub(super) struct HubCore {
     wait: Option<(CallId, ManagedObjectReference)>,
     cancel: Option<CallId>,
     want_cancel: bool,
+    /// We have cancelled the last wait ourselves.
+    canceled: bool,
+    /// Only for the simulator: the next wait has no version, to get the objects of new filters.
+    /// The others send nothing then, so this is no resync.
+    ask_for_new: bool,
 
     // Where we are in the stream of updates
     /// From the last answer. Empty: the next wait gets the whole current state.
@@ -314,7 +332,7 @@ pub(super) struct HubCore {
 impl HubCore {
     pub fn new(config: Config) -> Self {
         Self {
-            collector: config.collector.clone(),
+            collector: None,
             config,
             phase: Phase::Running,
             last_id: 0,
@@ -330,6 +348,8 @@ impl HubCore {
             wait: None,
             cancel: None,
             want_cancel: false,
+            canceled: false,
+            ask_for_new: false,
             version: String::new(),
             truncated: false,
             resync: Resync::No,
@@ -421,8 +441,7 @@ impl HubCore {
 
     /// Whether an idle hub has something to remove from the server.
     fn has_objects(&self) -> bool {
-        let own_collector = self.collector.is_some() && self.config.collector.is_none();
-        own_collector || self.task_view.is_some() || self.task_filter.is_some()
+        self.collector.is_some() || self.task_view.is_some() || self.task_filter.is_some()
     }
 
     fn new_id(&mut self) -> u64 {
@@ -512,6 +531,7 @@ impl HubCore {
             filter: None,
             done: Some(done),
             direct,
+            loading: Loading::New,
             resyncing: false,
         };
         match target {
@@ -564,6 +584,7 @@ impl HubCore {
             if let Some((_, collector)) = self.wait.clone() {
                 let id = CallId(self.new_id());
                 self.cancel = Some(id);
+                self.canceled = true;
                 return Some((id, HubCall::CancelWait(collector)));
             }
         }
@@ -607,13 +628,27 @@ impl HubCore {
                 task.resyncing = task.in_view;
             }
         }
+        // The rest of a truncated answer comes first, whatever we ask for.
+        if self.ask_for_new && !self.truncated {
+            self.ask_for_new = false;
+            self.version.clear();
+        }
         self.left_before_wait = self.left.len();
+        self.canceled = false;
+        let mut max_wait_seconds = self.config.max_wait_seconds;
+        for entry in self.caches.values_mut() {
+            if entry.filter.is_some() && entry.loading != Loading::Complete {
+                entry.loading = Loading::Asked;
+                // An empty cache has no updates, so the server would let us wait for nothing.
+                max_wait_seconds = 0;
+            }
+        }
         let id = CallId(self.new_id());
         self.wait = Some((id, collector.clone()));
         let call = HubCall::Wait {
             collector,
             version: self.version.clone(),
-            max_wait_seconds: self.config.max_wait_seconds,
+            max_wait_seconds,
         };
         Some((id, call))
     }
@@ -756,10 +791,8 @@ impl HubCore {
         let view = self.task_view.take().map(HubCall::DestroyView);
         self.leaving.clear();
         self.discard(filter.into_iter().chain(view));
-        if self.config.collector.is_none() {
-            let collector = self.collector.take();
-            self.discard(collector.map(HubCall::DestroyCollector));
-        }
+        let collector = self.collector.take();
+        self.discard(collector.map(HubCall::DestroyCollector));
         self.version.clear();
         self.resync = Resync::No;
     }
@@ -889,14 +922,17 @@ impl HubCore {
     }
 
     fn filter_created(&mut self, filter: &ManagedObjectReference) {
+        let mut updated = Vec::new();
         for update in std::mem::take(&mut self.early) {
             if update.filter.value == filter.value {
-                self.apply(update);
+                updated.extend(self.apply(update));
             }
         }
-        if self.config.cancel_wait_on_filter_change && self.wait.is_some() {
-            self.want_cancel = true;
+        if !self.truncated && self.resync == Resync::No {
+            // Only this one: the open wait has yet to answer for the others.
+            self.tell_synced(&updated, false);
         }
+        self.expect_new_objects();
     }
 
     fn tasks_added(
@@ -923,9 +959,16 @@ impl HubCore {
                 None => self.leaving.push(task),
             }
         }
-        if self.config.cancel_wait_on_filter_change && self.wait.is_some() {
-            self.want_cancel = true;
+        self.expect_new_objects();
+    }
+
+    /// See [`Self::ask_for_new`]. Also if the open wait ends before we can cancel it.
+    fn expect_new_objects(&mut self) {
+        if !self.config.for_vcsim {
+            return;
         }
+        self.want_cancel = self.wait.is_some();
+        self.ask_for_new = true;
     }
 
     fn tasks_removed(&mut self, tasks: Vec<ManagedObjectReference>) {
@@ -1059,11 +1102,12 @@ impl HubCore {
         self.works_again();
         self.restarts = 0;
         self.truncated = false;
+        let mut updated = Vec::new();
         if let Some(set) = set {
             self.version = set.version;
             self.truncated = set.truncated == Some(true);
             for update in set.filter_set.unwrap_or_default() {
-                self.apply(update);
+                updated.extend(self.apply(update));
             }
         }
         if !self.truncated {
@@ -1072,6 +1116,28 @@ impl HubCore {
             self.left_before_wait = 0;
             if self.resync == Resync::Collecting {
                 self.end_resync();
+            }
+            if self.resync == Resync::No && !self.ask_for_new {
+                self.tell_synced(&updated, true);
+            }
+        }
+    }
+
+    /// Everything has arrived for the caches in `updated` and, at the end of a wait, for all that
+    /// it covers.
+    fn tell_synced(&mut self, updated: &[CacheId], wait_ended: bool) {
+        for (id, entry) in &mut self.caches {
+            let is_updated = updated.contains(id);
+            let is_complete = match entry.loading {
+                Loading::New => is_updated,
+                Loading::Asked => is_updated || wait_ended,
+                Loading::Complete => false,
+            };
+            if is_complete {
+                entry.loading = Loading::Complete;
+                entry.cache.on_synced();
+                // Its updates have counted already.
+                self.updates += u64::from(!is_updated);
             }
         }
     }
@@ -1082,21 +1148,38 @@ impl HubCore {
         }
         if is_outage(&error) {
             // The answer may be lost. With the same version the server sends it again, except
-            // for a truncated one.
-            if std::mem::take(&mut self.truncated) {
-                self.resync = Resync::Needed;
+            // for a truncated one. The simulator never does.
+            let truncated = std::mem::take(&mut self.truncated);
+            if truncated || self.config.for_vcsim {
+                self.start_over();
             }
             return self.outage(None, now, error);
         }
-        let restart = is_request_canceled_error(&error)
-            || error.is_fault(StructType::InvalidCollectorVersion);
+        let canceled = is_request_canceled_error(&error);
+        let restart = canceled || error.is_fault(StructType::InvalidCollectorVersion);
         if not_found(&error).is_some() {
             self.collector_lost(error);
-        } else if restart && !self.too_many_restarts() {
-            debug!("The hub starts over from the current state: {error}");
-            self.resync = Resync::Needed;
+        } else if restart && (self.canceled || !self.too_many_restarts()) {
+            if canceled && self.config.for_vcsim {
+                // Nothing is lost.
+                self.ask_for_new = true;
+            } else {
+                debug!("The hub starts over from the current state: {error}");
+                self.start_over();
+            }
         } else {
             self.close(Err(error.into()));
+        }
+    }
+
+    /// The caches and tasks get their whole current state again.
+    fn start_over(&mut self) {
+        if self.config.for_vcsim {
+            let collector = self.collector.take();
+            self.discard(collector.map(HubCall::DestroyCollector));
+            self.forget_filters();
+        } else {
+            self.resync = Resync::Needed;
         }
     }
 
@@ -1123,14 +1206,23 @@ impl HubCore {
 
     /// The filters went with it, the views didn't. If one is gone too, creating its filter tells.
     fn collector_lost(&mut self, error: ClientError) {
-        if self.config.collector.is_some() || self.too_many_restarts() {
+        if self.too_many_restarts() {
             return self.close(Err(error.into()));
         }
         warn!("The hub's property collector is gone. Creating a new one: {error}");
         self.collector = None;
+        self.forget_filters();
+    }
+
+    /// They went with their collector. The next one gets everything from the beginning.
+    fn forget_filters(&mut self) {
         self.task_filter = None;
         for entry in self.caches.values_mut() {
             entry.filter = None;
+            entry.resyncing = false;
+            if entry.loading == Loading::Asked {
+                entry.loading = Loading::New;
+            }
         }
         self.resync = Resync::Needed;
     }
@@ -1194,7 +1286,8 @@ impl HubCore {
 
     // ---------------------------------------------------------------- updates
 
-    fn apply(&mut self, update: PropertyFilterUpdate) {
+    /// Returns the cache that got the update.
+    fn apply(&mut self, update: PropertyFilterUpdate) -> Option<CacheId> {
         let filter = &update.filter.value;
         let is_it =
             |f: &Option<ManagedObjectReference>| f.as_ref().is_some_and(|f| f.value == *filter);
@@ -1202,7 +1295,7 @@ impl HubCore {
             for object in update.object_set.unwrap_or_default() {
                 self.task_update(object);
             }
-            return;
+            return None;
         }
         let cache = self.caches.iter_mut().find(|(_, c)| is_it(&c.filter));
         if let Some((&id, entry)) = cache {
@@ -1211,11 +1304,14 @@ impl HubCore {
             if let Err(error) = entry.cache.process_update(objects) {
                 self.drop_cache(id, &error);
             }
-        } else if self.call_is_no_filter() {
+            return Some(id);
+        }
+        if self.call_is_no_filter() {
             debug!("Updates for unknown filter '{filter}'");
         } else {
             self.early.push(update);
         }
+        None
     }
 
     fn task_update(&mut self, update: ObjectUpdate) {

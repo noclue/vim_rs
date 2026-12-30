@@ -2597,17 +2597,12 @@ struct ConnectNvmeControllerExRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for ConnectNvmeControllerExRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"ConnectNvmeControllerExRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.connect_spec else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("connectSpec"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"ConnectNvmeControllerExRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("connectSpec"), crate::core::helpers::list_or_empty(&self.data.connect_spec))),
+            _ => return None,
         }
     }
 }
@@ -2888,17 +2883,12 @@ struct DisconnectNvmeControllerExRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for DisconnectNvmeControllerExRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"DisconnectNvmeControllerExRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.disconnect_spec else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("disconnectSpec"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"DisconnectNvmeControllerExRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("disconnectSpec"), crate::core::helpers::list_or_empty(&self.data.disconnect_spec))),
+            _ => return None,
         }
     }
 }
@@ -3273,18 +3263,13 @@ struct MarkPerenniallyReservedExRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for MarkPerenniallyReservedExRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"MarkPerenniallyReservedExRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.lun_uuid else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("lunUuid"), val as &dyn miniserde::Serialize));
-                }
-                2 => return Some((std::borrow::Cow::Borrowed("state"), &self.data.state as &dyn miniserde::Serialize)),
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"MarkPerenniallyReservedExRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("lunUuid"), crate::core::helpers::list_or_empty(&self.data.lun_uuid))),
+            2 => return Some((std::borrow::Cow::Borrowed("state"), &self.data.state as &dyn miniserde::Serialize)),
+            _ => return None,
         }
     }
 }

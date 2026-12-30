@@ -1147,10 +1147,7 @@ impl<'b, 'a> miniserde::ser::Map for MoveVirtualDiskRequestTypeSer<'b, 'a> {
                     let Some(ref val) = self.data.force else { continue; };
                     return Some((std::borrow::Cow::Borrowed("force"), val as &dyn miniserde::Serialize));
                 }
-                6 => {
-                    let Some(ref val) = self.data.profile else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("profile"), val as &dyn miniserde::Serialize));
-                }
+                6 => return Some((std::borrow::Cow::Borrowed("profile"), crate::core::helpers::list_or_empty(&self.data.profile))),
                 _ => return None,
             }
         }

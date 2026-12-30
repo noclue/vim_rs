@@ -774,17 +774,12 @@ struct ApplyEntitiesConfigRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for ApplyEntitiesConfigRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"ApplyEntitiesConfigRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.apply_config_specs else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("applyConfigSpecs"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"ApplyEntitiesConfigRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("applyConfigSpecs"), crate::core::helpers::list_or_empty(&self.data.apply_config_specs))),
+            _ => return None,
         }
     }
 }
@@ -807,19 +802,14 @@ struct ApplyHostConfigRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for ApplyHostConfigRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"ApplyHostConfigRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("host"), &self.data.host as &dyn miniserde::Serialize)),
-                2 => return Some((std::borrow::Cow::Borrowed("configSpec"), &self.data.config_spec as &dyn miniserde::Serialize)),
-                3 => {
-                    let Some(ref val) = self.data.user_input else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("userInput"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"ApplyHostConfigRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("host"), &self.data.host as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("configSpec"), &self.data.config_spec as &dyn miniserde::Serialize)),
+            3 => return Some((std::borrow::Cow::Borrowed("userInput"), crate::core::helpers::list_or_empty(&self.data.user_input))),
+            _ => return None,
         }
     }
 }
@@ -877,10 +867,7 @@ impl<'b, 'a> miniserde::ser::Map for CompositeHostProfileRequestTypeSer<'b, 'a> 
             match seq {
                 0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"CompositeHostProfileRequestType")),
                 1 => return Some((std::borrow::Cow::Borrowed("source"), &self.data.source as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.targets else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("targets"), val as &dyn miniserde::Serialize));
-                }
+                2 => return Some((std::borrow::Cow::Borrowed("targets"), crate::core::helpers::list_or_empty(&self.data.targets))),
                 3 => {
                     let Some(ref val) = self.data.to_be_merged else { continue; };
                     return Some((std::borrow::Cow::Borrowed("toBeMerged"), val as &dyn miniserde::Serialize));
@@ -1063,17 +1050,12 @@ struct GenerateHostConfigTaskSpecRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for GenerateHostConfigTaskSpecRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"GenerateHostConfigTaskSpecRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.hosts_info else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("hostsInfo"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"GenerateHostConfigTaskSpecRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("hostsInfo"), crate::core::helpers::list_or_empty(&self.data.hosts_info))),
+            _ => return None,
         }
     }
 }
@@ -1154,10 +1136,7 @@ impl<'b, 'a> miniserde::ser::Map for QueryPolicyMetadataRequestTypeSer<'b, 'a> {
             self.seq += 1;
             match seq {
                 0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"QueryPolicyMetadataRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.policy_name else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("policyName"), val as &dyn miniserde::Serialize));
-                }
+                1 => return Some((std::borrow::Cow::Borrowed("policyName"), crate::core::helpers::list_or_empty(&self.data.policy_name))),
                 2 => {
                     let Some(ref val) = self.data.profile else { continue; };
                     return Some((std::borrow::Cow::Borrowed("profile"), val as &dyn miniserde::Serialize));
@@ -1190,10 +1169,7 @@ impl<'b, 'a> miniserde::ser::Map for QueryHostProfileMetadataRequestTypeSer<'b, 
             self.seq += 1;
             match seq {
                 0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"QueryHostProfileMetadataRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.profile_name else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("profileName"), val as &dyn miniserde::Serialize));
-                }
+                1 => return Some((std::borrow::Cow::Borrowed("profileName"), crate::core::helpers::list_or_empty(&self.data.profile_name))),
                 2 => {
                     let Some(ref val) = self.data.profile else { continue; };
                     return Some((std::borrow::Cow::Borrowed("profile"), val as &dyn miniserde::Serialize));
@@ -1305,17 +1281,12 @@ struct RetrieveHostCustomizationsRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for RetrieveHostCustomizationsRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"RetrieveHostCustomizationsRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.hosts else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("hosts"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"RetrieveHostCustomizationsRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("hosts"), crate::core::helpers::list_or_empty(&self.data.hosts))),
+            _ => return None,
         }
     }
 }
@@ -1337,18 +1308,13 @@ struct RetrieveHostCustomizationsForProfileRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for RetrieveHostCustomizationsForProfileRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"RetrieveHostCustomizationsForProfileRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.hosts else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("hosts"), val as &dyn miniserde::Serialize));
-                }
-                2 => return Some((std::borrow::Cow::Borrowed("applyProfile"), &self.data.apply_profile as &dyn miniserde::Serialize)),
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"RetrieveHostCustomizationsForProfileRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("hosts"), crate::core::helpers::list_or_empty(&self.data.hosts))),
+            2 => return Some((std::borrow::Cow::Borrowed("applyProfile"), &self.data.apply_profile as &dyn miniserde::Serialize)),
+            _ => return None,
         }
     }
 }
@@ -1409,10 +1375,7 @@ impl<'b, 'a> miniserde::ser::Map for ValidateHostProfileCompositionRequestTypeSe
             match seq {
                 0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"ValidateHostProfileCompositionRequestType")),
                 1 => return Some((std::borrow::Cow::Borrowed("source"), &self.data.source as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.targets else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("targets"), val as &dyn miniserde::Serialize));
-                }
+                2 => return Some((std::borrow::Cow::Borrowed("targets"), crate::core::helpers::list_or_empty(&self.data.targets))),
                 3 => {
                     let Some(ref val) = self.data.to_be_merged else { continue; };
                     return Some((std::borrow::Cow::Borrowed("toBeMerged"), val as &dyn miniserde::Serialize));

@@ -646,17 +646,12 @@ struct QueryPhysicalVsanDisksRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for QueryPhysicalVsanDisksRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"QueryPhysicalVsanDisksRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.props else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("props"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"QueryPhysicalVsanDisksRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("props"), crate::core::helpers::list_or_empty(&self.data.props))),
+            _ => return None,
         }
     }
 }
@@ -677,17 +672,12 @@ struct QuerySyncingVsanObjectsRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for QuerySyncingVsanObjectsRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"QuerySyncingVsanObjectsRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.uuids else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("uuids"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"QuerySyncingVsanObjectsRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("uuids"), crate::core::helpers::list_or_empty(&self.data.uuids))),
+            _ => return None,
         }
     }
 }
@@ -715,10 +705,7 @@ impl<'b, 'a> miniserde::ser::Map for QueryVsanObjectUuidsByFilterRequestTypeSer<
             self.seq += 1;
             match seq {
                 0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"QueryVsanObjectUuidsByFilterRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.uuids else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("uuids"), val as &dyn miniserde::Serialize));
-                }
+                1 => return Some((std::borrow::Cow::Borrowed("uuids"), crate::core::helpers::list_or_empty(&self.data.uuids))),
                 2 => {
                     let Some(ref val) = self.data.limit else { continue; };
                     return Some((std::borrow::Cow::Borrowed("limit"), val as &dyn miniserde::Serialize));
@@ -749,17 +736,12 @@ struct QueryVsanObjectsRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for QueryVsanObjectsRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"QueryVsanObjectsRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.uuids else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("uuids"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"QueryVsanObjectsRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("uuids"), crate::core::helpers::list_or_empty(&self.data.uuids))),
+            _ => return None,
         }
     }
 }
@@ -867,17 +849,12 @@ struct RunVsanPhysicalDiskDiagnosticsRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for RunVsanPhysicalDiskDiagnosticsRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"RunVsanPhysicalDiskDiagnosticsRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.disks else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("disks"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"RunVsanPhysicalDiskDiagnosticsRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("disks"), crate::core::helpers::list_or_empty(&self.data.disks))),
+            _ => return None,
         }
     }
 }

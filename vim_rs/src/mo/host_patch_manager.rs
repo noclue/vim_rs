@@ -446,14 +446,8 @@ impl<'b, 'a> miniserde::ser::Map for CheckHostPatchRequestTypeSer<'b, 'a> {
             self.seq += 1;
             match seq {
                 0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"CheckHostPatchRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.meta_urls else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("metaUrls"), val as &dyn miniserde::Serialize));
-                }
-                2 => {
-                    let Some(ref val) = self.data.bundle_urls else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("bundleUrls"), val as &dyn miniserde::Serialize));
-                }
+                1 => return Some((std::borrow::Cow::Borrowed("metaUrls"), crate::core::helpers::list_or_empty(&self.data.meta_urls))),
+                2 => return Some((std::borrow::Cow::Borrowed("bundleUrls"), crate::core::helpers::list_or_empty(&self.data.bundle_urls))),
                 3 => {
                     let Some(ref val) = self.data.spec else { continue; };
                     return Some((std::borrow::Cow::Borrowed("spec"), val as &dyn miniserde::Serialize));
@@ -523,18 +517,9 @@ impl<'b, 'a> miniserde::ser::Map for InstallHostPatchV2RequestTypeSer<'b, 'a> {
             self.seq += 1;
             match seq {
                 0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"InstallHostPatchV2RequestType")),
-                1 => {
-                    let Some(ref val) = self.data.meta_urls else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("metaUrls"), val as &dyn miniserde::Serialize));
-                }
-                2 => {
-                    let Some(ref val) = self.data.bundle_urls else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("bundleUrls"), val as &dyn miniserde::Serialize));
-                }
-                3 => {
-                    let Some(ref val) = self.data.vib_urls else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("vibUrls"), val as &dyn miniserde::Serialize));
-                }
+                1 => return Some((std::borrow::Cow::Borrowed("metaUrls"), crate::core::helpers::list_or_empty(&self.data.meta_urls))),
+                2 => return Some((std::borrow::Cow::Borrowed("bundleUrls"), crate::core::helpers::list_or_empty(&self.data.bundle_urls))),
+                3 => return Some((std::borrow::Cow::Borrowed("vibUrls"), crate::core::helpers::list_or_empty(&self.data.vib_urls))),
                 4 => {
                     let Some(ref val) = self.data.spec else { continue; };
                     return Some((std::borrow::Cow::Borrowed("spec"), val as &dyn miniserde::Serialize));
@@ -593,18 +578,13 @@ struct ScanHostPatchRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for ScanHostPatchRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"ScanHostPatchRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("repository"), &self.data.repository as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.update_id else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("updateID"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"ScanHostPatchRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("repository"), &self.data.repository as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("updateID"), crate::core::helpers::list_or_empty(&self.data.update_id))),
+            _ => return None,
         }
     }
 }
@@ -632,14 +612,8 @@ impl<'b, 'a> miniserde::ser::Map for ScanHostPatchV2RequestTypeSer<'b, 'a> {
             self.seq += 1;
             match seq {
                 0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"ScanHostPatchV2RequestType")),
-                1 => {
-                    let Some(ref val) = self.data.meta_urls else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("metaUrls"), val as &dyn miniserde::Serialize));
-                }
-                2 => {
-                    let Some(ref val) = self.data.bundle_urls else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("bundleUrls"), val as &dyn miniserde::Serialize));
-                }
+                1 => return Some((std::borrow::Cow::Borrowed("metaUrls"), crate::core::helpers::list_or_empty(&self.data.meta_urls))),
+                2 => return Some((std::borrow::Cow::Borrowed("bundleUrls"), crate::core::helpers::list_or_empty(&self.data.bundle_urls))),
                 3 => {
                     let Some(ref val) = self.data.spec else { continue; };
                     return Some((std::borrow::Cow::Borrowed("spec"), val as &dyn miniserde::Serialize));
@@ -674,18 +648,9 @@ impl<'b, 'a> miniserde::ser::Map for StageHostPatchRequestTypeSer<'b, 'a> {
             self.seq += 1;
             match seq {
                 0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"StageHostPatchRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.meta_urls else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("metaUrls"), val as &dyn miniserde::Serialize));
-                }
-                2 => {
-                    let Some(ref val) = self.data.bundle_urls else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("bundleUrls"), val as &dyn miniserde::Serialize));
-                }
-                3 => {
-                    let Some(ref val) = self.data.vib_urls else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("vibUrls"), val as &dyn miniserde::Serialize));
-                }
+                1 => return Some((std::borrow::Cow::Borrowed("metaUrls"), crate::core::helpers::list_or_empty(&self.data.meta_urls))),
+                2 => return Some((std::borrow::Cow::Borrowed("bundleUrls"), crate::core::helpers::list_or_empty(&self.data.bundle_urls))),
+                3 => return Some((std::borrow::Cow::Borrowed("vibUrls"), crate::core::helpers::list_or_empty(&self.data.vib_urls))),
                 4 => {
                     let Some(ref val) = self.data.spec else { continue; };
                     return Some((std::borrow::Cow::Borrowed("spec"), val as &dyn miniserde::Serialize));
@@ -718,10 +683,7 @@ impl<'b, 'a> miniserde::ser::Map for UninstallHostPatchRequestTypeSer<'b, 'a> {
             self.seq += 1;
             match seq {
                 0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"UninstallHostPatchRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.bulletin_ids else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("bulletinIds"), val as &dyn miniserde::Serialize));
-                }
+                1 => return Some((std::borrow::Cow::Borrowed("bulletinIds"), crate::core::helpers::list_or_empty(&self.data.bulletin_ids))),
                 2 => {
                     let Some(ref val) = self.data.spec else { continue; };
                     return Some((std::borrow::Cow::Borrowed("spec"), val as &dyn miniserde::Serialize));

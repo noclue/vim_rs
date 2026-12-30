@@ -3660,10 +3660,7 @@ impl<'b, 'a> miniserde::ser::Map for ApplyEvcModeVmRequestTypeSer<'b, 'a> {
             self.seq += 1;
             match seq {
                 0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"ApplyEvcModeVMRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.mask else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("mask"), val as &dyn miniserde::Serialize));
-                }
+                1 => return Some((std::borrow::Cow::Borrowed("mask"), crate::core::helpers::list_or_empty(&self.data.mask))),
                 2 => {
                     let Some(ref val) = self.data.complete_masks else { continue; };
                     return Some((std::borrow::Cow::Borrowed("completeMasks"), val as &dyn miniserde::Serialize));
@@ -4008,17 +4005,12 @@ struct DropConnectionsRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for DropConnectionsRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"DropConnectionsRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.list_of_connections else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("listOfConnections"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"DropConnectionsRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("listOfConnections"), crate::core::helpers::list_or_empty(&self.data.list_of_connections))),
+            _ => return None,
         }
     }
 }
@@ -4232,18 +4224,13 @@ struct PromoteDisksRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for PromoteDisksRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"PromoteDisksRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("unlink"), &self.data.unlink as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.disks else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("disks"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"PromoteDisksRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("unlink"), &self.data.unlink as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("disks"), crate::core::helpers::list_or_empty(&self.data.disks))),
+            _ => return None,
         }
     }
 }

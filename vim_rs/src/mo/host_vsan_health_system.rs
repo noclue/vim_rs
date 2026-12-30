@@ -723,18 +723,13 @@ struct VsanHostCleanupVmdkLoadTestRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for VsanHostCleanupVmdkLoadTestRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VsanHostCleanupVmdkLoadTestRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("runname"), &self.data.runname as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.specs else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("specs"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VsanHostCleanupVmdkLoadTestRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("runname"), &self.data.runname as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("specs"), crate::core::helpers::list_or_empty(&self.data.specs))),
+            _ => return None,
         }
     }
 }
@@ -975,10 +970,7 @@ impl<'b, 'a> miniserde::ser::Map for VsanHostQueryObjectHealthSummaryRequestType
             self.seq += 1;
             match seq {
                 0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VsanHostQueryObjectHealthSummaryRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.obj_uuids else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("objUuids"), val as &dyn miniserde::Serialize));
-                }
+                1 => return Some((std::borrow::Cow::Borrowed("objUuids"), crate::core::helpers::list_or_empty(&self.data.obj_uuids))),
                 2 => {
                     let Some(ref val) = self.data.include_obj_uuids else { continue; };
                     return Some((std::borrow::Cow::Borrowed("includeObjUuids"), val as &dyn miniserde::Serialize));
@@ -1101,10 +1093,7 @@ impl<'b, 'a> miniserde::ser::Map for VsanHostQuerySmartStatsRequestTypeSer<'b, '
             self.seq += 1;
             match seq {
                 0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VsanHostQuerySmartStatsRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.disks else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("disks"), val as &dyn miniserde::Serialize));
-                }
+                1 => return Some((std::borrow::Cow::Borrowed("disks"), crate::core::helpers::list_or_empty(&self.data.disks))),
                 2 => {
                     let Some(ref val) = self.data.include_all_disks else { continue; };
                     return Some((std::borrow::Cow::Borrowed("includeAllDisks"), val as &dyn miniserde::Serialize));
@@ -1139,18 +1128,9 @@ impl<'b, 'a> miniserde::ser::Map for VsanHostQueryVerifyNetworkSettingsRequestTy
             self.seq += 1;
             match seq {
                 0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VsanHostQueryVerifyNetworkSettingsRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.peers else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("peers"), val as &dyn miniserde::Serialize));
-                }
-                2 => {
-                    let Some(ref val) = self.data.robo_stretched_cluster_witnesses else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("ROBOStretchedClusterWitnesses"), val as &dyn miniserde::Serialize));
-                }
-                3 => {
-                    let Some(ref val) = self.data.v_motion_peers else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("vMotionPeers"), val as &dyn miniserde::Serialize));
-                }
+                1 => return Some((std::borrow::Cow::Borrowed("peers"), crate::core::helpers::list_or_empty(&self.data.peers))),
+                2 => return Some((std::borrow::Cow::Borrowed("ROBOStretchedClusterWitnesses"), crate::core::helpers::list_or_empty(&self.data.robo_stretched_cluster_witnesses))),
+                3 => return Some((std::borrow::Cow::Borrowed("vMotionPeers"), crate::core::helpers::list_or_empty(&self.data.v_motion_peers))),
                 4 => {
                     let Some(ref val) = self.data.spec else { continue; };
                     return Some((std::borrow::Cow::Borrowed("spec"), val as &dyn miniserde::Serialize));
@@ -1214,10 +1194,7 @@ impl<'b, 'a> miniserde::ser::Map for VsanHostRepairImmediateObjectsRequestTypeSe
             self.seq += 1;
             match seq {
                 0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VsanHostRepairImmediateObjectsRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.uuids else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("uuids"), val as &dyn miniserde::Serialize));
-                }
+                1 => return Some((std::borrow::Cow::Borrowed("uuids"), crate::core::helpers::list_or_empty(&self.data.uuids))),
                 2 => {
                     let Some(ref val) = self.data.repair_type else { continue; };
                     return Some((std::borrow::Cow::Borrowed("repairType"), val as &dyn miniserde::Serialize));

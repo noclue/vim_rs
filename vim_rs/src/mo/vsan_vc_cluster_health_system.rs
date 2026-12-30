@@ -1854,10 +1854,7 @@ impl<'b, 'a> miniserde::ser::Map for VsanGetDiskHclConstraintsRequestTypeSer<'b,
                     let Some(ref val) = self.data.release else { continue; };
                     return Some((std::borrow::Cow::Borrowed("release"), val as &dyn miniserde::Serialize));
                 }
-                2 => {
-                    let Some(ref val) = self.data.disk_models else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("diskModels"), val as &dyn miniserde::Serialize));
-                }
+                2 => return Some((std::borrow::Cow::Borrowed("diskModels"), crate::core::helpers::list_or_empty(&self.data.disk_models))),
                 _ => return None,
             }
         }
@@ -1933,18 +1930,13 @@ struct VsanHealthIsRebalanceRunningRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for VsanHealthIsRebalanceRunningRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VsanHealthIsRebalanceRunningRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("cluster"), &self.data.cluster as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.target_hosts else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("targetHosts"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VsanHealthIsRebalanceRunningRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("cluster"), &self.data.cluster as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("targetHosts"), crate::core::helpers::list_or_empty(&self.data.target_hosts))),
+            _ => return None,
         }
     }
 }
@@ -2123,18 +2115,12 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryVcClusterHealthSummaryRequestTypeS
                     let Some(ref val) = self.data.vm_create_timeout else { continue; };
                     return Some((std::borrow::Cow::Borrowed("vmCreateTimeout"), val as &dyn miniserde::Serialize));
                 }
-                3 => {
-                    let Some(ref val) = self.data.obj_uuids else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("objUuids"), val as &dyn miniserde::Serialize));
-                }
+                3 => return Some((std::borrow::Cow::Borrowed("objUuids"), crate::core::helpers::list_or_empty(&self.data.obj_uuids))),
                 4 => {
                     let Some(ref val) = self.data.include_obj_uuids else { continue; };
                     return Some((std::borrow::Cow::Borrowed("includeObjUuids"), val as &dyn miniserde::Serialize));
                 }
-                5 => {
-                    let Some(ref val) = self.data.fields else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("fields"), val as &dyn miniserde::Serialize));
-                }
+                5 => return Some((std::borrow::Cow::Borrowed("fields"), crate::core::helpers::list_or_empty(&self.data.fields))),
                 6 => {
                     let Some(ref val) = self.data.fetch_from_cache else { continue; };
                     return Some((std::borrow::Cow::Borrowed("fetchFromCache"), val as &dyn miniserde::Serialize));
@@ -2143,10 +2129,7 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryVcClusterHealthSummaryRequestTypeS
                     let Some(ref val) = self.data.perspective else { continue; };
                     return Some((std::borrow::Cow::Borrowed("perspective"), val as &dyn miniserde::Serialize));
                 }
-                8 => {
-                    let Some(ref val) = self.data.hosts else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("hosts"), val as &dyn miniserde::Serialize));
-                }
+                8 => return Some((std::borrow::Cow::Borrowed("hosts"), crate::core::helpers::list_or_empty(&self.data.hosts))),
                 9 => {
                     let Some(ref val) = self.data.spec else { continue; };
                     return Some((std::borrow::Cow::Borrowed("spec"), val as &dyn miniserde::Serialize));
@@ -2182,10 +2165,7 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryVcClusterHealthSummaryTaskRequestT
             match seq {
                 0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VsanQueryVcClusterHealthSummaryTaskRequestType")),
                 1 => return Some((std::borrow::Cow::Borrowed("cluster"), &self.data.cluster as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.hosts else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("hosts"), val as &dyn miniserde::Serialize));
-                }
+                2 => return Some((std::borrow::Cow::Borrowed("hosts"), crate::core::helpers::list_or_empty(&self.data.hosts))),
                 3 => {
                     let Some(ref val) = self.data.include_data_protection_health else { continue; };
                     return Some((std::borrow::Cow::Borrowed("includeDataProtectionHealth"), val as &dyn miniserde::Serialize));
@@ -2557,18 +2537,13 @@ struct VsanRebalanceClusterRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for VsanRebalanceClusterRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VsanRebalanceClusterRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("cluster"), &self.data.cluster as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.target_hosts else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("targetHosts"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VsanRebalanceClusterRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("cluster"), &self.data.cluster as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("targetHosts"), crate::core::helpers::list_or_empty(&self.data.target_hosts))),
+            _ => return None,
         }
     }
 }
@@ -2590,18 +2565,13 @@ struct VsanHealthRepairClusterObjectsImmediateRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for VsanHealthRepairClusterObjectsImmediateRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VsanHealthRepairClusterObjectsImmediateRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("cluster"), &self.data.cluster as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.uuids else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("uuids"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VsanHealthRepairClusterObjectsImmediateRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("cluster"), &self.data.cluster as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("uuids"), crate::core::helpers::list_or_empty(&self.data.uuids))),
+            _ => return None,
         }
     }
 }
@@ -2637,10 +2607,7 @@ impl<'b, 'a> miniserde::ser::Map for VsanVcClusterRunVmdkLoadTestRequestTypeSer<
                     let Some(ref val) = self.data.duration_sec else { continue; };
                     return Some((std::borrow::Cow::Borrowed("durationSec"), val as &dyn miniserde::Serialize));
                 }
-                4 => {
-                    let Some(ref val) = self.data.specs else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("specs"), val as &dyn miniserde::Serialize));
-                }
+                4 => return Some((std::borrow::Cow::Borrowed("specs"), crate::core::helpers::list_or_empty(&self.data.specs))),
                 5 => {
                     let Some(ref val) = self.data.action else { continue; };
                     return Some((std::borrow::Cow::Borrowed("action"), val as &dyn miniserde::Serialize));
@@ -2754,22 +2721,14 @@ struct VsanHealthSetVsanClusterSilentChecksRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for VsanHealthSetVsanClusterSilentChecksRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VsanHealthSetVsanClusterSilentChecksRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("cluster"), &self.data.cluster as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.add_silent_checks else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("addSilentChecks"), val as &dyn miniserde::Serialize));
-                }
-                3 => {
-                    let Some(ref val) = self.data.remove_silent_checks else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("removeSilentChecks"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VsanHealthSetVsanClusterSilentChecksRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("cluster"), &self.data.cluster as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("addSilentChecks"), crate::core::helpers::list_or_empty(&self.data.add_silent_checks))),
+            3 => return Some((std::borrow::Cow::Borrowed("removeSilentChecks"), crate::core::helpers::list_or_empty(&self.data.remove_silent_checks))),
+            _ => return None,
         }
     }
 }
@@ -2845,18 +2804,13 @@ struct VsanStopRebalanceClusterRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for VsanStopRebalanceClusterRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VsanStopRebalanceClusterRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("cluster"), &self.data.cluster as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.target_hosts else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("targetHosts"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VsanStopRebalanceClusterRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("cluster"), &self.data.cluster as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("targetHosts"), crate::core::helpers::list_or_empty(&self.data.target_hosts))),
+            _ => return None,
         }
     }
 }

@@ -1764,17 +1764,12 @@ struct RectifyDvsHostRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for RectifyDvsHostRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"RectifyDvsHostRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.hosts else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("hosts"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"RectifyDvsHostRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("hosts"), crate::core::helpers::list_or_empty(&self.data.hosts))),
+            _ => return None,
         }
     }
 }
@@ -1795,17 +1790,12 @@ struct RefreshDvPortStateRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for RefreshDvPortStateRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"RefreshDVPortStateRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.port_keys else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("portKeys"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"RefreshDVPortStateRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("portKeys"), crate::core::helpers::list_or_empty(&self.data.port_keys))),
+            _ => return None,
         }
     }
 }

@@ -302,10 +302,7 @@ impl<'b, 'a> miniserde::ser::Map for PerformVsanUpgradeExRequestTypeSer<'b, 'a> 
                     let Some(ref val) = self.data.allow_reduced_redundancy else { continue; };
                     return Some((std::borrow::Cow::Borrowed("allowReducedRedundancy"), val as &dyn miniserde::Serialize));
                 }
-                5 => {
-                    let Some(ref val) = self.data.exclude_hosts else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("excludeHosts"), val as &dyn miniserde::Serialize));
-                }
+                5 => return Some((std::borrow::Cow::Borrowed("excludeHosts"), crate::core::helpers::list_or_empty(&self.data.exclude_hosts))),
                 6 => {
                     let Some(ref val) = self.data.spec else { continue; };
                     return Some((std::borrow::Cow::Borrowed("spec"), val as &dyn miniserde::Serialize));

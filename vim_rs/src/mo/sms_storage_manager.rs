@@ -815,17 +815,12 @@ struct QueryArrayRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for QueryArrayRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"QueryArrayRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.provider_id else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("providerId"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"QueryArrayRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("providerId"), crate::core::helpers::list_or_empty(&self.data.provider_id))),
+            _ => return None,
         }
     }
 }
@@ -1374,17 +1369,12 @@ struct SmsRefreshCaCertificatesAndCrLsRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for SmsRefreshCaCertificatesAndCrLsRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"SmsRefreshCACertificatesAndCRLsRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.provider_id else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("providerId"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"SmsRefreshCACertificatesAndCRLsRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("providerId"), crate::core::helpers::list_or_empty(&self.data.provider_id))),
+            _ => return None,
         }
     }
 }

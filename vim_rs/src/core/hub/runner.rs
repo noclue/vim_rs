@@ -81,7 +81,8 @@ pub enum HubStatus {
 pub struct HubChanges(watch::Receiver<News>);
 
 impl HubChanges {
-    /// Waits until the hub has applied updates to a cache, or its status has changed.
+    /// Waits until the hub has applied updates to a cache, or its status has changed. A cache that
+    /// turns out to be empty counts too, once.
     ///
     /// The server sends changes in batches, and one batch is one change here. Changes that you
     /// haven't asked for in time count as one, so a slow reader doesn't fall behind. The first
@@ -126,6 +127,8 @@ impl Hub {
     ///
     /// Returns when the server has the filter. The first objects follow in the background. If the
     /// server can't be reached, this waits until the hub succeeds or gives up.
+    ///
+    /// Dropping the future removes the cache again.
     pub async fn add_cache(
         &self,
         cache: Box<dyn Cache + Send + Sync>,
@@ -159,14 +162,16 @@ impl Hub {
         cache: Box<dyn Cache + Send + Sync>,
         target: CacheTarget,
     ) -> Result<CacheId> {
-        let direct = false;
-        self.ask(|done| Command::AddCache {
+        let (done, result) = oneshot::channel();
+        (self.0.send)(Command::AddCache {
             cache,
             target,
-            direct,
+            direct: false,
             done,
-        })
-        .await
+        });
+        let mut added = Added { hub: self, result };
+        let result = (&mut added.result).await;
+        self.answer(result)
     }
 
     /// Stops updating a cache. Does nothing if the hub doesn't have it.
@@ -197,7 +202,14 @@ impl Hub {
     ) -> Result<T> {
         let (done, result) = oneshot::channel();
         (self.0.send)(command(done));
-        match result.await {
+        self.answer(result.await)
+    }
+
+    fn answer<T>(
+        &self,
+        result: std::result::Result<Result<T>, oneshot::error::RecvError>,
+    ) -> Result<T> {
+        match result {
             Ok(result) => result,
             // The hub had ended before it got the command.
             Err(_) => Err(match self.status() {
@@ -245,6 +257,25 @@ impl Hub {
     /// Tells when caches have changed, for example to draw a screen again.
     pub fn changes(&self) -> HubChanges {
         HubChanges(self.0.news.clone())
+    }
+}
+
+/// Waits for the ID of a new cache. If the caller gives up when the hub has already sent it, nobody
+/// else knows the ID, so this removes the cache.
+struct Added<'a> {
+    hub: &'a Hub,
+    result: oneshot::Receiver<Result<CacheId>>,
+}
+
+impl Drop for Added<'_> {
+    fn drop(&mut self) {
+        // From now on the hub notices by itself.
+        self.result.close();
+        if let Ok(Ok(id)) = self.result.try_recv() {
+            let (done, _) = oneshot::channel();
+            let direct = false;
+            (self.hub.0.send)(Command::RemoveCache { id, direct, done });
+        }
     }
 }
 
@@ -574,12 +605,11 @@ mod tests {
     fn setup() -> (VimClientHandle, Config) {
         let content = miniserde::json::from_str(CONTENT).unwrap();
         let config = Config {
-            collector: None,
             max_wait_seconds: 0,
             idle_cleanup: SLOW,
             give_up_after: Duration::from_secs(60),
             closing_time: SLOW / 2,
-            cancel_wait_on_filter_change: false,
+            for_vcsim: false,
         };
         (Arc::new(SlowServer(content)), config)
     }

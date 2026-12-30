@@ -292,19 +292,14 @@ struct ListProcessesInGuestRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for ListProcessesInGuestRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"ListProcessesInGuestRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("vm"), &self.data.vm as &dyn miniserde::Serialize)),
-                2 => return Some((std::borrow::Cow::Borrowed("auth"), &self.data.auth as &dyn miniserde::Serialize)),
-                3 => {
-                    let Some(ref val) = self.data.pids else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("pids"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"ListProcessesInGuestRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("vm"), &self.data.vm as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("auth"), &self.data.auth as &dyn miniserde::Serialize)),
+            3 => return Some((std::borrow::Cow::Borrowed("pids"), crate::core::helpers::list_or_empty(&self.data.pids))),
+            _ => return None,
         }
     }
 }
@@ -327,19 +322,14 @@ struct ReadEnvironmentVariableInGuestRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for ReadEnvironmentVariableInGuestRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"ReadEnvironmentVariableInGuestRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("vm"), &self.data.vm as &dyn miniserde::Serialize)),
-                2 => return Some((std::borrow::Cow::Borrowed("auth"), &self.data.auth as &dyn miniserde::Serialize)),
-                3 => {
-                    let Some(ref val) = self.data.names else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("names"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"ReadEnvironmentVariableInGuestRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("vm"), &self.data.vm as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("auth"), &self.data.auth as &dyn miniserde::Serialize)),
+            3 => return Some((std::borrow::Cow::Borrowed("names"), crate::core::helpers::list_or_empty(&self.data.names))),
+            _ => return None,
         }
     }
 }

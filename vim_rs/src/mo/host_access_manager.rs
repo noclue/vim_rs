@@ -344,17 +344,12 @@ struct UpdateLockdownExceptionsRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for UpdateLockdownExceptionsRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"UpdateLockdownExceptionsRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.users else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("users"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"UpdateLockdownExceptionsRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("users"), crate::core::helpers::list_or_empty(&self.data.users))),
+            _ => return None,
         }
     }
 }
@@ -375,17 +370,12 @@ struct UpdateSystemUsersRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for UpdateSystemUsersRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"UpdateSystemUsersRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.users else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("users"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"UpdateSystemUsersRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("users"), crate::core::helpers::list_or_empty(&self.data.users))),
+            _ => return None,
         }
     }
 }

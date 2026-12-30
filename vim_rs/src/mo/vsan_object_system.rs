@@ -499,14 +499,8 @@ impl<'b, 'a> miniserde::ser::Map for VsanQueryObjectIdentitiesRequestTypeSer<'b,
                     let Some(ref val) = self.data.cluster else { continue; };
                     return Some((std::borrow::Cow::Borrowed("cluster"), val as &dyn miniserde::Serialize));
                 }
-                2 => {
-                    let Some(ref val) = self.data.obj_uuids else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("objUuids"), val as &dyn miniserde::Serialize));
-                }
-                3 => {
-                    let Some(ref val) = self.data.obj_types else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("objTypes"), val as &dyn miniserde::Serialize));
-                }
+                2 => return Some((std::borrow::Cow::Borrowed("objUuids"), crate::core::helpers::list_or_empty(&self.data.obj_uuids))),
+                3 => return Some((std::borrow::Cow::Borrowed("objTypes"), crate::core::helpers::list_or_empty(&self.data.obj_types))),
                 4 => {
                     let Some(ref val) = self.data.include_health else { continue; };
                     return Some((std::borrow::Cow::Borrowed("includeHealth"), val as &dyn miniserde::Serialize));

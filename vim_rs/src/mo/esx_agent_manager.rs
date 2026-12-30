@@ -323,17 +323,12 @@ struct QueryIssueRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for QueryIssueRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"QueryIssueRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.issue_key else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("issueKey"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"QueryIssueRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("issueKey"), crate::core::helpers::list_or_empty(&self.data.issue_key))),
+            _ => return None,
         }
     }
 }

@@ -76,17 +76,12 @@ struct VsanGetCapabilitiesRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for VsanGetCapabilitiesRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VsanGetCapabilitiesRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.targets else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("targets"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VsanGetCapabilitiesRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("targets"), crate::core::helpers::list_or_empty(&self.data.targets))),
+            _ => return None,
         }
     }
 }

@@ -572,13 +572,11 @@ impl Hub {
 }
 
 impl HubBuilder {
-    /// Use this collector instead of creating one.
-    pub fn property_collector(self, collector: PropertyCollector) -> Self;
     pub fn max_wait(self, seconds: i32) -> Self;                          // default 10; not for `poller`
     pub fn idle_cleanup(self, after: Duration) -> Self;                   // default 30 s
     pub fn give_up_after(self, outage: Duration) -> Self;                 // default 5 min
-    /// For `vcsim`: wake an open wait when filters change.
-    pub fn cancel_wait_on_filter_change(self, enabled: bool) -> Self;     // default false
+    /// Only for `vcsim`, which doesn't notice new filters during a wait or repeat lost updates.
+    pub fn for_vcsim(self, enabled: bool) -> Self;                        // default false
     pub fn spawn(self) -> Result<Hub>;            // feature reqwest: one tokio task
     pub fn poller(self) -> Result<HubPoller>;     // any stack: the caller drives it
 }
@@ -627,11 +625,7 @@ impl TaskWatch {                                                          // dro
 - **To be sure of the cleanup,** call `shutdown` and let it return. What is left over disappears with the session.
 - **The runner holds the client,** so the connection isn't dropped, and doesn't log out, before the runner has ended.
 
-**A supplied collector:**
-- The hub never destroys it, only the filters and views it created on it.
-- Nobody else may wait on it: updates go to whoever asks first, and a cancel hits every wait.
-- Updates for filters the hub doesn't know are logged and dropped.
-- The session's default collector is allowed under the same rules.
+**The collector:** each hub creates its own, and can replace it at any time. An application can't supply one: two users of a collector take each other's updates, and the hub couldn't replace it.
 
 **Several hubs** on one session are safe, because each has its own collector. One is cheaper.
 
@@ -700,7 +694,7 @@ The hub thread and the pollers use `Instant::now()`. Only `HubCore` takes the ti
 
 1. **Calls:** at most one `Wait` and one other call are open at a time. `CancelWait` is the exception: it goes out at once. `Wait` asks for at most 256 object updates.
 2. **Idle:** without caches and tasks no new `Wait` starts. After `idle_cleanup` the hub destroys its views, filters and own collector. New work before that reuses them.
-3. **New filter during a wait:** the wait stays open. vCenter and ESXi deliver the new objects in it. With `cancel_wait_on_filter_change`, send `CancelWait` after `CreateFilter` returns, then resync (rule 8).
+3. **New filter during a wait:** the wait stays open. vCenter and ESXi deliver the new objects in it. With `for_vcsim`, send `CancelWait` after `CreateFilter` returns, and the next `Wait` has no version. `vcsim` then sends only the objects of the new filter, so this is no resync. After an outage, replace the collector, because `vcsim` sends lost updates only to a new one.
 4. **Truncated updates:** apply them, then send the next `Wait` at once with the new version.
 5. **Tasks:**
    - All tasks share one list view and one filter.
@@ -716,7 +710,7 @@ The hub thread and the pollers use `Instant::now()`. Only `HubCore` takes the ti
    - The server sends all current objects, but no "leave" for deleted ones. After the first reply that isn't truncated, call `end_resync`, which removes the objects that didn't come back.
    - A watched task that didn't come back is `TaskNotFound`.
    - **Only judge what was there:** a cache or task counts as missing only if its `CreateFilter` or `ModifyListView` was answered before the resync `Wait` was sent. Later ones may not be in that snapshot, and simply stay.
-9. **Lost server objects:** `ManagedObjectNotFound` for the hub's collector, view or filter: create them all again, then resync. For a supplied collector the hub ends with the error.
+9. **Lost server objects:** `ManagedObjectNotFound` for the hub's collector, view or filter: create them all again, then resync.
 10. **Other faults:** on `Wait`, the hub ends with the fault. On another call, only the command that caused it fails.
 11. **End:** after an error, every waiter and open command gets a clone of the error. `core::error::Error` becomes `Clone` for this (order A1). A shutdown follows "Shutdown while calls are open", and each cleanup call is tried once.
 12. **A cache fails:** if `process_update` or `end_resync` returns an error, that cache may have missed updates. The hub logs it, calls the cache's `on_error`, and removes the cache. The other caches and tasks continue.
@@ -921,5 +915,5 @@ None of them blocks the start of an order. The last column says what happens if 
 | 1 | A1 | `ModifyListView` with the ID of an expired task: is it returned as unresolved, or a fault? | A fault `ManagedObjectNotFound` for the task also becomes `TaskNotFound`. Handle both from the start |
 | 2 | C1 | `_typeName` in the 500 answer without a session, and with an expired one, over JSON and SOAP. Expected: `NotAuthenticated` | Add the other type, such as `InvalidSession` or `SessionNotFound`, to `is_not_authenticated` |
 | 3 | D1 | `ureq` against a real ESXi host: TLS, login with the default locale `en_US` (vCenter 8.0.3 accepts it), one retrieval, logout | A TLS provider or cipher setting in the `ureq` builder |
-| 4 | E2 | A hub and an application's `CacheManager` on one session, on vCenter and ESXi. Both get all updates | Use the default collector through `property_collector` |
+| 4 | E2 | A hub and an application's `CacheManager` on one session, on vCenter and ESXi. Both get all updates | **Passed** on 30 December 2026: vCenter 8.0.3 over JSON and SOAP, ESXi 8.0.3 over SOAP. Both got all 40 changes of a shared list view |
 | 5 | F1 | A server before 8.0 U3, and 9.x. Does 9.x answer `hello` with a release if the offer holds nothing newer than 8.0.3.0? That stands for a server newer than our list | Only the `shares_session` rules |

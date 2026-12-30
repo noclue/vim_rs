@@ -540,17 +540,12 @@ struct VsanAddStoragePoolDiskRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for VsanAddStoragePoolDiskRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VsanAddStoragePoolDiskRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.specs else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("specs"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VsanAddStoragePoolDiskRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("specs"), crate::core::helpers::list_or_empty(&self.data.specs))),
+            _ => return None,
         }
     }
 }

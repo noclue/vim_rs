@@ -40,7 +40,7 @@ How to update: [migration guide from 0.7 to 0.8](docs/MIGRATION_0.7_TO_0.8.md).
 - `core::hub` and `blocking::hub`, the update hub: keeps any number of caches up to date and waits for tasks with a single long poll. It retries during short outages. `Hub` works in the background, in a tokio task (`spawn`) or in threads (`run_in_threads`), and tells about changes and its status. `HubPoller` is driven by your own loop and needs no runtime.
 - `blocking::TaskTracker`, and `TaskTracker::with_hub` to share a hub.
 - `VimClient::with_timeout`, with a default. The hub limits the time of each request, so a connection that goes silent doesn't hang it.
-- `Cache` has the new methods `begin_resync`, `end_resync` and `on_error` with empty defaults. Only the hub calls them. `ObjectCacheListener::on_error` passes the last one on.
+- `Cache` has the new methods `begin_resync`, `end_resync`, `on_synced` and `on_error` with empty defaults. Only the hub calls them. `on_synced` says that the first complete state has arrived, so an application can tell "loading" from "empty". `ObjectCacheListener` has `on_synced` and `on_error` too.
 - `vim_rs::blocking::perf`: all performance queries without `async`. The query builders in `vim_rs::perf` have a new type parameter for the client, with a default, so existing code compiles unchanged.
 - `Client::from_connection`, `ClientBuilder::from_connection` and `Client::connection`: one connection for `vim_rs` and `vc_auto`. From vCenter 8.0 U3 they share one session, and closing either client closes both.
 - `vc_core::ConnectionBuilder::separate_sessions`, to test the two sessions of older vCenters on a newer one.
@@ -66,6 +66,7 @@ How to update: [migration guide from 0.7 to 0.8](docs/MIGRATION_0.7_TO_0.8.md).
 ### Fixed
 
 - `ObjectCache`: when the server sends the whole state of a known object again, properties that have no value any more are cleared. Before, the old value stayed, for example after a cancelled wait.
+- An optional list parameter that is `None` is sent over JSON as an empty list, for example in `ListView::modify_list_view`. Both mean the same in the VIM API, but some servers can't handle a missing list.
 - SOAP: faults inside of data are read, for example in `TaskInfo.error` and `MissingProperty.fault`. Before, a failed task or an object with an unreadable property couldn't be parsed at all. The server's text is in `extra_fields_["faultstring"]`, as over JSON.
 - SOAP: the server's text of a fault that a call returns is no longer lost. It is in `extra_fields_["faultstring"]` too.
 - SOAP: a property that can't be read returns its fault, as over JSON. Before, it looked like a property without a value, also when the session had ended.

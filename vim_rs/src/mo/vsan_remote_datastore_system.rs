@@ -446,17 +446,12 @@ struct VsanQueryDatastoreSourceRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for VsanQueryDatastoreSourceRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VsanQueryDatastoreSourceRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.vc_hosts else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("vcHosts"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VsanQueryDatastoreSourceRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("vcHosts"), crate::core::helpers::list_or_empty(&self.data.vc_hosts))),
+            _ => return None,
         }
     }
 }
@@ -478,21 +473,13 @@ struct VsanQueryHciMeshDatastoresRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for VsanQueryHciMeshDatastoresRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VsanQueryHciMeshDatastoresRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.query_specs else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("querySpecs"), val as &dyn miniserde::Serialize));
-                }
-                2 => {
-                    let Some(ref val) = self.data.extra_vc_infos else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("extraVcInfos"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VsanQueryHciMeshDatastoresRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("querySpecs"), crate::core::helpers::list_or_empty(&self.data.query_specs))),
+            2 => return Some((std::borrow::Cow::Borrowed("extraVcInfos"), crate::core::helpers::list_or_empty(&self.data.extra_vc_infos))),
+            _ => return None,
         }
     }
 }

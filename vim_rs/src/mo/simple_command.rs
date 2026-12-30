@@ -67,17 +67,12 @@ struct ExecuteSimpleCommandRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for ExecuteSimpleCommandRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"ExecuteSimpleCommandRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.arguments else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("arguments"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"ExecuteSimpleCommandRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("arguments"), crate::core::helpers::list_or_empty(&self.data.arguments))),
+            _ => return None,
         }
     }
 }

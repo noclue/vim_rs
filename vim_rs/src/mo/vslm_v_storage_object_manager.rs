@@ -1541,18 +1541,13 @@ struct VslmClearVStorageObjectControlFlagsRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for VslmClearVStorageObjectControlFlagsRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VslmClearVStorageObjectControlFlagsRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("id"), &self.data.id as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.control_flags else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("controlFlags"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VslmClearVStorageObjectControlFlagsRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("id"), &self.data.id as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("controlFlags"), crate::core::helpers::list_or_empty(&self.data.control_flags))),
+            _ => return None,
         }
     }
 }
@@ -1640,10 +1635,7 @@ impl<'b, 'a> miniserde::ser::Map for VslmCreateDiskFromSnapshotRequestTypeSer<'b
                 1 => return Some((std::borrow::Cow::Borrowed("id"), &self.data.id as &dyn miniserde::Serialize)),
                 2 => return Some((std::borrow::Cow::Borrowed("snapshotId"), &self.data.snapshot_id as &dyn miniserde::Serialize)),
                 3 => return Some((std::borrow::Cow::Borrowed("name"), &self.data.name as &dyn miniserde::Serialize)),
-                4 => {
-                    let Some(ref val) = self.data.profile else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("profile"), val as &dyn miniserde::Serialize));
-                }
+                4 => return Some((std::borrow::Cow::Borrowed("profile"), crate::core::helpers::list_or_empty(&self.data.profile))),
                 5 => {
                     let Some(ref val) = self.data.crypto else { continue; };
                     return Some((std::borrow::Cow::Borrowed("crypto"), val as &dyn miniserde::Serialize));
@@ -1895,18 +1887,13 @@ struct VslmListVStorageObjectForSpecRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for VslmListVStorageObjectForSpecRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VslmListVStorageObjectForSpecRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.query else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("query"), val as &dyn miniserde::Serialize));
-                }
-                2 => return Some((std::borrow::Cow::Borrowed("maxResult"), &self.data.max_result as &dyn miniserde::Serialize)),
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VslmListVStorageObjectForSpecRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("query"), crate::core::helpers::list_or_empty(&self.data.query))),
+            2 => return Some((std::borrow::Cow::Borrowed("maxResult"), &self.data.max_result as &dyn miniserde::Serialize)),
+            _ => return None,
         }
     }
 }
@@ -2206,17 +2193,12 @@ struct VslmRetrieveVStorageObjectAssociationsRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for VslmRetrieveVStorageObjectAssociationsRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VslmRetrieveVStorageObjectAssociationsRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.ids else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("ids"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VslmRetrieveVStorageObjectAssociationsRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("ids"), crate::core::helpers::list_or_empty(&self.data.ids))),
+            _ => return None,
         }
     }
 }
@@ -2336,17 +2318,12 @@ struct VslmRetrieveVStorageObjectsRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for VslmRetrieveVStorageObjectsRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VslmRetrieveVStorageObjectsRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.ids else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("ids"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VslmRetrieveVStorageObjectsRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("ids"), crate::core::helpers::list_or_empty(&self.data.ids))),
+            _ => return None,
         }
     }
 }
@@ -2422,18 +2399,13 @@ struct VslmSetVStorageObjectControlFlagsRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for VslmSetVStorageObjectControlFlagsRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VslmSetVStorageObjectControlFlagsRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("id"), &self.data.id as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.control_flags else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("controlFlags"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VslmSetVStorageObjectControlFlagsRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("id"), &self.data.id as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("controlFlags"), crate::core::helpers::list_or_empty(&self.data.control_flags))),
+            _ => return None,
         }
     }
 }
@@ -2488,10 +2460,7 @@ impl<'b, 'a> miniserde::ser::Map for VslmUpdateVstorageObjectCryptoRequestTypeSe
             match seq {
                 0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VslmUpdateVstorageObjectCryptoRequestType")),
                 1 => return Some((std::borrow::Cow::Borrowed("id"), &self.data.id as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.profile else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("profile"), val as &dyn miniserde::Serialize));
-                }
+                2 => return Some((std::borrow::Cow::Borrowed("profile"), crate::core::helpers::list_or_empty(&self.data.profile))),
                 3 => {
                     let Some(ref val) = self.data.disks_crypto else { continue; };
                     return Some((std::borrow::Cow::Borrowed("disksCrypto"), val as &dyn miniserde::Serialize));
@@ -2520,22 +2489,14 @@ struct VslmUpdateVStorageObjectMetadataRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for VslmUpdateVStorageObjectMetadataRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VslmUpdateVStorageObjectMetadataRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("id"), &self.data.id as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.metadata else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("metadata"), val as &dyn miniserde::Serialize));
-                }
-                3 => {
-                    let Some(ref val) = self.data.delete_keys else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("deleteKeys"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VslmUpdateVStorageObjectMetadataRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("id"), &self.data.id as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("metadata"), crate::core::helpers::list_or_empty(&self.data.metadata))),
+            3 => return Some((std::borrow::Cow::Borrowed("deleteKeys"), crate::core::helpers::list_or_empty(&self.data.delete_keys))),
+            _ => return None,
         }
     }
 }
@@ -2557,18 +2518,13 @@ struct VslmUpdateVstorageObjectPolicyRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for VslmUpdateVstorageObjectPolicyRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VslmUpdateVstorageObjectPolicyRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("id"), &self.data.id as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.profile else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("profile"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"VslmUpdateVstorageObjectPolicyRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("id"), &self.data.id as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("profile"), crate::core::helpers::list_or_empty(&self.data.profile))),
+            _ => return None,
         }
     }
 }

@@ -997,17 +997,12 @@ struct QueryNetworkHintRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for QueryNetworkHintRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"QueryNetworkHintRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.device else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("device"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"QueryNetworkHintRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("device"), crate::core::helpers::list_or_empty(&self.data.device))),
+            _ => return None,
         }
     }
 }

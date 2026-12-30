@@ -532,18 +532,13 @@ struct AddLicenseRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for AddLicenseRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"AddLicenseRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("licenseKey"), &self.data.license_key as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.labels else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("labels"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"AddLicenseRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("licenseKey"), &self.data.license_key as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("labels"), crate::core::helpers::list_or_empty(&self.data.labels))),
+            _ => return None,
         }
     }
 }
@@ -936,18 +931,13 @@ struct UpdateLicenseRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for UpdateLicenseRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"UpdateLicenseRequestType")),
-                1 => return Some((std::borrow::Cow::Borrowed("licenseKey"), &self.data.license_key as &dyn miniserde::Serialize)),
-                2 => {
-                    let Some(ref val) = self.data.labels else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("labels"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"UpdateLicenseRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("licenseKey"), &self.data.license_key as &dyn miniserde::Serialize)),
+            2 => return Some((std::borrow::Cow::Borrowed("labels"), crate::core::helpers::list_or_empty(&self.data.labels))),
+            _ => return None,
         }
     }
 }

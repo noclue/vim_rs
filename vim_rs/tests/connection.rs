@@ -24,6 +24,7 @@ const PROXY_PAGE: &str = "<html>Service Unavailable</html>";
 struct State {
     /// The release that `hello` picks.
     release: &'static str,
+    hello_fails: bool,
     /// Status and body of the root folder's name.
     name: (u16, String),
     /// Locales that the login rejects.
@@ -43,6 +44,7 @@ impl Fake {
     fn new(release: &'static str) -> Self {
         Self(Arc::new(Mutex::new(State {
             release,
+            hello_fails: false,
             name: (200, r#""Datacenters""#.into()),
             rejected_locale: None,
             log: Vec::new(),
@@ -79,7 +81,9 @@ impl Fake {
         let target = request.target.replace("/sdk/vim25", "");
         let mut line = format!("{:?} {target} {session}", request.method);
         let mut headers = vec![];
-        let (status, answer) = if target.ends_with("action=hello") {
+        let (status, answer) = if state.hello_fails && target.ends_with("action=hello") {
+            (503, PROXY_PAGE.into())
+        } else if target.ends_with("action=hello") {
             let empty = state.release.is_empty();
             let known = empty || body.contains(&format!("\"{}\"", state.release));
             assert!(known, "not offered: {body}");
@@ -363,6 +367,33 @@ async fn a_new_session_after_not_authenticated() {
     assert_eq!(fake.log(), ["Get /8.0.3.0/Folder/group-d1/name A2"]);
     client.close().await.unwrap();
     assert_eq!(fake.log(), ["Delete /api/session A2"]);
+}
+
+/// A failed probe must not turn the connection to SOAP, which its JSON clients can't use.
+#[cfg(feature = "xml")]
+#[tokio::test]
+async fn auto_stays_with_json_on_a_connection() {
+    use vim_rs::core::client::TransportMode;
+    for release in ["8.0.3.0", "8.0.2.0"] {
+        let fake = Fake::new(release);
+        let client = fake.builder().basic_authn("u", "p").build().await.unwrap();
+        let conn = client.connection();
+        fake.set(|state| state.name = (500, fault("NotAuthenticated")));
+        assert!(name(&client).await.unwrap_err().is_not_authenticated());
+        fake.set(|state| state.name = (200, r#""Datacenters""#.into()));
+
+        let auto = || {
+            let builder = ClientBuilder::from_connection(&conn).basic_authn("u", "p");
+            builder.transport(TransportMode::Auto)
+        };
+        fake.set(|state| state.hello_fails = true);
+        let error = auto().build().await.map(|_| ()).unwrap_err();
+        assert!(matches!(error, Error::Http(e) if e.status() == 503));
+
+        fake.set(|state| state.hello_fails = false);
+        auto().build().await.unwrap();
+        name(&client).await.unwrap();
+    }
 }
 
 /// Other faults don't end the session.

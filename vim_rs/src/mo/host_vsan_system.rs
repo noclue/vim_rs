@@ -485,17 +485,12 @@ struct QueryDisksForVsanRequestTypeSer<'b, 'a> {
 
 impl<'b, 'a> miniserde::ser::Map for QueryDisksForVsanRequestTypeSer<'b, 'a> {
     fn next(&mut self) -> Option<(std::borrow::Cow<'_, str>, &dyn miniserde::Serialize)> {
-        loop {
-            let seq = self.seq;
-            self.seq += 1;
-            match seq {
-                0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"QueryDisksForVsanRequestType")),
-                1 => {
-                    let Some(ref val) = self.data.canonical_name else { continue; };
-                    return Some((std::borrow::Cow::Borrowed("canonicalName"), val as &dyn miniserde::Serialize));
-                }
-                _ => return None,
-            }
+        let seq = self.seq;
+        self.seq += 1;
+        match seq {
+            0 => return Some((std::borrow::Cow::Borrowed("_typeName"), &"QueryDisksForVsanRequestType")),
+            1 => return Some((std::borrow::Cow::Borrowed("canonicalName"), crate::core::helpers::list_or_empty(&self.data.canonical_name))),
+            _ => return None,
         }
     }
 }
