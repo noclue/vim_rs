@@ -393,11 +393,10 @@ macro_rules! tests {
         }
 
         $($test)*
-        $($async)* fn a_supplied_collector_survives_and_the_last_handle_cleans_up() {
+        $($async)* fn the_last_handle_cleans_up() {
             let server = Server::default();
             let client = connect(&server)$($wait)*;
-            let collector = PropertyCollector::new(&client, "mine");
-            let hub = start(builder(&client).property_collector(collector));
+            let hub = start(builder(&client));
             let (_vms, proxy) = cache();
             let vm: ManagedObjectReference =
                 miniserde::json::from_str(&mor("VirtualMachine", "vm1")).unwrap();
@@ -413,7 +412,7 @@ macro_rules! tests {
             while !matches!(changes.next()$($wait)*, HubStatus::Ended(Ok(()))) {}
             assert_eq!(server.calls("DestroyPropertyFilter"), 1);
             assert_eq!(server.calls("DestroyView"), 1);
-            assert_eq!(server.calls("DestroyPropertyCollector"), 0);
+            assert_eq!(server.calls("DestroyPropertyCollector"), 1);
         }
     };
 }
@@ -425,9 +424,7 @@ mod threads {
 
     use super::*;
     use vim_rs::blocking::hub::{Hub, HubBuilder, HubStatus};
-    use vim_rs::blocking::{
-        BlockingTransport, Client, ClientBuilder, PropertyCollector, TaskTracker,
-    };
+    use vim_rs::blocking::{BlockingTransport, Client, ClientBuilder, TaskTracker};
     use vim_rs::core::pc_cache::{Cache, ObjectCache, ReadWriteCacheProxy};
     use vim_rs::core::{ErrorKind, Result};
     use vim_rs::types::vim_any::VimAny;
@@ -569,13 +566,6 @@ mod tokio_task {
         }
         async fn shutdown(&self) {
             self.0.shutdown().await;
-        }
-    }
-    struct PropertyCollector;
-    impl PropertyCollector {
-        #[allow(clippy::new_ret_no_self)]
-        fn new(client: &Arc<Client>, id: &str) -> vim_rs::mo::PropertyCollector {
-            vim_rs::mo::PropertyCollector::new(client.clone(), id)
         }
     }
 

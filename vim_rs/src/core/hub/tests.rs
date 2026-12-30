@@ -106,7 +106,6 @@ impl Hub {
 
     fn with(change: impl FnOnce(&mut Config)) -> Self {
         let mut config = Config {
-            collector: None,
             max_wait_seconds: 10,
             idle_cleanup: secs(30),
             give_up_after: secs(300),
@@ -565,23 +564,6 @@ fn an_outage_replaces_the_collector_of_the_simulator() {
         let synced: &[&str] = if truncated { &["synced"] } else { &[] };
         assert_eq!(take(&cache), [&["b", "end"], synced].concat());
     }
-}
-
-#[test]
-fn an_outage_with_a_supplied_collector_empties_nothing() {
-    let mut hub = Hub::with(|c| {
-        c.for_vcsim = true;
-        c.collector = Some(mor(MoTypesEnum::PropertyCollector, "mine"));
-    });
-    let cache = hub.synced_cache();
-    hub.serve();
-    hub.updates("1", true, &[("filter2", vm("a"))]);
-    hub.serve();
-    hub.wait_reply(Err(broken()));
-    hub.now += secs(1);
-    assert_eq!(hub.serve(), ["wait ''"]);
-    hub.updates("2", false, &[("filter2", vm("b"))]);
-    assert_eq!(take(&cache), ["a", "b", "synced"]);
 }
 
 // ---------------------------------------------------------------- the first complete state
@@ -1257,24 +1239,6 @@ fn views_that_are_gone_are_created_again() {
     let remove = hub.expect("remove done");
     hub.reply(remove, Err(gone("ListView", "list9")));
     assert_eq!(hub.serve(), ["-filter10", "+list", "+filter Task", "add t"]);
-}
-
-#[test]
-fn a_supplied_collector_is_never_replaced_or_destroyed() {
-    let supplied = |c: &mut Config| c.collector = Some(mor(MoTypesEnum::PropertyCollector, "mine"));
-    let mut hub = Hub::with(supplied);
-    let (_cache, _added) = hub.cache(false);
-    assert_eq!(hub.serve()[0], "+view of VirtualMachine in root");
-    hub.core.command(Command::Shutdown);
-    assert_eq!(hub.serve(), ["cancel", "-filter2", "-view1"]);
-
-    let mut hub = Hub::with(supplied);
-    let (cache, _added) = hub.cache(false);
-    hub.serve();
-    hub.wait_reply(Err(fault("ManagedObjectNotFound", None)));
-    assert_eq!(take(&cache), ["error"]);
-    hub.serve();
-    assert!(hub.core.ended().unwrap().is_err());
 }
 
 #[test]

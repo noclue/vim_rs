@@ -59,9 +59,6 @@ use std::time::Duration;
 
 use crate::core::client::VimClientHandle;
 use crate::core::error::{Error, Result};
-use crate::mo::PropertyCollector;
-use crate::types::enums::MoTypesEnum;
-use crate::types::structs::ManagedObjectReference;
 
 pub use poller::{HubPoller, Polled, TaskWatch};
 pub use runner::{Hub, HubChanges, HubStatus};
@@ -83,7 +80,6 @@ impl HubBuilder {
         Self {
             client,
             config: state::Config {
-                collector: None,
                 max_wait_seconds: 10,
                 idle_cleanup: Duration::from_secs(30),
                 give_up_after: Duration::from_secs(300),
@@ -91,19 +87,6 @@ impl HubBuilder {
                 for_vcsim: false,
             },
         }
-    }
-
-    /// Use this collector instead of creating one. The hub never destroys it.
-    ///
-    /// Nobody else may wait for updates on it, because each update goes only to whoever asks
-    /// first. That includes a [`CacheManager`](crate::core::pc_cache::CacheManager) on the
-    /// session's default collector.
-    pub fn property_collector(mut self, collector: PropertyCollector) -> Self {
-        self.config.collector = Some(ManagedObjectReference {
-            r#type: MoTypesEnum::PropertyCollector,
-            value: collector.mo_id,
-        });
-        self
     }
 
     /// How long the *server* holds a request open while nothing changes. It answers a change at
@@ -143,8 +126,7 @@ impl HubBuilder {
     ///
     /// `vcsim` doesn't notice new filters while a wait is open, so this cancels the wait then. It
     /// also doesn't repeat updates that got lost, so after an outage the hub replaces its property
-    /// collector. It can't do that with a supplied [`Self::property_collector`]: there, changes
-    /// during an outage are missing.
+    /// collector.
     ///
     /// Without this, a cache that is added later stays empty on `vcsim`, and
     /// [`Cache::on_synced`](crate::core::pc_cache::Cache::on_synced) is called all the same.

@@ -605,7 +605,6 @@ mod tests {
     fn setup() -> (VimClientHandle, Config) {
         let content = miniserde::json::from_str(CONTENT).unwrap();
         let config = Config {
-            collector: None,
             max_wait_seconds: 0,
             idle_cleanup: SLOW,
             give_up_after: Duration::from_secs(60),

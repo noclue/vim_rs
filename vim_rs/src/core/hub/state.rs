@@ -137,8 +137,6 @@ pub(super) enum HubValue {
 }
 
 pub(super) struct Config {
-    /// Supplied by the application, so the hub never destroys it.
-    pub collector: Option<ManagedObjectReference>,
     /// How long the server may hold a `Wait` open while nothing changes. A change is answered at
     /// once, so this is no delay for updates: a larger value only means fewer empty answers.
     ///
@@ -334,7 +332,7 @@ pub(super) struct HubCore {
 impl HubCore {
     pub fn new(config: Config) -> Self {
         Self {
-            collector: config.collector.clone(),
+            collector: None,
             config,
             phase: Phase::Running,
             last_id: 0,
@@ -443,8 +441,7 @@ impl HubCore {
 
     /// Whether an idle hub has something to remove from the server.
     fn has_objects(&self) -> bool {
-        let own_collector = self.collector.is_some() && self.config.collector.is_none();
-        own_collector || self.task_view.is_some() || self.task_filter.is_some()
+        self.collector.is_some() || self.task_view.is_some() || self.task_filter.is_some()
     }
 
     fn new_id(&mut self) -> u64 {
@@ -794,10 +791,8 @@ impl HubCore {
         let view = self.task_view.take().map(HubCall::DestroyView);
         self.leaving.clear();
         self.discard(filter.into_iter().chain(view));
-        if self.config.collector.is_none() {
-            let collector = self.collector.take();
-            self.discard(collector.map(HubCall::DestroyCollector));
-        }
+        let collector = self.collector.take();
+        self.discard(collector.map(HubCall::DestroyCollector));
         self.version.clear();
         self.resync = Resync::No;
     }
@@ -1179,15 +1174,12 @@ impl HubCore {
 
     /// The caches and tasks get their whole current state again.
     fn start_over(&mut self) {
-        if !self.config.for_vcsim {
-            self.resync = Resync::Needed;
-        } else if self.config.collector.is_none() {
+        if self.config.for_vcsim {
             let collector = self.collector.take();
             self.discard(collector.map(HubCall::DestroyCollector));
             self.forget_filters();
         } else {
-            // We can't replace it, so there is no whole state. A resync would empty the caches.
-            self.ask_for_new = true;
+            self.resync = Resync::Needed;
         }
     }
 
@@ -1214,7 +1206,7 @@ impl HubCore {
 
     /// The filters went with it, the views didn't. If one is gone too, creating its filter tells.
     fn collector_lost(&mut self, error: ClientError) {
-        if self.config.collector.is_some() || self.too_many_restarts() {
+        if self.too_many_restarts() {
             return self.close(Err(error.into()));
         }
         warn!("The hub's property collector is gone. Creating a new one: {error}");

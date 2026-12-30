@@ -572,8 +572,6 @@ impl Hub {
 }
 
 impl HubBuilder {
-    /// Use this collector instead of creating one.
-    pub fn property_collector(self, collector: PropertyCollector) -> Self;
     pub fn max_wait(self, seconds: i32) -> Self;                          // default 10; not for `poller`
     pub fn idle_cleanup(self, after: Duration) -> Self;                   // default 30 s
     pub fn give_up_after(self, outage: Duration) -> Self;                 // default 5 min
@@ -627,11 +625,7 @@ impl TaskWatch {                                                          // dro
 - **To be sure of the cleanup,** call `shutdown` and let it return. What is left over disappears with the session.
 - **The runner holds the client,** so the connection isn't dropped, and doesn't log out, before the runner has ended.
 
-**A supplied collector:**
-- The hub never destroys it, only the filters and views it created on it.
-- Nobody else may wait on it: updates go to whoever asks first, and a cancel hits every wait.
-- Updates for filters the hub doesn't know are logged and dropped.
-- The session's default collector is allowed under the same rules.
+**The collector:** each hub creates its own, and can replace it at any time. An application can't supply one: two users of a collector take each other's updates, and the hub couldn't replace it.
 
 **Several hubs** on one session are safe, because each has its own collector. One is cheaper.
 
@@ -716,7 +710,7 @@ The hub thread and the pollers use `Instant::now()`. Only `HubCore` takes the ti
    - The server sends all current objects, but no "leave" for deleted ones. After the first reply that isn't truncated, call `end_resync`, which removes the objects that didn't come back.
    - A watched task that didn't come back is `TaskNotFound`.
    - **Only judge what was there:** a cache or task counts as missing only if its `CreateFilter` or `ModifyListView` was answered before the resync `Wait` was sent. Later ones may not be in that snapshot, and simply stay.
-9. **Lost server objects:** `ManagedObjectNotFound` for the hub's collector, view or filter: create them all again, then resync. For a supplied collector the hub ends with the error.
+9. **Lost server objects:** `ManagedObjectNotFound` for the hub's collector, view or filter: create them all again, then resync.
 10. **Other faults:** on `Wait`, the hub ends with the fault. On another call, only the command that caused it fails.
 11. **End:** after an error, every waiter and open command gets a clone of the error. `core::error::Error` becomes `Clone` for this (order A1). A shutdown follows "Shutdown while calls are open", and each cleanup call is tried once.
 12. **A cache fails:** if `process_update` or `end_resync` returns an error, that cache may have missed updates. The hub logs it, calls the cache's `on_error`, and removes the cache. The other caches and tasks continue.

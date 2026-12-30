@@ -24,11 +24,10 @@ use std::time::{Duration, Instant};
 
 use vc_core::__private::wait;
 
-use super::{Client, PropertyCollector};
+use super::Client;
 use crate::core::error::Result;
 use crate::core::hub;
 use crate::core::pc_cache::Cache;
-use crate::mo;
 use crate::types::structs::{ManagedObjectReference, ObjectSpec};
 use crate::types::vim_any::VimAny;
 
@@ -42,13 +41,6 @@ impl HubBuilder {
     /// Default settings. Nothing is sent before the hub has work.
     pub fn new(client: &Client) -> Self {
         Self(hub::HubBuilder::new(client.handle()))
-    }
-
-    /// See [`hub::HubBuilder::property_collector`].
-    pub fn property_collector(self, collector: PropertyCollector) -> Self {
-        let client = collector.client.handle();
-        let collector = mo::PropertyCollector::new(client, &collector.mo_id);
-        Self(self.0.property_collector(collector))
     }
 
     /// See [`hub::HubBuilder::max_wait`].
